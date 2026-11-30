@@ -30,6 +30,12 @@ function header() {
 }
 
 function route() {
+  // Vuelta desde un enlace del correo (confirmar la cuenta o crear una contraseña nueva)
+  const retorno = Nube.leerRetorno();
+  if (retorno) return atenderRetorno(retorno);
+  // Con la nube configurada, sin sesión solo se ve la pantalla de cuenta (js/vistas/cuenta.js)
+  if (Nube.activa() && !Nube.sesion()) return vCuenta();
+  document.body.classList.remove('sin-sesion');
   const v = (location.hash || '#inicio').slice(1);
   const view = VIEWS[v] ? v : 'inicio';
   // Los resultados de una sesión terminada se cierran al ir a otra vista: al volver, Banquear empieza de cero.
@@ -64,4 +70,28 @@ document.addEventListener('keydown', (e) => {
     if (Q.sel) doConfirm();
   }
 });
-route();
+function atenderRetorno(retorno) {
+  if (retorno === 'recuperar') return vCuenta('nueva');
+  if (retorno.error) return vCuenta(Nube.sesion() ? 'nueva' : 'recuperar', retorno.error);
+  entrarALaApp();
+  toast('¡Listo! Tu correo quedó confirmado');
+}
+
+// Arranque: avisos de la nube y primera vista.
+function arrancar() {
+  Nube.iniciar({
+    // Llegó progreso de otro dispositivo: se vuelve a dibujar (salvo en medio de una pregunta)
+    cambioDesdeNube: () => {
+      if (!Q || Q.finished) route();
+      else header();
+    },
+    sesionVencida: (m) => vCuenta('entrar', m),
+    cuentaNueva: () =>
+      toast(`Regalo de bienvenida: ${REGALO_BIENVENIDA.sulfato} pastillas de sulfato ferroso en tu botiquín`),
+  });
+  route();
+  if (regaloRecibido && !Nube.activa())
+    toast(`Regalo de bienvenida: ${REGALO_BIENVENIDA.sulfato} pastillas de sulfato ferroso en tu botiquín`);
+  if (Nube.sesion()) Nube.sincronizar();
+}
+arrancar();

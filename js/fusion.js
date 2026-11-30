@@ -1,0 +1,142 @@
+// Fusión del progreso entre dispositivos (fase 5).
+//
+// Si el celular y la PC cambiaron el progreso sin conexión, al sincronizar se combinan los dos cambios
+// partiendo de la última versión que ambos conocían (la "base"), sin perder lo hecho en ninguno:
+// - contadores (XP, monedas, preguntas, aciertos…): se suman los dos avances;
+// - respuestas, repaso, cursos y días: pregunta por pregunta, curso por curso, día por día;
+// - listas (accesorios, logros, cuaderno, bancos, premios, canjes…): se unen, respetando lo que cada
+//   lado quitó;
+// - lo demás (racha de hoy, nombre, accesorios puestos…): queda lo del dispositivo que sincroniza.
+//
+// fusionar(base, local, remoto) no cambia sus argumentos y devuelve el progreso combinado.
+
+// Firma estable de un valor (las claves de los objetos se ordenan) para comparar versiones.
+const firma = (v) =>
+  JSON.stringify(v === undefined ? null : v, (k, x) =>
+    x && typeof x === 'object' && !Array.isArray(x)
+      ? Object.fromEntries(
+          Object.keys(x)
+            .sort()
+            .map((c) => [c, x[c]]),
+        )
+      : x,
+  );
+const num = (x) => (typeof x === 'number' && isFinite(x) ? x : 0);
+// Suma de los dos avances respecto de la base.
+const suma3 = (b, l, r) => Math.max(0, num(r) + num(l) - num(b));
+
+// Objeto { id: valor } en 3 vías: si solo un lado cambió una entrada, gana ese lado; si cambiaron los dos,
+// decide f(base, local, remoto). Si un lado la borró y el otro la cambió, se queda la cambiada.
+function mapa3(b, l, r, f) {
+  b = b || {};
+  l = l || {};
+  r = r || {};
+  const out = {};
+  for (const id of new Set([...Object.keys(r), ...Object.keys(l), ...Object.keys(b)])) {
+    const eb = b[id],
+      el = l[id],
+      er = r[id];
+    let v;
+    if (firma(el) === firma(eb)) v = er;
+    else if (firma(er) === firma(eb)) v = el;
+    else if (el === undefined) v = er;
+    else if (er === undefined) v = el;
+    else v = f(eb, el, er);
+    if (v !== undefined) out[id] = v;
+  }
+  return out;
+}
+
+// Lista de objetos identificados por clave(x): se unen; el orden es el del remoto y luego lo nuevo local.
+function lista3(b, l, r, clave = (x) => x.id) {
+  b = b || [];
+  l = l || [];
+  r = r || [];
+  const m = (xs) => Object.fromEntries(xs.map((x) => [clave(x), x]));
+  const fus = mapa3(m(b), m(l), m(r), (eb, el) => el);
+  const orden = [...r, ...l].map(clave).filter((id, i, a) => a.indexOf(id) === i && id in fus);
+  return orden.map((id) => fus[id]);
+}
+
+// Conjunto de valores simples (ids de accesorios, logros, fechas…).
+function conjunto3(b, l, r) {
+  b = b || [];
+  l = l || [];
+  r = r || [];
+  const quitados = b.filter((x) => !l.includes(x));
+  const nuevos = l.filter((x) => !b.includes(x));
+  return [...r, ...nuevos].filter((x, i, a) => a.indexOf(x) === i && !quitados.includes(x));
+}
+
+// Respuesta a una pregunta: intentos y aciertos sumados; la última respuesta es la más reciente.
+const fusionRespuesta = (b, l, r) => {
+  b = b || {};
+  const ultima = num(l.ts) >= num(r.ts) ? l : r;
+  return { ...ultima, n: suma3(b.n, l.n, r.n), ok: suma3(b.ok, l.ok, r.ok) };
+};
+// Repaso de una pregunta: queda la fecha más próxima (repasar antes nunca hace daño) y el "peligroso"
+// si cualquiera lo marcó.
+const fusionRepaso = (b, l, r) => {
+  const antes = (l.due || '') <= (r.due || '') ? l : r;
+  return { ...antes, danger: !!(l.danger || r.danger) };
+};
+// Progreso del día (misiones): si es el mismo día se suman los avances; si no, queda el día más reciente.
+function fusionDia(b, l, r) {
+  l = l || {};
+  r = r || {};
+  if (l.date !== r.date) return (l.date || '') > (r.date || '') ? l : r;
+  b = b && b.date === l.date ? b : {};
+  return {
+    ...l,
+    n: suma3(b.n, l.n, r.n),
+    ok: suma3(b.ok, l.ok, r.ok),
+    rev: suma3(b.rev, l.rev, r.rev),
+    run: Math.max(num(l.run), num(r.run)),
+    courses: conjunto3(b.courses, l.courses, r.courses),
+    claimed: conjunto3(b.claimed, l.claimed, r.claimed),
+  };
+}
+
+const FUSIONES = {
+  inventario: (b, l, r) => mapa3(b, l, r, suma3),
+  dias: (b, l, r) => mapa3(b, l, r, suma3),
+  course: (b, l, r) =>
+    mapa3(b, l, r, (eb, el, er) => ({
+      n: suma3(eb && eb.n, el.n, er.n),
+      ok: suma3(eb && eb.ok, el.ok, er.ok),
+    })),
+  ans: (b, l, r) => mapa3(b, l, r, fusionRespuesta),
+  srs: (b, l, r) => mapa3(b, l, r, fusionRepaso),
+  daily: fusionDia,
+  cuaderno: lista3,
+  bancos: lista3,
+  premios: lista3,
+  canjes: (b, l, r) => lista3(b, l, r, firma),
+  owned: conjunto3,
+  logros: conjunto3,
+  guardias: conjunto3,
+  dosis: conjunto3,
+  bestRun: (b, l, r) => Math.max(num(l), num(r)),
+  mejorNota20: (b, l, r) => Math.max(num(l), num(r)),
+  regaloBienvenida: (b, l, r) => !!(l || r),
+  inicio: (b, l, r) => [l, r].filter(Boolean).sort()[0] || '',
+};
+for (const k of ['xp', 'coins', 'total', 'ok', 'hardOk', 'examenes', 'diasHierro', 'transfusiones'])
+  FUSIONES[k] = suma3;
+
+function fusionar(base, local, remoto) {
+  base = base || {};
+  local = local || {};
+  remoto = remoto || {};
+  const out = {};
+  for (const k of new Set([...Object.keys(remoto), ...Object.keys(local)])) {
+    const b = base[k],
+      l = local[k],
+      r = remoto[k];
+    if (firma(l) === firma(b)) out[k] = r;
+    else if (firma(r) === firma(b)) out[k] = l;
+    else out[k] = FUSIONES[k] ? FUSIONES[k](b, l, r) : l;
+    if (out[k] === undefined) delete out[k];
+  }
+  return out;
+}

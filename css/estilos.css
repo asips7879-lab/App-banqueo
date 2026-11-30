@@ -1172,3 +1172,93 @@ svg.mascot {
     animation: none !important;
   }
 }
+
+/* ---------- Fase 5: cuentas ---------- */
+body.sin-sesion #nav,
+body.sin-sesion header .pill {
+  display: none;
+}
+.cuenta {
+  max-width: 440px;
+  margin: 10px auto;
+  text-align: center;
+}
+.cuenta form {
+  text-align: left;
+  margin-top: 8px;
+}
+.cuenta label {
+  display: block;
+  margin-top: 12px;
+}
+.cuenta input[type='email'],
+.cuenta input[type='password'],
+.cuenta input[type='text'] {
+  width: 100%;
+}
+.cuenta .btn {
+  width: 100%;
+  margin-top: 16px;
+}
+.cu-hemi {
+  width: 150px;
+  margin: 0 auto;
+}
+.cu-enlaces {
+  text-align: center;
+  margin: 12px 0 0;
+}
+.cu-error {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fde8e8;
+  color: #9b1c1c;
+  font-weight: 700;
+}
+.cu-error.cu-bien {
+  background: #e6f6ef;
+  color: #0b6b4b;
+}
+.cu-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 700;
+  margin-top: 14px;
+}
+.cu-check input {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  flex: none;
+  margin: 0;
+  accent-color: var(--teal);
+}
+.cu-enlaces a,
+.cu-privacidad summary {
+  color: var(--teal);
+  font-weight: 800;
+}
+.cu-privacidad {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.cu-privacidad summary,
+.cu-borrar summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+.cu-privacidad p {
+  margin: 8px 0;
+}
+.pendiente {
+  background: #fff3c4;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+.cuenta-ajustes {
+  margin-bottom: 14px;
+}
+.cu-borrar {
+  margin-top: 12px;
+}

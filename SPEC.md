@@ -340,6 +340,7 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 
 ### 3.12 Ajustes (vista `#ajustes`)
 
+- **Tu cuenta** (solo con la nube configurada): nombre de usuario y correo, estado de la sincronización ("✓ Sincronizado hace…", "Sin conexión: …", "Hay cambios por subir…"), "Sincronizar ahora", "Cerrar sesión" (si hay progreso sin subir avisa antes de perderlo) y "Borrar mi cuenta" con segunda confirmación. Ver la sección 3.15.
 - **Nombre de la mascota.**
 - **Copia de seguridad:** caja de solo lectura con el JSON del estado y botón Copiar (`navigator.clipboard`; si falla, avisa "Selecciona y copia manualmente"). Para restaurar se pega el texto; es válido solo si es un objeto con `xp`. Si no, avisa "Ese texto no es una copia válida".
 - **Cuaderno de errores:** tarjeta con cuántas preguntas hay guardadas (del banco y externas), el botón "Abrir mi cuaderno" (vista `#cuaderno`) y "Repasar cuaderno" (lo guardado más las falladas del banco). Reemplaza a "Agregar pregunta propia" y a "Copiar para enviar a Claude" de la v1. Ver la sección 3.14.
@@ -378,6 +379,36 @@ Espacio **personal** de cada estudiante, distinto de lo que hace el moderador: e
 
 ---
 
+### 3.15 Cuentas y sincronización (fase 5)
+
+**Proveedor:** Supabase (confirmado al empezar la fase 5). La app habla con su API HTTP directamente con `fetch` (`js/nube.js`), sin librería ni CDN, así que sigue funcionando por `file://`. La configuración está en `js/config.js`; si está vacía, la app queda en **modo local** (como hasta la fase 4) y las pruebas de siempre corren así. La guía para crear el proyecto está en `supabase/LEEME.md`.
+
+**Cuentas:**
+- Con la nube configurada, sin sesión solo se ve la pantalla de cuenta (sin navegación ni monedas).
+- **Crear cuenta:** nombre de usuario (2 a 30 caracteres), correo, contraseña (mínimo 8, escrita dos veces) y aceptar el **aviso de privacidad** (Ley 29733; el correo de contacto del responsable está por confirmar). Si Supabase pide confirmar el correo, la app avisa "Revisa tu correo"; el enlace del correo vuelve a la app con la sesión iniciada.
+- **Entrar** con correo y contraseña. Se entra con el correo (no con el nombre de usuario) para no exponer a quién pertenece cada correo.
+- **Recuperar contraseña:** envía un enlace; al abrirlo, la app pide la contraseña nueva dos veces. Un enlace vencido o usado se explica.
+- La sesión se renueva sola; si ya no sirve (por ejemplo, se cerró en otro lado), la app vuelve a pedir entrar.
+- Los errores de Supabase se muestran en español (contraseña incorrecta, correo sin confirmar, cuenta ya existente, demasiados intentos, sin conexión…).
+
+**Datos en la nube** (`supabase/esquema.sql`): tabla `progreso` con una fila por usuario `{ user_id, datos (todo el estado de la sección 3.2), rev, actualizado }`. Reglas (RLS): cada persona solo puede leer, crear y cambiar su propia fila; los visitantes sin sesión no pueden usar la tabla. Tope de 2 MB por fila. La función `borrar_mi_cuenta()` borra a quien la llama y, en cascada, su progreso. Las preguntas siguen en `preguntas.js` (las edita solo el moderador).
+
+**Sincronización:**
+- El progreso se guarda primero en el dispositivo; la app funciona sin conexión.
+- Después de cada cambio (1,5 s después), al abrir la app, al volver a ella, al volver la conexión y cada 30 s si quedó algo pendiente, se sincroniza.
+- Cada subida dice "cambia la fila solo si sigue en la revisión `rev` que conozco". Si otro dispositivo subió algo antes, se **combinan** los dos con `fusionar(base, local, remoto)` (`js/fusion.js`), donde la base es la última versión sincronizada que el dispositivo recuerda:
+  - contadores (XP, monedas, preguntas, aciertos, botiquín…): se suman los avances de los dos;
+  - respuestas, repaso, cursos y días: pregunta por pregunta y día por día (en el repaso queda la fecha más próxima y la marca de "peligroso");
+  - accesorios, logros, cuaderno, bancos, premios y canjes: se unen, respetando lo que cada lado quitó;
+  - el día de hoy (misiones): se suman los avances si es el mismo día;
+  - lo demás (accesorios puestos, nombre, racha de hoy…): queda lo del dispositivo que sincroniza.
+- Si llegan cambios de otro dispositivo, la vista se vuelve a dibujar, salvo en medio de una pregunta.
+
+**Primer inicio de sesión en un dispositivo:**
+- Si la cuenta es nueva en la nube, se sube lo que hay en el dispositivo: el progreso de antes de tener cuenta pasa a la cuenta. Una cuenta nueva sin progreso recibe el regalo de bienvenida y lo avisa.
+- Si la cuenta ya tenía progreso y el dispositivo tenía progreso de antes de las cuentas, se suman (sin repetir el regalo de bienvenida).
+- **Cerrar sesión** borra el progreso del dispositivo (queda en la nube), así otra persona que use el mismo equipo no lo ve.
+
 ## 4. Arquitectura y estructura de carpetas
 
 **Estructura actual (desde la fase 2):**
@@ -390,8 +421,11 @@ app-banqueo/
 │   ├── utilidades.js     ← $, esc, fechas (today, addDays, fmt), shuffle, LET, clock, toast, nuevoId
 │   ├── catalogo.js       ← CATALOGO: los 79 accesorios del Excel de Jorge (datos)
 │   ├── reglas.js         ← curva de niveles, STAGES, META, XP y bonus de examen, racha semanal, ACC, EXCLUSIVOS, CONSUMIBLES, MIS, LOG
-│   ├── estado.js         ← KEY, def(), cargarEstado() + migrar(), save(), allQ(), Q (sesión activa)
+│   ├── config.js         ← NUBE_CONFIG: dirección y clave pública de Supabase (vacío = modo local)
+│   ├── estado.js         ← KEY, def(), cargarEstado() + migrar(), guardarLocal(), save(), progresoNuevo(), allQ(), Q
+│   ├── fusion.js         ← fusionar(base, local, remoto): combina el progreso de dos dispositivos
 │   ├── logica.js         ← ensureDaily, cerrarDias, salud, animo, hemiAhora, gain, checkLog, consumibles, record, resultadoExamen, cerrarExamen
+│   ├── nube.js           ← Nube: cuentas (registro, entrar, recuperar, salir, borrar) y sincronización con Supabase
 │   ├── mascota.js        ← hemi({ etapa, salud, animo, equip, extra, ctx, cls }): Hemi en SVG por capas
 │   ├── cuaderno.js       ← datos del Cuaderno de errores: agregar, nota personal, archivar, quitar, lista de repaso
 │   ├── vistas/
@@ -401,10 +435,14 @@ app-banqueo/
 │   │   ├── tienda.js     ← vTienda
 │   │   ├── progreso.js   ← vProgreso
 │   │   ├── ajustes.js    ← vAjustes (incluye la tarjeta del cuaderno)
-│   │   └── cuaderno.js   ← vCuaderno (#cuaderno): lista, filtros, edición y preguntas externas
+│   │   ├── cuaderno.js   ← vCuaderno (#cuaderno): lista, filtros, edición y preguntas externas
+│   │   └── cuenta.js     ← vCuenta: entrar, crear cuenta, recuperar y nueva contraseña; aviso de privacidad
 │   └── app.js            ← IC, TABS, renderNav, header, route, VIEWS (y PESTANA_DE), hashchange, atajos de teclado y arranque
 ├── preguntas.js          ← banco: window.PREGUNTAS = [...], con plantilla al inicio
 ├── docs/hemi/            ← imágenes de referencia de Hemi enviadas por Jorge (no las carga la app)
+├── supabase/
+│   ├── esquema.sql       ← tabla "progreso", reglas por usuario (RLS) y "borrar mi cuenta"
+│   └── LEEME.md          ← pasos para crear el proyecto de Supabase y conectar la app
 ├── SPEC.md               ← este documento
 ├── README.md             ← cómo abrir, clonar, agregar preguntas y correr las pruebas
 ├── package.json          ← scripts de desarrollo (dev, test, capturas, validar, formato); la app no tiene dependencias
@@ -416,7 +454,8 @@ app-banqueo/
 ├── tests/
 │   ├── ayudantes.js      ← abrir la app con estado, fecha y banco dados; responder; vigilar la consola
 │   ├── banco-prueba.js   ← 12 preguntas solo para pruebas (3 cursos × 4, 4 por dificultad)
-│   ├── *.spec.js         ← navegacion, banqueo, reglas (motor de progreso), repaso, tienda, ajustes, cuaderno, banco-real, validar
+│   ├── nube-falsa.js     ← Supabase falso (mismas rutas HTTP y reglas) para probar cuentas y sincronización
+│   ├── *.spec.js         ← navegacion, banqueo, reglas (motor de progreso), repaso, tienda, ajustes, cuaderno, cuentas, banco-real, validar
 │   └── capturas.spec.js  ← capturas para revisar a ojo (salen en tests/capturas/, no se suben)
 ├── .gitattributes        ← fuerza saltos de línea LF (también en Windows)
 ├── .editorconfig         ← UTF-8, LF, 2 espacios
@@ -428,7 +467,7 @@ app-banqueo/
 - Sin framework ni empaquetador: obligarían a compilar antes de abrir la app y añadirían dependencias.
 - **Flujo de render:** `route()` lee el hash, asegura el día, pinta la navegación y el encabezado, y llama a la vista. Cada vista reemplaza `#view.innerHTML` y engancha sus eventos.
 - **Sesión activa:** variable `Q = { list, mode, i, sel, conf, shown, res, coins0, xp0, finished, end?, tick? }`. Si existe y no terminó, `#banquear` muestra la pregunta en curso. Si terminó, muestra los resultados.
-- **Escritura:** toda mutación de estado pasa por `save()`. Las respuestas pasan por `record()`, que actualiza contadores, recompensas, repaso, racha y logros.
+- **Escritura:** toda mutación de estado pasa por `save()`, que guarda en el dispositivo y, con cuenta, programa la subida a la nube. Las respuestas pasan por `record()`, que actualiza contadores, recompensas, repaso, racha y logros.
 - **Formato:** el código se formatea con Prettier (`npm run formato`, configuración en `.prettierrc.json`).
 
 ---
@@ -497,10 +536,10 @@ app-banqueo/
 
 ### Decisiones abiertas
 
-- **Proveedor de cuentas y base de datos.** Se recomienda **Supabase**: registro con correo y contraseña, recuperación de contraseña, base de datos con reglas para que cada usuario solo vea y cambie lo suyo, y plan gratuito. La alternativa es Firebase. Se confirma al empezar la fase 5, revisando las condiciones vigentes del plan gratuito.
+- **Proyecto de Supabase de Jorge.** Falta crearlo y pegar su dirección y su clave pública en `js/config.js` (guía en `supabase/LEEME.md`). Condiciones del plan gratuito revisadas el 30 de noviembre de 2026: hasta 50 000 usuarios activos al mes y 500 MB de base de datos; el proyecto se pausa tras 7 días sin actividad; el correo incluido envía unos 2 correos por hora y solo a la propia organización, así que **antes de publicar hace falta un SMTP propio** (por ejemplo, Brevo o Resend) para la confirmación y la recuperación de contraseña.
 - **Detalles del Cuaderno de errores.** Hay que confirmar la propuesta de la sección 3.14 (en especial, las anotaciones manuales y dónde va en la navegación).
 - **Comportamientos animados del catálogo** (sonidos y animaciones de "Qué hace") y los 36 accesorios "Más adelante".
-- **Aviso de privacidad.** Al guardar correos y progreso de personas en Perú aplica la Ley 29733 de Protección de Datos Personales. Antes de publicar hay que preparar un aviso de privacidad y términos de uso.
+- **Aviso de privacidad.** Al guardar correos y progreso de personas en Perú aplica la Ley 29733 de Protección de Datos Personales. Hay un borrador en la pantalla de crear cuenta (`AVISO_PRIVACIDAD` en `js/vistas/cuenta.js`); falta el correo de contacto del responsable, los términos de uso y revisarlo antes de publicar (fase 7).
 - **Valores numéricos.** Los precios de accesorios, las recompensas por dificultad, el tiempo del simulacro (72 s por pregunta), los umbrales de etapas y los logros los propuso Claude; **Jorge no los ha confirmado**.
 - **Duración real de los exámenes.** No se verificó contra ENAM, RM ni EsSalud para calibrar el simulacro.
 
@@ -1039,6 +1078,6 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Fase 2: reestructura.** `index.html` separado en `css/estilos.css` y 12 archivos en `js/` (scripts clásicos), con formato legible (Prettier). El comportamiento no cambió: las 191 pruebas pasan igual por `http://` y `file://`. El guardado queda aislado en `js/estado.js` para llevarlo a la nube en la fase 5.
 - [x] **Fase 3: errores conocidos y Cuaderno de errores.** Cuaderno de errores (sección 3.14) con migración de las "preguntas propias". Los 10 errores conocidos corregidos, cada uno con su prueba (tabla en la sección 5). `REPASO_DIAS` y `SIM_SEGUNDOS` quedan como valores ajustables en `js/reglas.js`. 255 pruebas.
 - [x] **Fase 4: diseño de Hemi y progresión.** Hemi nuevo en SVG por capas (5 etapas, 4 colores de salud, 13 ánimos, accesorios y exclusivos), motor de progreso (exámenes con nota, XP por dificultad, bonus, metas por etapa, salud, ánimos, rachas, consumibles, 12 logros), "No repetir preguntas", Memoria y "Mis bancos" (repetir a los 5 días). Fase 4c: catálogo de Jorge (30 accesorios a la venta y 13 exclusivos dibujados, prendas de etapa como exclusivos, filtros por espacio, rarezas y variantes de comportamiento). Fase 4d: Hemi redibujado al estilo de las láminas de Jorge (línea fina tipo *Rick y Morty*, sombra cel, guantes blancos, mochila de cuero, los 43 accesorios con volumen y fieles a su descripción) y "Hemi vivo" (respira, parpadea, saluda y se mueve según el ánimo). Pendiente: animaciones y sonidos del catálogo, y los 36 accesorios "Más adelante".
-- [ ] **Fase 5: cuentas y sincronización.** Registro e inicio de sesión (usuario, correo, contraseña y recuperación de contraseña). Progreso, premios y cuaderno guardados por usuario en la nube, con reglas que impiden ver o cambiar datos ajenos. Que funcione sin conexión y sincronice al volver la conexión. Pasar el progreso local existente a la cuenta. Las preguntas siguen en el repositorio. Consecuencias técnicas: la librería del proveedor se incluye como archivo local (sin CDN), y el artifact de claude.ai, que bloquea conexiones a otros dominios, queda solo como vista previa sin cuentas.
+- [x] **Fase 5: cuentas y sincronización.** Supabase por su API HTTP, sin librería ni CDN (sección 3.15). Crear cuenta (usuario, correo, contraseña y aviso de privacidad), entrar, recuperar contraseña, confirmar el correo, cerrar sesión y borrar la cuenta. Progreso, premios y cuaderno por usuario en la nube, con reglas que impiden ver o cambiar datos ajenos (`supabase/esquema.sql`). Funciona sin conexión y sincroniza al volver; si dos dispositivos cambiaron, se combinan. El progreso local existente pasa a la cuenta. Sin configuración, la app sigue en modo local (el artifact de claude.ai queda como vista previa sin cuentas). Probado con un Supabase falso: varios dispositivos, sin conexión, correos y sesión vencida. **Falta que Jorge cree el proyecto** y pegue la dirección y la clave en `js/config.js`.
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.

@@ -18,7 +18,9 @@ Cada banqueo es un examen con nota de 0 a 20. La XP depende de la dificultad y d
 
   Después abre http://localhost:8080.
 
-El progreso se guarda en el navegador (`localStorage`). Cada navegador, y también el artifact, lleva su propio progreso. Para pasarlo de uno a otro, usa **Ajustes → Copia de seguridad**.
+**Cuentas (fase 5).** Cuando `js/config.js` tiene los datos del proyecto de Supabase, la app pide crear una cuenta o entrar, y el progreso de cada estudiante se guarda en la nube: lo ve igual en su celular y en su PC, funciona sin conexión y se sincroniza al volver internet. La guía para crear el proyecto y conectarlo está en [`supabase/LEEME.md`](supabase/LEEME.md).
+
+Mientras `js/config.js` esté vacío, la app funciona en **modo local**: el progreso se guarda solo en ese navegador (`localStorage`) y cada navegador, y también el artifact, lleva el suyo. Para pasarlo de uno a otro, usa **Ajustes → Copia de seguridad**.
 
 ## Tenerla en tu PC
 
@@ -46,6 +48,7 @@ css/estilos.css       estilos
 js/                   código de la app (reglas, estado, mascota, vistas…)
 preguntas.js          banco de preguntas (window.PREGUNTAS = [...]), con plantilla al inicio
 SPEC.md               especificación y plan de trabajo
+supabase/             esquema de la base de datos y guía para conectar las cuentas
 scripts/servidor.js   servidor local para `npm run dev`
 scripts/validar.js    validador del banco (`npm run validar`)
 tests/                pruebas automáticas (Playwright)

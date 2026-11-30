@@ -9,6 +9,7 @@
 
 const base = require('@playwright/test');
 const { BANCO, porId } = require('./banco-prueba');
+const { URL_NUBE, CLAVE: CLAVE_NUBE } = require('./nube-falsa');
 
 const CLAVE = 'banqueo-jorg-v1';
 const HOY = '2026-11-24';
@@ -66,7 +67,8 @@ class App {
     this.banco = BANCO;
   }
 
-  async abrir({ estado, fecha = HOY, banco = BANCO, vista = 'inicio', reloj = false } = {}) {
+  // nube: true conecta la app al Supabase falso de tests/nube-falsa.js (fase 5)
+  async abrir({ estado, fecha = HOY, banco = BANCO, vista = 'inicio', reloj = false, nube = false } = {}) {
     const { page } = this;
     this.banco = banco;
     const momento = new Date(`${fecha}T10:00:00-05:00`);
@@ -74,7 +76,8 @@ class App {
     if (reloj) await page.clock.install({ time: momento });
     else await page.clock.setFixedTime(momento);
     await page.addInitScript(
-      ({ clave, estado, banco }) => {
+      ({ clave, estado, banco, nube }) => {
+        if (nube) window.NUBE_CONFIG = nube;
         if (banco)
           Object.defineProperty(window, 'PREGUNTAS', { configurable: true, get: () => banco, set: () => {} });
         // Siembra el progreso solo la primera vez: al recargar se conserva lo que guardó la app.
@@ -85,7 +88,12 @@ class App {
           sessionStorage.setItem('__sembrado', '1');
         }
       },
-      { clave: CLAVE, estado: estado || null, banco },
+      {
+        clave: CLAVE,
+        estado: estado || null,
+        banco,
+        nube: nube ? { url: URL_NUBE, clave: CLAVE_NUBE } : null,
+      },
     );
     await page.goto(`index.html#${vista}`);
     await base.expect(page.locator('#view')).not.toBeEmpty();
@@ -181,7 +189,10 @@ const test = base.test.extend({
     async ({ page }, use, testInfo) => {
       const errores = [];
       page.on('console', (m) => {
-        if (m.type() === 'error') errores.push(m.text());
+        // Las respuestas de error de la nube (401, 400…) y la falta de conexión son parte de las pruebas
+        const deLaNube =
+          /^Failed to load resource/.test(m.text()) && (m.location().url || '').startsWith(URL_NUBE);
+        if (m.type() === 'error' && !deLaNube) errores.push(m.text());
       });
       page.on('pageerror', (e) => errores.push(e.message));
       if (testInfo.project.name !== 'capturas') {
