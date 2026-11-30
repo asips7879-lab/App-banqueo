@@ -1,16 +1,134 @@
-// Lógica del progreso: día nuevo, ánimo, racha, repaso pendiente, recompensas, logros
-// y record(), que registra cada respuesta.
+// Lógica del progreso (fase 4): día nuevo, salud por color, ánimo, rachas, consumibles, repaso pendiente,
+// recompensas y logros. record() registra cada respuesta; cerrarExamen() da la XP y las monedas del examen.
 
+const diasEntre = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+
+// Se llama al abrir la app, en cada cambio de vista y antes de registrar una respuesta.
 function ensureDaily() {
-  if (S.daily.date !== today())
-    S.daily = { date: today(), n: 0, ok: 0, run: 0, runHoy: 0, courses: [], rev: 0, claimed: [] };
-  // run: mejor racha de aciertos de hoy (misión m3); runHoy: racha de aciertos en curso, solo de hoy
+  const t = today();
+  let cambio = false;
+  if (!S.inicio) {
+    S.inicio = t;
+    cambio = true;
+  }
+  if (S.ultimaApertura !== t) {
+    // días completos sin abrir la app antes de hoy (para la tristeza por inactividad)
+    S.ausencia = { fecha: t, dias: S.ultimaApertura ? Math.max(0, diasEntre(S.ultimaApertura, t) - 1) : 0 };
+    S.ultimaApertura = t;
+    cambio = true;
+  }
+  if (S.daily.date !== t) {
+    // run: mejor racha de aciertos de hoy (misión m3); runHoy: racha de aciertos en curso, solo de hoy
+    S.daily = { date: t, n: 0, ok: 0, run: 0, runHoy: 0, courses: [], rev: 0, claimed: [] };
+    cambio = true;
+  }
+  if (cerrarDias()) cambio = true;
+  if (vigilarSalud()) cambio = true;
+  if (cambio) save();
 }
-function mood() {
-  if (!S.lastAct || S.lastAct === today()) return 'feliz';
-  if (S.lastAct === addDays(today(), -1)) return 'normal';
-  return 'triste';
+
+// Cierra los días pasados (del último revisado hasta ayer) para la racha semanal.
+function cerrarDias() {
+  const ayer = addDays(today(), -1),
+    r = S.rachaSem;
+  let f = r.revisado ? addDays(r.revisado, 1) : S.inicio;
+  if (!f || f > ayer) return false;
+  const m = metaActual();
+  for (; f <= ayer; f = addDays(f, 1)) {
+    if ((S.dias[f] || 0) > m.max || S.dosis.includes(f)) {
+      r.dias++;
+      if (r.dias % 7 === 0) {
+        r.semanas++;
+        const pago = RACHA_SEMANA_BASE + RACHA_SEMANA_PASO * (r.semanas - 1);
+        gain(pago, 0);
+        toast(`Racha semanal: semana ${r.semanas} · +${pago} monedas`);
+      }
+    } else {
+      if (r.dias > 0) r.rota = addDays(f, 1); // ese día Hemi está enojado
+      r.dias = 0;
+      r.semanas = 0;
+    }
+  }
+  r.revisado = ayer;
+  checkLog();
+  return true;
 }
+
+// ---------- Salud (color) ----------
+// Días seguidos, hasta ayer, por debajo del mínimo. Los días con guardia no cuentan y un alta
+// (fin del tratamiento con sulfato) borra los anteriores. Se cuentan como máximo 3.
+function diasBajos() {
+  const m = metaActual();
+  let n = 0;
+  for (let k = 1; k <= 60 && n < 3; k++) {
+    const f = addDays(today(), -k);
+    if (!S.inicio || f < S.inicio || (S.alta && f < S.alta)) break;
+    if (S.guardias.includes(f)) continue;
+    if ((S.dias[f] || 0) >= m.min) break;
+    n++;
+  }
+  return n;
+}
+// 'hierro' (por encima del máximo, hoy o ayer), 'normal', 'palido' (1–2 días bajos) o 'blanco' (3+).
+// Si hoy llegas a tu mínimo, Hemi vuelve al rojo al instante.
+function salud() {
+  const t = today(),
+    m = metaActual(),
+    hoy = S.dias[t] || 0,
+    ayer = S.dias[addDays(t, -1)] || 0;
+  if (hoy > m.max || ayer > m.max) return 'hierro';
+  if (hoy >= m.min) return 'normal';
+  const bajos = diasBajos();
+  return bajos === 0 ? 'normal' : bajos <= 2 ? 'palido' : 'blanco';
+}
+const NOMBRE_SALUD = {
+  hierro: 'Modo Hierro',
+  normal: 'Rojo normal',
+  palido: 'Pálido',
+  blanco: 'Blanco (anemia severa)',
+};
+// Detecta la "transfusión": pasar de blanco a rojo normal.
+function vigilarSalud() {
+  const s = salud();
+  if (s === S.saludPrev) return false;
+  if (S.saludPrev === 'blanco' && (s === 'normal' || s === 'hierro')) S.transfusiones++;
+  S.saludPrev = s;
+  checkLog();
+  return true;
+}
+
+// ---------- Ánimo ----------
+// Prioridad: (celebración y reacción al examen, en los resultados) > tristeza por inactividad >
+// racha semanal rota > dormido (de 0 a 5 a. m.) > ánimo por las preguntas de hoy.
+function animo() {
+  const t = today(),
+    m = metaActual(),
+    n = S.dias[t] || 0;
+  if (S.ausencia.fecha === t && S.ausencia.dias >= 3) return 'muy_triste';
+  if (S.ausencia.fecha === t && S.ausencia.dias >= 2) return 'triste';
+  if (S.rachaSem.rota === t) return 'enojado';
+  if (new Date().getHours() < 5) return 'dormido';
+  if (n > m.max) return 'euforico';
+  if (n >= m.min) return 'feliz';
+  const s = salud();
+  return s === 'blanco' ? 'agotado' : s === 'palido' ? 'cansado' : 'serio';
+}
+// Reacción a la nota de un examen.
+const reaccionNota = (nota) =>
+  nota < 5 ? 'obnubilado' : nota < 10 ? 'serio' : nota < 14 ? 'feliz' : nota < 17 ? 'saltando' : 'celebrando';
+
+// Hemi tal como está ahora (etapa, salud, ánimo, accesorios). `cambios` permite forzar algo.
+function hemiAhora(cambios = {}) {
+  return hemi({
+    etapa: stageOf(levelInfo(S.xp).l),
+    salud: salud(),
+    animo: animo(),
+    equip: S.equip,
+    prendas: !S.ocultarPrendas,
+    ...cambios,
+  });
+}
+
 function streakNow() {
   return S.lastDay === today() || S.lastDay === addDays(today(), -1) ? S.streak : 0;
 }
@@ -20,40 +138,114 @@ function dueList() {
     .filter((q) => S.srs[q.id] && S.srs[q.id].due <= t)
     .sort((a, b) => (S.srs[b.id].danger ? 1 : 0) - (S.srs[a.id].danger ? 1 : 0));
 }
+
+// ---------- Recompensas y logros ----------
+// Suma monedas y XP. Avisa si sube de nivel o evoluciona, y lo devuelve.
 function gain(c, x) {
-  const before = levelInfo(S.xp).l;
+  const antes = levelInfo(S.xp).l;
   S.coins += c;
   S.xp += x;
-  const after = levelInfo(S.xp).l;
-  if (after > before) {
-    toast('¡Subiste a nivel ' + after + '!');
-    if (stageOf(after) > stageOf(before))
-      toast('¡' + S.name + ' evolucionó a ' + STAGES[stageOf(after)].n + '!');
+  const despues = levelInfo(S.xp).l;
+  const r = {
+    subio: despues > antes,
+    nivel: despues,
+    evoluciono: stageOf(despues) > stageOf(antes) ? stageOf(despues) : -1,
+  };
+  if (r.subio) {
+    toast('¡Subiste a nivel ' + despues + '!');
+    if (r.evoluciono >= 0) toast('¡' + S.name + ' evolucionó a ' + STAGES[r.evoluciono].n + '!');
   }
+  return r;
 }
 function checkLog() {
   LOG.forEach((l) => {
-    if (!S.logros.includes(l.id) && l.f()) {
-      S.logros.push(l.id);
-      gain(50, 0);
-      toast('Logro: ' + l.n + ' (+50)');
+    if (S.logros.includes(l.id) || !l.f()) return;
+    S.logros.push(l.id);
+    const premio = [];
+    if (l.monedas) {
+      gain(l.monedas, 0);
+      premio.push('+' + l.monedas + ' monedas');
     }
+    if (l.item && !S.owned.includes(l.item)) {
+      S.owned.push(l.item);
+      premio.push(accesorio(l.item).n);
+    }
+    toast('Logro: ' + l.n + (premio.length ? ' (' + premio.join(' y ') + ')' : ''));
   });
 }
 
+// ---------- Accesorios y consumibles ----------
+// Un accesorio por espacio: ponerse uno quita el que había en ese espacio.
+function alternarAccesorio(id) {
+  if (S.equip.includes(id)) S.equip = S.equip.filter((x) => x !== id);
+  else {
+    const espacio = accesorio(id).espacio;
+    S.equip = S.equip.filter((x) => !accesorio(x) || accesorio(x).espacio !== espacio).concat(id);
+  }
+  save();
+}
+function comprarConsumible(id) {
+  const c = CONSUMIBLES.find((x) => x.id === id);
+  if (!c || S.coins < c.c) return false;
+  S.coins -= c.c;
+  S.inventario[id] += c.unidades;
+  save();
+  return true;
+}
+const guardiasEstaSemana = () => S.guardias.filter((f) => f >= addDays(today(), -6)).length;
+const puedeUsarGuardia = () =>
+  S.inventario.guardia > 0 && !S.guardias.includes(today()) && guardiasEstaSemana() < GUARDIA_MAX_SEMANA;
+function usarGuardia() {
+  if (!puedeUsarGuardia()) return false;
+  S.inventario.guardia--;
+  S.guardias.push(today());
+  toast('Certificado de guardia: hoy Hemi no se enferma');
+  save();
+  return true;
+}
+const puedeTomarSulfato = () => S.inventario.sulfato > 0 && !S.dosis.includes(today());
+// Días seguidos de tratamiento, terminando hoy.
+function diasDeTratamiento() {
+  let n = 0;
+  while (S.dosis.includes(addDays(today(), -n))) n++;
+  return n;
+}
+function tomarSulfato() {
+  if (!puedeTomarSulfato()) return false;
+  S.inventario.sulfato--;
+  S.dosis.push(today());
+  const dias = diasDeTratamiento();
+  if (dias >= SULFATO_DIAS && dias % SULFATO_DIAS === 0) {
+    S.alta = today();
+    toast('Tratamiento completo: ' + S.name + ' recupera su color');
+  } else
+    toast(
+      `Sulfato ferroso: día ${dias % SULFATO_DIAS} de ${SULFATO_DIAS}. La racha semanal de hoy está a salvo.`,
+    );
+  vigilarSalud();
+  save();
+  return true;
+}
+
+// ---------- Respuestas y exámenes ----------
+// Registra una respuesta: estadísticas, historial del día, memoria, repaso y rachas. No da XP:
+// la XP y las monedas se calculan al cerrar el examen.
 function record(q, sel, conf, mode) {
   ensureDaily();
   const d = S.daily,
     ok = sel === q.correcta,
-    t = today();
+    t = today(),
+    m = metaActual();
   S.total++;
   d.n++;
+  S.dias[t] = (S.dias[t] || 0) + 1;
   const c = S.course[q.curso] || (S.course[q.curso] = { n: 0, ok: 0 });
   c.n++;
   if (!d.courses.includes(q.curso)) d.courses.push(q.curso);
   const a = S.ans[q.id] || { n: 0, ok: 0 };
   a.n++;
   a.last = ok;
+  a.ts = Date.now(); // memoria: cuándo se respondió por última vez
   S.ans[q.id] = a;
   if (ok) {
     S.ok++;
@@ -65,17 +257,9 @@ function record(q, sel, conf, mode) {
     d.runHoy = (d.runHoy || 0) + 1; // la racha de ayer no cuenta para la misión de hoy
     d.run = Math.max(d.run, d.runHoy);
     if (q.dificultad === 'Difícil') S.hardOk++;
-    let coins = REW[q.dificultad] || 5;
-    if (conf === 'seguro') coins = Math.round(coins * 1.5);
-    gain(coins, XPR[q.dificultad] || 12);
-    if (S.run % 5 === 0) {
-      gain(10, 0);
-      toast(S.run + ' aciertos seguidos · +10');
-    }
   } else {
     S.run = 0;
     d.runHoy = 0;
-    gain(0, 3);
   }
   const s = S.srs[q.id];
   if (mode === 'repaso' && s) {
@@ -96,13 +280,111 @@ function record(q, sel, conf, mode) {
     // Fallada fuera del repaso: vuelve hoy desde cero, sin perder una marca de error peligroso anterior.
     S.srs[q.id] = { box: 0, due: t, danger: !!(s && s.danger) || conf === 'seguro' };
   }
-  if (d.n === 10) {
+  if (d.n === m.min) {
     if (S.lastDay === addDays(t, -1)) S.streak++;
     else if (S.lastDay !== t) S.streak = 1;
     S.lastDay = t;
-    toast('Racha: ' + S.streak + ' día' + (S.streak > 1 ? 's' : ''));
+    toast('Meta cumplida · racha: ' + S.streak + ' día' + (S.streak > 1 ? 's' : ''));
+  }
+  if (d.n === m.max + 1) {
+    S.diasHierro++;
+    toast('¡Modo Hierro! Superaste tu máximo de hoy');
   }
   S.lastAct = t;
+  vigilarSalud();
   checkLog();
   save();
 }
+
+// Nota, XP y monedas de un examen (la sesión Q). No cambia nada.
+function resultadoExamen(q) {
+  const banco = q.list.filter((x) => !x.externa),
+    respondidas = q.res.filter((r) => !r.q.externa),
+    aciertos = q.res.filter((r) => r.ok).length;
+  const notaExacta = (20 * aciertos) / q.list.length; // las no respondidas bajan la nota
+  let xpBase = 0;
+  respondidas.forEach((r) => {
+    xpBase += r.ok ? Math.round(XP_ACIERTO * (FACTOR_DIF[r.q.dificultad] || 1)) : -XP_ERROR;
+  });
+  xpBase = Math.max(0, xpBase); // un examen nunca resta XP
+  const factor = banco.length
+    ? banco.reduce((t, x) => t + (FACTOR_DIF[x.dificultad] || 1), 0) / banco.length
+    : 1;
+  const rango = BONUS_NOTA.find((b) => notaExacta >= b.desde);
+  let motivo = '';
+  if (banco.length < BONUS_MIN_PREGUNTAS)
+    motivo = `El bonus por nota y las monedas se dan en exámenes de ${BONUS_MIN_PREGUNTAS} preguntas o más.`;
+  else if ((q.recientes || 0) > banco.length * (1 - BONUS_NOVEDAD))
+    motivo = `Ya respondiste la mayoría de estas preguntas en los últimos ${NOVEDAD_DIAS} días: esta vez no hay bonus ni monedas.`;
+  const bonusXp = motivo ? 0 : Math.round(rango.xp * factor),
+    monedas = motivo ? 0 : Math.round(rango.monedas * factor);
+  return {
+    aciertos,
+    errores: q.res.length - aciertos,
+    sinResponder: q.list.length - q.res.length,
+    total: q.list.length,
+    nota: Math.round(notaExacta * 10) / 10,
+    notaExacta,
+    xpBase,
+    bonusXp,
+    xp: xpBase + bonusXp,
+    monedas,
+    motivo,
+  };
+}
+
+// Cierra el examen en curso: da la XP y las monedas, y actualiza los logros. Devuelve el resultado.
+function cerrarExamen() {
+  if (!Q || Q.cerrado || !Q.res.length) return null;
+  Q.cerrado = true;
+  const r = resultadoExamen(Q);
+  const logrosAntes = S.logros.length;
+  const subida = gain(r.monedas, r.xp);
+  S.examenes++;
+  if (Q.list.filter((x) => !x.externa).length >= BONUS_MIN_PREGUNTAS) {
+    S.mejorNota20 = Math.max(S.mejorNota20, r.notaExacta);
+    S.seguidos14 = r.notaExacta >= 14 ? S.seguidos14 + 1 : 0;
+  }
+  guardarBanco(r);
+  checkLog();
+  const nuevos = S.logros.slice(logrosAntes).map((id) => LOG.find((l) => l.id === id));
+  Q.resultado = {
+    ...r,
+    ...subida,
+    logros: nuevos,
+    monedasLogros: nuevos.reduce((t, l) => t + (l.monedas || 0), 0),
+  };
+  save();
+  return Q.resultado;
+}
+
+// ---------- Mis bancos ----------
+// Guarda el examen (solo práctica y simulacro) para poder repetirlo; si era una repetición, la actualiza.
+function guardarBanco(r) {
+  const banco = Q.list.filter((x) => !x.externa);
+  if (!banco.length || !['practica', 'simulacro'].includes(Q.mode)) return;
+  const existente = Q.banco && S.bancos.find((b) => b.id === Q.banco);
+  if (existente) {
+    Object.assign(existente, {
+      ts: Date.now(),
+      fecha: today(),
+      nota: r.nota,
+      veces: (existente.veces || 1) + 1,
+    });
+    return;
+  }
+  S.bancos.unshift({
+    id: nuevoId('b'),
+    ts: Date.now(),
+    fecha: today(),
+    ids: banco.map((x) => x.id),
+    modo: Q.mode,
+    nota: r.nota,
+    total: banco.length,
+    cursos: [...new Set(banco.map((x) => x.curso))],
+    veces: 1,
+  });
+  S.bancos = S.bancos.slice(0, BANCOS_GUARDADOS);
+}
+// Momento (ms) desde el que se puede repetir un banco.
+const repetibleDesde = (b) => b.ts + REPETIR_BANCO_DIAS * 864e5;

@@ -1,7 +1,7 @@
 // Armar un banqueo, responder (práctica y simulacro), atajos de teclado y resultados.
 'use strict';
 
-const { test, expect } = require('./ayudantes');
+const { test, expect, AHORA, dia } = require('./ayudantes');
 
 test('los filtros cuentan las coincidencias y desactivan Empezar si no hay', async ({ app, page }) => {
   await app.abrir({ vista: 'banquear' });
@@ -25,15 +25,94 @@ test('los filtros cuentan las coincidencias y desactivan Empezar si no hay', asy
   await expect(page.locator('#go')).toBeDisabled();
 });
 
-test('filtro de estado: no vistas y falladas alguna vez', async ({ app, page }) => {
+test('filtro de estado: ya respondidas (memoria) y falladas alguna vez', async ({ app, page }) => {
   await app.abrir({
     vista: 'banquear',
     estado: { ans: { f01: { n: 1, ok: 1, last: true }, f02: { n: 2, ok: 1, last: true } } },
   });
-  await page.selectOption('#f-st', 'new');
-  await expect(page.locator('#f-count')).toHaveText('10 preguntas coinciden');
+  await page.selectOption('#f-st', 'vistas');
+  await expect(page.locator('#f-count')).toHaveText('2 preguntas coinciden');
   await page.selectOption('#f-st', 'bad');
   await expect(page.locator('#f-count')).toHaveText('1 preguntas coinciden');
+});
+
+test('"No repetir preguntas": el examen solo trae preguntas nunca respondidas', async ({ app, page }) => {
+  const ans = Object.fromEntries(
+    ['f01', 'f02', 'f03', 'f05', 'f06', 'f07', 'f08', 'f09', 'f10', 'f11'].map((id) => [
+      id,
+      { n: 1, ok: 1, last: true },
+    ]),
+  );
+  await app.abrir({ vista: 'banquear', estado: { ans } });
+  const boton = page.getByRole('button', { name: 'No repetir preguntas' });
+  await expect(boton).toHaveAttribute('aria-pressed', 'false');
+  await boton.click();
+  await expect(boton).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#f-count')).toHaveText('2 preguntas nuevas coinciden'); // f04 y f12
+  await expect(page.locator('#f-st')).toBeDisabled();
+  await page.locator('#go').click();
+  const vistas = [];
+  for (let i = 0; i < 2; i++) {
+    vistas.push((await app.responder()).id);
+    await app.siguiente();
+  }
+  expect(vistas.sort()).toEqual(['f04', 'f12']);
+  // Al volver, el botón sigue activo y ya no quedan preguntas nuevas
+  await page.locator('#again').click();
+  await expect(page.getByRole('button', { name: 'No repetir preguntas' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('#f-count')).toHaveText('0 preguntas nuevas coinciden');
+  await expect(page.locator('#go')).toBeDisabled();
+});
+
+test('Memoria: cuenta lo respondido y permite rehacer las falladas o repasar todo', async ({ app, page }) => {
+  await app.abrir({
+    vista: 'banquear',
+    estado: {
+      ans: {
+        f01: { n: 1, ok: 1, last: true },
+        f02: { n: 2, ok: 1, last: false },
+        f05: { n: 1, ok: 0, last: false },
+      },
+    },
+  });
+  const memoria = page.locator('#memoria');
+  await expect(memoria.locator('.stat')).toHaveText(['3', '2', '9']);
+  await page.selectOption('#f-cu', 'Pediatría'); // respeta los filtros
+  await expect(memoria.locator('.stat')).toHaveText(['2', '1', '2']);
+  await page.selectOption('#f-cu', '');
+  await memoria.getByRole('button', { name: 'Rehacer las falladas' }).click();
+  await expect(page.getByText('Práctica · 1/2')).toBeVisible();
+  const ids = [(await app.responder()).id];
+  await app.siguiente();
+  ids.push((await app.responder()).id);
+  expect(ids.sort()).toEqual(['f02', 'f05']);
+});
+
+test('Memoria: sin nada respondido, los botones están desactivados', async ({ app, page }) => {
+  await app.abrir({ vista: 'banquear' });
+  await expect(page.locator('#memoria .stat')).toHaveText(['0', '0', '12']);
+  await expect(page.getByRole('button', { name: 'Rehacer las falladas' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Repasar las respondidas' })).toBeDisabled();
+});
+
+test('cada respuesta queda en la memoria con su fecha y hora', async ({ app }) => {
+  await app.abrir();
+  await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
+  await app.responder();
+  expect((await app.estado()).ans.f03).toMatchObject({ n: 1, ok: 1, last: true, ts: expect.any(Number) });
+});
+
+test('los resultados muestran la nota sobre 20', async ({ app, page }) => {
+  await app.abrir();
+  await app.empezar({ curso: 'Pediatría', dificultad: 'Fácil' }); // 2 preguntas
+  await app.responder();
+  await app.siguiente();
+  await app.responder({ acertar: false });
+  await app.siguiente();
+  await expect(page.locator('.nota')).toHaveText('Nota: 10 / 20');
 });
 
 test('la cantidad limita el tamaño de la sesión', async ({ app, page }) => {
@@ -60,7 +139,7 @@ test('práctica con teclado: elegir, marcar Seguro, confirmar y ver resultados',
   await page.keyboard.press('Enter');
 
   await expect(page.locator('.opt.ok')).toHaveAttribute('data-l', 'C');
-  await expect(page.locator('#fb h3')).toHaveText('¡Correcto! · bono de seguridad ×1.5');
+  await expect(page.locator('#fb h3')).toHaveText('¡Correcto!');
   await expect(page.locator('#fb')).toContainText('Explicación de f03.');
   await expect(page.locator('#fb .perla')).toHaveText('Perla: Perla de f03.');
   await expect(page.locator('.conf')).toBeHidden();
@@ -159,12 +238,93 @@ test('Hemi reacciona al responder: salta al acertar y no aparece en la revisión
   await app.empezar({ curso: 'Pediatría' });
   await app.responder();
   await expect(page.locator('#fb .fb-hemi svg.hop')).toHaveCount(1);
-  await expect(page.locator('#fb .fb-hemi path[d^="M84 120"]')).toHaveCount(1); // sonríe
+  await expect(page.locator('#fb .fb-hemi svg')).toHaveAttribute('data-animo', 'feliz');
   await app.siguiente();
   await app.responder({ acertar: false });
   await expect(page.locator('#fb .fb-hemi svg.hop')).toHaveCount(0);
-  await expect(page.locator('#fb .fb-hemi path[d^="M88 125"]')).toHaveCount(1); // boca recta
+  await expect(page.locator('#fb .fb-hemi svg')).toHaveAttribute('data-animo', 'serio');
   await app.siguiente();
   await page.locator('#quit').click();
   await expect(page.locator('.rev-fb .fb-hemi')).toHaveCount(0);
+});
+
+test('durante el examen, Hemi piensa', async ({ app, page }) => {
+  await app.abrir();
+  await app.empezar();
+  await expect(page.locator('.mini-hemi svg')).toHaveAttribute('data-animo', 'pensando');
+});
+
+test.describe('Mis bancos', () => {
+  const banco = (id, ts, extra = {}) => ({
+    id,
+    ts,
+    fecha: dia(-5),
+    ids: ['f01', 'f02'],
+    modo: 'practica',
+    nota: 10,
+    total: 2,
+    cursos: ['Pediatría'],
+    veces: 1,
+    ...extra,
+  });
+
+  test('al terminar un examen queda guardado y "Repetir banco" aún no aparece', async ({ app, page }) => {
+    await app.abrir();
+    await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
+    await app.responder();
+    await app.siguiente();
+    await page.locator('#again').click();
+    const fila = page.locator('#bancos .banco');
+    await expect(fila).toHaveCount(1);
+    await expect(fila).toContainText('1 pregunta · Pediatría');
+    await expect(fila).toContainText('Podrás repetirlo el 2026-11-29 a las 10:00');
+    await expect(fila.getByRole('button', { name: 'Repetir banco' })).toHaveCount(0);
+    expect((await app.estado()).bancos[0]).toMatchObject({
+      ids: ['f03'],
+      total: 1,
+      nota: 20,
+      modo: 'practica',
+      veces: 1,
+    });
+  });
+
+  test('"Repetir banco" aparece exactamente 5 días después de resolverlo', async ({ app, page }) => {
+    const cinco = 5 * 864e5;
+    await app.abrir({
+      vista: 'banquear',
+      estado: { bancos: [banco('listo', AHORA - cinco), banco('casi', AHORA - cinco + 60e3)] },
+    });
+    await expect(
+      page.locator('[data-banco="listo"]').getByRole('button', { name: 'Repetir banco' }),
+    ).toBeVisible();
+    await expect(page.locator('[data-banco="casi"]').getByRole('button')).toHaveCount(0);
+    await expect(page.locator('[data-banco="casi"]')).toContainText(
+      'Podrás repetirlo el 2026-11-24 a las 10:01',
+    );
+  });
+
+  test('repetir un banco trae las mismas preguntas y vuelve a contar 5 días', async ({ app, page }) => {
+    await app.abrir({ vista: 'banquear', estado: { bancos: [banco('b1', AHORA - 6 * 864e5)] } });
+    await page.getByRole('button', { name: 'Repetir banco' }).click();
+    await expect(page.getByText('Práctica · 1/2')).toBeVisible();
+    const ids = [(await app.responder()).id];
+    await app.siguiente();
+    ids.push((await app.responder()).id);
+    await app.siguiente();
+    expect(ids.sort()).toEqual(['f01', 'f02']);
+    const s = await app.estado();
+    expect(s.bancos).toHaveLength(1);
+    expect(s.bancos[0]).toMatchObject({ id: 'b1', ts: AHORA, veces: 2, nota: 20 });
+  });
+
+  test('los repasos y el cuaderno no se guardan como bancos', async ({ app, page }) => {
+    await app.abrir({
+      vista: 'repaso',
+      estado: { srs: { f01: { box: 0, due: '2026-11-24', danger: false } } },
+    });
+    await page.locator('#rgo').click();
+    await app.responder();
+    await app.siguiente();
+    expect((await app.estado()).bancos).toEqual([]);
+  });
 });

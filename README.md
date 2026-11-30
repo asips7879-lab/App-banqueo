@@ -4,6 +4,8 @@ App web para banquear preguntas médicas tipo examen (**ENAM**, **Residentado M�
 
 La especificación completa (reglas, formato de preguntas, decisiones y plan de trabajo) está en [`SPEC.md`](SPEC.md).
 
+Cada banqueo es un examen con nota de 0 a 20. La XP depende de la dificultad y de la nota, y las monedas salen del bonus por nota, de la racha semanal y de los logros. Hemi cambia de color según cuántas preguntas haces cada día, de ánimo según lo que pasa, y de ropa al subir de etapa (Cachimbo, Externo, Interno, Residente, Especialista). Las referencias de su diseño están en `docs/hemi/`.
+
 ## Cómo abrirla
 
 - **Con doble clic.** Abre `index.html` en el navegador. No necesita internet salvo para la tipografía.

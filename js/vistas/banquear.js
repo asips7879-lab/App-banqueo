@@ -1,5 +1,8 @@
 // Vista Banquear (#banquear): armar el banqueo, responder (práctica, simulacro y repaso) y resultados.
 
+// "No repetir preguntas": se recuerda mientras la app está abierta.
+let filtroNoRepetir = false;
+
 function vBanquear() {
   if (Q && !Q.finished) return renderQuiz();
   if (Q && Q.finished) return renderResults();
@@ -11,35 +14,96 @@ function vBanquear() {
   <div><label for="f-ex">Examen</label><select id="f-ex"><option value="">Todos</option><option>ENAM</option><option>RM</option><option>Preinternado</option></select></div>
   <div><label for="f-cu">Curso</label><select id="f-cu"><option value="">Todos</option>${cursos.map((c) => `<option>${esc(c)}</option>`).join('')}</select></div>
   <div><label for="f-di">Dificultad</label><select id="f-di"><option value="">Todas</option><option>Fácil</option><option>Media</option><option>Difícil</option></select></div>
-  <div><label for="f-st">Estado</label><select id="f-st"><option value="">Todas</option><option value="new">No vistas</option><option value="bad">Falladas alguna vez</option></select></div>
-  <div><label for="f-n">Cantidad</label><select id="f-n"><option>10</option><option>20</option><option>50</option><option value="9999">Todas</option></select></div>
+  <div><label for="f-st">Estado</label><select id="f-st"><option value="">Todas</option><option value="vistas">Ya respondidas (memoria)</option><option value="bad">Falladas alguna vez</option></select></div>
+  <div><label for="f-n">Cantidad</label><select id="f-n"><option>10</option><option>20</option><option>40</option><option>50</option><option value="9999">Todas</option></select></div>
   <div><label for="f-mo">Modo</label><select id="f-mo"><option value="practica">Práctica (explicación al instante)</option><option value="simulacro">Simulacro (cronometrado)</option></select></div>
  </div>
+ <div class="row" style="margin:12px 0 4px"><button type="button" class="btn alt toggle" id="f-nuevas" aria-pressed="${filtroNoRepetir}">No repetir preguntas</button>
+  <span class="small mute">Solo preguntas que nunca has respondido en la app.</span></div>
  <p class="small mute" id="f-count"></p>
- <button class="btn" id="go" style="width:100%">Empezar</button></div>`;
-  const pool = () => {
+ <button class="btn" id="go" style="width:100%">Empezar</button></div>
+ <div class="card" id="memoria" style="max-width:720px;margin:14px auto 0"></div>
+ <div class="card" id="bancos" style="max-width:720px;margin:14px auto 0">${misBancosHtml()}</div>`;
+  // Filtros de examen, curso y dificultad (sin el estado).
+  const base = () => {
     const ex = $('#f-ex').value,
       cu = $('#f-cu').value,
-      di = $('#f-di').value,
-      st = $('#f-st').value;
+      di = $('#f-di').value;
     return qs.filter(
       (q) =>
-        (!ex || (q.examen || []).includes(ex)) &&
-        (!cu || q.curso === cu) &&
-        (!di || q.dificultad === di) &&
-        (!st || (st === 'new' ? !S.ans[q.id] : S.ans[q.id] && S.ans[q.id].ok < S.ans[q.id].n)),
+        (!ex || (q.examen || []).includes(ex)) && (!cu || q.curso === cu) && (!di || q.dificultad === di),
     );
   };
+  const vista = (q) => !!S.ans[q.id];
+  const fallada = (q) => S.ans[q.id] && S.ans[q.id].ok < S.ans[q.id].n;
+  const porEstado = (st) =>
+    base().filter((q) =>
+      st === 'nuevas' ? !vista(q) : st === 'vistas' ? vista(q) : st === 'bad' ? fallada(q) : true,
+    );
+  const pool = () => porEstado(filtroNoRepetir ? 'nuevas' : $('#f-st').value);
+  const empezar = (lista) => startQuiz(shuffle(lista).slice(0, +$('#f-n').value), $('#f-mo').value);
   const upd = () => {
+    $('#f-nuevas').setAttribute('aria-pressed', filtroNoRepetir);
+    $('#f-st').disabled = filtroNoRepetir;
+    if (filtroNoRepetir) $('#f-st').value = '';
     const n = pool().length;
-    $('#f-count').textContent = n + ' preguntas coinciden';
+    $('#f-count').textContent = filtroNoRepetir
+      ? `${n} preguntas nuevas coinciden`
+      : `${n} preguntas coinciden`;
     $('#go').disabled = !n;
+    const [vistas, falladas, nuevas] = ['vistas', 'bad', 'nuevas'].map((st) => porEstado(st).length);
+    $('#memoria').innerHTML = `<h2>Memoria</h2>
+  <p class="small mute">Las preguntas que ya rendiste quedan guardadas: vuelve a hacer las que fallaste o repásalas todas. (Con los filtros de arriba.)</p>
+  <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:12px 0">
+   <div><div class="stat">${vistas}</div><span class="small mute">respondidas</span></div>
+   <div><div class="stat" style="color:var(--bad)">${falladas}</div><span class="small mute">falladas alguna vez</span></div>
+   <div><div class="stat">${nuevas}</div><span class="small mute">nuevas por ver</span></div></div>
+  <div class="row"><button class="btn" id="mem-bad" ${falladas ? '' : 'disabled'}>Rehacer las falladas</button><button class="btn alt" id="mem-todas" ${vistas ? '' : 'disabled'}>Repasar las respondidas</button></div>`;
+    $('#mem-bad').onclick = () => empezar(porEstado('bad'));
+    $('#mem-todas').onclick = () => empezar(porEstado('vistas'));
   };
   ['f-ex', 'f-cu', 'f-di', 'f-st'].forEach((id) => ($('#' + id).onchange = upd));
+  $('#f-nuevas').onclick = () => {
+    filtroNoRepetir = !filtroNoRepetir;
+    upd();
+  };
   upd();
-  $('#go').onclick = () => startQuiz(shuffle(pool()).slice(0, +$('#f-n').value), $('#f-mo').value);
+  $('#go').onclick = () => empezar(pool());
+  document.querySelectorAll('[data-repetir]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const banco = S.bancos.find((x) => x.id === b.dataset.repetir);
+        const preguntas = banco.ids.map((id) => qs.find((q) => q.id === id)).filter(Boolean);
+        startQuiz(shuffle(preguntas), banco.modo, { banco: banco.id });
+      }),
+  );
 }
-function startQuiz(list, mode) {
+
+// "Mis bancos": los exámenes resueltos; el botón "Repetir banco" aparece 5 días después de resolver cada uno.
+function misBancosHtml() {
+  const qs = allQ(),
+    ahora = Date.now();
+  const lista = S.bancos.filter((b) => b.ids.some((id) => qs.some((q) => q.id === id))).slice(0, 10);
+  const cuando = (ms) => {
+    const d = new Date(ms);
+    return `${fmt(d)} a las ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+  return `<h2>Mis bancos</h2>
+ <p class="small mute">Cada examen de práctica o simulacro que terminas queda guardado. El botón “Repetir banco” aparece ${REPETIR_BANCO_DIAS} días después de resolverlo.</p>
+ ${
+   lista.length
+     ? lista
+         .map(
+           (
+             b,
+           ) => `<div class="mission banco" data-banco="${b.id}"><div class="t"><b>${b.total} pregunta${b.total === 1 ? '' : 's'}</b> · ${esc(b.cursos.join(', '))}<br><span class="small mute">${b.modo === 'simulacro' ? 'Simulacro' : 'Práctica'} · nota ${b.nota} · resuelto el ${b.fecha}${b.veces > 1 ? ` · ${b.veces} veces` : ''}</span></div>
+  ${ahora >= repetibleDesde(b) ? `<button class="btn mini" data-repetir="${b.id}">Repetir banco</button>` : `<span class="small mute espera">Podrás repetirlo el ${cuando(repetibleDesde(b))}</span>`}</div>`,
+         )
+         .join('')
+     : '<p class="mute">Todavía no terminas ningún examen.</p>'
+ }`;
+}
+function startQuiz(list, mode, opciones = {}) {
   if (!list.length) return;
   if (Q) clearInterval(Q.tick);
   Q = {
@@ -50,9 +114,11 @@ function startQuiz(list, mode) {
     conf: 'dudo',
     shown: false,
     res: [],
-    coins0: S.coins,
-    xp0: S.xp,
-    logros0: S.logros.length,
+    // para el bonus: preguntas de esta sesión ya respondidas en los últimos NOVEDAD_DIAS
+    recientes: list.filter(
+      (q) => !q.externa && S.ans[q.id] && S.ans[q.id].ts > Date.now() - NOVEDAD_DIAS * 864e5,
+    ).length,
+    banco: opciones.banco || null, // si es una repetición desde "Mis bancos"
     finished: false,
   };
   if (mode === 'simulacro') {
@@ -73,10 +139,11 @@ function startQuiz(list, mode) {
 // (lo ya respondido queda guardado; solo se pierden las preguntas que faltaban).
 function empezarConAviso(lista, modo, aviso) {
   if (!Q || Q.finished) return startQuiz(lista, modo);
-  aviso.innerHTML = `<div class="aviso" role="alert"><p><b>Tienes un banqueo a medias</b> (${Q.res.length} de ${Q.list.length} respondidas). Si empiezas otro, ese se cierra sin mostrar sus resultados; lo que ya respondiste queda guardado.</p>
+  aviso.innerHTML = `<div class="aviso" role="alert"><p><b>Tienes un banqueo a medias</b> (${Q.res.length} de ${Q.list.length} respondidas). Si empiezas otro, ese se cierra y se califica con lo que ya respondiste.</p>
  <div class="row"><button class="btn mini" data-aviso="si">Cerrarlo y empezar</button><a class="btn alt mini" href="#banquear" style="text-decoration:none">Volver a mi banqueo</a></div></div>`;
   aviso.querySelector('[data-aviso="si"]').onclick = () => {
     clearInterval(Q.tick);
+    cerrarExamen();
     Q = null;
     startQuiz(lista, modo);
   };
@@ -86,7 +153,7 @@ function renderQuiz() {
     sim = Q.mode === 'simulacro',
     dc = (q.dificultad || 'M')[0];
   $('#view').innerHTML = `<div class="card" style="max-width:780px;margin:auto">
- <div class="row" style="justify-content:space-between"><b>${{ repaso: 'Repaso', simulacro: 'Simulacro', cuaderno: 'Cuaderno' }[Q.mode] || 'Práctica'} · ${Q.i + 1}/${Q.list.length}</b>
+ <div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><span class="mini-hemi">${hemiAhora({ animo: 'pensando' })}</span><b>${{ repaso: 'Repaso', simulacro: 'Simulacro', cuaderno: 'Cuaderno' }[Q.mode] || 'Práctica'} · ${Q.i + 1}/${Q.list.length}</b></div>
  ${sim ? `<span class="pill" style="background:var(--line)" id="timer">${clock(Q.end - Date.now())}</span>` : ''}
  <button class="btn alt" id="quit" style="min-height:38px;padding:6px 12px">Terminar</button></div>
  <div class="bar" style="margin:10px 0"><i style="width:${(Q.i / Q.list.length) * 100}%"></i></div>
@@ -152,9 +219,9 @@ function fbHtml(q, ok, conf, conHemi) {
       ? `<div class="oficial"><b>Explicación de la app</b><div>${esc(q.explicacion)}</div></div>`
       : `<div>${esc(q.explicacion)}</div>`;
   const hemi = conHemi
-    ? `<div class="fb-hemi">${mascot(stageOf(levelInfo(S.xp).l), S.equip, ok ? 'feliz' : 'normal', ok ? 'hop' : '')}</div>`
+    ? `<div class="fb-hemi">${hemiAhora({ animo: ok ? 'feliz' : 'serio', cls: ok ? 'hop' : '' })}</div>`
     : '';
-  return `<div class="fb ${ok ? 'ok' : 'bad'}">${hemi}<h3>${ok ? '¡Correcto!' : 'Incorrecto · la respuesta es ' + q.correcta}${ok && conf === 'seguro' ? ' · bono de seguridad ×1.5' : ''}${peligro ? ' · error peligroso, irá primero a tu repaso' : ''}</h3>
+  return `<div class="fb ${ok ? 'ok' : 'bad'}">${hemi}<h3>${ok ? '¡Correcto!' : 'Incorrecto · la respuesta es ' + q.correcta}${peligro ? ' · error peligroso, irá primero a tu repaso' : ''}</h3>
  ${mia}${oficial}${q.perla ? `<div class="perla">Perla: ${esc(q.perla)}</div>` : ''}${q.fuente ? `<p class="small mute" style="margin:8px 0 0">Fuente: ${esc(q.fuente)}</p>` : ''}</div>`;
 }
 function next() {
@@ -170,30 +237,42 @@ function finishQuiz() {
     Q = null;
     return route();
   }
+  cerrarExamen();
   Q.finished = true;
-  save();
   location.hash = '#banquear';
   route();
 }
 function renderResults() {
-  const n = Q.res.length,
-    ok = Q.res.filter((r) => r.ok).length,
-    pct = Math.round((ok / n) * 100),
-    md = pct >= 70 ? 'feliz' : pct >= 40 ? 'normal' : 'triste',
-    alRepaso = Q.res.filter((r) => !r.ok && !r.q.externa).length,
-    deLogros = (S.logros.length - (Q.logros0 ?? S.logros.length)) * 50;
+  const r = Q.resultado || resultadoExamen(Q),
+    n = Q.res.length,
+    pct = Math.round((r.aciertos / n) * 100),
+    alRepaso = Q.res.filter((x) => !x.ok && !x.q.externa).length,
+    monedasLogros = r.monedasLogros || 0;
+  // Celebra si subió de nivel; si no, reacciona a la nota. En la evolución a Especialista aparece el birrete.
+  const animoR = r.subio ? 'celebrando' : reaccionNota(r.notaExacta);
+  const extra = r.evoluciono === 4 ? ['birrete'] : [];
+  const evo =
+    r.evoluciono >= 0
+      ? `<p class="evo">¡${esc(S.name)} evolucionó a <b>${STAGES[r.evoluciono].n}</b>! Estrena: ${STAGES[r.evoluciono].prendas}.</p>`
+      : r.subio
+        ? `<p class="evo">¡Subiste a nivel ${r.nivel}!</p>`
+        : '';
   $('#view').innerHTML = `<div class="card" style="max-width:780px;margin:auto">
- <div class="row" style="gap:18px"><div style="width:140px">${mascot(stageOf(levelInfo(S.xp).l), S.equip, md, 'hop')}</div>
- <div><h1>${ok}/${n} correctas · ${pct}%</h1><p class="mute">+${S.coins - Q.coins0} monedas${deLogros ? ` (incluye +${deLogros} por logros)` : ''} · +${S.xp - Q.xp0} XP${alRepaso ? ' · ' + alRepaso + ' preguntas pasan a tu repaso' : ''}</p>
+ <div class="row" style="gap:18px"><div style="width:150px" class="${r.evoluciono >= 0 ? 'evoluciona' : ''}">${hemiAhora({ animo: animoR, extra, cls: 'hop' })}</div>
+ <div><h1>${r.aciertos}/${n} correctas · ${pct}%</h1>
+ <p class="nota">Nota: <b>${r.nota}</b> / 20${r.sinResponder ? ` <span class="small mute">(${r.sinResponder} sin responder)</span>` : ''}</p>
+ <p class="mute" id="ganado">+${r.xp} XP · +${r.monedas + monedasLogros} monedas${monedasLogros ? ` (incluye +${monedasLogros} por logros)` : ''}${alRepaso ? ' · ' + alRepaso + ' preguntas pasan a tu repaso' : ''}</p>
+ <p class="small mute" id="desglose">Aciertos y errores: +${r.xpBase} XP · Bonus por nota: +${r.bonusXp} XP y ${r.monedas} monedas.${r.motivo ? ' ' + r.motivo : ''}</p>
+ ${evo}
  <div class="row"><button class="btn" id="again">Nuevo banqueo</button><a class="btn alt" href="#inicio" style="text-decoration:none">Ver misiones</a></div></div></div>
  <h2 class="sec">Revisión</h2><div id="revision">${Q.res
    .map(
      (
-       r,
+       x,
        i,
-     ) => `<div class="rev-item"><details ${!r.ok && Q.mode === 'simulacro' ? 'open' : ''}><summary><b style="color:${r.ok ? 'var(--ok)' : 'var(--bad)'}">${r.ok ? '✓' : '✗'}</b> ${i + 1}. ${esc(r.q.enunciado.slice(0, 90))}${r.q.enunciado.length > 90 ? '…' : ''}</summary>
- <p class="small">Tu respuesta: <b>${r.sel}</b> · Correcta: <b>${r.q.correcta}) ${esc(r.q.opciones[r.q.correcta])}</b></p><div class="rev-fb">${fbHtml(r.q, r.ok, r.conf)}</div></details>
- <div class="cu-panel" data-i="${i}">${panelCuaderno(r)}</div></div>`,
+     ) => `<div class="rev-item"><details ${!x.ok && Q.mode === 'simulacro' ? 'open' : ''}><summary><b style="color:${x.ok ? 'var(--ok)' : 'var(--bad)'}">${x.ok ? '✓' : '✗'}</b> ${i + 1}. ${esc(x.q.enunciado.slice(0, 90))}${x.q.enunciado.length > 90 ? '…' : ''}</summary>
+ <p class="small">Tu respuesta: <b>${x.sel}</b> · Correcta: <b>${x.q.correcta}) ${esc(x.q.opciones[x.q.correcta])}</b></p><div class="rev-fb">${fbHtml(x.q, x.ok, x.conf)}</div></details>
+ <div class="cu-panel" data-i="${i}">${panelCuaderno(x)}</div></div>`,
    )
    .join('')}</div></div>`;
   $('#again').onclick = () => {

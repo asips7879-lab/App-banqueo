@@ -49,7 +49,7 @@ test('agregar y quitar premios', async ({ app, page }) => {
 test('un premio sin nombre no se agrega', async ({ app, page }) => {
   await app.abrir({ vista: 'tienda' });
   await page.getByRole('button', { name: 'Agregar' }).click();
-  expect(await app.estado()).toBeNull(); // el formulario no se envió: nada se guardó
+  expect((await app.estado()).premios).toHaveLength(2); // el formulario no se envió
 });
 
 test('un premio con nombre de solo espacios no se agrega (corregido en la fase 3)', async ({ app, page }) => {
@@ -78,22 +78,50 @@ test('comprar un accesorio lo equipa, y se puede quitar y volver a poner', async
 
 test('los accesorios puestos se ven en la mascota del inicio', async ({ app, page }) => {
   await app.abrir({
-    estado: { owned: ['lentes', 'corona', 'mascarilla'], equip: ['lentes', 'corona', 'mascarilla'] },
+    estado: { owned: ['lentes', 'mascarilla', 'gorro'], equip: ['lentes', 'mascarilla', 'gorro'] },
   });
-  const svg = page.locator('.hero svg');
-  await expect(svg.locator('circle[r="15"]')).toHaveCount(2); // lentes
-  await expect(svg.locator('path[d^="M72 50"]')).toHaveCount(1); // corona
-  await expect(svg.locator('path[d^="M84 120"]')).toHaveCount(0); // la mascarilla tapa la boca
+  await expect(page.locator('.hero svg')).toHaveAttribute('data-equip', 'lentes mascarilla gorro');
 });
 
-for (const conGorro of [false, true]) {
-  test(`etapa Especialista ${conGorro ? 'con gorro quirúrgico: el gorro reemplaza al birrete' : 'sin gorro: lleva birrete'}`, async ({
-    app,
-    page,
-  }) => {
-    const accesorios = conGorro ? ['gorro'] : [];
-    await app.abrir({ estado: { xp: 3675, owned: accesorios, equip: accesorios } });
-    await expect(page.locator('.hero svg path[d^="M58 52"]')).toHaveCount(conGorro ? 0 : 1); // birrete
-    await expect(page.locator('.hero svg path[d^="M46 74"]')).toHaveCount(conGorro ? 1 : 0); // gorro
-  });
-}
+test('un accesorio por espacio: ponerse otro de la cabeza quita el anterior', async ({ app, page }) => {
+  await app.abrir({ vista: 'tienda', estado: { owned: ['gorro', 'corona'], equip: ['corona'] } });
+  await page.locator('[data-eq="gorro"]').click();
+  expect((await app.estado()).equip).toEqual(['gorro']);
+  await page.locator('[data-eq="corona"]').click();
+  expect((await app.estado()).equip).toEqual(['corona']);
+});
+
+test('los exclusivos no se venden: se ganan con logros', async ({ app, page }) => {
+  await app.abrir({ vista: 'tienda', estado: { coins: 9999 } });
+  await expect(page.locator('[data-acc="corona"]')).toHaveCount(0);
+  await expect(page.locator('.item.bloqueado', { hasText: 'Corona' })).toContainText('Logro: SatO₂ 100 %');
+  await expect(page.locator('.item.bloqueado')).toHaveCount(7);
+});
+
+test('botiquín: comprar sulfato ferroso (3 dosis) y un certificado de guardia, y usarlo', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ vista: 'tienda', estado: { coins: 200 } });
+  await page.locator('[data-cons="sulfato"]').click();
+  await expect(app.toasts()).toContainText('Compraste: Sulfato ferroso (caja de 3 dosis)');
+  await page.locator('[data-cons="guardia"]').click();
+  expect(await app.estado()).toMatchObject({ coins: 200 - 75 - 60, inventario: { sulfato: 3, guardia: 1 } });
+  await page.getByRole('button', { name: 'Usar hoy' }).click();
+  await expect(app.toasts()).toContainText('hoy Hemi no se enferma');
+  await expect(page.getByRole('button', { name: 'Usado hoy' })).toBeDisabled();
+  expect(await app.estado()).toMatchObject({ guardias: [HOY], inventario: { guardia: 0 } });
+});
+
+test('sin monedas suficientes no se pueden comprar consumibles', async ({ app, page }) => {
+  await app.abrir({ vista: 'tienda', estado: { coins: 59 } }); // sulfato 75, guardia 60
+  await expect(page.locator('[data-cons="sulfato"]')).toBeDisabled();
+  await expect(page.locator('[data-cons="guardia"]')).toBeDisabled();
+});
+
+test('el sulfato ferroso cuesta 75 monedas', async ({ app, page }) => {
+  await app.abrir({ vista: 'tienda', estado: { coins: 74 } });
+  await expect(page.locator('[data-cons="sulfato"]')).toHaveText('75');
+  await expect(page.locator('[data-cons="sulfato"]')).toBeDisabled();
+  await expect(page.locator('[data-cons="guardia"]')).toBeEnabled();
+});
