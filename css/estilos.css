@@ -826,13 +826,13 @@ svg.mascot {
 }
 .mascot .hemi-todo,
 .mascot .hemi-sombra {
-  transform-origin: 120px 212px;
+  transform-origin: 118px 205px;
 }
 .mascot .hemi-brazo-i {
-  transform-origin: 57px 120px;
+  transform-origin: 55px 123px;
 }
 .mascot .hemi-brazo-d {
-  transform-origin: 180px 128px;
+  transform-origin: 181px 128px;
 }
 .mascot .hemi-parpado {
   transform-box: fill-box;
