@@ -381,6 +381,48 @@ test.describe('salud (color) y ánimo', () => {
 });
 
 test.describe('consumibles', () => {
+  test('regalo de bienvenida: un usuario nuevo empieza con 5 pastillas de sulfato ferroso', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir();
+    await expect(app.toasts()).toContainText('Regalo de bienvenida: 5 pastillas de sulfato ferroso');
+    await expect(page.locator('#view')).toContainText('Sulfato ferroso: 5 pastillas');
+    expect(await app.estado()).toMatchObject({
+      regaloBienvenida: true,
+      inventario: { guardia: 0, sulfato: 5 },
+    });
+  });
+
+  test('quien ya usaba la app recibe el regalo una sola vez, sumado a sus pastillas', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({ estado: neutro({ regaloBienvenida: false, inventario: { guardia: 0, sulfato: 2 } }) });
+    expect(await app.estado()).toMatchObject({ regaloBienvenida: true, inventario: { sulfato: 7 } });
+    await page.reload();
+    await expect(page.locator('#view')).toContainText('Sulfato ferroso: 7 pastillas');
+    expect((await app.estado()).inventario.sulfato).toBe(7);
+  });
+
+  test('las pastillas compradas se suman a las de regalo', async ({ app, page }) => {
+    await app.abrir({ vista: 'tienda', estado: { regaloBienvenida: false, coins: 128 } });
+    await page.locator('[data-cons="sulfato"]').click();
+    expect(await app.estado()).toMatchObject({ coins: 0, inventario: { sulfato: 6 } });
+  });
+
+  test('reiniciar el progreso no repite el regalo de bienvenida', async ({ app, page }) => {
+    await app.abrir({ vista: 'ajustes', estado: neutro({ inventario: { guardia: 0, sulfato: 3 } }) });
+    await page.locator('#rst').click();
+    await expect(page.locator('#rstc')).toContainText('el regalo de bienvenida no se repite');
+    await page.locator('#rsy').click();
+    await expect(app.toasts()).toContainText('Progreso reiniciado');
+    expect(await app.estado()).toMatchObject({
+      regaloBienvenida: true,
+      inventario: { guardia: 0, sulfato: 0 },
+    });
+  });
+
   test('sulfato ferroso: 3 días seguidos de tratamiento devuelven a Hemi su color', async ({ app, page }) => {
     await app.abrir({
       estado: neutro({

@@ -125,6 +125,9 @@ const CONSUMIBLES = [
 ];
 const GUARDIA_MAX_SEMANA = 2;
 const SULFATO_DIAS = 3;
+// Regalo de bienvenida: cada usuario empieza con 5 pastillas de sulfato ferroso en el botiquín (una sola
+// vez, aunque reinicie su progreso). Las siguientes se compran en la Tienda.
+const REGALO_BIENVENIDA = { sulfato: 5 };
 
 // ---------- Misiones diarias (dan XP) ----------
 // g puede ser un número o depender de la meta del día.

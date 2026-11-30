@@ -127,7 +127,7 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
   inicio, ultimaApertura, ausencia: { fecha, dias },  // primer día de uso, última apertura, días sin abrir
   examenes, mejorNota20, seguidos14, diasHierro,      // para los logros
   rachaSem: { dias, semanas, revisado, rota },        // racha semanal
-  inventario: { guardia, sulfato }, guardias: [], dosis: [], alta,  // consumibles
+  inventario: { guardia, sulfato }, regaloBienvenida, guardias: [], dosis: [], alta,  // consumibles
   transfusiones, saludPrev, ocultarPrendas
 }
 ```
@@ -329,6 +329,7 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 **Botiquín (consumibles):**
 - **Certificado de guardia** (68 monedas, según el catálogo): se usa en el día; ese día no cuenta como día bajo para la salud. Máximo 2 en 7 días.
 - **Sulfato ferroso** (128 monedas por pastilla, como en el Excel): se toma una pastilla al día durante 3 días seguidos, así que el tratamiento completo son 3 pastillas (384 monedas). Al tercer día Hemi vuelve a su color normal (alta: los días bajos anteriores dejan de contar). Cada día que tomas una, la racha semanal queda a salvo. Si un día no la tomas, el tratamiento vuelve a empezar.
+- **Regalo de bienvenida:** cada usuario empieza con **5 pastillas de sulfato ferroso** en el botiquín (aviso al abrir la app por primera vez). Se entrega una sola vez por usuario: también a quien ya usaba la app antes de este cambio, pero no se repite al reiniciar el progreso. Las siguientes se compran en la Tienda (`REGALO_BIENVENIDA` en `js/reglas.js`).
 - Los consumibles que tienes se usan desde Inicio (tarjeta "Meta de hoy") o desde la Tienda.
 
 ### 3.11 Progreso (vista `#progreso`)
@@ -490,6 +491,7 @@ app-banqueo/
 
 **Diferencias entre el Excel y lo acordado por chat, resueltas por Jorge (30 de noviembre de 2026, tercera parte):**
 - **Sulfato ferroso:** como en el Excel, **128 monedas por una pastilla**, y se toma **1 pastilla al día durante 3 días** (tratamiento de 3 pastillas que devuelve el color; cada día protege la racha semanal). Reemplaza al precio anterior de 75 monedas por caja de 3 dosis. El "máximo 1 por semana" del Excel no se aplica, porque impediría completar el tratamiento.
+- **Regalo de bienvenida:** 5 pastillas de sulfato ferroso para cada usuario desde el inicio; las demás se compran.
 - **Bonus por nota:** lo del chat: 0–5: 0 XP y 0 monedas; 5–10: 30 y 3; 10–14: 80 y 8; 14–17: 140 y 12; 17–20: 200 y 15 (la hoja "Supuestos" del Excel usaba 25/2, 50/5, 80/8, 120/11 y 200/15).
 - El Excel describe la bandana de O₂ y el aura de hierro con los umbrales anteriores (100 y 281 preguntas); en la app usan el máximo de tu etapa.
 

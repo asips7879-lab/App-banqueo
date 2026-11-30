@@ -42,11 +42,12 @@ function vAjustes() {
   $('#cu-repasar').onclick = () => empezarConAviso(shuffle(repasoAjustes), 'cuaderno', $('#cu-aviso'));
   $('#rst').onclick = () => {
     $('#rstc').innerHTML =
-      '<p>Se perderán nivel, monedas, misiones y repaso. Tu cuaderno de errores se conserva. ¿Seguro?</p><button class="btn red" id="rsy">Sí, borrar</button>';
+      '<p>Se perderán nivel, monedas, misiones, repaso y lo que tengas en el botiquín (el regalo de bienvenida no se repite). Tu cuaderno de errores se conserva. ¿Seguro?</p><button class="btn red" id="rsy">Sí, borrar</button>';
     $('#rsy').onclick = () => {
       const cuaderno = S.cuaderno;
       S = def();
       S.cuaderno = cuaderno;
+      S.regaloBienvenida = true; // el regalo es uno por usuario
       save();
       toast('Progreso reiniciado');
       location.hash = '#inicio';
