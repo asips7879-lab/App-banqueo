@@ -37,13 +37,14 @@ const def = () => ({
   seguidos14: 0, // exámenes seguidos (de 20+ preguntas) con 14 o más
   diasHierro: 0, // días en que se superó el máximo (Modo Hierro)
   rachaSem: { dias: 0, semanas: 0, revisado: '', rota: '' }, // racha semanal
-  inventario: { guardia: 0, sulfato: 0 }, // consumibles comprados y sin usar
+  inventario: { guardia: 0, sulfato: 0 }, // consumibles comprados (o regalados) y sin usar
+  regaloBienvenida: false, // ya recibió las pastillas de regalo (REGALO_BIENVENIDA)
   guardias: [], // días con Certificado de guardia
   dosis: [], // días en que se tomó sulfato ferroso
   alta: '', // día en que terminó un tratamiento con sulfato (los días bajos anteriores no cuentan)
   transfusiones: 0, // veces que Hemi pasó de blanco a rojo normal
   saludPrev: '', // última salud vista (para detectar la transfusión)
-  ocultarPrendas: false, // ocultar las prendas de la etapa
+  colorEsteto: 'rosado', // color del estetoscopio arcoíris
   bancos: [], // "Mis bancos": exámenes resueltos { id, ts, fecha, ids, modo, nota, total, cursos, veces }
 });
 let S = def();
@@ -101,12 +102,39 @@ function migrar() {
     cambio = true;
   }
   for (const k of ['inventario', 'rachaSem', 'ausencia']) S[k] = Object.assign(def()[k], S[k]);
+  // Fase 4c: los accesorios provisionales pasan a sus equivalentes del catálogo de Jorge; la medalla al
+  // mérito (que no está en el catálogo) se devuelve en monedas.
+  const EQUIVALE = {
+    lentes: 'lentesRatonBiblioteca',
+    mascarilla: 'mascarillaTurno',
+    gorro: 'gorroQuirofanoPrimerDia',
+  };
+  if (S.owned.some((id) => id in EQUIVALE || id === 'medalla')) {
+    if (S.owned.includes('medalla')) S.coins += 200;
+    S.owned = S.owned.filter((id) => id !== 'medalla').map((id) => EQUIVALE[id] || id);
+    S.equip = S.equip.filter((id) => id !== 'medalla').map((id) => EQUIVALE[id] || id);
+    cambio = true;
+  }
+  if ('ocultarPrendas' in S) {
+    delete S.ocultarPrendas;
+    cambio = true;
+  }
+  // Regalo de bienvenida: una sola vez por usuario (también a quien ya usaba la app antes del regalo).
+  if (!S.regaloBienvenida) {
+    for (const [k, n] of Object.entries(REGALO_BIENVENIDA)) S.inventario[k] += n;
+    S.regaloBienvenida = true;
+    regaloRecibido = true;
+    cambio = true;
+  }
   return cambio;
 }
+let regaloRecibido = false; // true si el regalo se entregó al abrir la app (para avisar)
 
 try {
   const raw = localStorage.getItem(KEY);
-  if (raw && cargarEstado(JSON.parse(raw))) save();
+  if (raw ? cargarEstado(JSON.parse(raw)) : migrar()) save();
 } catch (e) {}
+if (regaloRecibido)
+  toast(`Regalo de bienvenida: ${REGALO_BIENVENIDA.sulfato} pastillas de sulfato ferroso en tu botiquín`);
 
 let Q = null; // sesión de preguntas activa

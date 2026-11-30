@@ -78,8 +78,10 @@ class App {
         if (banco)
           Object.defineProperty(window, 'PREGUNTAS', { configurable: true, get: () => banco, set: () => {} });
         // Siembra el progreso solo la primera vez: al recargar se conserva lo que guardó la app.
+        // Un progreso sembrado es el de alguien que ya recibió el regalo de bienvenida, salvo que la
+        // prueba diga regaloBienvenida: false.
         if (estado && !sessionStorage.getItem('__sembrado')) {
-          localStorage.setItem(clave, JSON.stringify(estado));
+          localStorage.setItem(clave, JSON.stringify({ regaloBienvenida: true, ...estado }));
           sessionStorage.setItem('__sembrado', '1');
         }
       },

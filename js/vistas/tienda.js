@@ -26,28 +26,34 @@ function vTienda() {
      : ''
  }
  <h2 class="sec">Accesorios para ${esc(S.name)}</h2>
- <p class="small mute">Se lleva un accesorio por espacio (cabeza, ojos, cara, cuello…). Catálogo provisional.</p>
- <div class="shop">${ACC.map((a) => {
-   const own = S.owned.includes(a.id),
-     on = S.equip.includes(a.id);
-   return `<div class="card item">${hemiAhora({ animo: 'feliz', salud: 'normal', equip: [a.id], prendas: false })}<h3>${a.n}</h3><p class="small mute" style="margin:0 0 8px">${ESPACIOS[a.espacio]}</p>${
-     own
-       ? `<button class="btn ${on ? '' : 'alt'}" data-eq="${a.id}">${on ? 'Puesto' : 'Ponérselo'}</button>`
-       : `<button class="btn gold" data-acc="${a.id}" ${S.coins < a.c ? 'disabled' : ''}><i class="coin"></i> ${a.c}</button>`
-   }</div>`;
- }).join('')}</div>
- <h2 class="sec">Exclusivos de logros</h2>
- <p class="small mute">No se venden: se ganan con logros.</p>
- <div class="shop">${EXCLUSIVOS.map((a) => {
-   const own = S.owned.includes(a.id),
-     on = S.equip.includes(a.id),
-     logro = LOG.find((l) => l.item === a.id);
-   return `<div class="card item ${own ? '' : 'bloqueado'}">${hemiAhora({ animo: 'feliz', salud: 'normal', equip: [a.id], prendas: false })}<h3>${a.n}</h3>${
-     own
-       ? `<button class="btn ${on ? '' : 'alt'}" data-eq="${a.id}">${on ? 'Puesto' : 'Ponérselo'}</button>`
-       : `<p class="small mute" style="margin:0">Logro: <b>${logro ? logro.n : '—'}</b></p>`
-   }</div>`;
- }).join('')}</div>
+ <p class="small mute">Catálogo de lanzamiento. Se lleva un accesorio por espacio; los días son lo que tarda en juntar las monedas un estudiante regular (60 preguntas al día).</p>
+ <div class="chips" role="group" aria-label="Espacio">${['', ...Object.keys(ESPACIOS)]
+   .filter((e) => !e || CATALOGO.some((a) => a.espacio === e && (a.c ? a.fase === 'lanzamiento' : true)))
+   .map(
+     (e) =>
+       `<button class="chip" data-espacio="${e}" aria-pressed="${tiendaEspacio === e}">${e ? ESPACIOS[e] : 'Todos'}</button>`,
+   )
+   .join('')}</div>
+ ${Object.keys(ESPACIOS)
+   .filter((e) => !tiendaEspacio || e === tiendaEspacio)
+   .map((e) => {
+     const venta = ACC.filter((a) => a.espacio === e);
+     return venta.length
+       ? `<h3 class="sec">${ESPACIOS[e]}</h3><div class="shop">${venta.map(tarjetaAccesorio).join('')}</div>`
+       : '';
+   })
+   .join('')}
+ <h2 class="sec">Exclusivos</h2>
+ <p class="small mute">No se venden: se ganan con logros o al llegar a una etapa.</p>
+ <div class="shop">${EXCLUSIVOS.filter((a) => !tiendaEspacio || a.espacio === tiendaEspacio)
+   .map(tarjetaAccesorio)
+   .join('')}</div>
+ <details class="card" style="margin-top:14px"><summary><b>${PROXIMAMENTE.length} accesorios más llegarán más adelante</b></summary>
+  <p class="small mute">${Object.keys(ESPACIOS)
+    .map((e) => [e, PROXIMAMENTE.filter((a) => a.espacio === e)])
+    .filter(([, l]) => l.length)
+    .map(([e, l]) => `<b>${ESPACIOS[e]}:</b> ${l.map((a) => esc(a.n)).join(', ')}`)
+    .join('<br>')}</p></details>
  <h2 class="sec">Botiquín</h2>
  <div class="grid">${CONSUMIBLES.map(
    (
@@ -115,6 +121,22 @@ function vTienda() {
         route();
       }),
   );
+  document.querySelectorAll('[data-espacio]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        tiendaEspacio = b.dataset.espacio;
+        route();
+      }),
+  );
+  document.querySelectorAll('[data-color]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const colores = Object.keys(ESTETO_COLORES);
+        S.colorEsteto = colores[(colores.indexOf(S.colorEsteto) + 1) % colores.length];
+        save();
+        route();
+      }),
+  );
   document.querySelectorAll('[data-cons]').forEach(
     (b) =>
       (b.onclick = () => {
@@ -124,4 +146,35 @@ function vTienda() {
       }),
   );
   enlazarBotiquin();
+}
+
+// Espacio elegido en la tienda ('' = todos); se recuerda mientras la app está abierta.
+let tiendaEspacio = '';
+const CLASE_RAREZA = {
+  Básico: 'basico',
+  Común: 'comun',
+  Raro: 'raro',
+  Épico: 'epico',
+  Exclusivo: 'exclusivo',
+};
+
+// Tarjeta de un accesorio: Hemi con el accesorio, nombre, rareza, textos del catálogo y su botón.
+function tarjetaAccesorio(a) {
+  const own = S.owned.includes(a.id),
+    on = S.equip.includes(a.id),
+    exclusivo = !a.c;
+  const boton = own
+    ? `<button class="btn ${on ? '' : 'alt'}" data-eq="${a.id}">${on ? 'Puesto' : 'Ponérselo'}</button>${
+        a.id === 'estetoscopioArcoiris'
+          ? `<button class="btn alt mini" data-color style="margin-top:6px">Color: ${S.colorEsteto}</button>`
+          : ''
+      }`
+    : exclusivo
+      ? `<p class="small mute" style="margin:0">${esc(a.obtiene)}</p>`
+      : `<button class="btn gold" data-acc="${a.id}" ${S.coins < a.c ? 'disabled' : ''}><i class="coin"></i> ${a.c}</button>`;
+  return `<div class="card item ${exclusivo && !own ? 'bloqueado' : ''}" data-item="${a.id}">${hemiAhora({ animo: 'feliz', salud: 'normal', equip: [a.id] })}
+  <h3>${esc(a.n)}</h3><span class="rareza rareza-${CLASE_RAREZA[a.rareza]}">${a.rareza}</span>
+  <p class="small item-texto">${esc(a.texto)}</p>${boton}
+  ${a.dias && !own ? `<p class="small mute" style="margin:6px 0 0">≈ ${a.dias.regular} días de banqueo</p>` : ''}
+  <details class="small hace"><summary>Qué hace</summary>${esc(a.hace)}</details></div>`;
 }

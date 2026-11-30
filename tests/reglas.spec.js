@@ -134,7 +134,10 @@ test.describe('niveles, etapas y celebración', () => {
     await expect(page.locator('.evoluciona svg')).toHaveAttribute('data-etapa', '1');
   });
 
-  test('al evolucionar a Especialista aparece el birrete (solo en la animación)', async ({ app, page }) => {
+  test('al evolucionar a Especialista: animación con birrete, y el birrete queda para siempre', async ({
+    app,
+    page,
+  }) => {
     await app.abrir({ estado: neutro({ xp: xpDelNivel(20) - 10 }) });
     await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
     await app.responder();
@@ -143,7 +146,8 @@ test.describe('niveles, etapas y celebración', () => {
     await expect(svg).toHaveAttribute('data-etapa', '4');
     await expect(svg).toHaveAttribute('data-equip', /birrete/);
     await app.ir('inicio');
-    await expect(page.locator('.hero svg')).not.toHaveAttribute('data-equip', /birrete/);
+    await expect(page.locator('.hero svg')).toHaveAttribute('data-equip', /bataLarga.*birrete/);
+    expect((await app.estado()).owned).toEqual(expect.arrayContaining(['bataLarga', 'birrete']));
   });
 
   for (const [caso, filtro, acertar, animo] of [
@@ -377,6 +381,48 @@ test.describe('salud (color) y ánimo', () => {
 });
 
 test.describe('consumibles', () => {
+  test('regalo de bienvenida: un usuario nuevo empieza con 5 pastillas de sulfato ferroso', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir();
+    await expect(app.toasts()).toContainText('Regalo de bienvenida: 5 pastillas de sulfato ferroso');
+    await expect(page.locator('#view')).toContainText('Sulfato ferroso: 5 pastillas');
+    expect(await app.estado()).toMatchObject({
+      regaloBienvenida: true,
+      inventario: { guardia: 0, sulfato: 5 },
+    });
+  });
+
+  test('quien ya usaba la app recibe el regalo una sola vez, sumado a sus pastillas', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({ estado: neutro({ regaloBienvenida: false, inventario: { guardia: 0, sulfato: 2 } }) });
+    expect(await app.estado()).toMatchObject({ regaloBienvenida: true, inventario: { sulfato: 7 } });
+    await page.reload();
+    await expect(page.locator('#view')).toContainText('Sulfato ferroso: 7 pastillas');
+    expect((await app.estado()).inventario.sulfato).toBe(7);
+  });
+
+  test('las pastillas compradas se suman a las de regalo', async ({ app, page }) => {
+    await app.abrir({ vista: 'tienda', estado: { regaloBienvenida: false, coins: 128 } });
+    await page.locator('[data-cons="sulfato"]').click();
+    expect(await app.estado()).toMatchObject({ coins: 0, inventario: { sulfato: 6 } });
+  });
+
+  test('reiniciar el progreso no repite el regalo de bienvenida', async ({ app, page }) => {
+    await app.abrir({ vista: 'ajustes', estado: neutro({ inventario: { guardia: 0, sulfato: 3 } }) });
+    await page.locator('#rst').click();
+    await expect(page.locator('#rstc')).toContainText('el regalo de bienvenida no se repite');
+    await page.locator('#rsy').click();
+    await expect(app.toasts()).toContainText('Progreso reiniciado');
+    expect(await app.estado()).toMatchObject({
+      regaloBienvenida: true,
+      inventario: { guardia: 0, sulfato: 0 },
+    });
+  });
+
   test('sulfato ferroso: 3 días seguidos de tratamiento devuelven a Hemi su color', async ({ app, page }) => {
     await app.abrir({
       estado: neutro({
@@ -387,17 +433,33 @@ test.describe('consumibles', () => {
       }),
     });
     await expect(page.locator('.hero svg')).toHaveAttribute('data-salud', 'blanco');
-    await page.getByRole('button', { name: 'Tomar dosis' }).click();
+    await page.getByRole('button', { name: 'Tomar pastilla' }).click();
     await expect(app.toasts()).toContainText('Tratamiento completo');
     await expect(page.locator('.hero svg')).toHaveAttribute('data-salud', 'normal');
     expect(await app.estado()).toMatchObject({ alta: HOY, inventario: { sulfato: 0 } });
   });
 
-  test('solo una dosis de sulfato por día', async ({ app, page }) => {
+  test('solo una pastilla de sulfato por día', async ({ app, page }) => {
     await app.abrir({ estado: neutro({ inventario: { guardia: 0, sulfato: 3 } }) });
-    await page.getByRole('button', { name: 'Tomar dosis' }).click();
+    await expect(page.locator('#view')).toContainText('Sulfato ferroso: 3 pastillas');
+    await page.getByRole('button', { name: 'Tomar pastilla' }).click();
     await expect(app.toasts()).toContainText('día 1 de 3');
-    await expect(page.getByRole('button', { name: 'Tomado hoy' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Tomada hoy' })).toBeDisabled();
+    expect((await app.estado()).inventario.sulfato).toBe(2);
+  });
+
+  test('con la última pastilla, Hemi avisa que mañana necesitará otra para seguir', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ inventario: { guardia: 0, sulfato: 1 } }) });
+    await page.getByRole('button', { name: 'Tomar pastilla' }).click();
+    await expect(app.toasts()).toContainText('día 1 de 3');
+    await expect(app.toasts()).toContainText('Para seguir el tratamiento mañana necesitas otra pastilla');
+  });
+
+  test('el tratamiento sigue al día siguiente con la pastilla que queda', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ dosis: [dia(-1)], inventario: { guardia: 0, sulfato: 2 } }) });
+    await page.getByRole('button', { name: 'Tomar pastilla' }).click();
+    await expect(app.toasts()).toContainText('día 2 de 3');
+    await expect(app.toasts()).not.toContainText('necesitas otra pastilla');
   });
 
   test('certificado de guardia: máximo 2 por semana', async ({ app, page }) => {
@@ -427,7 +489,7 @@ test.describe('logros', () => {
     });
     await app.empezar({ cantidad: 'todas' });
     await responderN(app, 20);
-    await expect(app.toasts()).toContainText('Logro: SatO₂ 100 % (Corona)');
+    await expect(app.toasts()).toContainText('Logro: SatO₂ 100 % (Corona SatO₂ 100 %)');
     const s = await app.estado();
     expect(s.logros).toEqual(expect.arrayContaining(['aprobado', 'sato2']));
     expect(s.owned).toContain('corona');
@@ -500,7 +562,9 @@ test.describe('logros', () => {
     await expect(barras.locator('b')).toHaveText(['Pediatría', 'Salud Pública', 'Cardiología']);
     await expect(page.locator('.logro.got')).toHaveCount(2);
     await expect(page.locator('.logro')).toHaveCount(12);
-    await expect(page.locator('.logro', { hasText: 'SatO₂ 100 %' })).toContainText('Corona (exclusivo)');
+    await expect(page.locator('.logro', { hasText: 'SatO₂ 100 %' })).toContainText(
+      'Corona SatO₂ 100 % (exclusivo)',
+    );
   });
 
   test('Progreso sin datos muestra un mensaje', async ({ app, page }) => {
@@ -523,4 +587,10 @@ test.describe('metas diarias por etapa', () => {
       await expect(page.locator('#meta .stat').nth(2)).toHaveText(String(max));
     });
   }
+});
+
+test('el desfibrilador de rachas reanima a Hemi al volver tras 2 o más días', async ({ app, page }) => {
+  const equipo = { owned: ['desfibriladorRachas'], equip: ['desfibriladorRachas'] };
+  await app.abrir({ estado: neutro({ inicio: dia(-20), ultimaApertura: dia(-4), ...equipo }) });
+  await expect(page.locator('.hero svg')).toHaveAttribute('data-animo', 'feliz');
 });

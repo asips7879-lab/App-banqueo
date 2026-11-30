@@ -33,6 +33,13 @@ test('el encabezado muestra el nivel y las monedas', async ({ app, page }) => {
   await expect(page.locator('#h-coins')).toHaveText('42');
 });
 
+const PRENDAS = [
+  '',
+  'fotocheck libreta',
+  'fotocheck libreta bataInterno',
+  'libreta bataInterno estetoscopio',
+  'libreta estetoscopio bataLarga birrete',
+];
 // Curva: 175 × L^1,5 XP por nivel, redondeado a 50. Etapas: Cachimbo 1, Externo 4, Interno 8, Residente 13, Especialista 20.
 for (const [xp, nivel, etapa, i] of [
   [0, 1, 'Cachimbo', 0],
@@ -48,7 +55,8 @@ for (const [xp, nivel, etapa, i] of [
     await expect(page.locator('.hero .small').first()).toHaveText(`${etapa} · Nivel ${nivel}`);
     const hemi = page.locator('.hero svg');
     await expect(hemi).toHaveAttribute('data-etapa', String(i));
-    await expect(hemi).toHaveAttribute('data-prendas', i ? '1' : '0'); // Cachimbo: solo la mochila
+    // Las prendas de la etapa se ganan y se ponen solas (Cachimbo: solo la mochila)
+    await expect(hemi).toHaveAttribute('data-equip', PRENDAS[i]);
   });
 }
 
@@ -102,3 +110,22 @@ for (const ancho of [1024, 1100, 1280]) {
     expect((await page.locator('#nav').boundingBox()).y).toBeLessThan(10);
   });
 }
+
+test('Hemi se mueve en Inicio, pero las miniaturas de la tienda quedan quietas', async ({ app, page }) => {
+  await app.abrir();
+  const hero = page.locator('.hero svg.mascot');
+  await expect(hero).toHaveClass(/\bvivo\b/);
+  const enMovimiento = await hero.evaluate((svg) => svg.getAnimations({ subtree: true }).length);
+  expect(enMovimiento).toBeGreaterThan(0);
+  await app.ir('tienda');
+  await expect(page.locator('.item svg.mascot').first()).toBeVisible();
+  expect(await page.locator('.item svg.mascot.vivo').count()).toBe(0);
+});
+
+test('con "reducir movimiento" Hemi no se anima', async ({ app, page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await app.abrir();
+  const hero = page.locator('.hero svg.mascot');
+  await expect(hero).toHaveClass(/\bvivo\b/);
+  expect(await hero.evaluate((svg) => svg.getAnimations({ subtree: true }).length)).toBe(0);
+});

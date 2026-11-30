@@ -20,13 +20,13 @@ const xpDelNivel = (n) => {
   for (let l = 1; l < n; l++) t += xpParaSubir(l);
   return t;
 };
-// Las etapas se alcanzan solo por nivel. Sus prendas son gratis y permanentes (se pueden ocultar).
+// Las etapas se alcanzan solo por nivel. Sus prendas (PRENDAS_ETAPA) son exclusivos gratis y permanentes.
 const STAGES = [
   { min: 1, n: 'Cachimbo', prendas: 'solo la mochila de O₂' },
   { min: 4, n: 'Externo', prendas: 'fotocheck y libreta' },
   { min: 8, n: 'Interno', prendas: 'bata blanca corta' },
-  { min: 13, n: 'Residente', prendas: 'bata y estetoscopio' },
-  { min: 20, n: 'Especialista', prendas: 'bata larga "Dr. Hemi" y estetoscopio' },
+  { min: 13, n: 'Residente', prendas: 'estetoscopio de residente' },
+  { min: 20, n: 'Especialista', prendas: 'bata larga "Dr. Hemi" y birrete' },
 ];
 const stageOf = (l) => {
   let i = 0;
@@ -91,44 +91,43 @@ const ESPACIOS = {
   cuerpo: 'Cuerpo',
   pies: 'Pies',
   mano: 'Mano',
-  espalda: 'Espalda',
   efecto: 'Efecto',
 };
-const ACC = [
-  { id: 'lentes', n: 'Lentes de lectura', c: 60, espacio: 'ojos' },
-  { id: 'mascarilla', n: 'Mascarilla N95', c: 80, espacio: 'cara' },
-  { id: 'gorro', n: 'Gorro quirúrgico', c: 120, espacio: 'cabeza' },
-  { id: 'medalla', n: 'Medalla al mérito', c: 200, espacio: 'cuello' },
-];
-// Exclusivos: no se venden, solo se ganan con logros.
-const EXCLUSIVOS = [
-  { id: 'corona', n: 'Corona', espacio: 'cabeza' },
-  { id: 'lentesEsp', n: 'Lentes de especialista', espacio: 'ojos' },
-  { id: 'medallaPlata', n: 'Medalla de plata', espacio: 'cuello' },
-  { id: 'medallaOro', n: 'Medalla de oro', espacio: 'cuello' },
-  { id: 'aura', n: 'Aura de hierro', espacio: 'efecto' },
-  { id: 'bandana', n: 'Bandana de O₂', espacio: 'cabeza' },
-  { id: 'capa', n: 'Capa "Hemi veterano"', espacio: 'espalda' },
-];
-const accesorio = (id) => ACC.find((a) => a.id === id) || EXCLUSIVOS.find((a) => a.id === id);
+const RAREZAS = ['Básico', 'Común', 'Raro', 'Épico', 'Exclusivo'];
+// Del catálogo de Jorge (js/catalogo.js): a la venta, los de la fase "lanzamiento" que tienen dibujo.
+const ACC = CATALOGO.filter((a) => a.c && a.fase === 'lanzamiento');
+// Exclusivos: no se venden; se ganan con logros o al llegar a una etapa.
+const EXCLUSIVOS = CATALOGO.filter((a) => a.rareza === 'Exclusivo');
+const PROXIMAMENTE = CATALOGO.filter((a) => a.fase === 'mas-adelante');
+const accesorio = (id) => CATALOGO.find((a) => a.id === id);
+// Prendas que se ganan al llegar a cada etapa (se ponen solas; el birrete, solo si la cabeza está libre).
+const PRENDAS_ETAPA = {
+  1: ['fotocheck', 'libreta'],
+  2: ['bataInterno'],
+  3: ['estetoscopio'],
+  4: ['bataLarga', 'birrete'],
+};
 const CONSUMIBLES = [
   {
     id: 'guardia',
     n: 'Certificado de guardia',
-    c: 60,
+    c: 68,
     unidades: 1,
-    d: 'Congela el color de Hemi por hoy: si hoy no llegas a tu mínimo, no se enferma. Máximo 2 por semana.',
+    d: 'Día de guardia, día perdonado: Hemi no se pone pálido por 1 día. Máximo 2 por semana.',
   },
   {
     id: 'sulfato',
-    n: 'Sulfato ferroso (caja de 3 dosis)',
-    c: 75,
-    unidades: 3,
-    d: 'Una dosis al día. Salva la racha semanal del día que la tomas y, tras 3 días seguidos de tratamiento, Hemi recupera su color normal.',
+    n: 'Sulfato ferroso (1 pastilla)',
+    c: 128,
+    unidades: 1,
+    d: 'Una pastilla al día durante 3 días seguidos (3 pastillas): al tercer día Hemi recupera su color normal. Cada día que tomas una, tu racha semanal queda a salvo.',
   },
 ];
 const GUARDIA_MAX_SEMANA = 2;
 const SULFATO_DIAS = 3;
+// Regalo de bienvenida: cada usuario empieza con 5 pastillas de sulfato ferroso en el botiquín (una sola
+// vez, aunque reinicie su progreso). Las siguientes se compran en la Tienda.
+const REGALO_BIENVENIDA = { sulfato: 5 };
 
 // ---------- Misiones diarias (dan XP) ----------
 // g puede ser un número o depender de la meta del día.

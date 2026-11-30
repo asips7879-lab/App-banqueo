@@ -33,7 +33,7 @@ function vInicio() {
    <p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p>
    <div class="row"><a class="btn gold" href="#banquear" style="text-decoration:none">Banquear ahora</a>
    <a class="btn alt" href="#repaso" style="text-decoration:none;color:#fff">Repaso (${due})</a></div></div>
-  ${hemiAhora()}
+  ${hemiAhora({ cls: 'vivo' })}
  </section>
  <div class="grid">
   <div class="card" id="meta"><h2>Meta de hoy</h2>
@@ -93,7 +93,7 @@ function botiquinHtml(titulo = 'Botiquín') {
   if (!guardia && !sulfato && !guardiaHoy && !dosisHoy) return '';
   return `<div class="botiquin"><h3 class="sec">${titulo}</h3>
   ${guardia || guardiaHoy ? `<div class="row"><span>Certificado de guardia × ${guardia}</span><button class="btn mini" data-usar="guardia" ${puedeUsarGuardia() ? '' : 'disabled'}>${guardiaHoy ? 'Usado hoy' : 'Usar hoy'}</button></div>` : ''}
-  ${sulfato || dosisHoy ? `<div class="row" style="margin-top:6px"><span>Sulfato ferroso × ${sulfato}${tratamiento ? ` · tratamiento: día ${((tratamiento - 1) % SULFATO_DIAS) + 1} de ${SULFATO_DIAS}` : ''}</span><button class="btn mini" data-usar="sulfato" ${puedeTomarSulfato() ? '' : 'disabled'}>${dosisHoy ? 'Tomado hoy' : 'Tomar dosis'}</button></div>` : ''}</div>`;
+  ${sulfato || dosisHoy ? `<div class="row" style="margin-top:6px"><span>Sulfato ferroso: ${sulfato} ${sulfato === 1 ? 'pastilla' : 'pastillas'}${tratamiento ? ` · tratamiento: día ${((tratamiento - 1) % SULFATO_DIAS) + 1} de ${SULFATO_DIAS}` : ''}</span><button class="btn mini" data-usar="sulfato" ${puedeTomarSulfato() ? '' : 'disabled'}>${dosisHoy ? 'Tomada hoy' : 'Tomar pastilla'}</button></div>` : ''}</div>`;
 }
 function enlazarBotiquin() {
   document.querySelectorAll('[data-usar]').forEach(
