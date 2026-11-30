@@ -487,16 +487,16 @@ function ojosHemi(tipo, p, k) {
     `<circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="#EBD9A6"/>` +
     dentro(i, `<circle cx="${o.x - 1.8}" cy="${o.y - 2.6}" r="${o.r}" fill="#FFF8E2"/>`);
   const borde = (o) =>
-    `<circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="none" stroke="${LINEA}" stroke-width="3"/>`;
+    `<circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="none" stroke="${LINEA}" stroke-width="1.5"/>`;
   const ceja = (a, b, w = 4.6) =>
     `<path d="${formaAhusada([a, b], huso(w, 1.6), 8)}" fill="${LINEA}" stroke="${LINEA}" stroke-width="1.2" stroke-linejoin="round"/>`;
-  const arcos = (d, w = 3.6) => OJOS.map((o) => trazo(d(o), LINEA, w)).join('');
+  const arcos = (d, w = 2.4) => OJOS.map((o) => trazo(d(o), LINEA, w)).join('');
 
   if (tipo === 'cerrados')
-    return arcos((o) => `M${o.x - 12} ${o.y + 5} Q${o.x} ${o.y - 11} ${o.x + 12} ${o.y + 5}`, 3.8);
+    return arcos((o) => `M${o.x - 12} ${o.y + 5} Q${o.x} ${o.y - 11} ${o.x + 12} ${o.y + 5}`, 2.6);
   if (tipo === 'dormidos')
     return (
-      arcos((o) => `M${o.x - 12} ${o.y + 1} Q${o.x} ${o.y + 9} ${o.x + 12} ${o.y + 1}`, 3.4) +
+      arcos((o) => `M${o.x - 12} ${o.y + 1} Q${o.x} ${o.y + 9} ${o.x + 12} ${o.y + 1}`, 2.4) +
       arcos((o) => `M${o.x - 10} ${o.y + 4.4} l-3.4 2.6 M${o.x + 10} ${o.y + 4.4} l3.4 2.6`, 2)
     );
   if (tipo === 'espiral') {
@@ -542,13 +542,13 @@ function ojosHemi(tipo, p, k) {
     dentro(
       i,
       `<path d="M${o.x - o.r - 2} ${o.y - o.r - 2} H${o.x + o.r + 2} V${o.y + y2} L${o.x - o.r - 2} ${o.y + y1} Z" fill="${p.hondo}"/>` +
-        trazo(`M${o.x - o.r - 2} ${o.y + y1} L${o.x + o.r + 2} ${o.y + y2}`, LINEA, 3.2),
+        trazo(`M${o.x - o.r - 2} ${o.y + y1} L${o.x + o.r + 2} ${o.y + y2}`, LINEA, 2),
     );
   // Párpado que baja al parpadear: escalado a 0 queda abierto; css/estilos.css lo anima en Hemi "vivo"
   const parpadeo = (o, i) =>
     dentro(
       i,
-      `<rect class="hemi-parpado" x="${o.x - o.r - 2}" y="${o.y - o.r - 1}" width="${2 * o.r + 4}" height="${2 * o.r + 2}" fill="${p.hondo}" stroke="${LINEA}" stroke-width="3" transform="scale(1 0)"/>`,
+      `<rect class="hemi-parpado" x="${o.x - o.r - 2}" y="${o.y - o.r - 1}" width="${2 * o.r + 4}" height="${2 * o.r + 2}" fill="${p.hondo}" stroke="${LINEA}" stroke-width="1.5" transform="scale(1 0)"/>`,
     );
   let s = recortes + blanco(I, 0) + blanco(D, 1);
   if (C.lagrimas)
