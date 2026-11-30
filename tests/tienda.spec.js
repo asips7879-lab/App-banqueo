@@ -198,15 +198,15 @@ test('migración: los accesorios provisionales pasan al catálogo y la medalla s
   });
 });
 
-test('botiquín: comprar sulfato ferroso (3 dosis) y un certificado de guardia, y usarlo', async ({
+test('botiquín: comprar una pastilla de sulfato ferroso y un certificado de guardia, y usarlo', async ({
   app,
   page,
 }) => {
   await app.abrir({ vista: 'tienda', estado: { coins: 200 } });
   await page.locator('[data-cons="sulfato"]').click();
-  await expect(app.toasts()).toContainText('Compraste: Sulfato ferroso (caja de 3 dosis)');
+  await expect(app.toasts()).toContainText('Compraste: Sulfato ferroso (1 pastilla)');
   await page.locator('[data-cons="guardia"]').click();
-  expect(await app.estado()).toMatchObject({ coins: 200 - 75 - 68, inventario: { sulfato: 3, guardia: 1 } });
+  expect(await app.estado()).toMatchObject({ coins: 200 - 128 - 68, inventario: { sulfato: 1, guardia: 1 } });
   await page.getByRole('button', { name: 'Usar hoy' }).click();
   await expect(app.toasts()).toContainText('hoy Hemi no se enferma');
   await expect(page.getByRole('button', { name: 'Usado hoy' })).toBeDisabled();
@@ -214,14 +214,21 @@ test('botiquín: comprar sulfato ferroso (3 dosis) y un certificado de guardia, 
 });
 
 test('sin monedas suficientes no se pueden comprar consumibles', async ({ app, page }) => {
-  await app.abrir({ vista: 'tienda', estado: { coins: 67 } }); // sulfato 75, guardia 68
+  await app.abrir({ vista: 'tienda', estado: { coins: 67 } }); // sulfato 128, guardia 68
   await expect(page.locator('[data-cons="sulfato"]')).toBeDisabled();
   await expect(page.locator('[data-cons="guardia"]')).toBeDisabled();
 });
 
-test('el sulfato ferroso cuesta 75 monedas', async ({ app, page }) => {
-  await app.abrir({ vista: 'tienda', estado: { coins: 74 } });
-  await expect(page.locator('[data-cons="sulfato"]')).toHaveText('75');
+test('el sulfato ferroso cuesta 128 monedas por pastilla', async ({ app, page }) => {
+  await app.abrir({ vista: 'tienda', estado: { coins: 127 } });
+  await expect(page.locator('[data-cons="sulfato"]')).toHaveText('128');
   await expect(page.locator('[data-cons="sulfato"]')).toBeDisabled();
   await expect(page.locator('[data-cons="guardia"]')).toBeEnabled();
+});
+
+test('el tratamiento completo son 3 pastillas: se compran de una en una', async ({ app, page }) => {
+  await app.abrir({ vista: 'tienda', estado: { coins: 400 } });
+  for (let i = 0; i < 3; i++) await page.locator('[data-cons="sulfato"]').click();
+  expect(await app.estado()).toMatchObject({ coins: 400 - 3 * 128, inventario: { sulfato: 3 } });
+  await expect(page.locator('[data-cons="sulfato"]')).toBeDisabled(); // quedan 16
 });

@@ -246,7 +246,7 @@ function tomarSulfato() {
     toast('Tratamiento completo: ' + S.name + ' recupera su color');
   } else
     toast(
-      `Sulfato ferroso: día ${dias % SULFATO_DIAS} de ${SULFATO_DIAS}. La racha semanal de hoy está a salvo.`,
+      `Sulfato ferroso: día ${dias % SULFATO_DIAS} de ${SULFATO_DIAS}. La racha semanal de hoy está a salvo.${S.inventario.sulfato ? '' : ' Para seguir el tratamiento mañana necesitas otra pastilla.'}`,
     );
   vigilarSalud();
   save();

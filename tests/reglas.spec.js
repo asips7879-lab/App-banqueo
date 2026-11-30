@@ -391,17 +391,33 @@ test.describe('consumibles', () => {
       }),
     });
     await expect(page.locator('.hero svg')).toHaveAttribute('data-salud', 'blanco');
-    await page.getByRole('button', { name: 'Tomar dosis' }).click();
+    await page.getByRole('button', { name: 'Tomar pastilla' }).click();
     await expect(app.toasts()).toContainText('Tratamiento completo');
     await expect(page.locator('.hero svg')).toHaveAttribute('data-salud', 'normal');
     expect(await app.estado()).toMatchObject({ alta: HOY, inventario: { sulfato: 0 } });
   });
 
-  test('solo una dosis de sulfato por día', async ({ app, page }) => {
+  test('solo una pastilla de sulfato por día', async ({ app, page }) => {
     await app.abrir({ estado: neutro({ inventario: { guardia: 0, sulfato: 3 } }) });
-    await page.getByRole('button', { name: 'Tomar dosis' }).click();
+    await expect(page.locator('#view')).toContainText('Sulfato ferroso: 3 pastillas');
+    await page.getByRole('button', { name: 'Tomar pastilla' }).click();
     await expect(app.toasts()).toContainText('día 1 de 3');
-    await expect(page.getByRole('button', { name: 'Tomado hoy' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Tomada hoy' })).toBeDisabled();
+    expect((await app.estado()).inventario.sulfato).toBe(2);
+  });
+
+  test('con la última pastilla, Hemi avisa que mañana necesitará otra para seguir', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ inventario: { guardia: 0, sulfato: 1 } }) });
+    await page.getByRole('button', { name: 'Tomar pastilla' }).click();
+    await expect(app.toasts()).toContainText('día 1 de 3');
+    await expect(app.toasts()).toContainText('Para seguir el tratamiento mañana necesitas otra pastilla');
+  });
+
+  test('el tratamiento sigue al día siguiente con la pastilla que queda', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ dosis: [dia(-1)], inventario: { guardia: 0, sulfato: 2 } }) });
+    await page.getByRole('button', { name: 'Tomar pastilla' }).click();
+    await expect(app.toasts()).toContainText('día 2 de 3');
+    await expect(app.toasts()).not.toContainText('necesitas otra pastilla');
   });
 
   test('certificado de guardia: máximo 2 por semana', async ({ app, page }) => {

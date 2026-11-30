@@ -117,10 +117,10 @@ const CONSUMIBLES = [
   },
   {
     id: 'sulfato',
-    n: 'Sulfato ferroso (caja de 3 dosis)',
-    c: 75,
-    unidades: 3,
-    d: 'Tómalo 3 días seguidos, una dosis al día: al tercer día Hemi recupera su color normal. Cada día que lo tomas, tu racha semanal queda a salvo.',
+    n: 'Sulfato ferroso (1 pastilla)',
+    c: 128,
+    unidades: 1,
+    d: 'Una pastilla al día durante 3 días seguidos (3 pastillas): al tercer día Hemi recupera su color normal. Cada día que tomas una, tu racha semanal queda a salvo.',
   },
 ];
 const GUARDIA_MAX_SEMANA = 2;

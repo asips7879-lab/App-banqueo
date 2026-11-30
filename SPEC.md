@@ -328,7 +328,7 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 
 **Botiquín (consumibles):**
 - **Certificado de guardia** (68 monedas, según el catálogo): se usa en el día; ese día no cuenta como día bajo para la salud. Máximo 2 en 7 días.
-- **Sulfato ferroso** (75 monedas, caja de 3 dosis): se toma 3 días seguidos, una dosis al día; al tercer día Hemi vuelve a su color normal (alta: los días bajos anteriores dejan de contar). Cada día que lo tomas, la racha semanal queda a salvo.
+- **Sulfato ferroso** (128 monedas por pastilla, como en el Excel): se toma una pastilla al día durante 3 días seguidos, así que el tratamiento completo son 3 pastillas (384 monedas). Al tercer día Hemi vuelve a su color normal (alta: los días bajos anteriores dejan de contar). Cada día que tomas una, la racha semanal queda a salvo. Si un día no la tomas, el tratamiento vuelve a empezar.
 - Los consumibles que tienes se usan desde Inicio (tarjeta "Meta de hoy") o desde la Tienda.
 
 ### 3.11 Progreso (vista `#progreso`)
@@ -484,13 +484,13 @@ app-banqueo/
 - **"No repetir preguntas" y Memoria** en Banquear (sección 3.6).
 - La dificultad cambia la XP del acierto y el bonus (factor 0,75 / 1 / 1,5).
 
-**Confirmado por Jorge (30 de noviembre de 2026):** las metas por etapa (Cachimbo 20–50, Externo 40–70, Interno 60–90, Residente 80–120, Especialista 100–150), el sulfato ferroso a 75 monedas y "Repetir banco" disponible 5 días después de resolver cada banco (la regla de novedad del bonus pasó de 24 horas a 5 días para ser coherente).
+**Confirmado por Jorge (30 de noviembre de 2026):** las metas por etapa (Cachimbo 20–50, Externo 40–70, Interno 60–90, Residente 80–120, Especialista 100–150), el sulfato ferroso a 75 monedas (luego cambiado a 128 por pastilla, ver abajo) y "Repetir banco" disponible 5 días después de resolver cada banco (la regla de novedad del bonus pasó de 24 horas a 5 días para ser coherente).
 
 **Confirmado por Jorge (30 de noviembre de 2026, segunda parte):** el multiplicador de dificultad (0,75 / 1 / 1,5, también en el bonus), los dos efectos del sulfato ferroso con tratamiento de 3 días, y el catálogo de la tienda (los espacios salen del Excel: la capa va en cuerpo, la bandana en cuello y el aura en efecto).
 
-**Diferencias entre el Excel y lo acordado por chat** (se mantiene lo del chat hasta que Jorge decida):
-- **Sulfato ferroso:** el Excel dice 128 monedas, una pastilla, máximo 1 por semana y solo protege la racha 1 día; por chat: 75 monedas, caja de 3 dosis y tratamiento de 3 días que devuelve el color.
-- **Bonus por nota:** la hoja "Supuestos" usa 0–5: 2 monedas y 25 XP; 5–10: 5 y 50; 10–14: 8 y 80; 14–17: 11 y 120; 17–20: 15 y 200. Por chat se aceptó 0/0, 3/30, 8/80, 12/140 y 15/200.
+**Diferencias entre el Excel y lo acordado por chat, resueltas por Jorge (30 de noviembre de 2026, tercera parte):**
+- **Sulfato ferroso:** como en el Excel, **128 monedas por una pastilla**, y se toma **1 pastilla al día durante 3 días** (tratamiento de 3 pastillas que devuelve el color; cada día protege la racha semanal). Reemplaza al precio anterior de 75 monedas por caja de 3 dosis. El "máximo 1 por semana" del Excel no se aplica, porque impediría completar el tratamiento.
+- **Bonus por nota:** lo del chat: 0–5: 0 XP y 0 monedas; 5–10: 30 y 3; 10–14: 80 y 8; 14–17: 140 y 12; 17–20: 200 y 15 (la hoja "Supuestos" del Excel usaba 25/2, 50/5, 80/8, 120/11 y 200/15).
 - El Excel describe la bandana de O₂ y el aura de hierro con los umbrales anteriores (100 y 281 preguntas); en la app usan el máximo de tu etapa.
 
 ### Decisiones abiertas
