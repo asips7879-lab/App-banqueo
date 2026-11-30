@@ -12,9 +12,43 @@ const { BANCO, porId } = require('./banco-prueba');
 
 const CLAVE = 'banqueo-jorg-v1';
 const HOY = '2026-11-24';
-const LOGROS = ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8'];
-const REW = { Fácil: 3, Media: 5, Difícil: 8 };
-const XPR = { Fácil: 8, Media: 12, Difícil: 18 };
+const LOGROS = [
+  'primerLatido',
+  'aprobado',
+  'sato2',
+  'sinHemolisis',
+  'medula',
+  'hematopoyesis',
+  'diezMil',
+  'sideroblasto',
+  'oxigenado',
+  'epo',
+  'vidaMedia',
+  'transfusion',
+];
+// XP por acierto según la dificultad (20 × factor) y por error.
+const XP_DIF = { Fácil: 15, Media: 20, Difícil: 30 };
+const XP_ERROR = 5;
+// Hora de las pruebas (10:00 en Lima) en milisegundos, para sembrar respuestas "recientes".
+const AHORA = new Date('2026-11-24T10:00:00-05:00').getTime();
+
+// Banco grande para probar el bonus por nota (exige 20 preguntas o más): 'g01'…'gNN'.
+function bancoGrande(n = 24, dificultad = 'Media') {
+  return Array.from({ length: n }, (_, i) => {
+    const id = 'g' + String(i + 1).padStart(2, '0');
+    return {
+      id,
+      examen: ['ENAM'],
+      curso: i % 2 ? 'Cardiología' : 'Pediatría',
+      tema: 'T',
+      dificultad,
+      enunciado: `[${id}] Pregunta del banco grande número ${i + 1}, con texto suficiente para la revisión de resultados.`,
+      opciones: { A: 'Opción A', B: 'Opción B', C: 'Opción C', D: 'Opción D' },
+      correcta: 'B',
+      explicacion: `Explicación de ${id}.`,
+    };
+  });
+}
 
 // dia(-1) → ayer, dia(3) → dentro de 3 días (formato YYYY-MM-DD).
 function dia(n, desde = HOY) {
@@ -74,7 +108,7 @@ class App {
   }
 
   // Arma un banqueo con los filtros indicados y lo empieza.
-  // cantidad: 10 | 20 | 50 | 'todas'; filtro: 'new' | 'bad'; modo: 'practica' | 'simulacro'
+  // cantidad: 10 | 20 | 40 | 50 | 'todas'; filtro: 'vistas' | 'bad'; modo: 'practica' | 'simulacro'
   async empezar({ examen, curso, dificultad, filtro, cantidad, modo } = {}) {
     const { page } = this;
     if (!/#banquear$/.test(page.url())) await this.ir('banquear');
@@ -96,8 +130,8 @@ class App {
   // La pregunta que está en pantalla.
   async preguntaActual() {
     const texto = (await this.page.locator('.q').textContent()).trim();
-    const m = texto.match(/^\[(f\d+)\]/);
-    if (this.banco && m) return porId(m[1]);
+    const m = texto.match(/^\[([a-z]\d+)\]/);
+    if (this.banco && m) return this.banco.find((q) => q.id === m[1]) || porId(m[1]);
     // Pregunta externa del Cuaderno de errores
     const externa = ((await this.estado())?.cuaderno || []).find(
       (e) => e.origen === 'externa' && e.pregunta.enunciado.trim() === texto,
@@ -210,6 +244,10 @@ function entradaExterna(extra = {}) {
 }
 
 module.exports = {
+  XP_DIF,
+  XP_ERROR,
+  AHORA,
+  bancoGrande,
   test,
   expect: base.expect,
   App,
@@ -218,8 +256,6 @@ module.exports = {
   CLAVE,
   HOY,
   LOGROS,
-  REW,
-  XPR,
   dia,
   neutro,
   entradaBanco,

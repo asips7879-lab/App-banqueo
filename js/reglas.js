@@ -1,51 +1,33 @@
-// Reglas del juego: todos los valores ajustables están aquí.
-//   REW / XPR  monedas y XP por acierto según dificultad
-//   STAGES     etapas de la mascota y nivel en que se alcanzan
-//   ACC        accesorios de la tienda y su precio
-//   MIS        misiones diarias
-//   LOG        logros
-//   levelInfo  XP necesaria por nivel (100, 125, 150…)
-//   REPASO_DIAS  días hasta la próxima vez que vuelve una pregunta del repaso tras cada acierto
+// Reglas del juego: todos los valores ajustables están aquí (diseño de Jorge, fase 4).
 
-const REW = { Fácil: 3, Media: 5, Difícil: 8 },
-  XPR = { Fácil: 8, Media: 12, Difícil: 18 };
-// Repaso espaciado: una pregunta fallada vuelve hoy; tras cada acierto en el repaso vuelve a los
-// 1, 3, 7 y 15 días. Con un acierto más que intervalos (5 seguidos), sale del repaso.
-const REPASO_DIAS = [1, 3, 7, 15];
-// Simulacro: segundos por pregunta (tiempo total = SIM_SEGUNDOS × número de preguntas).
-const SIM_SEGUNDOS = 72;
-const STAGES = [
-  { min: 1, n: 'Célula madre' },
-  { min: 3, n: 'Reticulocito' },
-  { min: 6, n: 'Interno' },
-  { min: 10, n: 'Residente' },
-  { min: 15, n: 'Especialista' },
-];
-const ACC = [
-  { id: 'lentes', n: 'Lentes de lectura', c: 60 },
-  { id: 'mascarilla', n: 'Mascarilla N95', c: 80 },
-  { id: 'gorro', n: 'Gorro quirúrgico', c: 120 },
-  { id: 'medalla', n: 'Medalla al mérito', c: 200 },
-  { id: 'corona', n: 'Corona del primer puesto', c: 500 },
-];
-const MIS = [
-  { id: 'm1', t: 'Responde 10 preguntas', g: 10, v: (d) => d.n, r: 30 },
-  { id: 'm2', t: 'Acierta 7 preguntas', g: 7, v: (d) => d.ok, r: 40 },
-  { id: 'm3', t: 'Encadena 5 aciertos seguidos', g: 5, v: (d) => d.run, r: 30 },
-  { id: 'm4', t: 'Banquea 2 cursos distintos', g: 2, v: (d) => d.courses.length, r: 20 },
-  { id: 'm5', t: 'Repasa 3 preguntas pendientes', g: 3, v: (d) => d.rev, r: 30 },
-];
+// ---------- Niveles y etapas ----------
+// Para pasar del nivel L al L+1 se necesitan 175 × L^1,5 XP, redondeado a múltiplos de 50.
+const xpParaSubir = (l) => Math.floor((175 * l ** 1.5) / 50 + 0.5) * 50;
 const levelInfo = (xp) => {
   let l = 1,
-    need = 100,
-    r = xp;
+    r = Math.max(0, xp),
+    need = xpParaSubir(1);
   while (r >= need) {
     r -= need;
     l++;
-    need = 100 + (l - 1) * 25;
+    need = xpParaSubir(l);
   }
   return { l, r, need };
 };
+// XP acumulada que hace falta para llegar al nivel n.
+const xpDelNivel = (n) => {
+  let t = 0;
+  for (let l = 1; l < n; l++) t += xpParaSubir(l);
+  return t;
+};
+// Las etapas se alcanzan solo por nivel. Sus prendas son gratis y permanentes (se pueden ocultar).
+const STAGES = [
+  { min: 1, n: 'Cachimbo', prendas: 'solo la mochila de O₂' },
+  { min: 4, n: 'Externo', prendas: 'fotocheck y libreta' },
+  { min: 8, n: 'Interno', prendas: 'bata blanca corta' },
+  { min: 13, n: 'Residente', prendas: 'bata y estetoscopio' },
+  { min: 20, n: 'Especialista', prendas: 'bata larga "Dr. Hemi" y estetoscopio' },
+];
 const stageOf = (l) => {
   let i = 0;
   STAGES.forEach((s, k) => {
@@ -53,18 +35,193 @@ const stageOf = (l) => {
   });
   return i;
 };
-const LOG = [
-  { id: 'l1', n: 'Primera pregunta', d: 'Responde tu primera pregunta', f: () => S.total >= 1 },
-  { id: 'l2', n: 'Banqueador', d: '100 preguntas respondidas', f: () => S.total >= 100 },
-  { id: 'l3', n: 'Maratonista', d: '500 preguntas respondidas', f: () => S.total >= 500 },
-  { id: 'l4', n: 'Constancia', d: 'Racha de 7 días', f: () => S.streak >= 7 },
-  { id: 'l5', n: 'Imparable', d: '15 aciertos seguidos', f: () => S.bestRun >= 15 },
-  { id: 'l6', n: 'Nivel 5', d: 'Llega al nivel 5', f: () => levelInfo(S.xp).l >= 5 },
-  { id: 'l7', n: 'Cazador de difíciles', d: 'Acierta 10 preguntas difíciles', f: () => S.hardOk >= 10 },
+
+// ---------- Meta diaria de preguntas (sube con la etapa) ----------
+//   min  desde aquí Hemi está sano (color normal) y feliz, y el día cuenta para la racha de días.
+//   max  por encima: Modo Hierro (rojo intenso), ánimo eufórico y el día cuenta para la racha semanal.
+const META = [
+  { min: 10, max: 40 }, // Cachimbo
+  { min: 20, max: 50 }, // Externo
+  { min: 40, max: 70 }, // Interno
+  { min: 60, max: 90 }, // Residente
+  { min: 80, max: 110 }, // Especialista
+];
+const metaActual = () => META[stageOf(levelInfo(S.xp).l)];
+
+// ---------- Exámenes ----------
+// Cada banqueo es un examen con nota de 0 a 20. XP = acierto × factor de dificultad − 5 por error
+// (nunca menos de 0) + bonus por nota. Las monedas salen solo del bonus.
+const XP_ACIERTO = 20,
+  XP_ERROR = 5;
+const FACTOR_DIF = { Fácil: 0.75, Media: 1, Difícil: 1.5 };
+// Rangos de nota: el límite exacto (5, 10, 14, 17) cuenta en el rango de arriba.
+const BONUS_NOTA = [
+  { desde: 17, xp: 200, monedas: 15 },
+  { desde: 14, xp: 140, monedas: 12 },
+  { desde: 10, xp: 80, monedas: 8 },
+  { desde: 5, xp: 30, monedas: 3 },
+  { desde: 0, xp: 0, monedas: 0 },
+];
+const BONUS_MIN_PREGUNTAS = 20; // exámenes más cortos no dan bonus ni monedas
+const BONUS_NOVEDAD = 0.5; // al menos la mitad de las preguntas no respondidas en las últimas 24 h
+// Repaso espaciado: una pregunta fallada vuelve hoy; tras cada acierto en el repaso vuelve a los
+// 1, 3, 7 y 15 días. Con un acierto más que intervalos (5 seguidos), sale del repaso.
+const REPASO_DIAS = [1, 3, 7, 15];
+// Simulacro: segundos por pregunta (tiempo total = SIM_SEGUNDOS × número de preguntas).
+const SIM_SEGUNDOS = 72;
+
+// ---------- Racha semanal ----------
+// Cada 7 días seguidos por encima de tu máximo paga 20 monedas la primera semana y 5 más cada semana
+// siguiente, sin tope. Un día por debajo rompe la racha (Hemi se enoja), salvo que tomes sulfato ferroso.
+const RACHA_SEMANA_BASE = 20,
+  RACHA_SEMANA_PASO = 5;
+
+// ---------- Tienda ----------
+// Espacios: se lleva un accesorio por espacio. Catálogo provisional hasta tener el de Jorge.
+const ESPACIOS = {
+  cabeza: 'Cabeza',
+  ojos: 'Ojos',
+  cara: 'Cara',
+  cuello: 'Cuello',
+  cuerpo: 'Cuerpo',
+  pies: 'Pies',
+  mano: 'Mano',
+  espalda: 'Espalda',
+  efecto: 'Efecto',
+};
+const ACC = [
+  { id: 'lentes', n: 'Lentes de lectura', c: 60, espacio: 'ojos' },
+  { id: 'mascarilla', n: 'Mascarilla N95', c: 80, espacio: 'cara' },
+  { id: 'gorro', n: 'Gorro quirúrgico', c: 120, espacio: 'cabeza' },
+  { id: 'medalla', n: 'Medalla al mérito', c: 200, espacio: 'cuello' },
+];
+// Exclusivos: no se venden, solo se ganan con logros.
+const EXCLUSIVOS = [
+  { id: 'corona', n: 'Corona', espacio: 'cabeza' },
+  { id: 'lentesEsp', n: 'Lentes de especialista', espacio: 'ojos' },
+  { id: 'medallaPlata', n: 'Medalla de plata', espacio: 'cuello' },
+  { id: 'medallaOro', n: 'Medalla de oro', espacio: 'cuello' },
+  { id: 'aura', n: 'Aura de hierro', espacio: 'efecto' },
+  { id: 'bandana', n: 'Bandana de O₂', espacio: 'cabeza' },
+  { id: 'capa', n: 'Capa "Hemi veterano"', espacio: 'espalda' },
+];
+const accesorio = (id) => ACC.find((a) => a.id === id) || EXCLUSIVOS.find((a) => a.id === id);
+const CONSUMIBLES = [
   {
-    id: 'l8',
-    n: 'Ojo clínico',
-    d: '80% de aciertos con 50+ respondidas',
-    f: () => S.total >= 50 && S.ok / S.total >= 0.8,
+    id: 'guardia',
+    n: 'Certificado de guardia',
+    c: 60,
+    unidades: 1,
+    d: 'Congela el color de Hemi por hoy: si hoy no llegas a tu mínimo, no se enferma. Máximo 2 por semana.',
+  },
+  {
+    id: 'sulfato',
+    n: 'Sulfato ferroso (caja de 3 dosis)',
+    c: 60,
+    unidades: 3,
+    d: 'Una dosis al día. Salva la racha semanal del día que la tomas y, tras 3 días seguidos de tratamiento, Hemi recupera su color normal.',
+  },
+];
+const GUARDIA_MAX_SEMANA = 2;
+const SULFATO_DIAS = 3;
+
+// ---------- Misiones diarias (dan XP) ----------
+// g puede ser un número o depender de la meta del día.
+const MIS = [
+  { id: 'm1', t: (m) => `Cumple tu meta: ${m.min} preguntas`, g: (m) => m.min, v: (d) => d.n, r: 40 },
+  { id: 'm2', t: () => 'Acierta 7 preguntas', g: () => 7, v: (d) => d.ok, r: 30 },
+  { id: 'm3', t: () => 'Encadena 5 aciertos seguidos', g: () => 5, v: (d) => d.run, r: 30 },
+  { id: 'm4', t: () => 'Banquea 2 cursos distintos', g: () => 2, v: (d) => d.courses.length, r: 20 },
+  { id: 'm5', t: () => 'Repasa 3 preguntas pendientes', g: () => 3, v: (d) => d.rev, r: 30 },
+];
+const COFRE_XP = 60;
+
+// ---------- Logros ----------
+const LOG = [
+  {
+    id: 'primerLatido',
+    n: 'Primer latido',
+    d: 'Termina tu primer examen',
+    f: () => S.examenes >= 1,
+    monedas: 30,
+  },
+  {
+    id: 'aprobado',
+    n: 'Aprobado',
+    d: 'Saca 11 o más en un examen de 20+ preguntas',
+    f: () => S.mejorNota20 >= 11,
+    monedas: 30,
+  },
+  {
+    id: 'sato2',
+    n: 'SatO₂ 100 %',
+    d: 'Saca 20/20 en un examen de 20+ preguntas',
+    f: () => S.mejorNota20 >= 20,
+    item: 'corona',
+  },
+  {
+    id: 'sinHemolisis',
+    n: 'Sin hemólisis',
+    d: '5 exámenes seguidos (de 20+ preguntas) con 14 o más',
+    f: () => S.seguidos14 >= 5,
+    item: 'lentesEsp',
+    monedas: 50,
+  },
+  {
+    id: 'medula',
+    n: 'Médula activa',
+    d: '1 000 preguntas respondidas',
+    f: () => S.total >= 1000,
+    monedas: 100,
+  },
+  {
+    id: 'hematopoyesis',
+    n: 'Hematopoyesis',
+    d: '5 000 preguntas respondidas',
+    f: () => S.total >= 5000,
+    item: 'medallaPlata',
+  },
+  {
+    id: 'diezMil',
+    n: 'Diez mil glóbulos',
+    d: '10 000 preguntas respondidas',
+    f: () => S.total >= 10000,
+    item: 'medallaOro',
+    monedas: 200,
+  },
+  {
+    id: 'sideroblasto',
+    n: 'Sideroblasto',
+    d: 'Tu primer día en Modo Hierro (por encima de tu máximo)',
+    f: () => S.diasHierro >= 1,
+    item: 'aura',
+  },
+  {
+    id: 'oxigenado',
+    n: 'Oxigenado',
+    d: '4 semanas seguidas de racha semanal',
+    f: () => S.rachaSem.semanas >= 4,
+    item: 'bandana',
+  },
+  {
+    id: 'epo',
+    n: 'Eritropoyetina',
+    d: '30 días seguidos cumpliendo tu mínimo',
+    f: () => S.streak >= 30,
+    monedas: 150,
+  },
+  {
+    id: 'vidaMedia',
+    n: 'Vida media: 120 días',
+    d: '120 días seguidos cumpliendo tu mínimo',
+    f: () => S.streak >= 120,
+    item: 'capa',
+  },
+  {
+    id: 'transfusion',
+    n: 'Transfusión exitosa',
+    d: 'Lleva a Hemi de blanco a rojo normal',
+    f: () => S.transfusiones >= 1,
+    monedas: 50,
   },
 ];

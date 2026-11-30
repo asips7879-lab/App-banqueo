@@ -49,7 +49,7 @@ Especificación técnica de la aplicación de banqueo de preguntas médicas. Re�
 | Persistencia | `localStorage` del navegador | Clave `banqueo-jorg-v1`. Todo el progreso es un solo objeto JSON. Lectura y escritura dentro de `try/catch`. No hay base de datos ni backend. |
 | Respaldo | Texto JSON copiable | En Ajustes: botón Copiar y caja para pegar y restaurar. |
 | Tipografía | Google Fonts **Nunito** (400, 600, 800, 900) | Fallback `system-ui, sans-serif`. Es lo único que se carga desde fuera. |
-| Gráficos | SVG en línea generado por JS | Mascota, íconos de navegación y logo. Sin imágenes externas. |
+| Gráficos | SVG en línea generado por JS | Hemi por capas (`js/mascota.js`), íconos de navegación y logo. Sin imágenes externas. Las referencias de diseño de Jorge están en `docs/hemi/` (no las carga la app). |
 | Estilos | CSS propio con variables y `light-dark()` | Soporta tema claro y oscuro (también `data-theme="light"`/`"dark"` en `<html>`). |
 | Navegación | Rutas por hash | `#inicio`, `#banquear`, `#repaso`, `#tienda`, `#progreso`, `#ajustes`. |
 | Hosting en línea | Artifact de claude.ai | Publicado desde los dos archivos (`index.html` + `preguntas.js`). Corre en un iframe con CSP: no permite `alert/confirm/prompt`, descargas, ni `fetch` a otros dominios. Por eso los diálogos están construidos dentro de la página y el respaldo es por texto copiable. |
@@ -121,54 +121,84 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
   cuaderno: [],                                // Cuaderno de errores (sección 3.14)
   logros: [],                                  // ids de logros obtenidos
   total: 0, ok: 0, hardOk: 0,                  // totales
-  course: { [curso]: { n, ok } }               // estadística por curso
+  course: { [curso]: { n, ok } },              // estadística por curso
+  // Fase 4 (progreso de Hemi):
+  dias: { 'YYYY-MM-DD': n },                   // preguntas respondidas cada día (historial)
+  inicio, ultimaApertura, ausencia: { fecha, dias },  // primer día de uso, última apertura, días sin abrir
+  examenes, mejorNota20, seguidos14, diasHierro,      // para los logros
+  rachaSem: { dias, semanas, revisado, rota },        // racha semanal
+  inventario: { guardia, sulfato }, guardias: [], dosis: [], alta,  // consumibles
+  transfusiones, saludPrev, ocultarPrendas
 }
 ```
+`ans[id]` guarda además `ts`, la fecha y hora de la última respuesta (Memoria y regla de 24 horas).
 
 - Al cargar se fusiona con el estado por defecto (`Object.assign(def(), guardado)`), así los campos nuevos no rompen datos viejos. Después `migrar()` adapta progresos de versiones anteriores: las `custom` (preguntas propias de la v1) pasan al cuaderno como preguntas externas. Lo mismo ocurre al restaurar una copia de seguridad.
 - Las fechas son locales del dispositivo, en formato `YYYY-MM-DD`.
 - `daily` se reinicia cuando cambia la fecha (`ensureDaily()`). Esto se ejecuta en cada cambio de vista y en cada respuesta.
 
-### 3.3 Mascota "Hemi"
+### 3.3 Hemi (diseño de Jorge, fase 4)
 
-- Es un glóbulo rojo dibujado en SVG (viewBox 200×200). El nombre se puede editar en Ajustes (máximo 20 caracteres; si queda vacío, vuelve a "Hemi").
-- **Etapas según nivel:**
+Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno de hemoglobina (de ahí su nombre), con la cara en la depresión central, brazos y piernas delgados, manos de 4 dedos, zapatos redondeados color vino y una **mochila marrón fija** de la que asoman burbujas de O₂ con caritas. No tiene nariz, orejas, mejillas ni pelo; las cejas solo aparecen en algunas expresiones. Estilo: caricatura 2D con contorno grueso (`#2A1A1A`), colores planos y brillos blancos; mismo tamaño en todas las etapas.
 
-| Nivel mínimo | Etapa | Aspecto |
+**Dibujo** (`js/mascota.js`): SVG por capas, `hemi({ etapa, salud, animo, equip, prendas, extra })`. El `<svg>` lleva `data-etapa`, `data-salud`, `data-animo`, `data-equip` y `data-prendas` (las pruebas los usan). Orden de capas: sombra, accesorios de espalda (capa, aura), mochila y burbujas, piernas, cuerpo, prendas de etapa, cara, correa, brazos, accesorios delanteros y efectos del ánimo.
+
+**Etapas** (solo por nivel; cambian la ropa, **nunca el color**):
+
+| # | Etapa | Nivel | Prendas (gratis y permanentes, se pueden ocultar en Ajustes) |
+|---|---|---|---|
+| 0 | Cachimbo | 1 | Hemi base: solo la mochila de O₂ |
+| 1 | Externo | 4 | Fotocheck colgado y libreta |
+| 2 | Interno | 8 | Bata blanca corta |
+| 3 | Residente | 13 | Bata, estetoscopio y ojeras leves |
+| 4 | Especialista | 20 | Bata larga con "Dr. Hemi" y estetoscopio; el birrete aparece solo en la animación de evolución |
+
+**Salud = color** (`salud()` en `js/logica.js`), según las preguntas por día y la meta de la etapa (ver 3.4):
+
+| Salud | Condición | Cuerpo | Mochila |
+|---|---|---|---|
+| Modo Hierro | Hoy o ayer por encima del máximo | Rojo intenso con gránulos | O₂ llena y partícula de hierro (Fe) |
+| Rojo normal | Hoy llegaste al mínimo, o ayer lo cumpliste | `#E0261F` | O₂ llena |
+| Pálido | 1 o 2 días seguidos (hasta ayer) por debajo del mínimo | `#E9A3A0` | Mitad O₂, mitad CO₂ |
+| Blanco | 3 o más días seguidos por debajo del mínimo | `#F4EEE5` | Todo CO₂ |
+
+- Llegar hoy al mínimo devuelve el rojo **al instante**. Los días anteriores al primer uso no cuentan. Un día con Certificado de guardia no cuenta. Un tratamiento completo con sulfato ferroso (alta) borra los días bajos anteriores.
+- Pasar de blanco a rojo normal cuenta como **transfusión** (logro).
+
+**Ánimo** (`animo()`), por prioridad: celebración y reacción al examen (en los resultados) > tristeza por inactividad (`triste`: 2 días sin abrir la app; `muy_triste`: 3 o más) > `enojado` (el día en que se rompe la racha semanal) > `dormido` (de 0 a 5 a. m.) > por las preguntas de hoy: `euforico` (más del máximo), `feliz` (desde el mínimo), y por debajo del mínimo `serio`, o `cansado` si está pálido, o `agotado` si está blanco.
+- Durante el examen: `pensando` (junto al número de pregunta). Al responder: `feliz` con salto si acierta, `serio` si falla.
+- Reacción a la nota: menos de 5 `obnubilado`; de 5 a menos de 10 `serio`; de 10 a menos de 14 `feliz`; de 14 a menos de 17 `saltando`; de 17 a 20 `celebrando`. Si sube de nivel, `celebrando`.
+- Mensajes de Inicio según el ánimo (por ejemplo, serio: "Hoy llevamos 5 de 10. ¿Seguimos?").
+
+### 3.4 Niveles, XP y meta diaria
+
+- Para pasar del nivel L al L+1 se necesitan **175 × L^1,5 XP**, redondeado a múltiplos de 50 (`xpParaSubir`). XP acumulada: nivel 2 = 200, nivel 4 = 1 600, nivel 8 = 10 750, nivel 13 = 38 650, nivel 20 = 117 450. Después del 20 sigue la misma fórmula.
+- **Meta diaria por etapa** (`META` en `js/reglas.js`): *mínimo* (Hemi sano, feliz, suma a la racha de días) y *máximo* (por encima: Modo Hierro, eufórico y el día cuenta para la racha semanal).
+
+| Etapa | Mínimo | Máximo |
 |---|---|---|
-| 1 | Célula madre | Círculo lila (`#b57edc`) con núcleo |
-| 3 | Reticulocito | Disco rojo con puntitos (restos de ribosomas) |
-| 6 | Interno | Lleva bata blanca con bolsillo |
-| 10 | Residente | Además, estetoscopio |
-| 15 | Especialista | Además, birrete de graduación (si no lleva el gorro quirúrgico) |
+| Cachimbo | 10 | 40 |
+| Externo | 20 | 50 |
+| Interno | 40 | 70 |
+| Residente | 60 | 90 |
+| Especialista | 80 | 110 |
 
-- **Ánimo (`mood()`):**
-  - `feliz` si hubo actividad hoy, o si nunca hubo actividad.
-  - `normal` si la última actividad fue ayer.
-  - `triste` si fue antes de ayer. En ese caso cambia la boca y aparece una lágrima.
-- **Mensajes del hero según el ánimo:**
-  - feliz: "¡Listo para seguir sumando! Cada pregunta me hace crecer."
-  - normal: "Ayer no banqueamos… ¿empezamos con unas cuantas?"
-  - triste: "Te extrañé. Diez preguntas hoy y vuelvo a sonreír."
-- Al subir a una etapa nueva aparece el aviso "¡{nombre} evolucionó a {etapa}!".
+### 3.5 Exámenes, XP y monedas
 
-### 3.4 Nivel y experiencia
+Cada banqueo (práctica, simulacro, repaso o cuaderno) es un **examen con nota de 0 a 20**: nota = 20 × aciertos ÷ preguntas del examen (las no respondidas bajan la nota). La XP y las monedas se dan **al cerrar el examen** (`cerrarExamen()`), al terminar, al acabarse el tiempo del simulacro o al cerrar una sesión a medias.
 
-- Para pasar del nivel 1 al 2 se necesitan 100 XP. Cada nivel siguiente pide 25 XP más: `need = 100 + (nivel-1)*25`.
-  - XP acumulada aproximada: nivel 3 ≈ 225, nivel 6 ≈ 750, nivel 10 ≈ 1800, nivel 15 ≈ 3675.
-- **XP por acierto:** Fácil 8, Media 12, Difícil 18 (12 si la dificultad no está definida).
-- **XP por error:** +3 ("aprendes del error").
-- **XP por reclamar una misión o el cofre:** +10.
-- Al subir de nivel aparece el aviso "¡Subiste a nivel N!".
+- **XP base** = por cada acierto 20 × factor de dificultad (Fácil ×0,75 = 15, Media 20, Difícil ×1,5 = 30) − 5 por cada error. Un examen **nunca resta XP**. Las no respondidas no restan.
+- **Bonus por nota** (solo en exámenes de **20 preguntas o más**; el límite exacto cuenta en el rango de arriba), multiplicado por el factor de dificultad promedio del examen:
 
-### 3.5 Monedas
+| Nota | 0–<5 | 5–<10 | 10–<14 | 14–<17 | 17–20 |
+|---|---|---|---|---|---|
+| XP | 0 | +30 | +80 | +140 | +200 |
+| Monedas | 0 | 3 | 8 | 12 | 15 |
 
-- **Por acierto:** Fácil 3, Media 5, Difícil 8 (5 si la dificultad no está definida).
-- **Bono de confianza:** si se marcó "Seguro" y se acierta, las monedas se multiplican por 1.5, redondeado.
-- **Bono de racha de aciertos:** cada vez que los aciertos seguidos llegan a un múltiplo de 5, +10 monedas con el aviso "N aciertos seguidos · +10".
-- **Por logro:** +50 monedas al desbloquearlo.
-- **Por misiones:** según cada misión (ver 3.8); el cofre del día da +60.
-- **Gasto:** en premios personales y accesorios. No se puede gastar más de lo que se tiene; los botones se desactivan.
+- **Sin bonus por repetir:** si más de la mitad de las preguntas del examen se respondieron en las últimas 24 horas, no hay bonus ni monedas.
+- **Monedas:** salen del bonus por nota, de la racha semanal y de los logros. Ya no hay monedas por acierto, ni ×1,5 por "Seguro", ni +10 cada 5 seguidos. "Seguro / Dudo" sirve para marcar los errores peligrosos.
+- Las preguntas **externas** del cuaderno no dan XP ni cuentan en las estadísticas.
+- Ejemplo: examen de 40 preguntas con 24 aciertos (nota 12): 480 − 80 + 80 = 480 XP y 8 monedas. Con un 20 % de aciertos (azar) la XP base es 0.
 
 ### 3.6 Banqueo (vista `#banquear`)
 
@@ -176,9 +206,12 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
 - Examen: Todos, ENAM, RM o Preinternado.
 - Curso: lista generada desde el banco.
 - Dificultad: Todas, Fácil, Media o Difícil.
-- Estado: Todas, No vistas (sin historial) o Falladas alguna vez (`ans.ok < ans.n`).
-- Cantidad: 10, 20, 50 o Todas.
+- Estado: Todas, Ya respondidas (memoria) o Falladas alguna vez (`ans.ok < ans.n`).
+- **No repetir preguntas** (botón que se activa y desactiva): solo preguntas que nunca se respondieron en la app. Desactiva el filtro de estado y se recuerda mientras la app está abierta.
+- Cantidad: 10, 20, 40, 50 o Todas.
 - Modo: Práctica o Simulacro.
+
+**Memoria** (tarjeta debajo del formulario): cuántas preguntas se respondieron, cuántas se fallaron alguna vez y cuántas quedan por ver (con los filtros de examen, curso y dificultad), y los botones "Rehacer las falladas" y "Repasar las respondidas", que empiezan el banqueo directo.
 
 El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empezar se desactiva si no hay coincidencias. Las preguntas se barajan con Fisher–Yates.
 
@@ -193,7 +226,7 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 - Aparece la explicación, la perla (si existe) y la fuente.
 - El encabezado indica "¡Correcto!" o "Incorrecto · la respuesta es X", y si aplica, el bono de seguridad o el error peligroso.
 - El selector de confianza se oculta y el botón cambia a "Siguiente" o "Ver resultados".
-- **Hemi reacciona** en la esquina de la explicación: sonríe y salta (`.hop`) al acertar; pone la boca recta al fallar. Lleva sus accesorios puestos. No aparece en la revisión de resultados.
+- **Hemi reacciona** en la esquina de la explicación: feliz y saltando (`.hop`) al acertar; serio al fallar. Lleva sus accesorios puestos. No aparece en la revisión de resultados.
 
 **Modo simulacro:**
 - Tiempo total = `SIM_SEGUNDOS` (72, en `js/reglas.js`) × número de preguntas, con cuenta regresiva visible. Al llegar a 0 se termina solo.
@@ -210,7 +243,7 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 - Enter: confirmar o pasar a la siguiente.
 
 **Resultados:**
-- Muestra la mascota (feliz si ≥70 %, normal si ≥40 %, triste si es menos), "X/N correctas · %", las monedas y XP ganadas en la sesión (con el desglose "incluye +N por logros" si se desbloqueó alguno) y cuántas preguntas pasan al repaso.
+- Muestra a Hemi reaccionando a la nota (o celebrando si subió de nivel; con animación y, en la evolución a Especialista, birrete), "X/N correctas · %", la **nota /20** (y cuántas quedaron sin responder), la XP y las monedas ganadas ("incluye +N por logros" si corresponde), el desglose ("Aciertos y errores: +X XP · Bonus por nota: +Y XP y Z monedas", con el motivo si no hubo bonus) y cuántas preguntas pasan al repaso.
 - Debajo hay una revisión pregunta por pregunta en elementos plegables, con la respuesta propia, la correcta y la explicación completa. En simulacro, las falladas aparecen abiertas.
 - Botones: "Nuevo banqueo" y "Ver misiones".
 - Los resultados se cierran al ir a otra vista: al volver a `#banquear` aparece "Arma tu banqueo".
@@ -226,39 +259,39 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 - Acertar una pregunta en seguimiento desde práctica o simulacro **no** cambia su estado de repaso.
 - La vista muestra tres contadores (pendientes para hoy, errores peligrosos y total en seguimiento), el botón "Repasar ahora" y la lista de pendientes.
 
-### 3.8 Misiones diarias, cofre y racha
+### 3.8 Misiones, racha de días y racha semanal
 
 | id | Misión | Meta | Contador | Recompensa |
 |---|---|---|---|---|
-| m1 | Responde 10 preguntas | 10 | `daily.n` | +30 |
-| m2 | Acierta 7 preguntas | 7 | `daily.ok` | +40 |
-| m3 | Encadena 5 aciertos seguidos | 5 | `daily.run` (mejor racha de aciertos **de hoy**; la racha en curso del día es `daily.runHoy`) | +30 |
-| m4 | Banquea 2 cursos distintos | 2 | `daily.courses.length` | +20 |
-| m5 | Repasa 3 preguntas pendientes | 3 | `daily.rev` | +30 |
-| all | Cofre del día (con todas reclamadas) | — | — | +60 |
+| m1 | Cumple tu meta | el mínimo de tu etapa | `daily.n` | +40 XP |
+| m2 | Acierta 7 preguntas | 7 | `daily.ok` | +30 XP |
+| m3 | Encadena 5 aciertos seguidos | 5 | `daily.run` (mejor racha de hoy; la de ayer no cuenta) | +30 XP |
+| m4 | Banquea 2 cursos distintos | 2 | `daily.courses.length` | +20 XP |
+| m5 | Repasa 3 preguntas pendientes | 3 | `daily.rev` | +30 XP |
+| all | Cofre del día (todas reclamadas) | — | — | +60 XP |
 
-- La recompensa se **reclama** con un botón; no se entrega sola.
-- Cada misión y el cofre se reclaman una vez por día (`daily.claimed`).
-- **Racha de días:** al llegar exactamente a 10 respuestas en el día:
-  - si `lastDay` fue ayer, `streak++`;
-  - si no fue hoy, `streak = 1`;
-  - luego `lastDay = hoy` y aparece el aviso "Racha: N días".
-- La racha mostrada es 0 si `lastDay` no es hoy ni ayer.
+- Se reclaman con un botón, una vez por día. Dan **XP**, no monedas.
+- **Racha de días:** al llegar al **mínimo** del día; si `lastDay` fue ayer, `streak++`, si no, `streak = 1`. La racha mostrada es 0 si `lastDay` no es hoy ni ayer.
+- **Racha semanal:** cada día por encima del **máximo** (o con una dosis de sulfato ferroso) suma un día. Cada 7 días seguidos paga **20 monedas** la primera semana y **5 más cada semana seguida, sin tope** (semana 10: 65). Un día por debajo la rompe: ese día siguiente Hemi está enojado. Se calcula al cerrar los días (`cerrarDias()`).
 
-### 3.9 Logros (+50 monedas cada uno)
+### 3.9 Logros (12)
 
-| id | Nombre | Condición |
+| Logro | Condición | Premio |
 |---|---|---|
-| l1 | Primera pregunta | `total >= 1` |
-| l2 | Banqueador | `total >= 100` |
-| l3 | Maratonista | `total >= 500` |
-| l4 | Constancia | `streak >= 7` |
-| l5 | Imparable | `bestRun >= 15` |
-| l6 | Nivel 5 | nivel ≥ 5 |
-| l7 | Cazador de difíciles | `hardOk >= 10` |
-| l8 | Ojo clínico | `total >= 50` y aciertos ≥ 80 % |
+| Primer latido | Terminar el primer examen | 30 monedas |
+| Aprobado | Primera nota de 11 o más (examen de 20+) | 30 monedas |
+| SatO₂ 100 % | 20/20 en un examen de 20+ | Corona (exclusiva) |
+| Sin hemólisis | 5 exámenes seguidos (de 20+) con 14 o más | Lentes de especialista y 50 monedas |
+| Médula activa | 1 000 preguntas | 100 monedas |
+| Hematopoyesis | 5 000 preguntas | Medalla de plata |
+| Diez mil glóbulos | 10 000 preguntas | Medalla de oro y 200 monedas |
+| Sideroblasto | Primer día en Modo Hierro (por encima del máximo) | Aura de hierro |
+| Oxigenado | 4 semanas seguidas de racha semanal | Bandana de O₂ |
+| Eritropoyetina | 30 días seguidos cumpliendo el mínimo | 150 monedas |
+| Vida media: 120 días | 120 días seguidos cumpliendo el mínimo | Capa "Hemi veterano" |
+| Transfusión exitosa | Llevar a Hemi de blanco a rojo normal | 50 monedas |
 
-Se revisan después de cada respuesta y de cada reclamo de misión.
+Se revisan después de cada respuesta, examen, cierre de día y cambio de salud. Los logros de la v1 (l1…l8) se descartan al migrar.
 
 ### 3.10 Tienda (vista `#tienda`)
 
@@ -269,27 +302,31 @@ Se revisan después de cada respuesta y de cada reclamo de misión.
 - Historial: últimos 10 canjes.
 - Premios de ejemplo por defecto: "Un episodio de mi serie" (150) y "Mi postre favorito" (300).
 
-**Accesorios para la mascota** (solo cosméticos; cada tarjeta muestra la mascota con el accesorio puesto):
+**Accesorios por espacio** (solo cosméticos; uno por espacio: cabeza, ojos, cara, cuello, cuerpo, pies, mano, y además espalda y efecto). Ponerse uno quita el que había en ese espacio (`alternarAccesorio`). Catálogo **provisional** hasta recibir el de Jorge:
 
-| id | Nombre | Precio |
-|---|---|---|
-| lentes | Lentes de lectura | 60 |
-| mascarilla | Mascarilla N95 (tapa la boca) | 80 |
-| gorro | Gorro quirúrgico (reemplaza al birrete) | 120 |
-| medalla | Medalla al mérito | 200 |
-| corona | Corona del primer puesto | 500 |
+| id | Nombre | Espacio | Precio |
+|---|---|---|---|
+| lentes | Lentes de lectura | Ojos | 60 |
+| mascarilla | Mascarilla N95 (tapa la boca) | Cara | 80 |
+| gorro | Gorro quirúrgico | Cabeza | 120 |
+| medalla | Medalla al mérito | Cuello | 200 |
 
-Al comprar se equipa automáticamente. Después el botón alterna entre "Puesto" y "Ponérselo".
+**Exclusivos de logros** (no se venden; se ven en gris hasta ganarlos): corona, lentes de especialista, medalla de plata, medalla de oro, aura de hierro (espacio "efecto"), bandana de O₂ y capa "Hemi veterano" (espacio "espalda"). La corona dejó de venderse.
+
+**Botiquín (consumibles):**
+- **Certificado de guardia** (60 monedas): se usa en el día; ese día no cuenta como día bajo para la salud. Máximo 2 en 7 días.
+- **Sulfato ferroso** (60 monedas, caja de 3 dosis): una dosis al día. El día que la tomas cuenta para la racha semanal. Con dosis en 3 días seguidos, Hemi recibe el alta: los días bajos anteriores dejan de contar y vuelve al rojo.
+- Los consumibles que tienes se usan desde Inicio (tarjeta "Meta de hoy") o desde la Tienda.
 
 ### 3.11 Progreso (vista `#progreso`)
 
-- Cinco tarjetas: respondidas, % de aciertos totales, mejor racha de aciertos, días de racha y premios canjeados.
+- Ocho tarjetas: respondidas, % de aciertos totales, mejor racha de aciertos, días de racha, exámenes terminados, mejor nota (20+ preguntas), preguntas distintas en la memoria y premios canjeados.
 - **Aciertos por curso:** barras horizontales ordenadas por número de respuestas. Verde si es ≥70 %, dorado si es ≥50 % y rojo si es menos. Si no hay datos, muestra un mensaje.
-- **Logros:** lista con estrella si está obtenido.
+- **Logros:** los 12, con estrella si está obtenido y su premio si falta.
 
 ### 3.12 Ajustes (vista `#ajustes`)
 
-- **Nombre de la mascota.**
+- **Nombre de la mascota** y casilla "Mostrar las prendas de la etapa" (para lucir un traje de la tienda).
 - **Copia de seguridad:** caja de solo lectura con el JSON del estado y botón Copiar (`navigator.clipboard`; si falla, avisa "Selecciona y copia manualmente"). Para restaurar se pega el texto; es válido solo si es un objeto con `xp`. Si no, avisa "Ese texto no es una copia válida".
 - **Cuaderno de errores:** tarjeta con cuántas preguntas hay guardadas (del banco y externas), el botón "Abrir mi cuaderno" (vista `#cuaderno`) y "Repasar cuaderno" (lo guardado más las falladas del banco). Reemplaza a "Agregar pregunta propia" y a "Copiar para enviar a Claude" de la v1. Ver la sección 3.14.
 - **Zona peligrosa:** "Borrar todo mi progreso" pide una segunda confirmación dentro de la página. Reinicia el estado pero **conserva el cuaderno de errores**.
@@ -337,10 +374,10 @@ app-banqueo/
 ├── css/estilos.css       ← todos los estilos (empieza con la dirección de diseño: VOICE / IDEA / …)
 ├── js/
 │   ├── utilidades.js     ← $, esc, fechas (today, addDays, fmt), shuffle, LET, clock, toast, nuevoId
-│   ├── reglas.js         ← REW, XPR, STAGES, ACC, MIS, LOG, levelInfo, stageOf: todos los valores ajustables
+│   ├── reglas.js         ← curva de niveles, STAGES, META, XP y bonus de examen, racha semanal, ACC, EXCLUSIVOS, CONSUMIBLES, MIS, LOG
 │   ├── estado.js         ← KEY, def(), cargarEstado() + migrar(), save(), allQ(), Q (sesión activa)
-│   ├── logica.js         ← ensureDaily, mood, streakNow, dueList, gain, checkLog, record
-│   ├── mascota.js        ← mascot(stage, equip, mood, cls): devuelve el SVG como texto
+│   ├── logica.js         ← ensureDaily, cerrarDias, salud, animo, hemiAhora, gain, checkLog, consumibles, record, resultadoExamen, cerrarExamen
+│   ├── mascota.js        ← hemi({ etapa, salud, animo, equip, prendas, extra }): Hemi en SVG por capas
 │   ├── cuaderno.js       ← datos del Cuaderno de errores: agregar, nota personal, archivar, quitar, lista de repaso
 │   ├── vistas/
 │   │   ├── inicio.js     ← vInicio
@@ -352,6 +389,7 @@ app-banqueo/
 │   │   └── cuaderno.js   ← vCuaderno (#cuaderno): lista, filtros, edición y preguntas externas
 │   └── app.js            ← IC, TABS, renderNav, header, route, VIEWS (y PESTANA_DE), hashchange, atajos de teclado y arranque
 ├── preguntas.js          ← banco: window.PREGUNTAS = [...], con plantilla al inicio
+├── docs/hemi/            ← imágenes de referencia de Hemi enviadas por Jorge (no las carga la app)
 ├── SPEC.md               ← este documento
 ├── README.md             ← cómo abrir, clonar, agregar preguntas y correr las pruebas
 ├── package.json          ← scripts de desarrollo (dev, test, capturas, validar, formato); la app no tiene dependencias
@@ -363,7 +401,7 @@ app-banqueo/
 ├── tests/
 │   ├── ayudantes.js      ← abrir la app con estado, fecha y banco dados; responder; vigilar la consola
 │   ├── banco-prueba.js   ← 12 preguntas solo para pruebas (3 cursos × 4, 4 por dificultad)
-│   ├── *.spec.js         ← navegacion, banqueo, reglas, repaso, tienda, ajustes, cuaderno, banco-real, validar
+│   ├── *.spec.js         ← navegacion, banqueo, reglas (motor de progreso), repaso, tienda, ajustes, cuaderno, banco-real, validar
 │   └── capturas.spec.js  ← capturas para revisar a ojo (salen en tests/capturas/, no se suben)
 ├── .gitattributes        ← fuerza saltos de línea LF (también en Windows)
 ├── .editorconfig         ← UTF-8, LF, 2 espacios
@@ -426,11 +464,24 @@ app-banqueo/
 - **Mascota:** se mantiene el nombre **Hemi**. Su aspecto y su progresión (etapas, logros, mejoras) los define Jorge en una fase propia.
 - **Publicación al final:** dirección pública (Cloudflare Pages o Netlify, conectados al repositorio privado) y app instalable, cuando la app esté terminada.
 
+### Decisiones de la fase 4 (30 de noviembre de 2026)
+
+- Diseño de Hemi, etapas, curva de XP, bonus por nota, monedas, racha semanal sin tope, Modo Hierro, consumibles y 12 logros según Jorge (secciones 3.3 a 3.10).
+- **"No repetir preguntas" y Memoria** en Banquear (sección 3.6).
+- La dificultad cambia la XP del acierto y el bonus (factor 0,75 / 1 / 1,5).
+
+**Interpretaciones de Claude que Jorge debe confirmar** (todas se cambian en `js/reglas.js`):
+- La tabla `META` por etapa (Cachimbo 10–40, Externo 20–50 y +20 por etapa hasta Especialista 80–110).
+- Los factores de dificultad (0,75 / 1 / 1,5) y que también multipliquen el bonus.
+- El sulfato ferroso tiene dos efectos: salva la racha semanal del día y, tras 3 días seguidos, da el alta.
+- El "mismo banco" de la regla de 24 horas se interpreta como "más de la mitad de las preguntas ya respondidas en las últimas 24 horas".
+- La capa va en un espacio "espalda" y el aura en "efecto", además de los 7 espacios.
+
 ### Decisiones abiertas
 
 - **Proveedor de cuentas y base de datos.** Se recomienda **Supabase**: registro con correo y contraseña, recuperación de contraseña, base de datos con reglas para que cada usuario solo vea y cambie lo suyo, y plan gratuito. La alternativa es Firebase. Se confirma al empezar la fase 5, revisando las condiciones vigentes del plan gratuito.
 - **Detalles del Cuaderno de errores.** Hay que confirmar la propuesta de la sección 3.14 (en especial, las anotaciones manuales y dónde va en la navegación).
-- **Diseño de Hemi y su progresión.** Pendiente de lo que defina Jorge.
+- **Catálogo de la tienda.** Jorge ya lo tiene; reemplaza al catálogo provisional (fase 4c).
 - **Aviso de privacidad.** Al guardar correos y progreso de personas en Perú aplica la Ley 29733 de Protección de Datos Personales. Antes de publicar hay que preparar un aviso de privacidad y términos de uso.
 - **Valores numéricos.** Los precios de accesorios, las recompensas por dificultad, el tiempo del simulacro (72 s por pregunta), los umbrales de etapas y los logros los propuso Claude; **Jorge no los ha confirmado**.
 - **Duración real de los exámenes.** No se verificó contra ENAM, RM ni EsSalud para calibrar el simulacro.
@@ -969,7 +1020,7 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Fase 1: pruebas y validador.** 191 pruebas con Playwright por `http://` y por `file://`: las 6 vistas, teclado, filtros, simulacro con reloj simulado, reglas (XP, monedas, confianza, repaso, racha, misiones y logros), tienda, ajustes, y el banco real completo. 3 errores conocidos marcados con `test.fail`. Capturas a 390 y 1280 px, modo oscuro y las 5 etapas (la etapa 4 se revisó y se ve bien). Validador `npm run validar` y plantilla en `preguntas.js` (adelantados de la fase 4).
 - [x] **Fase 2: reestructura.** `index.html` separado en `css/estilos.css` y 12 archivos en `js/` (scripts clásicos), con formato legible (Prettier). El comportamiento no cambió: las 191 pruebas pasan igual por `http://` y `file://`. El guardado queda aislado en `js/estado.js` para llevarlo a la nube en la fase 5.
 - [x] **Fase 3: errores conocidos y Cuaderno de errores.** Cuaderno de errores (sección 3.14) con migración de las "preguntas propias". Los 10 errores conocidos corregidos, cada uno con su prueba (tabla en la sección 5). `REPASO_DIAS` y `SIM_SEGUNDOS` quedan como valores ajustables en `js/reglas.js`. 255 pruebas.
-- [ ] **Fase 4: diseño de Hemi y progresión.** Aspecto por etapa, número y nombres de las etapas, curva de XP, logros, accesorios y desbloqueos, según el diseño de Jorge. Calibrar los valores numéricos.
+- [x] **Fase 4: diseño de Hemi y progresión.** Hemi nuevo en SVG por capas (5 etapas, 4 colores de salud, 13 ánimos, accesorios y exclusivos), motor de progreso (exámenes con nota, XP por dificultad, bonus, metas por etapa, salud, ánimos, rachas, consumibles, 12 logros), "No repetir preguntas" y Memoria. Pendiente (4c): el catálogo de la tienda de Jorge.
 - [ ] **Fase 5: cuentas y sincronización.** Registro e inicio de sesión (usuario, correo, contraseña y recuperación de contraseña). Progreso, premios y cuaderno guardados por usuario en la nube, con reglas que impiden ver o cambiar datos ajenos. Que funcione sin conexión y sincronice al volver la conexión. Pasar el progreso local existente a la cuenta. Las preguntas siguen en el repositorio. Consecuencias técnicas: la librería del proveedor se incluye como archivo local (sin CDN), y el artifact de claude.ai, que bloquea conexiones a otros dominios, queda solo como vista previa sin cuentas.
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.

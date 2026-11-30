@@ -94,3 +94,13 @@ test('ya no existe "Agregar pregunta propia": los estudiantes no agregan pregunt
   await expect(page.locator('#view')).not.toContainText('Copiar para enviar a Claude');
   await expect(page.locator('#cu-card h2')).toHaveText('Cuaderno de errores');
 });
+
+test('se pueden ocultar las prendas de la etapa', async ({ app, page }) => {
+  await app.abrir({ vista: 'ajustes', estado: { xp: 10750 } }); // Interno: bata blanca corta
+  const casilla = page.getByLabel(/Mostrar las prendas de la etapa/);
+  await expect(casilla).toBeChecked();
+  await casilla.uncheck();
+  expect((await app.estado()).ocultarPrendas).toBe(true);
+  await app.ir('inicio');
+  await expect(page.locator('.hero svg')).toHaveAttribute('data-prendas', '0');
+});

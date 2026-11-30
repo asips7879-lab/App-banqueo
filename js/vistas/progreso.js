@@ -9,6 +9,9 @@ function vProgreso() {
    [S.total ? Math.round((S.ok / S.total) * 100) + '%' : '—', 'aciertos totales'],
    [S.bestRun, 'mejor racha de aciertos'],
    [streakNow(), 'días de racha'],
+   [S.examenes, 'exámenes terminados'],
+   [S.mejorNota20 ? Math.round(S.mejorNota20 * 10) / 10 : '—', 'mejor nota (20+ preguntas)'],
+   [Object.keys(S.ans).length, 'preguntas distintas en tu memoria'],
    [S.canjes.length, 'premios canjeados'],
  ]
    .map(
@@ -27,6 +30,11 @@ function vProgreso() {
  }</div>
  <div class="card"><h2>Logros</h2>${LOG.map((l) => {
    const g = S.logros.includes(l.id);
-   return `<div class="logro ${g ? 'got' : ''}"><div class="ic">${g ? '★' : '·'}</div><div><b>${l.n}</b><br><span class="small mute">${l.d}${g ? '' : ' · +50 monedas'}</span></div></div>`;
+   return `<div class="logro ${g ? 'got' : ''}"><div class="ic">${g ? '★' : '·'}</div><div><b>${l.n}</b><br><span class="small mute">${l.d}${g ? '' : ' · ' + premioDeLogro(l)}</span></div></div>`;
  }).join('')}</div></div>`;
 }
+
+const premioDeLogro = (l) =>
+  [l.monedas ? `+${l.monedas} monedas` : '', l.item ? accesorio(l.item).n + ' (exclusivo)' : '']
+    .filter(Boolean)
+    .join(' y ');

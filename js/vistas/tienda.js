@@ -1,4 +1,4 @@
-// Vista Tienda (#tienda): premios personales y accesorios de la mascota.
+// Vista Tienda (#tienda): premios personales, accesorios por espacio, exclusivos de logros y botiquín.
 
 function vTienda() {
   const li = levelInfo(S.xp),
@@ -26,15 +26,36 @@ function vTienda() {
      : ''
  }
  <h2 class="sec">Accesorios para ${esc(S.name)}</h2>
+ <p class="small mute">Se lleva un accesorio por espacio (cabeza, ojos, cara, cuello…). Catálogo provisional.</p>
  <div class="shop">${ACC.map((a) => {
    const own = S.owned.includes(a.id),
      on = S.equip.includes(a.id);
-   return `<div class="card item">${mascot(st, [a.id], 'feliz')}<h3>${a.n}</h3>${
+   return `<div class="card item">${hemiAhora({ animo: 'feliz', salud: 'normal', equip: [a.id], prendas: false })}<h3>${a.n}</h3><p class="small mute" style="margin:0 0 8px">${ESPACIOS[a.espacio]}</p>${
      own
        ? `<button class="btn ${on ? '' : 'alt'}" data-eq="${a.id}">${on ? 'Puesto' : 'Ponérselo'}</button>`
        : `<button class="btn gold" data-acc="${a.id}" ${S.coins < a.c ? 'disabled' : ''}><i class="coin"></i> ${a.c}</button>`
    }</div>`;
  }).join('')}</div>
+ <h2 class="sec">Exclusivos de logros</h2>
+ <p class="small mute">No se venden: se ganan con logros.</p>
+ <div class="shop">${EXCLUSIVOS.map((a) => {
+   const own = S.owned.includes(a.id),
+     on = S.equip.includes(a.id),
+     logro = LOG.find((l) => l.item === a.id);
+   return `<div class="card item ${own ? '' : 'bloqueado'}">${hemiAhora({ animo: 'feliz', salud: 'normal', equip: [a.id], prendas: false })}<h3>${a.n}</h3>${
+     own
+       ? `<button class="btn ${on ? '' : 'alt'}" data-eq="${a.id}">${on ? 'Puesto' : 'Ponérselo'}</button>`
+       : `<p class="small mute" style="margin:0">Logro: <b>${logro ? logro.n : '—'}</b></p>`
+   }</div>`;
+ }).join('')}</div>
+ <h2 class="sec">Botiquín</h2>
+ <div class="grid">${CONSUMIBLES.map(
+   (
+     c,
+   ) => `<div class="card"><h3>${c.n}</h3><p class="small mute">${c.d}</p><p class="small">Tienes: <b>${S.inventario[c.id]}</b></p>
+  <button class="btn gold" data-cons="${c.id}" ${S.coins < c.c ? 'disabled' : ''}><i class="coin"></i> ${c.c}</button></div>`,
+ ).join('')}</div>
+ ${botiquinHtml('Usar ahora')}
  <div id="confirmBox"></div>`;
   document.querySelectorAll('[data-buy]').forEach(
     (b) =>
@@ -82,8 +103,7 @@ function vTienda() {
         if (S.coins < a.c) return;
         S.coins -= a.c;
         S.owned.push(a.id);
-        S.equip.push(a.id);
-        save();
+        alternarAccesorio(a.id);
         toast(S.name + ' estrena ' + a.n.toLowerCase());
         route();
       }),
@@ -91,10 +111,17 @@ function vTienda() {
   document.querySelectorAll('[data-eq]').forEach(
     (b) =>
       (b.onclick = () => {
-        const id = b.dataset.eq;
-        S.equip = S.equip.includes(id) ? S.equip.filter((x) => x !== id) : [...S.equip, id];
-        save();
+        alternarAccesorio(b.dataset.eq);
         route();
       }),
   );
+  document.querySelectorAll('[data-cons]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const c = CONSUMIBLES.find((x) => x.id === b.dataset.cons);
+        if (comprarConsumible(c.id)) toast('Compraste: ' + c.n);
+        route();
+      }),
+  );
+  enlazarBotiquin();
 }

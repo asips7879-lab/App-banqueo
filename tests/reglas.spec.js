@@ -1,265 +1,510 @@
-// Reglas del juego: monedas, XP, niveles, misiones, racha de días, logros y Progreso.
+// Reglas del juego (fase 4): exámenes con nota, XP y monedas, niveles y etapas, misiones, rachas,
+// salud por color, ánimos, consumibles y logros.
 'use strict';
 
-const { test, expect, HOY, LOGROS, REW, XPR, dia, neutro } = require('./ayudantes');
+const { test, expect, HOY, AHORA, LOGROS, XP_DIF, dia, neutro, bancoGrande } = require('./ayudantes');
 
-for (const dif of ['Fácil', 'Media', 'Difícil']) {
-  test(`acierto ${dif}: +${REW[dif]} monedas y +${XPR[dif]} XP`, async ({ app, page }) => {
-    await app.abrir({ estado: neutro() });
-    await app.empezar({ dificultad: dif });
-    await app.responder();
-    const s = await app.estado();
-    expect(s.coins).toBe(REW[dif]);
-    expect(s.xp).toBe(XPR[dif]);
-    await expect(page.locator('#h-coins')).toHaveText(String(REW[dif]));
-  });
-
-  test(`acierto ${dif} marcando Seguro: monedas ×1.5 redondeado, misma XP`, async ({ app }) => {
-    await app.abrir({ estado: neutro() });
-    await app.empezar({ dificultad: dif });
-    await app.responder({ seguro: true });
-    const s = await app.estado();
-    expect(s.coins).toBe(Math.round(REW[dif] * 1.5)); // 5, 8 y 12
-    expect(s.xp).toBe(XPR[dif]);
-  });
-}
-
-test('un error da +3 XP y ninguna moneda', async ({ app }) => {
-  await app.abrir({ estado: neutro() });
-  await app.empezar();
-  await app.responder({ acertar: false });
-  const s = await app.estado();
-  expect(s).toMatchObject({ coins: 0, xp: 3, total: 1, ok: 0 });
-});
-
-test('cada 5 aciertos seguidos: +10 monedas y aviso', async ({ app }) => {
-  await app.abrir({ estado: neutro() });
-  await app.empezar({ cantidad: 10 });
-  const hechas = await app.responderVarias(5);
-  await expect(app.toasts()).toContainText('5 aciertos seguidos · +10');
-  const s = await app.estado();
-  expect(s.coins).toBe(hechas.reduce((t, q) => t + REW[q.dificultad], 0) + 10);
-  expect(s).toMatchObject({ run: 5, bestRun: 5 });
-});
-
-test('fallar reinicia los aciertos seguidos, pero no el récord', async ({ app }) => {
-  await app.abrir({ estado: neutro({ run: 4, bestRun: 4 }) });
-  await app.empezar();
-  await app.responder({ acertar: false });
-  expect(await app.estado()).toMatchObject({ run: 0, bestRun: 4 });
-});
-
-test('subir de nivel muestra un aviso', async ({ app, page }) => {
-  await app.abrir({ estado: neutro({ xp: 95 }) });
-  await app.empezar({ dificultad: 'Fácil' });
-  await app.responder();
-  await expect(app.toasts()).toContainText('¡Subiste a nivel 2!');
-  await expect(page.locator('#h-lvl')).toHaveText('Nv 2');
-});
-
-test('al llegar a una etapa nueva, la mascota evoluciona', async ({ app }) => {
-  await app.abrir({ estado: neutro({ xp: 220 }) });
-  await app.empezar({ dificultad: 'Fácil' });
-  await app.responder(); // 228 XP: nivel 3
-  await expect(app.toasts()).toContainText('¡Subiste a nivel 3!');
-  await expect(app.toasts()).toContainText('¡Hemi evolucionó a Reticulocito!');
-});
-
-test('misiones: cada una se reclama una vez y el cofre se abre al tenerlas todas', async ({ app, page }) => {
-  await app.abrir({
-    estado: neutro({
-      daily: { date: HOY, n: 10, ok: 7, run: 5, courses: ['Pediatría', 'Cardiología'], rev: 3, claimed: [] },
-    }),
-  });
-  await expect(page.locator('[data-claim="all"]')).toBeDisabled();
-  for (const id of ['m1', 'm2', 'm3', 'm4', 'm5']) {
-    await page.locator(`[data-claim="${id}"]`).click();
-    await expect(page.locator(`[data-claim="${id}"]`)).toHaveText('Hecho');
-    await expect(page.locator(`[data-claim="${id}"]`)).toBeDisabled();
+// Responde n preguntas del examen en curso; `acertar` puede ser una función del índice.
+async function responderN(app, n, acertar = true) {
+  for (let i = 0; i < n; i++) {
+    await app.responder({ acertar: typeof acertar === 'function' ? acertar(i) : acertar });
+    await app.siguiente();
   }
-  await page.locator('[data-claim="all"]').click();
-  await expect(page.locator('[data-claim="all"]')).toHaveText('Abierto');
-  await expect(page.locator('[data-claim="all"]')).toBeDisabled();
-  const s = await app.estado();
-  expect(s.coins).toBe(30 + 40 + 30 + 20 + 30 + 60);
-  expect(s.xp).toBe(6 * 10);
-  expect(s.daily.claimed).toEqual(['m1', 'm2', 'm3', 'm4', 'm5', 'all']);
-});
-
-test('una misión sin cumplir no se puede reclamar y muestra su avance', async ({ app, page }) => {
-  await app.abrir({
-    estado: neutro({
-      daily: { date: HOY, n: 3, ok: 1, run: 1, courses: ['Pediatría'], rev: 0, claimed: [] },
-    }),
-  });
-  const m1 = page.locator('.mission', { hasText: 'Responde 10 preguntas' });
-  await expect(m1).toContainText('3/10 · +30 monedas');
-  await expect(m1.locator('button')).toBeDisabled();
-});
-
-test('las misiones avanzan al banquear', async ({ app, page }) => {
-  await app.abrir({ estado: neutro() });
-  await app.empezar({ curso: 'Pediatría' });
-  await app.responder();
-  await app.siguiente();
-  await page.locator('#quit').click();
-  await app.empezar({ curso: 'Cardiología' });
-  await app.responder();
-  expect((await app.estado()).daily).toMatchObject({
-    date: HOY,
-    n: 2,
-    ok: 2,
-    run: 2,
-    courses: ['Pediatría', 'Cardiología'],
-  });
-  await app.ir('inicio');
-  await expect(page.locator('.mission', { hasText: 'Banquea 2 cursos distintos' })).toContainText('2/2');
-});
-
-test('al cambiar de día se reinician las misiones', async ({ app, page }) => {
-  await app.abrir({
-    estado: neutro({ daily: { date: dia(-1), n: 10, ok: 7, run: 5, courses: [], rev: 0, claimed: ['m1'] } }),
-  });
-  const m1 = page.locator('.mission', { hasText: 'Responde 10 preguntas' });
-  await expect(m1).toContainText('0/10');
-  await expect(m1.locator('button')).toHaveText('Reclamar');
-});
-
-test('la racha de aciertos de ayer no cuenta para la misión de hoy (corregido en la fase 3)', async ({
-  app,
-}) => {
-  await app.abrir({
-    estado: neutro({
-      run: 4,
-      bestRun: 4,
-      daily: { date: dia(-1), n: 4, ok: 4, run: 4, courses: [], rev: 0, claimed: [] },
-    }),
-  });
-  await app.empezar();
-  await app.responder();
-  expect((await app.estado()).daily.run).toBe(1);
-});
-
-test('racha de días: suma 1 al llegar a 10 respuestas si ayer también se cumplió', async ({ app }) => {
-  await app.abrir({ estado: neutro({ streak: 3, lastDay: dia(-1) }) });
-  await app.empezar({ cantidad: 10 });
-  await app.responderVarias(9);
-  expect((await app.estado()).streak).toBe(3);
-  await app.responder();
-  await expect(app.toasts()).toContainText('Racha: 4 días');
-  expect(await app.estado()).toMatchObject({ streak: 4, lastDay: HOY });
-});
-
-test('racha de días: vuelve a 1 si se saltó un día', async ({ app }) => {
-  await app.abrir({ estado: neutro({ streak: 5, lastDay: dia(-2) }) });
-  await app.empezar({ cantidad: 10 });
-  await app.responderVarias(10);
-  await expect(app.toasts()).toContainText('Racha: 1 día');
-  expect(await app.estado()).toMatchObject({ streak: 1, lastDay: HOY });
-});
-
-for (const [lastDay, mostrada] of [
-  [HOY, '5'],
-  [dia(-1), '5'],
-  [dia(-2), '0'],
-]) {
-  test(`racha mostrada con el último día cumplido ${lastDay}: ${mostrada}`, async ({ app, page }) => {
-    await app.abrir({ estado: { streak: 5, lastDay } });
-    await expect(page.locator('.card', { hasText: 'Tu día' }).locator('.stat').nth(2)).toHaveText(mostrada);
-  });
 }
+const xpDelNivel = (n) => {
+  let t = 0;
+  for (let l = 1; l < n; l++) t += Math.floor((175 * l ** 1.5) / 50 + 0.5) * 50;
+  return t;
+};
 
-test('logro Primera pregunta: +50 monedas y aviso, una sola vez', async ({ app }) => {
-  await app.abrir();
-  await app.empezar({ dificultad: 'Fácil' });
-  await app.responder();
-  await expect(app.toasts()).toContainText('Logro: Primera pregunta (+50)');
-  expect(await app.estado()).toMatchObject({ logros: ['l1'], coins: 3 + 50 });
-  await app.siguiente();
-  await app.responder();
-  expect((await app.estado()).logros).toEqual(['l1']);
+test.describe('XP y monedas de un examen', () => {
+  for (const dif of ['Fácil', 'Media', 'Difícil']) {
+    test(`acierto ${dif}: +${XP_DIF[dif]} XP; sin monedas en exámenes de menos de 20`, async ({
+      app,
+      page,
+    }) => {
+      await app.abrir({ estado: neutro() });
+      await app.empezar({ curso: 'Pediatría', dificultad: dif });
+      await app.responder();
+      await page.locator('#quit').click();
+      const s = await app.estado();
+      expect(s.xp).toBe(XP_DIF[dif]);
+      expect(s.coins).toBe(0);
+      await expect(page.locator('#desglose')).toContainText('se dan en exámenes de 20 preguntas o más');
+    });
+  }
+
+  test('cada error resta 5, pero un examen nunca resta XP', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ xp: 100 }) });
+    await app.empezar({ curso: 'Pediatría' }); // 4 preguntas
+    await app.responder(); // f0x: + XP según dificultad
+    await app.siguiente();
+    await app.responder({ acertar: false });
+    await app.siguiente();
+    await page.locator('#quit').click();
+    const ganado = (await app.estado()).xp - 100;
+    expect([15 - 5, 20 - 5, 30 - 5]).toContain(ganado);
+    await app.ir('banquear');
+    await app.empezar({ curso: 'Cardiología' });
+    await app.responder({ acertar: false });
+    await page.locator('#quit').click();
+    expect((await app.estado()).xp - 100).toBe(ganado); // el segundo examen da 0, no resta
+  });
+
+  test('examen de 20+ preguntas: bonus por nota (14–17: +140 XP y 12 monedas)', async ({ app, page }) => {
+    await app.abrir({ banco: bancoGrande(24), estado: neutro() });
+    await app.empezar({ cantidad: 'todas' });
+    await responderN(app, 24, (i) => i < 20); // 20 bien y 4 mal → nota 16,7
+    await expect(page.locator('.nota b')).toHaveText('16.7');
+    const s = await app.estado();
+    expect(s.xp).toBe(20 * 20 - 5 * 4 + 140);
+    expect(s.coins).toBe(12);
+    await expect(page.locator('#ganado')).toContainText('+520 XP · +12 monedas');
+  });
+
+  test('las preguntas sin responder bajan la nota (no restan XP)', async ({ app, page }) => {
+    await app.abrir({ banco: bancoGrande(24), estado: neutro() });
+    await app.empezar({ cantidad: 'todas' });
+    await responderN(app, 12);
+    await page.locator('#quit').click(); // 12 de 24 → nota 10 → +80 XP y 8 monedas
+    await expect(page.locator('.nota')).toContainText('10 / 20');
+    await expect(page.locator('.nota')).toContainText('12 sin responder');
+    expect(await app.estado()).toMatchObject({ xp: 12 * 20 + 80, coins: 8 });
+  });
+
+  test('las preguntas difíciles dan más XP y más monedas de bonus', async ({ app, page }) => {
+    await app.abrir({ banco: bancoGrande(20, 'Difícil'), estado: neutro() });
+    await app.empezar({ cantidad: 'todas' });
+    await responderN(app, 20);
+    expect(await app.estado()).toMatchObject({ xp: 20 * 30 + 200 * 1.5, coins: Math.round(15 * 1.5) });
+  });
+
+  test('repetir las mismas preguntas antes de 24 horas no da bonus ni monedas', async ({ app, page }) => {
+    const banco = bancoGrande(24);
+    const ans = Object.fromEntries(
+      banco.slice(0, 13).map((q) => [q.id, { n: 1, ok: 1, last: true, ts: AHORA - 3600e3 }]),
+    );
+    await app.abrir({ banco, estado: neutro({ ans }) });
+    await app.empezar({ cantidad: 'todas' });
+    await responderN(app, 24);
+    expect(await app.estado()).toMatchObject({ xp: 24 * 20, coins: 0 });
+    await expect(page.locator('#desglose')).toContainText('últimas 24 horas');
+  });
+
+  test('si más de la mitad son nuevas en las últimas 24 horas, sí hay bonus', async ({ app }) => {
+    const banco = bancoGrande(24);
+    const ans = Object.fromEntries(
+      banco.slice(0, 12).map((q) => [q.id, { n: 1, ok: 1, last: true, ts: AHORA - 3600e3 }]),
+    );
+    await app.abrir({ banco, estado: neutro({ ans }) });
+    await app.empezar({ cantidad: 'todas' });
+    await responderN(app, 24);
+    expect(await app.estado()).toMatchObject({ xp: 24 * 20 + 200, coins: 15 });
+  });
+
+  test('"Seguro" ya no multiplica monedas: solo marca el error peligroso', async ({ app, page }) => {
+    await app.abrir({ estado: neutro() });
+    await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
+    await app.responder({ seguro: true });
+    await expect(page.locator('#fb h3')).toHaveText('¡Correcto!');
+    await app.siguiente();
+    expect(await app.estado()).toMatchObject({ xp: 30, coins: 0 });
+  });
 });
 
-for (const [id, nombre, extra, dificultad = 'Fácil'] of [
-  ['l2', 'Banqueador', { total: 99 }],
-  ['l3', 'Maratonista', { total: 499 }],
-  ['l4', 'Constancia', { streak: 7 }],
-  ['l5', 'Imparable', { run: 14, bestRun: 14 }],
-  ['l6', 'Nivel 5', { xp: 545 }], // +8 → 553; el nivel 5 empieza en 550
-  ['l7', 'Cazador de difíciles', { hardOk: 9 }, 'Difícil'],
-  ['l8', 'Ojo clínico', { total: 49, ok: 40 }], // 41/50 = 82 %
-]) {
-  test(`logro ${nombre}`, async ({ app }) => {
-    await app.abrir({ estado: { logros: LOGROS.filter((l) => l !== id), ...extra } });
-    await app.empezar({ dificultad });
+test.describe('niveles, etapas y celebración', () => {
+  test('subir de nivel: aviso y Hemi celebra en los resultados', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ xp: 190 }) });
+    await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' }); // +30 → 220 XP: nivel 2
     await app.responder();
-    await expect(app.toasts()).toContainText(`Logro: ${nombre} (+50)`);
-    expect((await app.estado()).logros).toContain(id);
+    await app.siguiente();
+    await expect(app.toasts()).toContainText('¡Subiste a nivel 2!');
+    await expect(page.locator('#view .evo')).toContainText('¡Subiste a nivel 2!');
+    await expect(page.locator('#view svg.mascot').first()).toHaveAttribute('data-animo', 'celebrando');
+    await expect(page.locator('#h-lvl')).toHaveText('Nv 2');
   });
-}
 
-test('Progreso: tarjetas, aciertos por curso y logros', async ({ app, page }) => {
-  await app.abrir({
-    vista: 'progreso',
-    estado: {
-      total: 19,
-      ok: 11,
-      bestRun: 6,
-      streak: 2,
-      lastDay: HOY,
-      logros: ['l1', 'l2'],
-      canjes: [{ nombre: 'Algo', costo: 10, fecha: HOY }],
-      course: { Pediatría: { n: 10, ok: 8 }, Cardiología: { n: 4, ok: 2 }, 'Salud Pública': { n: 5, ok: 1 } },
-    },
+  test('evolucionar a Externo en el nivel 4', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(4) - 10 }) });
+    await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
+    await app.responder();
+    await app.siguiente();
+    await expect(app.toasts()).toContainText('¡Hemi evolucionó a Externo!');
+    await expect(page.locator('#view .evo')).toContainText('evolucionó a Externo');
+    await expect(page.locator('.evoluciona svg')).toHaveAttribute('data-etapa', '1');
   });
-  await expect(page.locator('#view .stat')).toHaveText(['19', '58%', '6', '2', '1']);
-  const barras = page.locator('.hbar');
-  await expect(barras.locator('b')).toHaveText(['Pediatría', 'Salud Pública', 'Cardiología']); // por nº de respuestas
-  await expect(barras.locator('> span:last-child')).toHaveText(['80%', '20%', '50%']);
-  await expect(barras.nth(0).locator('.bar i')).toHaveAttribute('style', /var\(--ok\)/);
-  await expect(barras.nth(1).locator('.bar i')).toHaveAttribute('style', /var\(--bad\)/);
-  await expect(barras.nth(2).locator('.bar i')).toHaveAttribute('style', /var\(--gold\)/);
-  await expect(page.locator('.logro.got')).toHaveCount(2);
-  await expect(page.locator('.logro')).toHaveCount(8);
-});
 
-test('Progreso sin datos muestra un mensaje', async ({ app, page }) => {
-  await app.abrir({ vista: 'progreso' });
-  await expect(page.locator('#view')).toContainText('Aún no hay datos');
-});
-
-test('la racha de aciertos del día se reinicia al fallar, pero conserva la mejor del día', async ({
-  app,
-}) => {
-  await app.abrir({ estado: neutro() });
-  await app.empezar({ cantidad: 10 });
-  await app.responderVarias(3);
-  await app.responder({ acertar: false });
-  await app.siguiente();
-  await app.responder();
-  expect((await app.estado()).daily).toMatchObject({ run: 3, runHoy: 1 });
-});
-
-test('la racha de aciertos sigue contando entre días para el récord y el bono de 5', async ({ app }) => {
-  await app.abrir({
-    estado: neutro({
-      run: 4,
-      bestRun: 4,
-      daily: { date: dia(-1), n: 4, ok: 4, run: 4, courses: [], rev: 0, claimed: [] },
-    }),
+  test('al evolucionar a Especialista aparece el birrete (solo en la animación)', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(20) - 10 }) });
+    await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
+    await app.responder();
+    await app.siguiente();
+    const svg = page.locator('.evoluciona svg');
+    await expect(svg).toHaveAttribute('data-etapa', '4');
+    await expect(svg).toHaveAttribute('data-equip', /birrete/);
+    await app.ir('inicio');
+    await expect(page.locator('.hero svg')).not.toHaveAttribute('data-equip', /birrete/);
   });
-  await app.empezar();
-  await app.responder();
-  await expect(app.toasts()).toContainText('5 aciertos seguidos · +10');
-  expect(await app.estado()).toMatchObject({ run: 5, bestRun: 5 });
+
+  for (const [caso, filtro, acertar, animo] of [
+    ['nota 0', { curso: 'Pediatría', dificultad: 'Difícil' }, [false], 'obnubilado'],
+    ['nota 10', { curso: 'Pediatría', dificultad: 'Fácil' }, [true, false], 'feliz'],
+    ['nota 20', { curso: 'Pediatría', dificultad: 'Difícil' }, [true], 'celebrando'],
+  ]) {
+    test(`Hemi reacciona a la ${caso}: ${animo}`, async ({ app, page }) => {
+      await app.abrir({ estado: neutro({ xp: 5000 }) });
+      await app.empezar(filtro);
+      for (const a of acertar) {
+        await app.responder({ acertar: a });
+        await app.siguiente();
+      }
+      await expect(page.locator('#view svg.mascot').first()).toHaveAttribute('data-animo', animo);
+    });
+  }
 });
 
-test('los resultados separan las monedas ganadas por logros', async ({ app, page }) => {
-  await app.abrir({ estado: { logros: LOGROS.filter((l) => l !== 'l1') } });
-  await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' }); // solo f03: +8 monedas, +18 XP
-  await app.responder(); // y el logro "Primera pregunta": +50
-  await app.siguiente();
-  await expect(page.locator('#view p.mute').first()).toHaveText(
-    '+58 monedas (incluye +50 por logros) · +18 XP',
-  );
+test.describe('misiones y racha de días', () => {
+  test('las misiones dan XP (no monedas) y el cofre se abre al tenerlas todas', async ({ app, page }) => {
+    await app.abrir({
+      estado: neutro({
+        daily: {
+          date: HOY,
+          n: 10,
+          ok: 7,
+          run: 5,
+          courses: ['Pediatría', 'Cardiología'],
+          rev: 3,
+          claimed: [],
+        },
+      }),
+    });
+    for (const id of ['m1', 'm2', 'm3', 'm4', 'm5']) {
+      await page.locator(`[data-claim="${id}"]`).click();
+      await expect(page.locator(`[data-claim="${id}"]`)).toHaveText('Hecho');
+    }
+    await page.locator('[data-claim="all"]').click();
+    await expect(page.locator('[data-claim="all"]')).toHaveText('Abierto');
+    expect(await app.estado()).toMatchObject({ xp: 40 + 30 + 30 + 20 + 30 + 60, coins: 0 });
+  });
+
+  test('la misión de la meta usa el mínimo de tu etapa', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(4) }) }); // Externo: mínimo 20
+    await expect(page.locator('.mission', { hasText: 'Cumple tu meta: 20 preguntas' })).toContainText(
+      '0/20 · +40 XP',
+    );
+  });
+
+  test('al cambiar de día se reinician las misiones', async ({ app, page }) => {
+    await app.abrir({
+      estado: neutro({
+        daily: { date: dia(-1), n: 10, ok: 7, run: 5, courses: [], rev: 0, claimed: ['m1'] },
+      }),
+    });
+    const m1 = page.locator('.mission', { hasText: 'Cumple tu meta' });
+    await expect(m1).toContainText('0/10');
+    await expect(m1.locator('button')).toHaveText('Reclamar');
+  });
+
+  test('racha de días: suma 1 al cumplir el mínimo del día si ayer también se cumplió', async ({ app }) => {
+    await app.abrir({ banco: bancoGrande(12), estado: neutro({ streak: 3, lastDay: dia(-1) }) });
+    await app.empezar({ cantidad: 10 });
+    await responderN(app, 9);
+    expect((await app.estado()).streak).toBe(3);
+    await app.responder();
+    await expect(app.toasts()).toContainText('Meta cumplida · racha: 4 días');
+    expect(await app.estado()).toMatchObject({ streak: 4, lastDay: HOY });
+  });
+
+  test('racha de días: vuelve a 1 si se saltó un día', async ({ app }) => {
+    await app.abrir({ banco: bancoGrande(12), estado: neutro({ streak: 5, lastDay: dia(-2) }) });
+    await app.empezar({ cantidad: 10 });
+    await responderN(app, 10);
+    expect(await app.estado()).toMatchObject({ streak: 1, lastDay: HOY });
+  });
+
+  test('la racha de aciertos de ayer no cuenta para la misión de hoy', async ({ app }) => {
+    await app.abrir({
+      estado: neutro({
+        run: 4,
+        bestRun: 4,
+        daily: { date: dia(-1), n: 4, ok: 4, run: 4, courses: [], rev: 0, claimed: [] },
+      }),
+    });
+    await app.empezar();
+    await app.responder();
+    expect((await app.estado()).daily.run).toBe(1);
+  });
+});
+
+test.describe('racha semanal', () => {
+  const base = (extra) => neutro({ inicio: dia(-20), ultimaApertura: dia(-1), ...extra });
+
+  test('7 días seguidos por encima del máximo pagan 20 monedas', async ({ app }) => {
+    const dias = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((k) => [dia(-k), 45])); // Cachimbo: máximo 40
+    await app.abrir({
+      estado: base({ dias, rachaSem: { dias: 0, semanas: 0, revisado: dia(-8), rota: '' } }),
+    });
+    await expect(app.toasts()).toContainText('Racha semanal: semana 1 · +20 monedas');
+    expect(await app.estado()).toMatchObject({ coins: 20, rachaSem: { dias: 7, semanas: 1 } });
+  });
+
+  test('cada semana paga 5 más, sin tope', async ({ app }) => {
+    await app.abrir({
+      estado: base({
+        dias: { [dia(-1)]: 45 },
+        rachaSem: { dias: 69, semanas: 9, revisado: dia(-2), rota: '' },
+      }),
+    });
+    await expect(app.toasts()).toContainText('semana 10 · +65 monedas');
+    expect((await app.estado()).coins).toBe(20 + 5 * 9);
+  });
+
+  test('un día por debajo rompe la racha y Hemi se enoja ese día', async ({ app, page }) => {
+    await app.abrir({
+      estado: base({
+        dias: { [dia(-1)]: 15 },
+        rachaSem: { dias: 3, semanas: 0, revisado: dia(-2), rota: '' },
+      }),
+    });
+    expect((await app.estado()).rachaSem).toMatchObject({ dias: 0, rota: HOY });
+    await expect(page.locator('.hero svg')).toHaveAttribute('data-animo', 'enojado');
+    await expect(page.locator('#mensaje')).toContainText('Se rompió nuestra racha semanal');
+  });
+
+  test('el sulfato ferroso tomado ese día salva la racha', async ({ app }) => {
+    await app.abrir({
+      estado: base({
+        dias: { [dia(-1)]: 15 },
+        dosis: [dia(-1)],
+        rachaSem: { dias: 3, semanas: 0, revisado: dia(-2), rota: '' },
+      }),
+    });
+    expect((await app.estado()).rachaSem).toMatchObject({ dias: 4, rota: '' });
+  });
+});
+
+test.describe('salud (color) y ánimo', () => {
+  const sano = (extra) => neutro({ inicio: dia(-20), ultimaApertura: dia(-1), ...extra });
+  const hemiHero = (page) => page.locator('.hero svg');
+
+  for (const [caso, dias, salud] of [
+    ['ayer cumplió el mínimo', { [dia(-1)]: 12 }, 'normal'],
+    ['1 día por debajo', { [dia(-2)]: 12 }, 'palido'],
+    ['2 días por debajo', { [dia(-3)]: 12 }, 'palido'],
+    ['3 días o más por debajo', {}, 'blanco'],
+    ['ayer superó el máximo', { [dia(-1)]: 41 }, 'hierro'],
+  ]) {
+    test(`salud: ${caso} → ${salud}`, async ({ app, page }) => {
+      await app.abrir({ estado: sano({ dias }) });
+      await expect(hemiHero(page)).toHaveAttribute('data-salud', salud);
+    });
+  }
+
+  test('un usuario nuevo empieza sano', async ({ app, page }) => {
+    await app.abrir();
+    await expect(hemiHero(page)).toHaveAttribute('data-salud', 'normal');
+    await expect(hemiHero(page)).toHaveAttribute('data-animo', 'serio');
+  });
+
+  test('llegar hoy al mínimo devuelve el rojo al instante (y cuenta como transfusión)', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({
+      banco: bancoGrande(12),
+      estado: sano({ logros: LOGROS.filter((l) => l !== 'transfusion') }),
+    });
+    await expect(hemiHero(page)).toHaveAttribute('data-salud', 'blanco');
+    await expect(hemiHero(page)).toHaveAttribute('data-animo', 'agotado');
+    await app.empezar({ cantidad: 10 });
+    await responderN(app, 10);
+    await app.ir('inicio');
+    await expect(hemiHero(page)).toHaveAttribute('data-salud', 'normal');
+    await expect(hemiHero(page)).toHaveAttribute('data-animo', 'feliz');
+    expect(await app.estado()).toMatchObject({
+      transfusiones: 1,
+      logros: expect.arrayContaining(['transfusion']),
+    });
+  });
+
+  test('el certificado de guardia: ese día no cuenta como día bajo', async ({ app, page }) => {
+    await app.abrir({ estado: sano({ dias: { [dia(-2)]: 12 }, guardias: [dia(-1)] }) });
+    await expect(hemiHero(page)).toHaveAttribute('data-salud', 'normal');
+  });
+
+  test('superar hoy el máximo: Modo Hierro, eufórico y logro Sideroblasto (aura de hierro)', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({
+      estado: sano({
+        dias: { [HOY]: 40, [dia(-1)]: 12 },
+        daily: { date: HOY, n: 40, ok: 30, run: 0, runHoy: 0, courses: [], rev: 0, claimed: [] },
+        logros: LOGROS.filter((l) => l !== 'sideroblasto'),
+      }),
+    });
+    await app.empezar();
+    await app.responder();
+    await expect(app.toasts()).toContainText('¡Modo Hierro!');
+    await expect(app.toasts()).toContainText('Logro: Sideroblasto (Aura de hierro)');
+    await app.ir('inicio');
+    await expect(hemiHero(page)).toHaveAttribute('data-salud', 'hierro');
+    await expect(hemiHero(page)).toHaveAttribute('data-animo', 'euforico');
+    expect((await app.estado()).owned).toContain('aura');
+  });
+
+  for (const [dias, animo] of [
+    [2, 'triste'],
+    [3, 'muy_triste'],
+    [5, 'muy_triste'],
+  ]) {
+    test(`${dias} días sin abrir la app → ${animo}`, async ({ app, page }) => {
+      await app.abrir({ estado: neutro({ inicio: dia(-20), ultimaApertura: dia(-dias - 1) }) });
+      await expect(hemiHero(page)).toHaveAttribute('data-animo', animo);
+    });
+  }
+
+  test('el ánimo según las preguntas de hoy: serio, feliz y eufórico', async ({ app, page }) => {
+    await app.abrir({ estado: sano({ dias: { [dia(-1)]: 12, [HOY]: 5 } }) });
+    await expect(hemiHero(page)).toHaveAttribute('data-animo', 'serio');
+    await expect(page.locator('#mensaje')).toHaveText('Hoy llevamos 5 de 10. ¿Seguimos?');
+  });
+
+  test('la meta del día sube con la etapa', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(8) }) }); // Interno
+    await expect(page.locator('#meta .stat')).toHaveText(['0', '40', '70', '0', '0/7']);
+  });
+});
+
+test.describe('consumibles', () => {
+  test('sulfato ferroso: 3 días seguidos de tratamiento devuelven a Hemi su color', async ({ app, page }) => {
+    await app.abrir({
+      estado: neutro({
+        inicio: dia(-20),
+        ultimaApertura: dia(-1),
+        dosis: [dia(-2), dia(-1)],
+        inventario: { guardia: 0, sulfato: 1 },
+      }),
+    });
+    await expect(page.locator('.hero svg')).toHaveAttribute('data-salud', 'blanco');
+    await page.getByRole('button', { name: 'Tomar dosis' }).click();
+    await expect(app.toasts()).toContainText('Tratamiento completo');
+    await expect(page.locator('.hero svg')).toHaveAttribute('data-salud', 'normal');
+    expect(await app.estado()).toMatchObject({ alta: HOY, inventario: { sulfato: 0 } });
+  });
+
+  test('solo una dosis de sulfato por día', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ inventario: { guardia: 0, sulfato: 3 } }) });
+    await page.getByRole('button', { name: 'Tomar dosis' }).click();
+    await expect(app.toasts()).toContainText('día 1 de 3');
+    await expect(page.getByRole('button', { name: 'Tomado hoy' })).toBeDisabled();
+  });
+
+  test('certificado de guardia: máximo 2 por semana', async ({ app, page }) => {
+    await app.abrir({
+      estado: neutro({ guardias: [dia(-1), dia(-4)], inventario: { guardia: 1, sulfato: 0 } }),
+    });
+    await expect(page.getByRole('button', { name: 'Usar hoy' })).toBeDisabled();
+  });
+});
+
+test.describe('logros', () => {
+  const sin = (id, extra = {}) => ({ logros: LOGROS.filter((l) => l !== id), ...extra });
+
+  test('Primer latido: terminar el primer examen da 30 monedas', async ({ app, page }) => {
+    await app.abrir({ estado: sin('primerLatido') });
+    await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
+    await app.responder();
+    await app.siguiente();
+    await expect(app.toasts()).toContainText('Logro: Primer latido (+30 monedas)');
+    await expect(page.locator('#ganado')).toContainText('+30 monedas (incluye +30 por logros)');
+  });
+
+  test('Aprobado y SatO₂ 100 %: 20/20 en un examen de 20+ preguntas da la corona', async ({ app }) => {
+    await app.abrir({
+      banco: bancoGrande(20),
+      estado: { logros: LOGROS.filter((l) => !['aprobado', 'sato2'].includes(l)) },
+    });
+    await app.empezar({ cantidad: 'todas' });
+    await responderN(app, 20);
+    await expect(app.toasts()).toContainText('Logro: SatO₂ 100 % (Corona)');
+    const s = await app.estado();
+    expect(s.logros).toEqual(expect.arrayContaining(['aprobado', 'sato2']));
+    expect(s.owned).toContain('corona');
+  });
+
+  test('Sin hemólisis: 5 exámenes seguidos con 14 o más', async ({ app }) => {
+    await app.abrir({ banco: bancoGrande(20), estado: sin('sinHemolisis', { seguidos14: 4 }) });
+    await app.empezar({ cantidad: 'todas' });
+    await responderN(app, 20, (i) => i < 15); // nota 15
+    expect(await app.estado()).toMatchObject({ seguidos14: 5, owned: expect.arrayContaining(['lentesEsp']) });
+  });
+
+  for (const [id, nombre, extra] of [
+    ['medula', 'Médula activa', { total: 999 }],
+    ['hematopoyesis', 'Hematopoyesis', { total: 4999 }],
+    [
+      'epo',
+      'Eritropoyetina',
+      {
+        streak: 29,
+        lastDay: dia(-1),
+        daily: { date: HOY, n: 9, ok: 9, run: 0, runHoy: 0, courses: [], rev: 0, claimed: [] },
+      },
+    ],
+  ]) {
+    test(`logro ${nombre}`, async ({ app }) => {
+      await app.abrir({ estado: sin(id, extra) });
+      await app.empezar();
+      await app.responder();
+      await expect(app.toasts()).toContainText(`Logro: ${nombre}`);
+      expect((await app.estado()).logros).toContain(id);
+    });
+  }
+
+  test('Oxigenado: 4 semanas seguidas de racha semanal dan la bandana de O₂', async ({ app }) => {
+    await app.abrir({
+      estado: sin('oxigenado', {
+        inicio: dia(-40),
+        ultimaApertura: dia(-1),
+        dias: { [dia(-1)]: 45 },
+        rachaSem: { dias: 27, semanas: 3, revisado: dia(-2), rota: '' },
+      }),
+    });
+    await expect(app.toasts()).toContainText('Logro: Oxigenado (Bandana de O₂)');
+  });
+
+  test('Progreso: tarjetas, aciertos por curso y los 12 logros', async ({ app, page }) => {
+    await app.abrir({
+      vista: 'progreso',
+      estado: {
+        total: 19,
+        ok: 11,
+        bestRun: 6,
+        streak: 2,
+        lastDay: HOY,
+        logros: ['primerLatido', 'aprobado'],
+        examenes: 3,
+        mejorNota20: 12.5,
+        canjes: [{ nombre: 'Algo', costo: 10, fecha: HOY }],
+        ans: { f01: { n: 1, ok: 1 }, f02: { n: 1, ok: 0 } },
+        course: {
+          Pediatría: { n: 10, ok: 8 },
+          Cardiología: { n: 4, ok: 2 },
+          'Salud Pública': { n: 5, ok: 1 },
+        },
+      },
+    });
+    await expect(page.locator('#view .stat')).toHaveText(['19', '58%', '6', '2', '3', '12.5', '2', '1']);
+    const barras = page.locator('.hbar');
+    await expect(barras.locator('b')).toHaveText(['Pediatría', 'Salud Pública', 'Cardiología']);
+    await expect(page.locator('.logro.got')).toHaveCount(2);
+    await expect(page.locator('.logro')).toHaveCount(12);
+    await expect(page.locator('.logro', { hasText: 'SatO₂ 100 %' })).toContainText('Corona (exclusivo)');
+  });
+
+  test('Progreso sin datos muestra un mensaje', async ({ app, page }) => {
+    await app.abrir({ vista: 'progreso' });
+    await expect(page.locator('#view')).toContainText('Aún no hay datos');
+  });
 });

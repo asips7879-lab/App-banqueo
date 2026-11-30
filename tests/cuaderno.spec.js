@@ -2,7 +2,7 @@
 // preguntas externas, repaso del cuaderno y migración de las antiguas "preguntas propias".
 'use strict';
 
-const { test, expect, HOY, REW, XPR, porId, neutro, entradaBanco, entradaExterna } = require('./ayudantes');
+const { test, expect, HOY, XP_DIF, porId, neutro, entradaBanco, entradaExterna } = require('./ayudantes');
 
 const otraLetra = (q) => Object.keys(q.opciones).find((l) => l !== q.correcta);
 
@@ -279,8 +279,8 @@ test.describe('repasar el cuaderno', () => {
 
     // La pregunta externa no da monedas ni XP ni cuenta en las estadísticas.
     const s = await app.estado();
-    expect(s.coins).toBe(REW[porId('f01').dificultad] + REW[porId('f05').dificultad]);
-    expect(s.xp).toBe(XPR[porId('f01').dificultad] + XPR[porId('f05').dificultad]);
+    expect(s.coins).toBe(0); // menos de 20 preguntas: sin monedas
+    expect(s.xp).toBe(XP_DIF[porId('f01').dificultad] + XP_DIF[porId('f05').dificultad]);
     expect(s.total).toBe(2);
     // En la revisión: f01 y la externa ya están en el cuaderno; f05 se puede agregar.
     await expect(page.locator('.cu-panel', { hasText: '✓ En tu cuaderno' })).toHaveCount(2);

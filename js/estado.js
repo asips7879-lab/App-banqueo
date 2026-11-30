@@ -27,6 +27,23 @@ const def = () => ({
   ok: 0,
   hardOk: 0,
   course: {},
+  // ---- Fase 4: progreso de Hemi ----
+  dias: {}, // historial: { 'YYYY-MM-DD': preguntas respondidas ese día }
+  inicio: '', // primer día de uso (los días anteriores no cuentan para la salud)
+  ultimaApertura: '', // último día en que se abrió la app
+  ausencia: { fecha: '', dias: 0 }, // días seguidos sin abrir la app antes de hoy
+  examenes: 0, // exámenes terminados
+  mejorNota20: 0, // mejor nota en exámenes de 20+ preguntas
+  seguidos14: 0, // exámenes seguidos (de 20+ preguntas) con 14 o más
+  diasHierro: 0, // días en que se superó el máximo (Modo Hierro)
+  rachaSem: { dias: 0, semanas: 0, revisado: '', rota: '' }, // racha semanal
+  inventario: { guardia: 0, sulfato: 0 }, // consumibles comprados y sin usar
+  guardias: [], // días con Certificado de guardia
+  dosis: [], // días en que se tomó sulfato ferroso
+  alta: '', // día en que terminó un tratamiento con sulfato (los días bajos anteriores no cuentan)
+  transfusiones: 0, // veces que Hemi pasó de blanco a rojo normal
+  saludPrev: '', // última salud vista (para detectar la transfusión)
+  ocultarPrendas: false, // ocultar las prendas de la etapa
 });
 let S = def();
 const save = () => {
@@ -76,6 +93,13 @@ function migrar() {
     delete S.custom;
     cambio = true;
   }
+  // Fase 4: cambian los logros (los antiguos l1…l8 ya no existen) y la corona pasa a ser exclusiva.
+  const viejos = (S.logros || []).filter((id) => /^l\d$/.test(id));
+  if (viejos.length) {
+    S.logros = S.logros.filter((id) => !viejos.includes(id));
+    cambio = true;
+  }
+  for (const k of ['inventario', 'rachaSem', 'ausencia']) S[k] = Object.assign(def()[k], S[k]);
   return cambio;
 }
 
