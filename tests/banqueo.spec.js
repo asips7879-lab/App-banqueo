@@ -1,7 +1,7 @@
 // Armar un banqueo, responder (práctica y simulacro), atajos de teclado y resultados.
 'use strict';
 
-const { test, expect } = require('./ayudantes');
+const { test, expect, AHORA, dia } = require('./ayudantes');
 
 test('los filtros cuentan las coincidencias y desactivan Empezar si no hay', async ({ app, page }) => {
   await app.abrir({ vista: 'banquear' });
@@ -252,4 +252,79 @@ test('durante el examen, Hemi piensa', async ({ app, page }) => {
   await app.abrir();
   await app.empezar();
   await expect(page.locator('.mini-hemi svg')).toHaveAttribute('data-animo', 'pensando');
+});
+
+test.describe('Mis bancos', () => {
+  const banco = (id, ts, extra = {}) => ({
+    id,
+    ts,
+    fecha: dia(-5),
+    ids: ['f01', 'f02'],
+    modo: 'practica',
+    nota: 10,
+    total: 2,
+    cursos: ['Pediatría'],
+    veces: 1,
+    ...extra,
+  });
+
+  test('al terminar un examen queda guardado y "Repetir banco" aún no aparece', async ({ app, page }) => {
+    await app.abrir();
+    await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
+    await app.responder();
+    await app.siguiente();
+    await page.locator('#again').click();
+    const fila = page.locator('#bancos .banco');
+    await expect(fila).toHaveCount(1);
+    await expect(fila).toContainText('1 pregunta · Pediatría');
+    await expect(fila).toContainText('Podrás repetirlo el 2026-11-29 a las 10:00');
+    await expect(fila.getByRole('button', { name: 'Repetir banco' })).toHaveCount(0);
+    expect((await app.estado()).bancos[0]).toMatchObject({
+      ids: ['f03'],
+      total: 1,
+      nota: 20,
+      modo: 'practica',
+      veces: 1,
+    });
+  });
+
+  test('"Repetir banco" aparece exactamente 5 días después de resolverlo', async ({ app, page }) => {
+    const cinco = 5 * 864e5;
+    await app.abrir({
+      vista: 'banquear',
+      estado: { bancos: [banco('listo', AHORA - cinco), banco('casi', AHORA - cinco + 60e3)] },
+    });
+    await expect(
+      page.locator('[data-banco="listo"]').getByRole('button', { name: 'Repetir banco' }),
+    ).toBeVisible();
+    await expect(page.locator('[data-banco="casi"]').getByRole('button')).toHaveCount(0);
+    await expect(page.locator('[data-banco="casi"]')).toContainText(
+      'Podrás repetirlo el 2026-11-24 a las 10:01',
+    );
+  });
+
+  test('repetir un banco trae las mismas preguntas y vuelve a contar 5 días', async ({ app, page }) => {
+    await app.abrir({ vista: 'banquear', estado: { bancos: [banco('b1', AHORA - 6 * 864e5)] } });
+    await page.getByRole('button', { name: 'Repetir banco' }).click();
+    await expect(page.getByText('Práctica · 1/2')).toBeVisible();
+    const ids = [(await app.responder()).id];
+    await app.siguiente();
+    ids.push((await app.responder()).id);
+    await app.siguiente();
+    expect(ids.sort()).toEqual(['f01', 'f02']);
+    const s = await app.estado();
+    expect(s.bancos).toHaveLength(1);
+    expect(s.bancos[0]).toMatchObject({ id: 'b1', ts: AHORA, veces: 2, nota: 20 });
+  });
+
+  test('los repasos y el cuaderno no se guardan como bancos', async ({ app, page }) => {
+    await app.abrir({
+      vista: 'repaso',
+      estado: { srs: { f01: { box: 0, due: '2026-11-24', danger: false } } },
+    });
+    await page.locator('#rgo').click();
+    await app.responder();
+    await app.siguiente();
+    expect((await app.estado()).bancos).toEqual([]);
+  });
 });

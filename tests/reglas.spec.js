@@ -79,7 +79,7 @@ test.describe('XP y monedas de un examen', () => {
     expect(await app.estado()).toMatchObject({ xp: 20 * 30 + 200 * 1.5, coins: Math.round(15 * 1.5) });
   });
 
-  test('repetir las mismas preguntas antes de 24 horas no da bonus ni monedas', async ({ app, page }) => {
+  test('repetir las mismas preguntas en menos de 5 días no da bonus ni monedas', async ({ app, page }) => {
     const banco = bancoGrande(24);
     const ans = Object.fromEntries(
       banco.slice(0, 13).map((q) => [q.id, { n: 1, ok: 1, last: true, ts: AHORA - 3600e3 }]),
@@ -88,10 +88,10 @@ test.describe('XP y monedas de un examen', () => {
     await app.empezar({ cantidad: 'todas' });
     await responderN(app, 24);
     expect(await app.estado()).toMatchObject({ xp: 24 * 20, coins: 0 });
-    await expect(page.locator('#desglose')).toContainText('últimas 24 horas');
+    await expect(page.locator('#desglose')).toContainText('últimos 5 días');
   });
 
-  test('si más de la mitad son nuevas en las últimas 24 horas, sí hay bonus', async ({ app }) => {
+  test('si más de la mitad son nuevas en los últimos 5 días, sí hay bonus', async ({ app }) => {
     const banco = bancoGrande(24);
     const ans = Object.fromEntries(
       banco.slice(0, 12).map((q) => [q.id, { n: 1, ok: 1, last: true, ts: AHORA - 3600e3 }]),
@@ -169,7 +169,7 @@ test.describe('misiones y racha de días', () => {
       estado: neutro({
         daily: {
           date: HOY,
-          n: 10,
+          n: 20,
           ok: 7,
           run: 5,
           courses: ['Pediatría', 'Cardiología'],
@@ -189,26 +189,26 @@ test.describe('misiones y racha de días', () => {
 
   test('la misión de la meta usa el mínimo de tu etapa', async ({ app, page }) => {
     await app.abrir({ estado: neutro({ xp: xpDelNivel(4) }) }); // Externo: mínimo 20
-    await expect(page.locator('.mission', { hasText: 'Cumple tu meta: 20 preguntas' })).toContainText(
-      '0/20 · +40 XP',
+    await expect(page.locator('.mission', { hasText: 'Cumple tu meta: 40 preguntas' })).toContainText(
+      '0/40 · +40 XP',
     );
   });
 
   test('al cambiar de día se reinician las misiones', async ({ app, page }) => {
     await app.abrir({
       estado: neutro({
-        daily: { date: dia(-1), n: 10, ok: 7, run: 5, courses: [], rev: 0, claimed: ['m1'] },
+        daily: { date: dia(-1), n: 20, ok: 7, run: 5, courses: [], rev: 0, claimed: ['m1'] },
       }),
     });
     const m1 = page.locator('.mission', { hasText: 'Cumple tu meta' });
-    await expect(m1).toContainText('0/10');
+    await expect(m1).toContainText('0/20');
     await expect(m1.locator('button')).toHaveText('Reclamar');
   });
 
   test('racha de días: suma 1 al cumplir el mínimo del día si ayer también se cumplió', async ({ app }) => {
-    await app.abrir({ banco: bancoGrande(12), estado: neutro({ streak: 3, lastDay: dia(-1) }) });
-    await app.empezar({ cantidad: 10 });
-    await responderN(app, 9);
+    await app.abrir({ banco: bancoGrande(24), estado: neutro({ streak: 3, lastDay: dia(-1) }) });
+    await app.empezar({ cantidad: 20 });
+    await responderN(app, 19);
     expect((await app.estado()).streak).toBe(3);
     await app.responder();
     await expect(app.toasts()).toContainText('Meta cumplida · racha: 4 días');
@@ -216,9 +216,9 @@ test.describe('misiones y racha de días', () => {
   });
 
   test('racha de días: vuelve a 1 si se saltó un día', async ({ app }) => {
-    await app.abrir({ banco: bancoGrande(12), estado: neutro({ streak: 5, lastDay: dia(-2) }) });
-    await app.empezar({ cantidad: 10 });
-    await responderN(app, 10);
+    await app.abrir({ banco: bancoGrande(24), estado: neutro({ streak: 5, lastDay: dia(-2) }) });
+    await app.empezar({ cantidad: 20 });
+    await responderN(app, 20);
     expect(await app.estado()).toMatchObject({ streak: 1, lastDay: HOY });
   });
 
@@ -240,7 +240,7 @@ test.describe('racha semanal', () => {
   const base = (extra) => neutro({ inicio: dia(-20), ultimaApertura: dia(-1), ...extra });
 
   test('7 días seguidos por encima del máximo pagan 20 monedas', async ({ app }) => {
-    const dias = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((k) => [dia(-k), 45])); // Cachimbo: máximo 40
+    const dias = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((k) => [dia(-k), 55])); // Cachimbo: máximo 50
     await app.abrir({
       estado: base({ dias, rachaSem: { dias: 0, semanas: 0, revisado: dia(-8), rota: '' } }),
     });
@@ -251,7 +251,7 @@ test.describe('racha semanal', () => {
   test('cada semana paga 5 más, sin tope', async ({ app }) => {
     await app.abrir({
       estado: base({
-        dias: { [dia(-1)]: 45 },
+        dias: { [dia(-1)]: 55 },
         rachaSem: { dias: 69, semanas: 9, revisado: dia(-2), rota: '' },
       }),
     });
@@ -288,11 +288,11 @@ test.describe('salud (color) y ánimo', () => {
   const hemiHero = (page) => page.locator('.hero svg');
 
   for (const [caso, dias, salud] of [
-    ['ayer cumplió el mínimo', { [dia(-1)]: 12 }, 'normal'],
-    ['1 día por debajo', { [dia(-2)]: 12 }, 'palido'],
-    ['2 días por debajo', { [dia(-3)]: 12 }, 'palido'],
+    ['ayer cumplió el mínimo', { [dia(-1)]: 25 }, 'normal'],
+    ['1 día por debajo', { [dia(-2)]: 25 }, 'palido'],
+    ['2 días por debajo', { [dia(-3)]: 25 }, 'palido'],
     ['3 días o más por debajo', {}, 'blanco'],
-    ['ayer superó el máximo', { [dia(-1)]: 41 }, 'hierro'],
+    ['ayer superó el máximo', { [dia(-1)]: 51 }, 'hierro'],
   ]) {
     test(`salud: ${caso} → ${salud}`, async ({ app, page }) => {
       await app.abrir({ estado: sano({ dias }) });
@@ -311,13 +311,13 @@ test.describe('salud (color) y ánimo', () => {
     page,
   }) => {
     await app.abrir({
-      banco: bancoGrande(12),
+      banco: bancoGrande(24),
       estado: sano({ logros: LOGROS.filter((l) => l !== 'transfusion') }),
     });
     await expect(hemiHero(page)).toHaveAttribute('data-salud', 'blanco');
     await expect(hemiHero(page)).toHaveAttribute('data-animo', 'agotado');
-    await app.empezar({ cantidad: 10 });
-    await responderN(app, 10);
+    await app.empezar({ cantidad: 20 });
+    await responderN(app, 20);
     await app.ir('inicio');
     await expect(hemiHero(page)).toHaveAttribute('data-salud', 'normal');
     await expect(hemiHero(page)).toHaveAttribute('data-animo', 'feliz');
@@ -328,7 +328,7 @@ test.describe('salud (color) y ánimo', () => {
   });
 
   test('el certificado de guardia: ese día no cuenta como día bajo', async ({ app, page }) => {
-    await app.abrir({ estado: sano({ dias: { [dia(-2)]: 12 }, guardias: [dia(-1)] }) });
+    await app.abrir({ estado: sano({ dias: { [dia(-2)]: 25 }, guardias: [dia(-1)] }) });
     await expect(hemiHero(page)).toHaveAttribute('data-salud', 'normal');
   });
 
@@ -338,8 +338,8 @@ test.describe('salud (color) y ánimo', () => {
   }) => {
     await app.abrir({
       estado: sano({
-        dias: { [HOY]: 40, [dia(-1)]: 12 },
-        daily: { date: HOY, n: 40, ok: 30, run: 0, runHoy: 0, courses: [], rev: 0, claimed: [] },
+        dias: { [HOY]: 50, [dia(-1)]: 25 },
+        daily: { date: HOY, n: 50, ok: 30, run: 0, runHoy: 0, courses: [], rev: 0, claimed: [] },
         logros: LOGROS.filter((l) => l !== 'sideroblasto'),
       }),
     });
@@ -365,14 +365,14 @@ test.describe('salud (color) y ánimo', () => {
   }
 
   test('el ánimo según las preguntas de hoy: serio, feliz y eufórico', async ({ app, page }) => {
-    await app.abrir({ estado: sano({ dias: { [dia(-1)]: 12, [HOY]: 5 } }) });
+    await app.abrir({ estado: sano({ dias: { [dia(-1)]: 25, [HOY]: 5 } }) });
     await expect(hemiHero(page)).toHaveAttribute('data-animo', 'serio');
-    await expect(page.locator('#mensaje')).toHaveText('Hoy llevamos 5 de 10. ¿Seguimos?');
+    await expect(page.locator('#mensaje')).toHaveText('Hoy llevamos 5 de 20. ¿Seguimos?');
   });
 
   test('la meta del día sube con la etapa', async ({ app, page }) => {
     await app.abrir({ estado: neutro({ xp: xpDelNivel(8) }) }); // Interno
-    await expect(page.locator('#meta .stat')).toHaveText(['0', '40', '70', '0', '0/7']);
+    await expect(page.locator('#meta .stat')).toHaveText(['0', '60', '90', '0', '0/7']);
   });
 });
 
@@ -449,7 +449,7 @@ test.describe('logros', () => {
       {
         streak: 29,
         lastDay: dia(-1),
-        daily: { date: HOY, n: 9, ok: 9, run: 0, runHoy: 0, courses: [], rev: 0, claimed: [] },
+        daily: { date: HOY, n: 19, ok: 9, run: 0, runHoy: 0, courses: [], rev: 0, claimed: [] },
       },
     ],
   ]) {
@@ -467,7 +467,7 @@ test.describe('logros', () => {
       estado: sin('oxigenado', {
         inicio: dia(-40),
         ultimaApertura: dia(-1),
-        dias: { [dia(-1)]: 45 },
+        dias: { [dia(-1)]: 55 },
         rachaSem: { dias: 27, semanas: 3, revisado: dia(-2), rota: '' },
       }),
     });
@@ -507,4 +507,20 @@ test.describe('logros', () => {
     await app.abrir({ vista: 'progreso' });
     await expect(page.locator('#view')).toContainText('Aún no hay datos');
   });
+});
+
+test.describe('metas diarias por etapa', () => {
+  for (const [nivel, etapa, min, max] of [
+    [1, 'Cachimbo', 20, 50],
+    [4, 'Externo', 40, 70],
+    [8, 'Interno', 60, 90],
+    [13, 'Residente', 80, 120],
+    [20, 'Especialista', 100, 150],
+  ]) {
+    test(`${etapa}: mínimo ${min} y máximo ${max}`, async ({ app, page }) => {
+      await app.abrir({ estado: neutro({ xp: xpDelNivel(nivel) }) });
+      await expect(page.locator('#meta .stat').nth(1)).toHaveText(String(min));
+      await expect(page.locator('#meta .stat').nth(2)).toHaveText(String(max));
+    });
+  }
 });

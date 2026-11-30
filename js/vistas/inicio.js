@@ -63,7 +63,7 @@ function vInicio() {
   </div>
   <div class="card"><h2>Cómo ganas</h2>
    <p class="small">Cada banqueo es un <b>examen con nota de 0 a 20</b>. Cada acierto da XP según la dificultad (fácil ${Math.round(XP_ACIERTO * FACTOR_DIF['Fácil'])}, media ${XP_ACIERTO}, difícil ${XP_ACIERTO * FACTOR_DIF['Difícil']}) y cada error resta ${XP_ERROR}; un examen nunca resta XP.</p>
-   <p class="small">En exámenes de <b>${BONUS_MIN_PREGUNTAS} preguntas o más</b> hay bonus por nota: de 5 a 10, +30 XP y 3 monedas; de 10 a 14, +80 XP y 8 monedas; de 14 a 17, +140 XP y 12 monedas; de 17 a 20, +200 XP y 15 monedas (más si las preguntas son difíciles). Repetir las mismas preguntas antes de 24 horas no da bonus.</p>
+   <p class="small">En exámenes de <b>${BONUS_MIN_PREGUNTAS} preguntas o más</b> hay bonus por nota: de 5 a 10, +30 XP y 3 monedas; de 10 a 14, +80 XP y 8 monedas; de 14 a 17, +140 XP y 12 monedas; de 17 a 20, +200 XP y 15 monedas (más si las preguntas son difíciles). Si más de la mitad de las preguntas ya las respondiste en los últimos ${NOVEDAD_DIAS} días, no hay bonus; tus exámenes se pueden repetir desde “Mis bancos” ${REPETIR_BANCO_DIAS} días después.</p>
    <p class="small mute">Si marcas <b>“Seguro”</b> y fallas, la pregunta va primero a tu repaso como <b>error peligroso</b>. Banco disponible: <b>${allQ().length}</b> preguntas.</p>
   </div>
  </div>`;

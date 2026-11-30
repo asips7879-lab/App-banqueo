@@ -748,3 +748,7 @@ svg.mascot {
 .item.bloqueado svg {
   filter: grayscale(1) opacity(0.45);
 }
+.banco .espera {
+  text-align: right;
+  max-width: 11em;
+}

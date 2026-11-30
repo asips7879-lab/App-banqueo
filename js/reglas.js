@@ -40,11 +40,11 @@ const stageOf = (l) => {
 //   min  desde aquí Hemi está sano (color normal) y feliz, y el día cuenta para la racha de días.
 //   max  por encima: Modo Hierro (rojo intenso), ánimo eufórico y el día cuenta para la racha semanal.
 const META = [
-  { min: 10, max: 40 }, // Cachimbo
-  { min: 20, max: 50 }, // Externo
-  { min: 40, max: 70 }, // Interno
-  { min: 60, max: 90 }, // Residente
-  { min: 80, max: 110 }, // Especialista
+  { min: 20, max: 50 }, // Cachimbo
+  { min: 40, max: 70 }, // Externo
+  { min: 60, max: 90 }, // Interno
+  { min: 80, max: 120 }, // Residente
+  { min: 100, max: 150 }, // Especialista
 ];
 const metaActual = () => META[stageOf(levelInfo(S.xp).l)];
 
@@ -63,7 +63,12 @@ const BONUS_NOTA = [
   { desde: 0, xp: 0, monedas: 0 },
 ];
 const BONUS_MIN_PREGUNTAS = 20; // exámenes más cortos no dan bonus ni monedas
-const BONUS_NOVEDAD = 0.5; // al menos la mitad de las preguntas no respondidas en las últimas 24 h
+const BONUS_NOVEDAD = 0.5; // al menos la mitad de las preguntas no respondidas en los últimos NOVEDAD_DIAS
+const NOVEDAD_DIAS = 5;
+// "Mis bancos": cada examen de práctica o simulacro queda guardado; el botón "Repetir banco" aparece
+// exactamente REPETIR_BANCO_DIAS después de resolverlo.
+const REPETIR_BANCO_DIAS = 5;
+const BANCOS_GUARDADOS = 50;
 // Repaso espaciado: una pregunta fallada vuelve hoy; tras cada acierto en el repaso vuelve a los
 // 1, 3, 7 y 15 días. Con un acierto más que intervalos (5 seguidos), sale del repaso.
 const REPASO_DIAS = [1, 3, 7, 15];
@@ -117,7 +122,7 @@ const CONSUMIBLES = [
   {
     id: 'sulfato',
     n: 'Sulfato ferroso (caja de 3 dosis)',
-    c: 60,
+    c: 75,
     unidades: 3,
     d: 'Una dosis al día. Salva la racha semanal del día que la tomas y, tras 3 días seguidos de tratamiento, Hemi recupera su color normal.',
   },

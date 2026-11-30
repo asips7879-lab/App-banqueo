@@ -315,8 +315,7 @@ function resultadoExamen(q) {
   if (banco.length < BONUS_MIN_PREGUNTAS)
     motivo = `El bonus por nota y las monedas se dan en exámenes de ${BONUS_MIN_PREGUNTAS} preguntas o más.`;
   else if ((q.recientes || 0) > banco.length * (1 - BONUS_NOVEDAD))
-    motivo =
-      'Ya respondiste la mayoría de estas preguntas en las últimas 24 horas: esta vez no hay bonus ni monedas.';
+    motivo = `Ya respondiste la mayoría de estas preguntas en los últimos ${NOVEDAD_DIAS} días: esta vez no hay bonus ni monedas.`;
   const bonusXp = motivo ? 0 : Math.round(rango.xp * factor),
     monedas = motivo ? 0 : Math.round(rango.monedas * factor);
   return {
@@ -346,6 +345,7 @@ function cerrarExamen() {
     S.mejorNota20 = Math.max(S.mejorNota20, r.notaExacta);
     S.seguidos14 = r.notaExacta >= 14 ? S.seguidos14 + 1 : 0;
   }
+  guardarBanco(r);
   checkLog();
   const nuevos = S.logros.slice(logrosAntes).map((id) => LOG.find((l) => l.id === id));
   Q.resultado = {
@@ -357,3 +357,34 @@ function cerrarExamen() {
   save();
   return Q.resultado;
 }
+
+// ---------- Mis bancos ----------
+// Guarda el examen (solo práctica y simulacro) para poder repetirlo; si era una repetición, la actualiza.
+function guardarBanco(r) {
+  const banco = Q.list.filter((x) => !x.externa);
+  if (!banco.length || !['practica', 'simulacro'].includes(Q.mode)) return;
+  const existente = Q.banco && S.bancos.find((b) => b.id === Q.banco);
+  if (existente) {
+    Object.assign(existente, {
+      ts: Date.now(),
+      fecha: today(),
+      nota: r.nota,
+      veces: (existente.veces || 1) + 1,
+    });
+    return;
+  }
+  S.bancos.unshift({
+    id: nuevoId('b'),
+    ts: Date.now(),
+    fecha: today(),
+    ids: banco.map((x) => x.id),
+    modo: Q.mode,
+    nota: r.nota,
+    total: banco.length,
+    cursos: [...new Set(banco.map((x) => x.curso))],
+    veces: 1,
+  });
+  S.bancos = S.bancos.slice(0, BANCOS_GUARDADOS);
+}
+// Momento (ms) desde el que se puede repetir un banco.
+const repetibleDesde = (b) => b.ts + REPETIR_BANCO_DIAS * 864e5;

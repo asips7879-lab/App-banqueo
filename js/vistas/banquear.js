@@ -22,7 +22,8 @@ function vBanquear() {
   <span class="small mute">Solo preguntas que nunca has respondido en la app.</span></div>
  <p class="small mute" id="f-count"></p>
  <button class="btn" id="go" style="width:100%">Empezar</button></div>
- <div class="card" id="memoria" style="max-width:720px;margin:14px auto 0"></div>`;
+ <div class="card" id="memoria" style="max-width:720px;margin:14px auto 0"></div>
+ <div class="card" id="bancos" style="max-width:720px;margin:14px auto 0">${misBancosHtml()}</div>`;
   // Filtros de examen, curso y dificultad (sin el estado).
   const base = () => {
     const ex = $('#f-ex').value,
@@ -68,8 +69,41 @@ function vBanquear() {
   };
   upd();
   $('#go').onclick = () => empezar(pool());
+  document.querySelectorAll('[data-repetir]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const banco = S.bancos.find((x) => x.id === b.dataset.repetir);
+        const preguntas = banco.ids.map((id) => qs.find((q) => q.id === id)).filter(Boolean);
+        startQuiz(shuffle(preguntas), banco.modo, { banco: banco.id });
+      }),
+  );
 }
-function startQuiz(list, mode) {
+
+// "Mis bancos": los exámenes resueltos; el botón "Repetir banco" aparece 5 días después de resolver cada uno.
+function misBancosHtml() {
+  const qs = allQ(),
+    ahora = Date.now();
+  const lista = S.bancos.filter((b) => b.ids.some((id) => qs.some((q) => q.id === id))).slice(0, 10);
+  const cuando = (ms) => {
+    const d = new Date(ms);
+    return `${fmt(d)} a las ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+  return `<h2>Mis bancos</h2>
+ <p class="small mute">Cada examen de práctica o simulacro que terminas queda guardado. El botón “Repetir banco” aparece ${REPETIR_BANCO_DIAS} días después de resolverlo.</p>
+ ${
+   lista.length
+     ? lista
+         .map(
+           (
+             b,
+           ) => `<div class="mission banco" data-banco="${b.id}"><div class="t"><b>${b.total} pregunta${b.total === 1 ? '' : 's'}</b> · ${esc(b.cursos.join(', '))}<br><span class="small mute">${b.modo === 'simulacro' ? 'Simulacro' : 'Práctica'} · nota ${b.nota} · resuelto el ${b.fecha}${b.veces > 1 ? ` · ${b.veces} veces` : ''}</span></div>
+  ${ahora >= repetibleDesde(b) ? `<button class="btn mini" data-repetir="${b.id}">Repetir banco</button>` : `<span class="small mute espera">Podrás repetirlo el ${cuando(repetibleDesde(b))}</span>`}</div>`,
+         )
+         .join('')
+     : '<p class="mute">Todavía no terminas ningún examen.</p>'
+ }`;
+}
+function startQuiz(list, mode, opciones = {}) {
   if (!list.length) return;
   if (Q) clearInterval(Q.tick);
   Q = {
@@ -80,8 +114,11 @@ function startQuiz(list, mode) {
     conf: 'dudo',
     shown: false,
     res: [],
-    // para el bonus: preguntas de esta sesión ya respondidas en las últimas 24 h
-    recientes: list.filter((q) => !q.externa && S.ans[q.id] && S.ans[q.id].ts > Date.now() - 864e5).length,
+    // para el bonus: preguntas de esta sesión ya respondidas en los últimos NOVEDAD_DIAS
+    recientes: list.filter(
+      (q) => !q.externa && S.ans[q.id] && S.ans[q.id].ts > Date.now() - NOVEDAD_DIAS * 864e5,
+    ).length,
+    banco: opciones.banco || null, // si es una repetición desde "Mis bancos"
     finished: false,
   };
   if (mode === 'simulacro') {

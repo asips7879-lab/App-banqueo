@@ -131,7 +131,7 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
   transfusiones, saludPrev, ocultarPrendas
 }
 ```
-`ans[id]` guarda además `ts`, la fecha y hora de la última respuesta (Memoria y regla de 24 horas).
+`ans[id]` guarda además `ts`, la fecha y hora de la última respuesta (Memoria y regla de los 5 días). `bancos` guarda los exámenes resueltos ("Mis bancos"): `{ id, ts, fecha, ids, modo, nota, total, cursos, veces }`.
 
 - Al cargar se fusiona con el estado por defecto (`Object.assign(def(), guardado)`), así los campos nuevos no rompen datos viejos. Después `migrar()` adapta progresos de versiones anteriores: las `custom` (preguntas propias de la v1) pasan al cuaderno como preguntas externas. Lo mismo ocurre al restaurar una copia de seguridad.
 - Las fechas son locales del dispositivo, en formato `YYYY-MM-DD`.
@@ -177,11 +177,13 @@ Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno
 
 | Etapa | Mínimo | Máximo |
 |---|---|---|
-| Cachimbo | 10 | 40 |
-| Externo | 20 | 50 |
-| Interno | 40 | 70 |
-| Residente | 60 | 90 |
-| Especialista | 80 | 110 |
+| Cachimbo | 20 | 50 |
+| Externo | 40 | 70 |
+| Interno | 60 | 90 |
+| Residente | 80 | 120 |
+| Especialista | 100 | 150 |
+
+(Valores confirmados por Jorge el 30 de noviembre de 2026.)
 
 ### 3.5 Exámenes, XP y monedas
 
@@ -195,7 +197,8 @@ Cada banqueo (práctica, simulacro, repaso o cuaderno) es un **examen con nota d
 | XP | 0 | +30 | +80 | +140 | +200 |
 | Monedas | 0 | 3 | 8 | 12 | 15 |
 
-- **Sin bonus por repetir:** si más de la mitad de las preguntas del examen se respondieron en las últimas 24 horas, no hay bonus ni monedas.
+- **Sin bonus por repetir:** si más de la mitad de las preguntas del examen se respondieron en los últimos **5 días** (`NOVEDAD_DIAS`), no hay bonus ni monedas.
+- **Mis bancos** (en Banquear): cada examen de práctica o simulacro queda guardado (las últimas 50) con sus preguntas, curso, nota y fecha. El botón **"Repetir banco"** aparece **exactamente 5 días** (`REPETIR_BANCO_DIAS`) después de resolverlo; antes se muestra "Podrás repetirlo el AAAA-MM-DD a las HH:MM". Repetirlo trae las mismas preguntas en el mismo modo, y al terminar vuelve a contar 5 días. Los repasos y el cuaderno no se guardan como bancos.
 - **Monedas:** salen del bonus por nota, de la racha semanal y de los logros. Ya no hay monedas por acierto, ni ×1,5 por "Seguro", ni +10 cada 5 seguidos. "Seguro / Dudo" sirve para marcar los errores peligrosos.
 - Las preguntas **externas** del cuaderno no dan XP ni cuentan en las estadísticas.
 - Ejemplo: examen de 40 preguntas con 24 aciertos (nota 12): 480 − 80 + 80 = 480 XP y 8 monedas. Con un 20 % de aciertos (azar) la XP base es 0.
@@ -315,7 +318,7 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 
 **Botiquín (consumibles):**
 - **Certificado de guardia** (60 monedas): se usa en el día; ese día no cuenta como día bajo para la salud. Máximo 2 en 7 días.
-- **Sulfato ferroso** (60 monedas, caja de 3 dosis): una dosis al día. El día que la tomas cuenta para la racha semanal. Con dosis en 3 días seguidos, Hemi recibe el alta: los días bajos anteriores dejan de contar y vuelve al rojo.
+- **Sulfato ferroso** (75 monedas, caja de 3 dosis): una dosis al día. El día que la tomas cuenta para la racha semanal. Con dosis en 3 días seguidos, Hemi recibe el alta: los días bajos anteriores dejan de contar y vuelve al rojo.
 - Los consumibles que tienes se usan desde Inicio (tarjeta "Meta de hoy") o desde la Tienda.
 
 ### 3.11 Progreso (vista `#progreso`)
@@ -470,11 +473,11 @@ app-banqueo/
 - **"No repetir preguntas" y Memoria** en Banquear (sección 3.6).
 - La dificultad cambia la XP del acierto y el bonus (factor 0,75 / 1 / 1,5).
 
-**Interpretaciones de Claude que Jorge debe confirmar** (todas se cambian en `js/reglas.js`):
-- La tabla `META` por etapa (Cachimbo 10–40, Externo 20–50 y +20 por etapa hasta Especialista 80–110).
+**Confirmado por Jorge (30 de noviembre de 2026):** las metas por etapa (Cachimbo 20–50, Externo 40–70, Interno 60–90, Residente 80–120, Especialista 100–150), el sulfato ferroso a 75 monedas y "Repetir banco" disponible 5 días después de resolver cada banco (la regla de novedad del bonus pasó de 24 horas a 5 días para ser coherente).
+
+**Interpretaciones de Claude que siguen por confirmar** (se cambian en `js/reglas.js`):
 - Los factores de dificultad (0,75 / 1 / 1,5) y que también multipliquen el bonus.
 - El sulfato ferroso tiene dos efectos: salva la racha semanal del día y, tras 3 días seguidos, da el alta.
-- El "mismo banco" de la regla de 24 horas se interpreta como "más de la mitad de las preguntas ya respondidas en las últimas 24 horas".
 - La capa va en un espacio "espalda" y el aura en "efecto", además de los 7 espacios.
 
 ### Decisiones abiertas
@@ -1020,7 +1023,7 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Fase 1: pruebas y validador.** 191 pruebas con Playwright por `http://` y por `file://`: las 6 vistas, teclado, filtros, simulacro con reloj simulado, reglas (XP, monedas, confianza, repaso, racha, misiones y logros), tienda, ajustes, y el banco real completo. 3 errores conocidos marcados con `test.fail`. Capturas a 390 y 1280 px, modo oscuro y las 5 etapas (la etapa 4 se revisó y se ve bien). Validador `npm run validar` y plantilla en `preguntas.js` (adelantados de la fase 4).
 - [x] **Fase 2: reestructura.** `index.html` separado en `css/estilos.css` y 12 archivos en `js/` (scripts clásicos), con formato legible (Prettier). El comportamiento no cambió: las 191 pruebas pasan igual por `http://` y `file://`. El guardado queda aislado en `js/estado.js` para llevarlo a la nube en la fase 5.
 - [x] **Fase 3: errores conocidos y Cuaderno de errores.** Cuaderno de errores (sección 3.14) con migración de las "preguntas propias". Los 10 errores conocidos corregidos, cada uno con su prueba (tabla en la sección 5). `REPASO_DIAS` y `SIM_SEGUNDOS` quedan como valores ajustables en `js/reglas.js`. 255 pruebas.
-- [x] **Fase 4: diseño de Hemi y progresión.** Hemi nuevo en SVG por capas (5 etapas, 4 colores de salud, 13 ánimos, accesorios y exclusivos), motor de progreso (exámenes con nota, XP por dificultad, bonus, metas por etapa, salud, ánimos, rachas, consumibles, 12 logros), "No repetir preguntas" y Memoria. Pendiente (4c): el catálogo de la tienda de Jorge.
+- [x] **Fase 4: diseño de Hemi y progresión.** Hemi nuevo en SVG por capas (5 etapas, 4 colores de salud, 13 ánimos, accesorios y exclusivos), motor de progreso (exámenes con nota, XP por dificultad, bonus, metas por etapa, salud, ánimos, rachas, consumibles, 12 logros), "No repetir preguntas", Memoria y "Mis bancos" (repetir a los 5 días). Pendiente (4c): el catálogo de la tienda de Jorge.
 - [ ] **Fase 5: cuentas y sincronización.** Registro e inicio de sesión (usuario, correo, contraseña y recuperación de contraseña). Progreso, premios y cuaderno guardados por usuario en la nube, con reglas que impiden ver o cambiar datos ajenos. Que funcione sin conexión y sincronice al volver la conexión. Pasar el progreso local existente a la cuenta. Las preguntas siguen en el repositorio. Consecuencias técnicas: la librería del proveedor se incluye como archivo local (sin CDN), y el artifact de claude.ai, que bloquea conexiones a otros dominios, queda solo como vista previa sin cuentas.
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.

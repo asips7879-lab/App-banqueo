@@ -44,6 +44,7 @@ const def = () => ({
   transfusiones: 0, // veces que Hemi pasó de blanco a rojo normal
   saludPrev: '', // última salud vista (para detectar la transfusión)
   ocultarPrendas: false, // ocultar las prendas de la etapa
+  bancos: [], // "Mis bancos": exámenes resueltos { id, ts, fecha, ids, modo, nota, total, cursos, veces }
 });
 let S = def();
 const save = () => {
