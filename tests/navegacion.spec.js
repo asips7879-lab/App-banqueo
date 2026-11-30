@@ -110,3 +110,22 @@ for (const ancho of [1024, 1100, 1280]) {
     expect((await page.locator('#nav').boundingBox()).y).toBeLessThan(10);
   });
 }
+
+test('Hemi se mueve en Inicio, pero las miniaturas de la tienda quedan quietas', async ({ app, page }) => {
+  await app.abrir();
+  const hero = page.locator('.hero svg.mascot');
+  await expect(hero).toHaveClass(/\bvivo\b/);
+  const enMovimiento = await hero.evaluate((svg) => svg.getAnimations({ subtree: true }).length);
+  expect(enMovimiento).toBeGreaterThan(0);
+  await app.ir('tienda');
+  await expect(page.locator('.item svg.mascot').first()).toBeVisible();
+  expect(await page.locator('.item svg.mascot.vivo').count()).toBe(0);
+});
+
+test('con "reducir movimiento" Hemi no se anima', async ({ app, page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await app.abrir();
+  const hero = page.locator('.hero svg.mascot');
+  await expect(hero).toHaveClass(/\bvivo\b/);
+  expect(await hero.evaluate((svg) => svg.getAnimations({ subtree: true }).length)).toBe(0);
+});

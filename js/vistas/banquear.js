@@ -153,7 +153,7 @@ function renderQuiz() {
     sim = Q.mode === 'simulacro',
     dc = (q.dificultad || 'M')[0];
   $('#view').innerHTML = `<div class="card" style="max-width:780px;margin:auto">
- <div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><span class="mini-hemi">${hemiAhora({ animo: 'pensando' })}</span><b>${{ repaso: 'Repaso', simulacro: 'Simulacro', cuaderno: 'Cuaderno' }[Q.mode] || 'Práctica'} · ${Q.i + 1}/${Q.list.length}</b></div>
+ <div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><span class="mini-hemi">${hemiAhora({ animo: 'pensando', cls: 'vivo' })}</span><b>${{ repaso: 'Repaso', simulacro: 'Simulacro', cuaderno: 'Cuaderno' }[Q.mode] || 'Práctica'} · ${Q.i + 1}/${Q.list.length}</b></div>
  ${sim ? `<span class="pill" style="background:var(--line)" id="timer">${clock(Q.end - Date.now())}</span>` : ''}
  <button class="btn alt" id="quit" style="min-height:38px;padding:6px 12px">Terminar</button></div>
  <div class="bar" style="margin:10px 0"><i style="width:${(Q.i / Q.list.length) * 100}%"></i></div>
@@ -219,7 +219,7 @@ function fbHtml(q, ok, conf, conHemi) {
       ? `<div class="oficial"><b>Explicación de la app</b><div>${esc(q.explicacion)}</div></div>`
       : `<div>${esc(q.explicacion)}</div>`;
   const hemi = conHemi
-    ? `<div class="fb-hemi">${hemiAhora({ animo: ok ? 'feliz' : 'serio', cls: ok ? 'hop' : '' })}</div>`
+    ? `<div class="fb-hemi">${hemiAhora({ animo: ok ? 'feliz' : 'serio', cls: ok ? 'hop vivo' : 'vivo' })}</div>`
     : '';
   return `<div class="fb ${ok ? 'ok' : 'bad'}">${hemi}<h3>${ok ? '¡Correcto!' : 'Incorrecto · la respuesta es ' + q.correcta}${peligro ? ' · error peligroso, irá primero a tu repaso' : ''}</h3>
  ${mia}${oficial}${q.perla ? `<div class="perla">Perla: ${esc(q.perla)}</div>` : ''}${q.fuente ? `<p class="small mute" style="margin:8px 0 0">Fuente: ${esc(q.fuente)}</p>` : ''}</div>`;
@@ -258,7 +258,7 @@ function renderResults() {
         ? `<p class="evo">¡Subiste a nivel ${r.nivel}!</p>`
         : '';
   $('#view').innerHTML = `<div class="card" style="max-width:780px;margin:auto">
- <div class="row" style="gap:18px"><div style="width:150px" class="${r.evoluciono >= 0 ? 'evoluciona' : ''}">${hemiAhora({ animo: animoR, extra, cls: 'hop' })}</div>
+ <div class="row" style="gap:18px"><div style="width:150px" class="${r.evoluciono >= 0 ? 'evoluciona' : ''}">${hemiAhora({ animo: animoR, extra, cls: 'hop vivo' })}</div>
  <div><h1>${r.aciertos}/${n} correctas · ${pct}%</h1>
  <p class="nota">Nota: <b>${r.nota}</b> / 20${r.sinResponder ? ` <span class="small mute">(${r.sinResponder} sin responder)</span>` : ''}</p>
  <p class="mute" id="ganado">+${r.xp} XP · +${r.monedas + monedasLogros} monedas${monedasLogros ? ` (incluye +${monedasLogros} por logros)` : ''}${alRepaso ? ' · ' + alRepaso + ' preguntas pasan a tu repaso' : ''}</p>

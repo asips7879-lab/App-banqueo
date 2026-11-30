@@ -33,7 +33,7 @@ function vInicio() {
    <p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p>
    <div class="row"><a class="btn gold" href="#banquear" style="text-decoration:none">Banquear ahora</a>
    <a class="btn alt" href="#repaso" style="text-decoration:none;color:#fff">Repaso (${due})</a></div></div>
-  ${hemiAhora()}
+  ${hemiAhora({ cls: 'vivo' })}
  </section>
  <div class="grid">
   <div class="card" id="meta"><h2>Meta de hoy</h2>
