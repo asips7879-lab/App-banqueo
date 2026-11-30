@@ -2,18 +2,12 @@
 
 function vAjustes() {
   $('#view').innerHTML = `<h1>Ajustes</h1><div class="grid">
- <form class="card" id="fname"><h2>Tu mascota</h2><label for="mn">Nombre</label><input id="mn" value="${esc(S.name)}" maxlength="20"><button class="btn" style="margin-top:10px">Guardar</button>
-  <label class="chk" style="margin-top:14px"><input type="checkbox" id="prendas" ${S.ocultarPrendas ? '' : 'checked'}> Mostrar las prendas de la etapa (${STAGES[stageOf(levelInfo(S.xp).l)].prendas})</label></form>
+ <form class="card" id="fname"><h2>Tu mascota</h2><label for="mn">Nombre</label><input id="mn" value="${esc(S.name)}" maxlength="20"><button class="btn" style="margin-top:10px">Guardar</button></form>
  <div class="card"><h2>Copia de seguridad</h2><p class="small mute">Tu progreso vive en este navegador. Copia este texto para guardarlo o pasarlo a otro dispositivo, y pégalo abajo para restaurarlo.</p>
   <textarea id="bk" readonly>${esc(JSON.stringify(S))}</textarea><button class="btn alt" id="cp" style="margin-top:8px">Copiar</button>
   <label for="imp" style="margin-top:12px">Restaurar</label><textarea id="imp" placeholder="Pega aquí tu copia"></textarea><button class="btn" id="doimp" style="margin-top:8px">Restaurar progreso</button></div></div>
  ${tarjetaCuaderno()}
  <div class="card" style="margin-top:14px"><h2>Zona peligrosa</h2><button class="btn red" id="rst">Borrar todo mi progreso</button><div id="rstc"></div></div>`;
-  $('#prendas').onchange = () => {
-    S.ocultarPrendas = !$('#prendas').checked;
-    save();
-    toast(S.ocultarPrendas ? 'Prendas de etapa ocultas' : 'Prendas de etapa visibles');
-  };
   $('#fname').onsubmit = (e) => {
     e.preventDefault();
     S.name = $('#mn').value.trim() || 'Hemi';

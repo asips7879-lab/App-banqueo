@@ -43,7 +43,7 @@ const def = () => ({
   alta: '', // día en que terminó un tratamiento con sulfato (los días bajos anteriores no cuentan)
   transfusiones: 0, // veces que Hemi pasó de blanco a rojo normal
   saludPrev: '', // última salud vista (para detectar la transfusión)
-  ocultarPrendas: false, // ocultar las prendas de la etapa
+  colorEsteto: 'rosado', // color del estetoscopio arcoíris
   bancos: [], // "Mis bancos": exámenes resueltos { id, ts, fecha, ids, modo, nota, total, cursos, veces }
 });
 let S = def();
@@ -101,6 +101,23 @@ function migrar() {
     cambio = true;
   }
   for (const k of ['inventario', 'rachaSem', 'ausencia']) S[k] = Object.assign(def()[k], S[k]);
+  // Fase 4c: los accesorios provisionales pasan a sus equivalentes del catálogo de Jorge; la medalla al
+  // mérito (que no está en el catálogo) se devuelve en monedas.
+  const EQUIVALE = {
+    lentes: 'lentesRatonBiblioteca',
+    mascarilla: 'mascarillaTurno',
+    gorro: 'gorroQuirofanoPrimerDia',
+  };
+  if (S.owned.some((id) => id in EQUIVALE || id === 'medalla')) {
+    if (S.owned.includes('medalla')) S.coins += 200;
+    S.owned = S.owned.filter((id) => id !== 'medalla').map((id) => EQUIVALE[id] || id);
+    S.equip = S.equip.filter((id) => id !== 'medalla').map((id) => EQUIVALE[id] || id);
+    cambio = true;
+  }
+  if ('ocultarPrendas' in S) {
+    delete S.ocultarPrendas;
+    cambio = true;
+  }
   return cambio;
 }
 

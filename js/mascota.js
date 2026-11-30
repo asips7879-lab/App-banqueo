@@ -349,42 +349,360 @@ function burbuja([x, y, r, deco], tipo) {
   return s;
 }
 
-// ---------- Prendas de etapa ----------
-function prendasDeEtapa(etapa, p) {
-  const bataCorta = `<path d="M54 148 Q116 166 178 148 Q183 172 168 188 Q116 204 64 188 Q49 172 54 148 Z" fill="#fff" stroke="${LINEA}" stroke-width="3.5" stroke-linejoin="round"/>`;
-  const bataLarga = `<path d="M52 146 Q116 166 180 146 Q188 182 176 207 Q116 220 56 207 Q44 182 52 146 Z" fill="#fff" stroke="${LINEA}" stroke-width="3.5" stroke-linejoin="round"/>`;
-  const solapas = `<path d="M98 156 L116 184 L134 156" fill="none" stroke="#C8D6D8" stroke-width="3" stroke-linejoin="round"/><rect x="141" y="168" width="15" height="11" rx="2" fill="#E6F0F2" stroke="#C8D6D8" stroke-width="2"/><path d="M146 166 V172" stroke="#0b6f78" stroke-width="2.5" stroke-linecap="round"/>`;
-  const esteto = `<path d="M92 150 Q90 186 116 188 Q142 186 140 150" fill="none" stroke="#334155" stroke-width="3.5"/><circle cx="116" cy="191" r="6" fill="#94a3b8" stroke="#334155" stroke-width="2.5"/>`;
-  const ojeras = `<path d="M88 124 Q99 129 110 124 M127 124 Q138 129 149 124" fill="none" stroke="${p.sombra}" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>`;
-  if (etapa === 1)
-    return (
-      `<path d="M96 152 L113 176 M140 152 L123 176" stroke="#0b6f78" stroke-width="2.5" stroke-linecap="round"/>` +
-      `<rect x="105" y="174" width="26" height="29" rx="3" fill="#fff" stroke="${LINEA}" stroke-width="2.5"/><rect x="105" y="174" width="26" height="7" rx="2" fill="#0b6f78"/>` +
-      `<circle cx="118" cy="188" r="5" fill="${p.cuerpo}" stroke="${LINEA}" stroke-width="1.5"/><path d="M110 197 H126" stroke="#94a3b8" stroke-width="2"/>` +
-      `<g transform="rotate(-12 50 160)"><rect x="40" y="146" width="20" height="26" rx="2" fill="#F5C542" stroke="${LINEA}" stroke-width="2.5"/><path d="M44 146 V172" stroke="${LINEA}" stroke-width="1.5" stroke-dasharray="2 3"/></g>`
-    );
-  if (etapa === 2) return bataCorta + solapas;
-  if (etapa === 3) return bataCorta + solapas + esteto + ojeras;
-  if (etapa === 4)
-    return (
-      bataLarga +
-      solapas +
-      esteto +
-      `<text x="80" y="186" font-size="8.5" font-weight="900" font-family="Nunito,system-ui,sans-serif" fill="#0b6f78" transform="rotate(8 80 186)">Dr. Hemi</text>`
-    );
-  return '';
+// ---------- Accesorios (catálogo de Jorge, js/catalogo.js) ----------
+// Cada dibujo se pone en una capa: 'efecto' y 'capa' (detrás del cuerpo), 'cuerpo' (sobre el cuerpo),
+// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha) y 'cabeza'.
+// svg(c) recibe el contexto: { animo, salud, etapa, mano: [x, y], zapatos, racha, hora, color, k }.
+// `variante(c)` (opcional) dice qué versión se dibuja; queda en data-variante para las pruebas.
+const T = (x, y, txt, size, color, extra = '') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" font-family="Nunito,system-ui,sans-serif" fill="${color}" ${extra}>${txt}</text>`;
+const bataCorta = (color = '#fff') =>
+  `<path d="M54 148 Q116 166 178 148 Q183 172 168 188 Q116 204 64 188 Q49 172 54 148 Z" fill="${color}" stroke="${LINEA}" stroke-width="3.5" stroke-linejoin="round"/>`;
+const solapas = (linea = '#C8D6D8') =>
+  `<path d="M98 156 L116 184 L134 156" fill="none" stroke="${linea}" stroke-width="3" stroke-linejoin="round"/>`;
+const bolsillo = (fondo = '#E6F0F2', borde = '#C8D6D8') =>
+  `<rect x="141" y="168" width="15" height="11" rx="2" fill="${fondo}" stroke="${borde}" stroke-width="2"/><path d="M146 166 V172" stroke="#0b6f78" stroke-width="2.5" stroke-linecap="round"/>`;
+const ESTETO_COLORES = { rosado: '#ec4899', morado: '#a855f7', turquesa: '#14b8a6', neon: '#84cc16' };
+const RACHA_COLORES = [
+  '#9ca3af',
+  '#ef4444',
+  '#f97316',
+  '#eab308',
+  '#22c55e',
+  '#3b82f6',
+  '#6366f1',
+  '#a855f7',
+];
+const estetoscopioSVG = (tubo, pieza = '#94a3b8') =>
+  `<path d="M92 150 Q90 186 116 188 Q142 186 140 150" fill="none" stroke="${tubo}" stroke-width="3.5"/><circle cx="116" cy="191" r="6" fill="${pieza}" stroke="#334155" stroke-width="2.5"/>`;
+function medallaSVG(oro, borde, cinta) {
+  return `<path d="M104 150 L116 168 L128 150" fill="none" stroke="${cinta}" stroke-width="5" stroke-linejoin="round"/><circle cx="116" cy="174" r="9.5" fill="${oro}" stroke="${borde}" stroke-width="2.5"/><path d="M116 168.5 L117.8 172.5 L122 172.8 L118.7 175.5 L119.8 179.6 L116 177.3 L112.2 179.6 L113.3 175.5 L110 172.8 L114.2 172.5 Z" fill="${borde}"/>`;
 }
+const zapatilla =
+  (relleno, suela, cordon = '#94a3b8') =>
+  (c) =>
+    c.zapatos
+      .map(
+        ([x, y, ang]) =>
+          `<g transform="rotate(${ang} ${x} ${y})"><path d="M${x - 13} ${y + 4} Q${x - 13} ${y - 8} ${x} ${y - 8} Q${x + 14} ${y - 7} ${x + 14} ${y + 4} Z" fill="${relleno}" stroke="${LINEA}" stroke-width="3"/><path d="M${x - 13} ${y + 4} H${x + 14}" stroke="${suela}" stroke-width="4" stroke-linecap="round"/><path d="M${x - 3} ${y - 6} l4 3 M${x + 2} ${y - 7} l4 3" stroke="${cordon}" stroke-width="1.6"/></g>`,
+      )
+      .join('');
+const enMano = (c, dx, dy, dibujo) =>
+  `<g transform="translate(${c.mano[0] + dx} ${c.mano[1] + dy})">${dibujo}</g>`;
 
-// ---------- Accesorios ----------
-// Cada uno se dibuja en una capa: 'detras' (detrás del cuerpo) o 'delante' (sobre la cara).
 const DIBUJO_ACC = {
-  capa: {
-    capa: 'detras',
-    svg: () =>
-      `<path d="M58 70 Q28 150 38 216 Q116 230 194 216 Q204 150 174 70 Z" fill="#6D28D9" stroke="${LINEA}" stroke-width="3.5"/><path d="M42 210 Q116 224 190 210" fill="none" stroke="#F5C542" stroke-width="3" stroke-dasharray="6 4"/>`,
+  // ----- Cabeza -----
+  pelitoSuerte: {
+    capa: 'cabeza',
+    variante: (c) =>
+      c.salud === 'palido' || c.salud === 'blanco'
+        ? 'marchito'
+        : c.animo === 'celebrando'
+          ? 'punta'
+          : 'normal',
+    svg: (c, v) =>
+      v === 'punta'
+        ? `<path d="M116 40 L116 6" stroke="#111" stroke-width="4.5" stroke-linecap="round"/><path d="M108 8 l-4 -4 M124 8 l4 -4 M116 2 v-2" stroke="#F5C542" stroke-width="2.5" stroke-linecap="round"/>`
+        : v === 'marchito'
+          ? `<path d="M116 40 C120 30 134 30 140 42" fill="none" stroke="#111" stroke-width="4.5" stroke-linecap="round"/>`
+          : `<path d="M116 40 C110 28 126 22 118 8" fill="none" stroke="#111" stroke-width="4.5" stroke-linecap="round"/>`,
   },
+  copeteJefeGuardia: {
+    capa: 'cabeza',
+    variante: (c) => (c.animo === 'cansado' || c.animo === 'agotado' ? 'mechon' : 'normal'),
+    svg: (c, v) =>
+      `<path d="M66 62 Q74 16 128 18 Q170 22 168 52 Q144 38 112 42 Q86 46 66 62 Z" fill="#1a1a1a" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/><path d="M92 30 Q114 22 140 26" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>` +
+      (v === 'mechon'
+        ? `<path d="M104 42 Q94 58 98 76" fill="none" stroke="#1a1a1a" stroke-width="4.5" stroke-linecap="round"/>`
+        : ''),
+  },
+  gorraTurnoManana: {
+    capa: 'cabeza',
+    variante: (c) => (c.hora >= 5 && c.hora < 9 ? 'sol' : 'normal'),
+    svg: (c, v) =>
+      `<path d="M60 68 Q116 2 172 68 Q116 56 60 68 Z" fill="#2563eb" stroke="${LINEA}" stroke-width="3.5" stroke-linejoin="round"/><path d="M152 60 Q198 50 210 66 Q180 74 152 70 Z" fill="#1d4ed8" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/>` +
+      (v === 'sol'
+        ? `<circle cx="112" cy="44" r="12" fill="#FDE68A" opacity=".8"/>` +
+          [0, 45, 90, 135, 180, 225, 270, 315]
+            .map(
+              (a) =>
+                `<path d="M112 44 m0 -14 v-5" stroke="#F5C542" stroke-width="2.5" stroke-linecap="round" transform="rotate(${a} 112 44)"/>`,
+            )
+            .join('')
+        : '') +
+      `<circle cx="112" cy="44" r="7" fill="#F5C542" stroke="#A87400" stroke-width="2"/>`,
+  },
+  gorroQuirofanoPrimerDia: {
+    capa: 'cabeza',
+    svg: () =>
+      `<path d="M56 78 Q116 14 176 78 Q116 62 56 78 Z" fill="#7dd3fc" stroke="${LINEA}" stroke-width="3.5" stroke-linejoin="round"/><path d="M70 68 Q116 52 162 68" stroke="#0284c7" stroke-width="2" fill="none" stroke-dasharray="4 4"/><path d="M58 76 Q44 84 40 98 M58 76 Q48 90 50 104" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>`,
+  },
+  rulosEsponjosos: {
+    capa: 'cabeza',
+    svg: () =>
+      [
+        [62, 70, 12],
+        [72, 52, 13],
+        [88, 40, 13],
+        [106, 32, 13],
+        [126, 32, 13],
+        [144, 38, 13],
+        [160, 50, 13],
+        [170, 68, 12],
+        [96, 52, 10],
+        [118, 46, 10],
+        [140, 52, 10],
+      ]
+        .map(
+          ([x, y, r]) =>
+            `<circle cx="${x}" cy="${y}" r="${r}" fill="#8B5A2B" stroke="${LINEA}" stroke-width="2.5"/><path d="M${x - 5} ${y} a5 5 0 0 1 8 -3" fill="none" stroke="#B07A45" stroke-width="2"/>`,
+        )
+        .join(''),
+  },
+  gorroEquipoHemi: {
+    capa: 'cabeza',
+    svg: () =>
+      `<path d="M58 72 Q116 0 174 72 Z" fill="#fff" stroke="${LINEA}" stroke-width="3.5" stroke-linejoin="round"/>` +
+      [
+        [86, 52],
+        [116, 34],
+        [146, 52],
+        [104, 58],
+        [130, 58],
+      ]
+        .map(([x, y], i) =>
+          i % 2
+            ? `<path d="M${x} ${y + 3} l-4 -4 a2.5 2.5 0 0 1 4 -3 a2.5 2.5 0 0 1 4 3 Z" fill="#E11D48"/>`
+            : `<ellipse cx="${x}" cy="${y}" rx="6" ry="4.5" fill="#E0261F" stroke="#B81A17" stroke-width="1.5"/>`,
+        )
+        .join('') +
+      `<path d="M58 72 Q116 56 174 72 L172 82 Q116 66 60 82 Z" fill="#E11D48" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/><circle cx="116" cy="16" r="7" fill="#E11D48" stroke="${LINEA}" stroke-width="2.5"/>`,
+  },
+  chulloAndino: {
+    capa: 'cabeza',
+    svg: () =>
+      `<path d="M56 80 Q116 0 176 80 Z" fill="#B91C1C" stroke="${LINEA}" stroke-width="3.5" stroke-linejoin="round"/>` +
+      `<path d="M62 70 Q116 34 170 70" fill="none" stroke="#F5C542" stroke-width="6"/><path d="M74 54 Q116 24 158 54" fill="none" stroke="#22c55e" stroke-width="5"/>` +
+      [76, 92, 108, 124, 140, 156]
+        .map((x) => `<path d="M${x} 66 l5 -5 l5 5 l-5 5 Z" fill="#2563eb"/>`)
+        .join('') +
+      `<path d="M58 78 L50 108 L68 82 Z M174 78 L182 108 L164 82 Z" fill="#B91C1C" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/><path d="M50 108 v12 M182 108 v12" stroke="#F5C542" stroke-width="3"/><circle cx="50" cy="123" r="4" fill="#F5C542"/><circle cx="182" cy="123" r="4" fill="#F5C542"/><circle cx="116" cy="14" r="8" fill="#F5C542" stroke="${LINEA}" stroke-width="2.5"/>`,
+  },
+  mohicanoElectrico: {
+    capa: 'cabeza',
+    svg: () =>
+      `<path d="M92 48 L96 16 L106 38 L112 4 L120 36 L128 8 L134 40 L142 20 L140 50 Z" fill="#3b82f6" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/><path d="M84 18 l-6 4 4 2 -6 5 M150 10 l6 4 -4 2 6 5" fill="none" stroke="#FACC15" stroke-width="2.5" stroke-linejoin="round"/>`,
+  },
+  espejoFrontalOtorrino: {
+    capa: 'cabeza',
+    svg: () =>
+      `<path d="M52 84 Q116 28 180 84" fill="none" stroke="#475569" stroke-width="6"/><circle cx="116" cy="44" r="16" fill="#E5E7EB" stroke="#475569" stroke-width="3.5"/><circle cx="116" cy="44" r="3.5" fill="#475569"/><path d="M106 36 Q110 32 116 31" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+  },
+  sombreroMagoNota: {
+    capa: 'cabeza',
+    variante: (c) => (c.animo === 'celebrando' ? 'veinte' : 'normal'),
+    svg: (c, v) =>
+      `<rect x="84" y="2" width="64" height="48" rx="5" fill="#111" stroke="${LINEA}" stroke-width="3"/><rect x="84" y="36" width="64" height="9" fill="#B91C1C"/><ellipse cx="116" cy="50" rx="46" ry="9" fill="#111" stroke="${LINEA}" stroke-width="3"/>` +
+      (v === 'veinte'
+        ? `<g transform="rotate(12 192 26)"><rect x="172" y="12" width="40" height="28" rx="6" fill="#F5C542" stroke="#A87400" stroke-width="2.5"/>${T(192, 33, '20', 18, '#7a5600')}</g>`
+        : ''),
+  },
+  birrete: {
+    capa: 'cabeza',
+    svg: () =>
+      `<path d="M96 48 V60 Q116 68 136 60 V48" fill="#111827" stroke="${LINEA}" stroke-width="2.5"/><path d="M116 26 L72 42 L116 58 L160 42 Z" fill="#1f2937" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/><path d="M160 42 L164 66" stroke="#F5C542" stroke-width="3"/><circle cx="164" cy="68" r="4" fill="#F5C542"/>`,
+  },
+  corona: {
+    capa: 'cabeza',
+    svg: () =>
+      `<path d="M88 46 L92 18 L106 34 L116 10 L126 34 L140 18 L144 46 Z" fill="#F5C542" stroke="#A87400" stroke-width="3" stroke-linejoin="round"/><ellipse cx="116" cy="35" rx="6" ry="4.5" fill="#E0261F" stroke="#7A1014" stroke-width="1.5"/><ellipse cx="116" cy="35" rx="2.5" ry="1.8" fill="#B81A17"/>`,
+  },
+  // ----- Ojos -----
+  lentesRatonBiblioteca: {
+    capa: 'ojos',
+    svg: () =>
+      `<circle cx="99" cy="101" r="21" fill="none" stroke="#111" stroke-width="2.8"/><circle cx="138" cy="101" r="21" fill="none" stroke="#111" stroke-width="2.8"/><path d="M78 98 L62 92 M159 98 L175 92" stroke="#111" stroke-width="2.6" stroke-linecap="round"/>`,
+  },
+  lentesMeFueBien: {
+    capa: 'ojos',
+    svg: () =>
+      `<path d="M78 92 H120 Q122 118 100 120 Q78 118 78 92 Z M117 92 H159 Q159 118 137 120 Q115 118 117 92 Z" fill="#1f2937" fill-opacity=".9" stroke="#C9A227" stroke-width="3.5" stroke-linejoin="round"/><path d="M118 94 H120" stroke="#C9A227" stroke-width="3"/><path d="M84 98 L94 96" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/><path d="M78 94 L62 90 M159 94 L175 90" stroke="#C9A227" stroke-width="3" stroke-linecap="round"/>`,
+  },
+  lupasCirujano: {
+    capa: 'ojos',
+    svg: () =>
+      `<circle cx="99" cy="101" r="21" fill="rgba(255,255,255,.15)" stroke="#111" stroke-width="4"/><circle cx="138" cy="101" r="21" fill="rgba(255,255,255,.15)" stroke="#111" stroke-width="4"/><circle cx="99" cy="103" r="10" fill="#cbd5e1" fill-opacity=".85" stroke="#334155" stroke-width="3"/><circle cx="138" cy="103" r="10" fill="#cbd5e1" fill-opacity=".85" stroke="#334155" stroke-width="3"/><path d="M78 98 L62 92 M159 98 L175 92" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M80 78 Q118 64 156 78" fill="none" stroke="#334155" stroke-width="4"/><circle cx="118" cy="72" r="6" fill="#FDE68A" stroke="#334155" stroke-width="2.5"/>`,
+  },
+  lentesEsp: {
+    capa: 'ojos',
+    svg: () =>
+      `<circle cx="99" cy="101" r="21.5" fill="rgba(255,255,255,.18)" stroke="#C9A227" stroke-width="4.5"/><circle cx="138" cy="101" r="21.5" fill="rgba(255,255,255,.18)" stroke="#C9A227" stroke-width="4.5"/><path d="M78 98 L62 92 M159 98 L175 92" stroke="#C9A227" stroke-width="4" stroke-linecap="round"/><path d="M62 92 Q56 130 76 152 M175 92 Q181 130 160 152" fill="none" stroke="#C9A227" stroke-width="1.8" stroke-dasharray="2 2"/>`,
+  },
+  // ----- Cara -----
+  mascarillaTurno: {
+    capa: 'cara',
+    tapaBoca: true,
+    svg: () =>
+      `<path d="M94 122 H146 Q147 156 120 161 Q93 156 94 122 Z" fill="#bae6fd" stroke="#38bdf8" stroke-width="2.5"/><path d="M98 132 H142 M98 141 H142 M100 150 H140" stroke="#7dd3fc" stroke-width="2"/><path d="M94 126 L70 112 M146 126 L170 112" stroke="#38bdf8" stroke-width="2.5"/>`,
+  },
+  bigoteDoctorCabecera: {
+    capa: 'cara',
+    svg: () =>
+      `<path d="M98 124 Q108 114 120 121 Q132 114 142 124 Q132 129 120 125 Q108 129 98 124 Z" fill="#111" stroke="${LINEA}" stroke-width="1.5" stroke-linejoin="round"/>`,
+  },
+  bigoteProfeFisiologia: {
+    capa: 'cara',
+    svg: () =>
+      `<path d="M104 124 Q112 116 120 121 Q128 116 136 124 Q128 128 120 125 Q112 128 104 124 Z" fill="#3b2a1a"/><path d="M106 123 Q96 126 92 120 Q90 114 96 115" fill="none" stroke="#3b2a1a" stroke-width="3.5" stroke-linecap="round"/><path d="M134 123 Q144 126 148 120 Q150 114 144 115" fill="none" stroke="#3b2a1a" stroke-width="3.5" stroke-linecap="round"/>`,
+  },
+  barbaJefeServicio: {
+    capa: 'cara',
+    svg: () =>
+      `<path d="M94 128 Q94 176 120 180 Q146 176 146 128 Q142 152 120 158 Q98 152 94 128 Z" fill="#CBD5E1" stroke="#94a3b8" stroke-width="2.5" stroke-linejoin="round"/><path d="M100 124 Q110 116 120 121 Q130 116 140 124 Q130 128 120 125 Q110 128 100 124 Z" fill="#CBD5E1" stroke="#94a3b8" stroke-width="1.5"/>`,
+  },
+  // ----- Cuello -----
+  corbataCasoClinico: {
+    capa: 'cuello',
+    svg: () =>
+      `<path d="M110 152 H126 L122 162 H114 Z" fill="#1e3a8a" stroke="${LINEA}" stroke-width="2.5" stroke-linejoin="round"/><path d="M114 162 H122 L128 194 L118 204 L108 194 Z" fill="#1e3a8a" stroke="${LINEA}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="117" cy="174" r="1.6" fill="#fff"/><circle cx="120" cy="186" r="1.6" fill="#fff"/><circle cx="115" cy="194" r="1.6" fill="#fff"/>`,
+  },
+  estetoscopioArcoiris: {
+    capa: 'cuello',
+    variante: (c) => (ESTETO_COLORES[c.color] ? c.color : 'rosado'),
+    svg: (c, v) => estetoscopioSVG(ESTETO_COLORES[v], '#F5C542'),
+  },
+  estetoscopio: { capa: 'cuello', svg: () => estetoscopioSVG('#334155') },
+  fotocheck: {
+    capa: 'cuello',
+    svg: (c) =>
+      `<path d="M96 152 L113 176 M140 152 L123 176" stroke="#0b6f78" stroke-width="2.5" stroke-linecap="round"/><rect x="105" y="174" width="26" height="29" rx="3" fill="#fff" stroke="${LINEA}" stroke-width="2.5"/><rect x="105" y="174" width="26" height="7" rx="2" fill="#0b6f78"/><circle cx="118" cy="188" r="5" fill="#E0261F" stroke="${LINEA}" stroke-width="1.5"/><path d="M110 197 H126" stroke="#94a3b8" stroke-width="2"/>`,
+  },
+  bandana: {
+    capa: 'cuello',
+    svg: () =>
+      `<path d="M86 150 Q118 164 150 150 L118 190 Z" fill="#7dd3fc" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/><circle cx="110" cy="162" r="3" fill="#fff" stroke="#4B8FC7" stroke-width="1.2"/><circle cx="124" cy="168" r="4" fill="#fff" stroke="#4B8FC7" stroke-width="1.2"/><circle cx="118" cy="178" r="2.5" fill="#fff" stroke="#4B8FC7" stroke-width="1.2"/>`,
+  },
+  medallaPlata: { capa: 'cuello', svg: () => medallaSVG('#D5DBE2', '#7B8794', '#64748b') },
+  medallaOro: { capa: 'cuello', svg: () => medallaSVG('#F5C542', '#A87400', '#E11D48') },
+  // ----- Cuerpo -----
+  bataInterno: {
+    capa: 'cuerpo',
+    svg: () =>
+      bataCorta() +
+      solapas() +
+      bolsillo() +
+      T(84, 180, 'Hemi', 7.5, '#0b6f78', 'transform="rotate(8 84 180)"'),
+  },
+  bataLarga: {
+    capa: 'cuerpo',
+    svg: () =>
+      `<path d="M52 146 Q116 166 180 146 Q188 182 176 207 Q116 220 56 207 Q44 182 52 146 Z" fill="#fff" stroke="${LINEA}" stroke-width="3.5" stroke-linejoin="round"/>` +
+      solapas() +
+      bolsillo() +
+      T(80, 186, 'Dr. Hemi', 8.5, '#1d4ed8', 'transform="rotate(8 80 186)"'),
+  },
+  amboInterno: {
+    capa: 'cuerpo',
+    svg: () =>
+      bataCorta('#3b82f6') +
+      solapas('#1d4ed8') +
+      `<rect x="141" y="168" width="15" height="11" rx="2" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/><path d="M145 166 V172 M149 165 V172 M153 166 V172" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+  },
+  pijamaPostGuardia: {
+    capa: 'cuerpo',
+    svg: (c) =>
+      `<clipPath id="pij${c.k}"><path d="M54 148 Q116 166 178 148 Q183 172 168 188 Q116 204 64 188 Q49 172 54 148 Z"/></clipPath>` +
+      bataCorta('#fca5a5') +
+      `<g clip-path="url(#pij${c.k})" stroke="#ef4444" stroke-width="2.5" opacity=".7">${[60, 76, 92, 108, 124, 140, 156, 172].map((x) => `<path d="M${x} 140 V210"/>`).join('')}${[156, 170, 184, 198].map((y) => `<path d="M40 ${y} H190"/>`).join('')}</g>` +
+      `<path d="M54 148 Q116 166 178 148 Q183 172 168 188 Q116 204 64 188 Q49 172 54 148 Z" fill="none" stroke="${LINEA}" stroke-width="3.5"/>`,
+  },
+  chalecoAmbulancia: {
+    capa: 'cuerpo',
+    svg: () =>
+      bataCorta('#f97316') +
+      `<path d="M56 166 Q116 184 176 166 M60 180 Q116 198 172 180" fill="none" stroke="#e5e7eb" stroke-width="5"/><path d="M112 156 h8 v6 h6 v8 h-6 v6 h-8 v-6 h-6 v-8 h6 Z" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>`,
+  },
+  capaSuperOxigenado: {
+    capa: 'capa',
+    svg: () =>
+      `<path d="M58 70 Q28 150 38 216 Q116 230 194 216 Q204 150 174 70 Z" fill="#38bdf8" stroke="${LINEA}" stroke-width="3.5"/><circle cx="58" cy="78" r="6" fill="#F5C542" stroke="${LINEA}" stroke-width="2"/><circle cx="174" cy="78" r="6" fill="#F5C542" stroke="${LINEA}" stroke-width="2"/><circle cx="44" cy="190" r="12" fill="#fff" stroke="#4B8FC7" stroke-width="2.5"/>${T(44, 194, 'O₂', 10, '#2E6EA6')}`,
+  },
+  capa: {
+    capa: 'capa',
+    svg: () =>
+      `<path d="M58 70 Q28 150 38 216 Q116 230 194 216 Q204 150 174 70 Z" fill="#7f1d1d" stroke="${LINEA}" stroke-width="3.5"/><path d="M42 210 Q116 224 190 210" fill="none" stroke="#F5C542" stroke-width="3" stroke-dasharray="6 4"/>${T(190, 196, '120', 12, '#F5C542')}`,
+  },
+  // ----- Pies -----
+  zapatillasPasarVisita: { capa: 'pies', svg: zapatilla('#fff', '#cbd5e1') },
+  zuecosQuirofano: {
+    capa: 'pies',
+    svg: (c) =>
+      c.zapatos
+        .map(
+          ([x, y, ang]) =>
+            `<g transform="rotate(${ang} ${x} ${y})"><path d="M${x - 14} ${y + 5} Q${x - 14} ${y - 9} ${x} ${y - 9} Q${x + 15} ${y - 8} ${x + 15} ${y + 5} Z" fill="#22c55e" stroke="${LINEA}" stroke-width="3"/><circle cx="${x - 4}" cy="${y - 2}" r="1.6" fill="#14532d"/><circle cx="${x + 3}" cy="${y - 3}" r="1.6" fill="#14532d"/><circle cx="${x + 9}" cy="${y - 1}" r="2.6" fill="#E0261F" stroke="${LINEA}" stroke-width="1"/></g>`,
+        )
+        .join(''),
+  },
+  zapatillasRacha: {
+    capa: 'pies',
+    variante: (c) => 'r' + Math.min(Math.max(c.racha || 0, 0), 7),
+    svg: (c, v) => zapatilla('#1f2937', RACHA_COLORES[+v.slice(1)], '#e5e7eb')(c),
+  },
+  // ----- Mano (en la mano derecha) -----
+  cafeGuardia: {
+    capa: 'mano',
+    svg: (c) =>
+      enMano(
+        c,
+        0,
+        -16,
+        `<path d="M-8 -12 H8 L6 12 H-6 Z" fill="#fff" stroke="${LINEA}" stroke-width="2.5" stroke-linejoin="round"/><rect x="-7.5" y="-2" width="15" height="7" fill="#92400e"/><rect x="-9.5" y="-16" width="19" height="5" rx="2" fill="#78350f" stroke="${LINEA}" stroke-width="2"/><path d="M-3 -20 q-3 -5 0 -10 M3 -20 q-3 -5 0 -10" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>`,
+      ),
+  },
+  libro3Kilos: {
+    capa: 'mano',
+    svg: (c) =>
+      enMano(
+        c,
+        4,
+        -14,
+        `<rect x="-14" y="-18" width="28" height="34" rx="3" fill="#7c2d12" stroke="${LINEA}" stroke-width="2.5"/><rect x="-10" y="-14" width="20" height="10" fill="#F5C542"/><path d="M14 -16 V14" stroke="#fef3c7" stroke-width="3"/>`,
+      ),
+  },
+  jeringaB12: {
+    capa: 'mano',
+    svg: (c) =>
+      enMano(
+        c,
+        0,
+        -10,
+        `<g transform="rotate(-35)"><rect x="-6" y="-26" width="12" height="34" rx="2" fill="#e0f2fe" stroke="${LINEA}" stroke-width="2.5"/><rect x="-5" y="-12" width="10" height="18" fill="#ef4444" opacity=".85"/><path d="M0 -26 V-36 M-6 -36 H6" stroke="${LINEA}" stroke-width="3" stroke-linecap="round"/><path d="M0 8 V22" stroke="#64748b" stroke-width="2"/>${T(0, -16, 'B12', 6, '#0b6f78')}</g>`,
+      ),
+  },
+  desfibriladorRachas: {
+    capa: 'mano',
+    svg: (c) =>
+      enMano(
+        c,
+        2,
+        -12,
+        `<rect x="-10" y="-14" width="20" height="16" rx="4" fill="#f59e0b" stroke="${LINEA}" stroke-width="2.5"/><rect x="-4" y="2" width="8" height="10" fill="#374151"/><path d="M-14 -20 l6 4 -4 2 6 5 M14 -20 l-6 4 4 2 -6 5" fill="none" stroke="#FACC15" stroke-width="2.2" stroke-linejoin="round"/>`,
+      ),
+  },
+  libreta: {
+    capa: 'mano',
+    svg: (c) =>
+      enMano(
+        c,
+        4,
+        -12,
+        `<rect x="-10" y="-14" width="20" height="26" rx="2" fill="#F5C542" stroke="${LINEA}" stroke-width="2.5"/><path d="M-6 -14 V12" stroke="${LINEA}" stroke-width="1.5" stroke-dasharray="2 3"/><path d="M12 -16 L4 10" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"/>`,
+      ),
+  },
+  // ----- Efecto -----
   aura: {
-    capa: 'detras',
+    capa: 'efecto',
     svg: () =>
       `<circle cx="116" cy="112" r="96" fill="#B3141B" opacity=".08"/><circle cx="116" cy="112" r="96" fill="none" stroke="#7A1014" stroke-width="2.5" stroke-dasharray="3 9" opacity=".6"/>` +
       [
@@ -401,48 +719,7 @@ const DIBUJO_ACC = {
         )
         .join(''),
   },
-  lentes: {
-    capa: 'delante',
-    svg: () =>
-      `<circle cx="99" cy="101" r="21.5" fill="rgba(255,255,255,.18)" stroke="#111827" stroke-width="4.5"/><circle cx="138" cy="101" r="21.5" fill="rgba(255,255,255,.18)" stroke="#111827" stroke-width="4.5"/><path d="M78 98 L62 92 M159 98 L175 92" stroke="#111827" stroke-width="4" stroke-linecap="round"/>`,
-  },
-  lentesEsp: {
-    capa: 'delante',
-    svg: () =>
-      `<circle cx="99" cy="101" r="21.5" fill="rgba(255,255,255,.18)" stroke="#C9A227" stroke-width="4.5"/><circle cx="138" cy="101" r="21.5" fill="rgba(255,255,255,.18)" stroke="#C9A227" stroke-width="4.5"/><path d="M78 98 L62 92 M159 98 L175 92" stroke="#C9A227" stroke-width="4" stroke-linecap="round"/><path d="M62 92 Q56 130 76 152 M175 92 Q181 130 160 152" fill="none" stroke="#C9A227" stroke-width="1.8" stroke-dasharray="2 2"/>`,
-  },
-  mascarilla: {
-    capa: 'delante',
-    svg: () =>
-      `<path d="M94 122 H146 Q147 156 120 161 Q93 156 94 122 Z" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2.5"/><path d="M98 133 H142 M99 143 H141" stroke="#bae6fd" stroke-width="2"/><path d="M94 126 L70 112 M146 126 L170 112" stroke="#7dd3fc" stroke-width="2.5"/>`,
-  },
-  gorro: {
-    capa: 'delante',
-    svg: () =>
-      `<path d="M56 78 Q116 14 176 78 Q116 62 56 78 Z" fill="#38bdf8" stroke="${LINEA}" stroke-width="3.5" stroke-linejoin="round"/><path d="M70 68 Q116 52 162 68" stroke="#0284c7" stroke-width="2" fill="none" stroke-dasharray="4 4"/>`,
-  },
-  bandana: {
-    capa: 'delante',
-    svg: () =>
-      `<path d="M50 86 Q116 32 182 86 L177 99 Q116 50 55 99 Z" fill="#4B8FC7" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/><text x="116" y="70" text-anchor="middle" font-size="11" font-weight="900" font-family="Nunito,system-ui,sans-serif" fill="#fff">O₂</text><path d="M180 92 L196 84 L192 100 Z" fill="#4B8FC7" stroke="${LINEA}" stroke-width="2.5"/>`,
-  },
-  corona: {
-    capa: 'delante',
-    svg: () =>
-      `<path d="M88 46 L92 18 L106 34 L116 10 L126 34 L140 18 L144 46 Z" fill="#F5C542" stroke="#A87400" stroke-width="3" stroke-linejoin="round"/><circle cx="116" cy="34" r="4" fill="#E11D48"/>`,
-  },
-  birrete: {
-    capa: 'delante',
-    svg: () =>
-      `<path d="M96 48 V60 Q116 68 136 60 V48" fill="#111827" stroke="${LINEA}" stroke-width="2.5"/><path d="M116 26 L72 42 L116 58 L160 42 Z" fill="#1f2937" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/><path d="M160 42 L164 66" stroke="#F5C542" stroke-width="3"/><circle cx="164" cy="68" r="4" fill="#F5C542"/>`,
-  },
-  medalla: { capa: 'delante', svg: () => medallaSVG('#F5C542', '#A87400', '#2563eb') },
-  medallaPlata: { capa: 'delante', svg: () => medallaSVG('#D5DBE2', '#7B8794', '#64748b') },
-  medallaOro: { capa: 'delante', svg: () => medallaSVG('#F5C542', '#A87400', '#E11D48') },
 };
-function medallaSVG(oro, borde, cinta) {
-  return `<path d="M104 150 L116 168 L128 150" fill="none" stroke="${cinta}" stroke-width="5" stroke-linejoin="round"/><circle cx="116" cy="174" r="9.5" fill="${oro}" stroke="${borde}" stroke-width="2.5"/><path d="M116 168.5 L117.8 172.5 L122 172.8 L118.7 175.5 L119.8 179.6 L116 177.3 L112.2 179.6 L113.3 175.5 L110 172.8 L114.2 172.5 Z" fill="${borde}"/>`;
-}
 
 // ---------- Efectos del ánimo ----------
 const EFECTOS = {
@@ -477,8 +754,8 @@ function hemi({
   salud = 'normal',
   animo = 'feliz',
   equip = [],
-  prendas = true,
   extra = [],
+  ctx = {},
   cls = '',
   nombre = S.name,
 } = {}) {
@@ -487,17 +764,33 @@ function hemi({
   const a = ANIMOS[animo] || ANIMOS.feliz;
   const brazos = BRAZOS[a.brazos];
   const piernas = PIERNAS[a.piernas || 'quieto'];
-  const puesto = [...equip, ...extra].filter((id) => DIBUJO_ACC[id]);
-  const capa = (c) =>
+  const puesto = [...new Set([...equip, ...extra])].filter((id) => DIBUJO_ACC[id]);
+  const c = {
+    animo,
+    salud,
+    etapa,
+    k,
+    mano: brazos.manos[1],
+    zapatos: piernas.zapatos,
+    racha: 0,
+    hora: 12,
+    color: 'rosado',
+    ...ctx,
+  };
+  const capa = (nombre) =>
     puesto
-      .filter((id) => DIBUJO_ACC[id].capa === c)
-      .map((id) => DIBUJO_ACC[id].svg())
+      .filter((id) => DIBUJO_ACC[id].capa === nombre)
+      .map((id) => {
+        const d = DIBUJO_ACC[id],
+          v = d.variante ? d.variante(c) : '';
+        return `<g data-accesorio="${id}"${v ? ` data-variante="${v}"` : ''}>${d.svg(c, v)}</g>`;
+      })
       .join('');
   const tipos = TIPOS_BURBUJA[salud] || TIPOS_BURBUJA.normal;
 
-  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-prendas="${prendas && etapa > 0 ? 1 : 0}">`;
+  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}">`;
   s += `<ellipse cx="118" cy="224" rx="62" ry="7" fill="rgba(0,0,0,.16)"/>`;
-  s += capa('detras');
+  s += capa('efecto') + capa('capa');
   // Mochila (detrás del cuerpo) y burbujas
   s += `<path d="M160 82 Q212 70 220 124 Q224 174 184 186 Q166 146 160 82 Z" fill="#7A3B35" stroke="${LINEA}" stroke-width="4" stroke-linejoin="round"/>`;
   s += `<path d="M166 86 Q208 76 216 110 Q194 120 170 110 Z" fill="#5A2830" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/>`;
@@ -505,8 +798,10 @@ function hemi({
   s += BURBUJAS.map((b, i) => burbuja(b, tipos[i])).join('');
   if (salud === 'hierro')
     s += `<path d="M229 104 l6 3.5 v7 l-6 3.5 -6 -3.5 v-7 Z" fill="#6B5B57" stroke="${LINEA}" stroke-width="2"/><text x="229" y="113.5" text-anchor="middle" font-size="6.5" font-weight="900" font-family="Nunito,system-ui,sans-serif" fill="#fff">Fe</text>`;
-  // Piernas y zapatos
-  s += piernas.d.map((d) => tubo(d, p.cuerpo)).join('') + piernas.zapatos.map((z) => zapato(...z)).join('');
+  // Piernas y calzado (el de la tienda reemplaza a los zapatos)
+  s += piernas.d.map((d) => tubo(d, p.cuerpo)).join('');
+  const pies = capa('pies');
+  s += pies || piernas.zapatos.map((z) => zapato(...z)).join('');
   // Cuerpo bicóncavo
   s += `<circle cx="116" cy="112" r="74" fill="${p.cuerpo}" stroke="${LINEA}" stroke-width="5"/>`;
   s += `<circle cx="118" cy="116" r="47" fill="${p.sombra}"/><circle cx="120.5" cy="119.5" r="43" fill="${p.cuerpo}"/>`;
@@ -525,17 +820,21 @@ function hemi({
     ]
       .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#3B2420" opacity=".85"/>`)
       .join('');
-  // Prendas de la etapa (ropa, nunca color)
-  if (prendas) s += prendasDeEtapa(etapa, p);
+  // Ropa (espacio "cuerpo") y ojeras del residente
+  s += capa('cuerpo');
+  if (etapa === 3)
+    s += `<path d="M88 124 Q99 129 110 124 M127 124 Q138 129 149 124" fill="none" stroke="${p.sombra}" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>`;
   // Cara
   s += ojos(a.ojos, p, k);
-  s += puesto.includes('mascarilla') ? '' : boca(a.boca);
-  // Correa de la mochila y brazos
+  s += puesto.some((id) => DIBUJO_ACC[id].tapaBoca) ? '' : boca(a.boca);
+  s += capa('cara') + capa('cuello');
+  // Correa de la mochila, objeto en la mano y brazos
   s += `<path d="M170 94 Q158 124 188 150" fill="none" stroke="${LINEA}" stroke-width="8.5" stroke-linecap="round"/><path d="M170 94 Q158 124 188 150" fill="none" stroke="#5A2830" stroke-width="4" stroke-linecap="round"/>`;
   s += brazos.d.map((d) => tubo(d, p.cuerpo)).join('');
+  s += capa('mano');
   s += brazos.manos.map(([x, y, ang, tipo]) => mano(x, y, ang, p.cuerpo, tipo)).join('');
-  // Accesorios y efectos
-  s += capa('delante');
+  // Ojos y cabeza, y efectos del ánimo
+  s += capa('ojos') + capa('cabeza');
   if (a.extra) s += EFECTOS[a.extra]();
   return s + '</svg>';
 }

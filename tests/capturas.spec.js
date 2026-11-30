@@ -21,8 +21,8 @@ const ESTADO = {
   total: 640,
   ok: 470,
   hardOk: 60,
-  owned: ['lentes'],
-  equip: ['lentes'],
+  owned: ['lentesRatonBiblioteca', 'cafeGuardia'],
+  equip: ['lentesRatonBiblioteca', 'cafeGuardia'],
   logros: ['primerLatido', 'aprobado'],
   examenes: 12,
   mejorNota20: 15.5,
@@ -154,3 +154,16 @@ for (const [ancho, alto] of [
     await foto(page, `${ancho}-cuaderno`);
   });
 }
+
+test('lámina del catálogo: cada accesorio dibujado', async ({ app, page }) => {
+  await app.abrir();
+  const dibujos = await page.evaluate(() =>
+    [...ACC, ...EXCLUSIVOS].map((a) => [`${a.n} · ${a.rareza}`, hemi({ equip: [a.id] })]),
+  );
+  await page.setViewportSize({ width: 1240, height: 800 });
+  await page.setContent(`<body style="margin:0;font:700 12px system-ui;background:#f3f7f7;color:#10232a">
+    <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:12px">
+    ${dibujos.map(([t, svg]) => `<figure style="margin:0;background:#fff;border-radius:10px;padding:4px;text-align:center"><div style="width:130px;margin:auto">${svg}</div><figcaption>${t}</figcaption></figure>`).join('')}
+    </div></body>`);
+  await foto(page, 'catalogo-lamina');
+});

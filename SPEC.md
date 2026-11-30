@@ -141,17 +141,19 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
 
 Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno de hemoglobina (de ahí su nombre), con la cara en la depresión central, brazos y piernas delgados, manos de 4 dedos, zapatos redondeados color vino y una **mochila marrón fija** de la que asoman burbujas de O₂ con caritas. No tiene nariz, orejas, mejillas ni pelo; las cejas solo aparecen en algunas expresiones. Estilo: caricatura 2D con contorno grueso (`#2A1A1A`), colores planos y brillos blancos; mismo tamaño en todas las etapas.
 
-**Dibujo** (`js/mascota.js`): SVG por capas, `hemi({ etapa, salud, animo, equip, prendas, extra })`. El `<svg>` lleva `data-etapa`, `data-salud`, `data-animo`, `data-equip` y `data-prendas` (las pruebas los usan). Orden de capas: sombra, accesorios de espalda (capa, aura), mochila y burbujas, piernas, cuerpo, prendas de etapa, cara, correa, brazos, accesorios delanteros y efectos del ánimo.
+**Dibujo** (`js/mascota.js`): SVG por capas, `hemi({ etapa, salud, animo, equip, extra, ctx })`. El `<svg>` lleva `data-etapa`, `data-salud`, `data-animo` y `data-equip`, y cada accesorio va en un `<g data-accesorio="id" data-variante="…">` (las pruebas los usan). Orden de capas: sombra, efecto (aura) y capas, mochila y burbujas, piernas y calzado, cuerpo, ropa (espacio cuerpo), cara, bigotes y barbas, cuello, correa, brazos, objeto en la mano derecha, manos, ojos (lentes), cabeza y efectos del ánimo. `ctx` lleva la racha, la hora y el color elegido, para las variantes.
 
 **Etapas** (solo por nivel; cambian la ropa, **nunca el color**):
 
-| # | Etapa | Nivel | Prendas (gratis y permanentes, se pueden ocultar en Ajustes) |
+| # | Etapa | Nivel | Prendas que se ganan (exclusivos del catálogo) |
 |---|---|---|---|
 | 0 | Cachimbo | 1 | Hemi base: solo la mochila de O₂ |
-| 1 | Externo | 4 | Fotocheck colgado y libreta |
-| 2 | Interno | 8 | Bata blanca corta |
-| 3 | Residente | 13 | Bata, estetoscopio y ojeras leves |
-| 4 | Especialista | 20 | Bata larga con "Dr. Hemi" y estetoscopio; el birrete aparece solo en la animación de evolución |
+| 1 | Externo | 4 | Fotocheck de externo (cuello) y libreta de externo (mano) |
+| 2 | Interno | 8 | Bata de interno (cuerpo) |
+| 3 | Residente | 13 | Estetoscopio de residente (cuello) y ojeras leves (rasgo de la etapa) |
+| 4 | Especialista | 20 | Bata larga «Dr. Hemi» (cuerpo) y birrete (cabeza; aparece en la animación de graduación y queda para siempre) |
+
+Las prendas se ganan al llegar a la etapa (`otorgarPrendas()`) y se ponen solas, reemplazando lo que haya en su espacio; el birrete solo se pone si la cabeza está libre. Como son accesorios, se pueden quitar desde la Tienda para lucir otra cosa. La etapa cambia la ropa, **nunca el color**.
 
 **Salud = color** (`salud()` en `js/logica.js`), según las preguntas por día y la meta de la etapa (ver 3.4):
 
@@ -305,20 +307,26 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 - Historial: últimos 10 canjes.
 - Premios de ejemplo por defecto: "Un episodio de mi serie" (150) y "Mi postre favorito" (300).
 
-**Accesorios por espacio** (solo cosméticos; uno por espacio: cabeza, ojos, cara, cuello, cuerpo, pies, mano, y además espalda y efecto). Ponerse uno quita el que había en ese espacio (`alternarAccesorio`). Catálogo **provisional** hasta recibir el de Jorge:
-
-| id | Nombre | Espacio | Precio |
-|---|---|---|---|
-| lentes | Lentes de lectura | Ojos | 60 |
-| mascarilla | Mascarilla N95 (tapa la boca) | Cara | 80 |
-| gorro | Gorro quirúrgico | Cabeza | 120 |
-| medalla | Medalla al mérito | Cuello | 200 |
-
-**Exclusivos de logros** (no se venden; se ven en gris hasta ganarlos): corona, lentes de especialista, medalla de plata, medalla de oro, aura de hierro (espacio "efecto"), bandana de O₂ y capa "Hemi veterano" (espacio "espalda"). La corona dejó de venderse.
+**Catálogo de Jorge** (Excel «Tienda de Hemi · catálogo y precios», que conserva Jorge; convertido a `js/catalogo.js`): 79 accesorios con espacio, rareza (Básico, Común, Raro, Épico, Exclusivo), precio, días estimados para comprarlos (casual, regular, intenso), cómo se obtienen, fase, texto de la tienda y qué hacen en Hemi.
+- **A la venta (fase "Lanzamiento"): 30**, dibujados en SVG. Cabeza 10, ojos 3, cara 4, cuello 2, cuerpo 4, pies 3 y mano 4.
+- **Exclusivos: 13.** Por logros: corona SatO₂ 100 %, lentes de especialista, bandana de O₂ (cuello), medallas de plata y oro, aura de hierro (efecto) y capa «Hemi veterano» (cuerpo). Por etapas: fotocheck, libreta, bata de interno, estetoscopio de residente, bata larga y birrete. Se ven en gris hasta ganarlos, con su origen.
+- **"Más adelante": 36.** Se listan en la tienda como "llegarán más adelante", sin dibujo todavía.
+- **Espacios:** cabeza, ojos, cara, cuello, cuerpo, pies, mano y efecto; uno por espacio (`alternarAccesorio`).
+- **La tienda** muestra filtros por espacio y, en cada tarjeta, a Hemi con el accesorio, la rareza, el texto, el precio, "≈ N días de banqueo" (ritmo regular) y "Qué hace". El estetoscopio arcoíris permite elegir el color (rosado, morado, turquesa o neón).
+- **Comportamientos ya implementados** (variantes según el estado):
+  - el pelito se pone de punta al celebrar (17+) y se marchita si Hemi está pálido o blanco;
+  - el copete deja caer un mechón cuando Hemi está cansado;
+  - la gorra «Turno Mañana» tiene el sol brillando de 5 a 9 a. m.;
+  - el sombrero del mago saca un «20» al celebrar;
+  - las zapatillas de racha cambian de color según los días de racha (1 a 7);
+  - el desfibrilador de rachas reanima a Hemi (feliz) al volver tras 2 o más días;
+  - el estetoscopio arcoíris tiene color a elegir.
+- **Pendientes para una fase posterior** (están descritos en "Qué hace"): sonidos (cornetita, coro, sirena, latido), animaciones (confeti, destellos, giros, gotas, burbujas que se mueven) y comportamientos durante el examen (ajustarse el gorro, rulos que crecen, lentes que se empañan, etc.).
+- **Migración:** los accesorios provisionales pasan a su equivalente (lentes → lentes de ratón de biblioteca, mascarilla → mascarilla de turno, gorro → gorro de quirófano «Primer día»); la medalla al mérito, que no está en el catálogo, se devuelve (200 monedas).
 
 **Botiquín (consumibles):**
-- **Certificado de guardia** (60 monedas): se usa en el día; ese día no cuenta como día bajo para la salud. Máximo 2 en 7 días.
-- **Sulfato ferroso** (75 monedas, caja de 3 dosis): una dosis al día. El día que la tomas cuenta para la racha semanal. Con dosis en 3 días seguidos, Hemi recibe el alta: los días bajos anteriores dejan de contar y vuelve al rojo.
+- **Certificado de guardia** (68 monedas, según el catálogo): se usa en el día; ese día no cuenta como día bajo para la salud. Máximo 2 en 7 días.
+- **Sulfato ferroso** (75 monedas, caja de 3 dosis): se toma 3 días seguidos, una dosis al día; al tercer día Hemi vuelve a su color normal (alta: los días bajos anteriores dejan de contar). Cada día que lo tomas, la racha semanal queda a salvo.
 - Los consumibles que tienes se usan desde Inicio (tarjeta "Meta de hoy") o desde la Tienda.
 
 ### 3.11 Progreso (vista `#progreso`)
@@ -329,7 +337,7 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 
 ### 3.12 Ajustes (vista `#ajustes`)
 
-- **Nombre de la mascota** y casilla "Mostrar las prendas de la etapa" (para lucir un traje de la tienda).
+- **Nombre de la mascota.**
 - **Copia de seguridad:** caja de solo lectura con el JSON del estado y botón Copiar (`navigator.clipboard`; si falla, avisa "Selecciona y copia manualmente"). Para restaurar se pega el texto; es válido solo si es un objeto con `xp`. Si no, avisa "Ese texto no es una copia válida".
 - **Cuaderno de errores:** tarjeta con cuántas preguntas hay guardadas (del banco y externas), el botón "Abrir mi cuaderno" (vista `#cuaderno`) y "Repasar cuaderno" (lo guardado más las falladas del banco). Reemplaza a "Agregar pregunta propia" y a "Copiar para enviar a Claude" de la v1. Ver la sección 3.14.
 - **Zona peligrosa:** "Borrar todo mi progreso" pide una segunda confirmación dentro de la página. Reinicia el estado pero **conserva el cuaderno de errores**.
@@ -377,6 +385,7 @@ app-banqueo/
 ├── css/estilos.css       ← todos los estilos (empieza con la dirección de diseño: VOICE / IDEA / …)
 ├── js/
 │   ├── utilidades.js     ← $, esc, fechas (today, addDays, fmt), shuffle, LET, clock, toast, nuevoId
+│   ├── catalogo.js       ← CATALOGO: los 79 accesorios del Excel de Jorge (datos)
 │   ├── reglas.js         ← curva de niveles, STAGES, META, XP y bonus de examen, racha semanal, ACC, EXCLUSIVOS, CONSUMIBLES, MIS, LOG
 │   ├── estado.js         ← KEY, def(), cargarEstado() + migrar(), save(), allQ(), Q (sesión activa)
 │   ├── logica.js         ← ensureDaily, cerrarDias, salud, animo, hemiAhora, gain, checkLog, consumibles, record, resultadoExamen, cerrarExamen
@@ -475,16 +484,18 @@ app-banqueo/
 
 **Confirmado por Jorge (30 de noviembre de 2026):** las metas por etapa (Cachimbo 20–50, Externo 40–70, Interno 60–90, Residente 80–120, Especialista 100–150), el sulfato ferroso a 75 monedas y "Repetir banco" disponible 5 días después de resolver cada banco (la regla de novedad del bonus pasó de 24 horas a 5 días para ser coherente).
 
-**Interpretaciones de Claude que siguen por confirmar** (se cambian en `js/reglas.js`):
-- Los factores de dificultad (0,75 / 1 / 1,5) y que también multipliquen el bonus.
-- El sulfato ferroso tiene dos efectos: salva la racha semanal del día y, tras 3 días seguidos, da el alta.
-- La capa va en un espacio "espalda" y el aura en "efecto", además de los 7 espacios.
+**Confirmado por Jorge (30 de noviembre de 2026, segunda parte):** el multiplicador de dificultad (0,75 / 1 / 1,5, también en el bonus), los dos efectos del sulfato ferroso con tratamiento de 3 días, y el catálogo de la tienda (los espacios salen del Excel: la capa va en cuerpo, la bandana en cuello y el aura en efecto).
+
+**Diferencias entre el Excel y lo acordado por chat** (se mantiene lo del chat hasta que Jorge decida):
+- **Sulfato ferroso:** el Excel dice 128 monedas, una pastilla, máximo 1 por semana y solo protege la racha 1 día; por chat: 75 monedas, caja de 3 dosis y tratamiento de 3 días que devuelve el color.
+- **Bonus por nota:** la hoja "Supuestos" usa 0–5: 2 monedas y 25 XP; 5–10: 5 y 50; 10–14: 8 y 80; 14–17: 11 y 120; 17–20: 15 y 200. Por chat se aceptó 0/0, 3/30, 8/80, 12/140 y 15/200.
+- El Excel describe la bandana de O₂ y el aura de hierro con los umbrales anteriores (100 y 281 preguntas); en la app usan el máximo de tu etapa.
 
 ### Decisiones abiertas
 
 - **Proveedor de cuentas y base de datos.** Se recomienda **Supabase**: registro con correo y contraseña, recuperación de contraseña, base de datos con reglas para que cada usuario solo vea y cambie lo suyo, y plan gratuito. La alternativa es Firebase. Se confirma al empezar la fase 5, revisando las condiciones vigentes del plan gratuito.
 - **Detalles del Cuaderno de errores.** Hay que confirmar la propuesta de la sección 3.14 (en especial, las anotaciones manuales y dónde va en la navegación).
-- **Catálogo de la tienda.** Jorge ya lo tiene; reemplaza al catálogo provisional (fase 4c).
+- **Comportamientos animados del catálogo** (sonidos y animaciones de "Qué hace") y los 36 accesorios "Más adelante".
 - **Aviso de privacidad.** Al guardar correos y progreso de personas en Perú aplica la Ley 29733 de Protección de Datos Personales. Antes de publicar hay que preparar un aviso de privacidad y términos de uso.
 - **Valores numéricos.** Los precios de accesorios, las recompensas por dificultad, el tiempo del simulacro (72 s por pregunta), los umbrales de etapas y los logros los propuso Claude; **Jorge no los ha confirmado**.
 - **Duración real de los exámenes.** No se verificó contra ENAM, RM ni EsSalud para calibrar el simulacro.
@@ -1023,7 +1034,7 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Fase 1: pruebas y validador.** 191 pruebas con Playwright por `http://` y por `file://`: las 6 vistas, teclado, filtros, simulacro con reloj simulado, reglas (XP, monedas, confianza, repaso, racha, misiones y logros), tienda, ajustes, y el banco real completo. 3 errores conocidos marcados con `test.fail`. Capturas a 390 y 1280 px, modo oscuro y las 5 etapas (la etapa 4 se revisó y se ve bien). Validador `npm run validar` y plantilla en `preguntas.js` (adelantados de la fase 4).
 - [x] **Fase 2: reestructura.** `index.html` separado en `css/estilos.css` y 12 archivos en `js/` (scripts clásicos), con formato legible (Prettier). El comportamiento no cambió: las 191 pruebas pasan igual por `http://` y `file://`. El guardado queda aislado en `js/estado.js` para llevarlo a la nube en la fase 5.
 - [x] **Fase 3: errores conocidos y Cuaderno de errores.** Cuaderno de errores (sección 3.14) con migración de las "preguntas propias". Los 10 errores conocidos corregidos, cada uno con su prueba (tabla en la sección 5). `REPASO_DIAS` y `SIM_SEGUNDOS` quedan como valores ajustables en `js/reglas.js`. 255 pruebas.
-- [x] **Fase 4: diseño de Hemi y progresión.** Hemi nuevo en SVG por capas (5 etapas, 4 colores de salud, 13 ánimos, accesorios y exclusivos), motor de progreso (exámenes con nota, XP por dificultad, bonus, metas por etapa, salud, ánimos, rachas, consumibles, 12 logros), "No repetir preguntas", Memoria y "Mis bancos" (repetir a los 5 días). Pendiente (4c): el catálogo de la tienda de Jorge.
+- [x] **Fase 4: diseño de Hemi y progresión.** Hemi nuevo en SVG por capas (5 etapas, 4 colores de salud, 13 ánimos, accesorios y exclusivos), motor de progreso (exámenes con nota, XP por dificultad, bonus, metas por etapa, salud, ánimos, rachas, consumibles, 12 logros), "No repetir preguntas", Memoria y "Mis bancos" (repetir a los 5 días). Fase 4c: catálogo de Jorge (30 accesorios a la venta y 13 exclusivos dibujados, prendas de etapa como exclusivos, filtros por espacio, rarezas y variantes de comportamiento). Pendiente: animaciones y sonidos del catálogo, y los 36 accesorios "Más adelante".
 - [ ] **Fase 5: cuentas y sincronización.** Registro e inicio de sesión (usuario, correo, contraseña y recuperación de contraseña). Progreso, premios y cuaderno guardados por usuario en la nube, con reglas que impiden ver o cambiar datos ajenos. Que funcione sin conexión y sincronice al volver la conexión. Pasar el progreso local existente a la cuenta. Las preguntas siguen en el repositorio. Consecuencias técnicas: la librería del proveedor se incluye como archivo local (sin CDN), y el artifact de claude.ai, que bloquea conexiones a otros dominios, queda solo como vista previa sin cuentas.
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.

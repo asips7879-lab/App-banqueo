@@ -33,6 +33,13 @@ test('el encabezado muestra el nivel y las monedas', async ({ app, page }) => {
   await expect(page.locator('#h-coins')).toHaveText('42');
 });
 
+const PRENDAS = [
+  '',
+  'fotocheck libreta',
+  'fotocheck libreta bataInterno',
+  'libreta bataInterno estetoscopio',
+  'libreta estetoscopio bataLarga birrete',
+];
 // Curva: 175 × L^1,5 XP por nivel, redondeado a 50. Etapas: Cachimbo 1, Externo 4, Interno 8, Residente 13, Especialista 20.
 for (const [xp, nivel, etapa, i] of [
   [0, 1, 'Cachimbo', 0],
@@ -48,7 +55,8 @@ for (const [xp, nivel, etapa, i] of [
     await expect(page.locator('.hero .small').first()).toHaveText(`${etapa} · Nivel ${nivel}`);
     const hemi = page.locator('.hero svg');
     await expect(hemi).toHaveAttribute('data-etapa', String(i));
-    await expect(hemi).toHaveAttribute('data-prendas', i ? '1' : '0'); // Cachimbo: solo la mochila
+    // Las prendas de la etapa se ganan y se ponen solas (Cachimbo: solo la mochila)
+    await expect(hemi).toHaveAttribute('data-equip', PRENDAS[i]);
   });
 }
 

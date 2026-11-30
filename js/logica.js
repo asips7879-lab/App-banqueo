@@ -24,6 +24,7 @@ function ensureDaily() {
   }
   if (cerrarDias()) cambio = true;
   if (vigilarSalud()) cambio = true;
+  if (otorgarPrendas().length) cambio = true;
   if (cambio) save();
 }
 
@@ -104,8 +105,11 @@ function animo() {
   const t = today(),
     m = metaActual(),
     n = S.dias[t] || 0;
-  if (S.ausencia.fecha === t && S.ausencia.dias >= 3) return 'muy_triste';
-  if (S.ausencia.fecha === t && S.ausencia.dias >= 2) return 'triste';
+  if (S.ausencia.fecha === t && S.ausencia.dias >= 2) {
+    // El desfibrilador de rachas reanima a Hemi cuando vuelves tras 2 o más días.
+    if (S.equip.includes('desfibriladorRachas')) return 'feliz';
+    return S.ausencia.dias >= 3 ? 'muy_triste' : 'triste';
+  }
   if (S.rachaSem.rota === t) return 'enojado';
   if (new Date().getHours() < 5) return 'dormido';
   if (n > m.max) return 'euforico';
@@ -124,7 +128,7 @@ function hemiAhora(cambios = {}) {
     salud: salud(),
     animo: animo(),
     equip: S.equip,
-    prendas: !S.ocultarPrendas,
+    ctx: { racha: streakNow(), hora: new Date().getHours(), color: S.colorEsteto },
     ...cambios,
   });
 }
@@ -153,7 +157,10 @@ function gain(c, x) {
   };
   if (r.subio) {
     toast('¡Subiste a nivel ' + despues + '!');
-    if (r.evoluciono >= 0) toast('¡' + S.name + ' evolucionó a ' + STAGES[r.evoluciono].n + '!');
+    if (r.evoluciono >= 0) {
+      toast('¡' + S.name + ' evolucionó a ' + STAGES[r.evoluciono].n + '!');
+      otorgarPrendas();
+    }
   }
   return r;
 }
@@ -175,6 +182,25 @@ function checkLog() {
 }
 
 // ---------- Accesorios y consumibles ----------
+// Da las prendas de la etapa actual y de las anteriores que falten, y se las pone (reemplazan lo que haya en
+// su espacio; el birrete solo se pone si la cabeza está libre). Devuelve las nuevas.
+function otorgarPrendas() {
+  const etapa = stageOf(levelInfo(S.xp).l),
+    nuevas = [];
+  for (let e = 1; e <= etapa; e++)
+    for (const id of PRENDAS_ETAPA[e] || [])
+      if (!S.owned.includes(id)) {
+        S.owned.push(id);
+        nuevas.push(id);
+      }
+  for (const id of nuevas) {
+    const espacio = accesorio(id).espacio,
+      ocupado = S.equip.some((x) => accesorio(x) && accesorio(x).espacio === espacio);
+    if (id === 'birrete' && ocupado) continue;
+    S.equip = S.equip.filter((x) => !accesorio(x) || accesorio(x).espacio !== espacio).concat(id);
+  }
+  return nuevas;
+}
 // Un accesorio por espacio: ponerse uno quita el que había en ese espacio.
 function alternarAccesorio(id) {
   if (S.equip.includes(id)) S.equip = S.equip.filter((x) => x !== id);

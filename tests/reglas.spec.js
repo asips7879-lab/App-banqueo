@@ -134,7 +134,10 @@ test.describe('niveles, etapas y celebración', () => {
     await expect(page.locator('.evoluciona svg')).toHaveAttribute('data-etapa', '1');
   });
 
-  test('al evolucionar a Especialista aparece el birrete (solo en la animación)', async ({ app, page }) => {
+  test('al evolucionar a Especialista: animación con birrete, y el birrete queda para siempre', async ({
+    app,
+    page,
+  }) => {
     await app.abrir({ estado: neutro({ xp: xpDelNivel(20) - 10 }) });
     await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
     await app.responder();
@@ -143,7 +146,8 @@ test.describe('niveles, etapas y celebración', () => {
     await expect(svg).toHaveAttribute('data-etapa', '4');
     await expect(svg).toHaveAttribute('data-equip', /birrete/);
     await app.ir('inicio');
-    await expect(page.locator('.hero svg')).not.toHaveAttribute('data-equip', /birrete/);
+    await expect(page.locator('.hero svg')).toHaveAttribute('data-equip', /bataLarga.*birrete/);
+    expect((await app.estado()).owned).toEqual(expect.arrayContaining(['bataLarga', 'birrete']));
   });
 
   for (const [caso, filtro, acertar, animo] of [
@@ -427,7 +431,7 @@ test.describe('logros', () => {
     });
     await app.empezar({ cantidad: 'todas' });
     await responderN(app, 20);
-    await expect(app.toasts()).toContainText('Logro: SatO₂ 100 % (Corona)');
+    await expect(app.toasts()).toContainText('Logro: SatO₂ 100 % (Corona SatO₂ 100 %)');
     const s = await app.estado();
     expect(s.logros).toEqual(expect.arrayContaining(['aprobado', 'sato2']));
     expect(s.owned).toContain('corona');
@@ -500,7 +504,9 @@ test.describe('logros', () => {
     await expect(barras.locator('b')).toHaveText(['Pediatría', 'Salud Pública', 'Cardiología']);
     await expect(page.locator('.logro.got')).toHaveCount(2);
     await expect(page.locator('.logro')).toHaveCount(12);
-    await expect(page.locator('.logro', { hasText: 'SatO₂ 100 %' })).toContainText('Corona (exclusivo)');
+    await expect(page.locator('.logro', { hasText: 'SatO₂ 100 %' })).toContainText(
+      'Corona SatO₂ 100 % (exclusivo)',
+    );
   });
 
   test('Progreso sin datos muestra un mensaje', async ({ app, page }) => {
@@ -523,4 +529,10 @@ test.describe('metas diarias por etapa', () => {
       await expect(page.locator('#meta .stat').nth(2)).toHaveText(String(max));
     });
   }
+});
+
+test('el desfibrilador de rachas reanima a Hemi al volver tras 2 o más días', async ({ app, page }) => {
+  const equipo = { owned: ['desfibriladorRachas'], equip: ['desfibriladorRachas'] };
+  await app.abrir({ estado: neutro({ inicio: dia(-20), ultimaApertura: dia(-4), ...equipo }) });
+  await expect(page.locator('.hero svg')).toHaveAttribute('data-animo', 'feliz');
 });
