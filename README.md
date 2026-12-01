@@ -9,7 +9,7 @@ Cada banqueo es un examen con nota de 0 a 20. La XP depende de la dificultad y d
 ## Cómo abrirla
 
 - **Con doble clic.** Abre `index.html` en el navegador. No necesita internet salvo para la tipografía.
-- **En línea.** Usa el [artifact de claude.ai](https://claude.ai/artifact/TzeajyYpZ1y7GojFfmJZYL), que es privado para el dueño.
+- **En línea.** El [artifact de claude.ai](https://claude.ai/artifact/TzeajyYpZ1y7GojFfmJZYL) (privado para el dueño) es una vista previa de una versión anterior, sin cuentas: el artifact no puede conectarse a Supabase.
 - **Con servidor local** (necesita [Node.js](https://nodejs.org) 18 o superior):
 
   ```bash
@@ -18,7 +18,7 @@ Cada banqueo es un examen con nota de 0 a 20. La XP depende de la dificultad y d
 
   Después abre http://localhost:8080.
 
-**Cuentas (fase 5).** Cuando `js/config.js` tiene los datos del proyecto de Supabase, la app pide crear una cuenta o entrar, y el progreso de cada estudiante se guarda en la nube: lo ve igual en su celular y en su PC, funciona sin conexión y se sincroniza al volver internet. La guía para crear el proyecto y conectarlo está en [`supabase/LEEME.md`](supabase/LEEME.md).
+**Cuentas (fase 5).** `js/config.js` ya está conectado al proyecto de Supabase **banqueo-jorg** (São Paulo): la app pide crear una cuenta o entrar, y el progreso de cada estudiante se guarda en la nube: lo ve igual en su celular y en su PC, funciona sin conexión y se sincroniza al volver internet. La guía para crear el proyecto y conectarlo está en [`supabase/LEEME.md`](supabase/LEEME.md).
 
 Mientras `js/config.js` esté vacío, la app funciona en **modo local**: el progreso se guarda solo en ese navegador (`localStorage`) y cada navegador, y también el artifact, lleva el suyo. Para pasarlo de uno a otro, usa **Ajustes → Copia de seguridad**.
 

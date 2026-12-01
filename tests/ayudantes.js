@@ -77,7 +77,8 @@ class App {
     else await page.clock.setFixedTime(momento);
     await page.addInitScript(
       ({ clave, estado, banco, nube }) => {
-        if (nube) window.NUBE_CONFIG = nube;
+        // Sin nube: true, la app corre en modo local (no toca el Supabase real de js/config.js)
+        window.NUBE_CONFIG = nube || { url: '', clave: '' };
         if (banco)
           Object.defineProperty(window, 'PREGUNTAS', { configurable: true, get: () => banco, set: () => {} });
         // Siembra el progreso solo la primera vez: al recargar se conserva lo que guardó la app.

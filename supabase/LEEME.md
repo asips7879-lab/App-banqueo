@@ -1,6 +1,12 @@
 # Conectar Banqueo JorG a Supabase (fase 5)
 
-Con estos pasos la app pide cuenta para entrar y guarda el progreso de cada estudiante en la nube, para que lo vea en su celular y en su PC. Mientras `js/config.js` esté vacío, la app sigue funcionando como antes (modo local, sin cuentas).
+Con estos pasos la app pide cuenta para entrar y guarda el progreso de cada estudiante en la nube, para que lo vea en su celular y en su PC. Si `js/config.js` queda vacío, la app funciona como antes (modo local, sin cuentas).
+
+## Estado (1 de diciembre de 2026)
+
+- **Hecho por Claude:** proyecto **banqueo-jorg** en **São Paulo (sa-east-1)**, organización "App banqueo", plan gratuito. Esquema de `esquema.sql` aplicado y reglas comprobadas dentro de la base de datos (cada estudiante solo ve y cambia lo suyo; sin sesión no se accede; borrar la cuenta borra solo la propia). `js/config.js` ya tiene su dirección y su clave pública. Pasos 1, 2 y 5 listos.
+- **Falta (lo haces tú en el panel de Supabase):** el paso 3 (URL de la app y largo de la contraseña) y, antes de publicar, el paso 4 (correo propio).
+- El proyecto antiguo **"App banqueo"** (Virginia, Estados Unidos) quedó vacío y la app no lo usa. Puedes borrarlo desde su **Project Settings → General → Delete project**, o dejarlo; el plan gratuito permite dos proyectos activos.
 
 ## 1. Crear el proyecto
 
