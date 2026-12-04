@@ -66,7 +66,8 @@ Especificación técnica de la aplicación de banqueo de preguntas médicas. Re�
 | `--mute` | `#5b6f74` | `#93a9ac` | Texto secundario |
 | `--line` | `#dbe6e7` | `#24393a` | Bordes |
 | `--teal` | `#0b6f78` | `#2bb0ba` | Color principal (verde quirófano) |
-| `--teal2` | `#0e8a95` | `#1d8790` | Degradado del hero |
+| `--teal2` | `#0e8a95` | `#1d8790` | Botones y acentos |
+| `--hero` | `#CCE2E4` | `#1f3a3d` | Fondo del recuadro de Hemi en Inicio (antes un degradado verde) |
 | `--red` | `#e11d48` | `#e11d48` | Rojo hemoglobina (mascota, botón peligroso) |
 | `--gold` | `#e9a400` | `#e9a400` | Monedas, botones de recompensa |
 | `--ok` / `--okbg` | `#0f8a4a` / `#e3f6ec` | `#38c47c` / `#123224` | Acierto |
@@ -75,6 +76,7 @@ Especificación técnica de la aplicación de banqueo de preguntas médicas. Re�
 **Diseño responsive.**
 - En móvil la barra de navegación está fija abajo, con íconos.
 - Desde 1024 px pasa a la parte superior derecha del encabezado, solo texto, y el encabezado reserva espacio a la derecha. (Hasta la fase 2 era desde 900 px; entre 900 y 1023 px los enlaces chocaban con el nivel y las monedas.)
+- El contenido ocupa hasta 1680 px de ancho (`--ancho`), para que los textos de las tarjetas de Inicio no queden apretados en pantallas grandes.
 - Bajo 640 px el hero se apila en una columna, con la mascota primero.
 - Las animaciones se desactivan con `prefers-reduced-motion`.
 
@@ -89,9 +91,9 @@ Especificación técnica de la aplicación de banqueo de preguntas médicas. Re�
   id: "ej-001",              // único. Ejemplos: "ej-NNN". Propias del navegador: "u" + timestamp
   ejemplo: true,             // opcional. Marca preguntas de demostración
   examen: ["ENAM", "RM", "Preinternado"],   // una o varias
-  curso: "Pediatría",
+  curso: "Pediatría",        // la especialidad (en la app se muestra como "Especialidad")
   tema: "Exantemas virales",
-  dificultad: "Fácil",       // "Fácil" | "Media" | "Difícil" (con tilde, exacto)
+  dificultad: "Fácil",       // "Fácil" | "Media" | "Difícil" | "Muy difícil" (con tilde, exacto)
   enunciado: "...",
   opciones: { A: "...", B: "...", C: "...", D: "...", E: "..." },  // A–D obligatorias, E opcional
   correcta: "B",
@@ -139,11 +141,15 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
 
 ### 3.3 Hemi (diseño de Jorge, fase 4)
 
-Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno de hemoglobina (de ahí su nombre), con la cara de frente en la depresión central (proporciones medidas sobre la vista de frente de Jorge: ojos crema de ~0,21 del radio y separados, con pupilas pequeñas y un brillito; cejas suaves en arco; boca ancha y baja —unas 2,3 veces más ancha que alta— con las esquinas redondeadas y dos dientes; cuerpo apenas más ancho que alto; brazos finos que salen a media altura; manos y pies pequeños), brazos y piernas de "fideo", **guantes blancos** de caricatura (parte de su ropa de siempre, en todas las etapas y ánimos), zapatos redondeados color vino y una **mochila de cuero fija** (solapa con costura, hebilla dorada, bolsillo y correa al hombro que suele sujetar) de la que salen burbujas de O₂ con caritas. No tiene nariz, orejas, mejillas ni pelo; las cejas solo aparecen en algunas expresiones. Estilo (confirmado por Jorge): caricatura 2D al estilo de *Rick y Morty*, con línea oscura y fina (`#2A1A1A`), colores planos con sombra "cel" (media luna más oscura abajo a la derecha) y brillos de goma; mismo tamaño en todas las etapas. Los accesorios siguen la curva del cuerpo y tienen sombra y brillo propios; las prendas del cuerpo visten también la parte de arriba de los brazos (mangas).
+Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno de hemoglobina (de ahí su nombre), con la cara de frente en la depresión central (proporciones medidas sobre la vista de frente de Jorge: ojos crema de ~0,21 del radio y separados, con pupilas pequeñas y un brillito; cejas suaves en arco; boca ancha y baja —unas 2,3 veces más ancha que alta— con las esquinas redondeadas y dos dientes; cuerpo apenas más ancho que alto; brazos finos que salen a media altura; manos y pies pequeños), brazos y piernas de "fideo", **guantes blancos** de caricatura (parte de su ropa de siempre, en todas las etapas y ánimos), zapatos redondeados color vino y una **mochila de cuero fija** (solapa con costura, hebilla dorada, bolsillo y correa al hombro que suele sujetar) de la que salen burbujas de O₂ con caritas. No tiene nariz, orejas ni pelo; las cejas y las mejillas rosadas solo aparecen en algunas expresiones (sonriente, feliz y eufórico). Estilo (confirmado por Jorge): caricatura 2D al estilo de *Rick y Morty*, con línea oscura y fina (`#2A1A1A`), colores planos con sombra "cel" (media luna más oscura abajo a la derecha) y brillos de goma; mismo tamaño en todas las etapas. Los accesorios siguen la curva del cuerpo y tienen sombra y brillo propios; las prendas del cuerpo visten también la parte de arriba de los brazos (mangas).
 
 **Dibujo** (`js/mascota.js`): SVG por capas, `hemi({ etapa, salud, animo, equip, extra, ctx })`. El `<svg>` lleva `data-etapa`, `data-salud`, `data-animo` y `data-equip`, y cada accesorio va en un `<g data-accesorio="id" data-variante="…">` (las pruebas los usan). Orden de capas: sombra, efecto (aura) y capas, mochila y burbujas, piernas y calzado, cuerpo, ropa (espacio cuerpo), cara, bigotes y barbas, cuello, correa, brazos (con mangas si la prenda las tiene), objeto en la mano derecha, guantes, ojos (lentes), cabeza y efectos del ánimo. `ctx` lleva la racha, la hora y el color elegido, para las variantes. Con algo en la mano, Hemi lo sostiene delante del cuerpo con el puño.
 
-**Hemi vivo** (`cls: 'vivo'`, en Inicio, al responder, en resultados y en la cabecera de la pregunta): respira, parpadea, mira a los lados y las burbujas flotan; además cada ánimo se mueve distinto (feliz flota y saluda, eufórico/saltando/celebrando saltan con estiramiento, enojado tiembla y echa vapor, obnubilado se marea, triste y cansado se encorvan, muy triste solloza con lágrimas que caen, pensando se balancea, dormido respira hondo con burbuja y zetas). Las miniaturas de la tienda quedan quietas. Todo en CSS (`css/estilos.css`), y se apaga con `prefers-reduced-motion`.
+**Hemi vivo** (`cls: 'vivo'`, en Inicio, en la guía, en la pantalla de cuenta, al responder, en resultados y en la cabecera de la pregunta). Desde el 4 de diciembre de 2026 se mueve como caricatura y no como figura rígida: se balancea, rebota y da saltitos de vez en cuando con estiramiento; el gorro y lo que lleva en la cabeza siguen el movimiento con retraso; mueve los pies, las cejas y la boca; el brazo suelto se mece y saluda en ráfagas; parpadea, mira a los lados y las burbujas suben con ritmos distintos. Cada ánimo tiene su propio movimiento (sonriente y feliz saludan, eufórico/saltando/celebrando saltan, serio golpea el piso con el pie, pensando se da golpecitos, enojado tiembla y patea, obnubilado se marea con los brazos flojos, triste y cansado suspiran con los brazos caídos, muy triste solloza, dormido cabecea). Las curvas de movimiento usan rebote (`--rebote`) y suavidad (`--suave`). Todo en CSS (`css/estilos.css`), y se apaga con `prefers-reduced-motion`.
+
+**Mirada que sigue al cursor** (`cls: 'mira'`, en Inicio y en la pantalla de cuenta): las pupilas siguen al puntero del mouse y Hemi inclina un poco el cuerpo hacia él (`js/mascota.js`, al final); a los 4 s sin mover el mouse vuelve a mirar al frente. No se activa con `prefers-reduced-motion`.
+
+**Caras de Inicio por color.** En rojo normal, Hemi está **sonriente** (ojos abiertos con brillo, cejas altas, mejillas rosadas y sonrisa con hoyuelos, saludando); en **Modo Hierro**, **eufórico** (ojos brillantes, boca abierta, brazos arriba y chispas).
 
 **Etapas** (solo por nivel; cambian la ropa, **nunca el color**):
 
@@ -169,10 +175,10 @@ Las prendas se ganan al llegar a la etapa (`otorgarPrendas()`) y se ponen solas,
 - Llegar hoy al mínimo devuelve el rojo **al instante**. Los días anteriores al primer uso no cuentan. Un día con Certificado de guardia no cuenta. Un tratamiento completo con sulfato ferroso (alta) borra los días bajos anteriores.
 - Pasar de blanco a rojo normal cuenta como **transfusión** (logro).
 
-**Ánimo** (`animo()`), por prioridad: celebración y reacción al examen (en los resultados) > tristeza por inactividad (`triste`: 2 días sin abrir la app; `muy_triste`: 3 o más) > `enojado` (el día en que se rompe la racha semanal) > `dormido` (de 0 a 5 a. m.) > por las preguntas de hoy: `euforico` (más del máximo), `feliz` (desde el mínimo), y por debajo del mínimo `serio`, o `cansado` si está pálido, o `agotado` si está blanco.
+**Ánimo** (`animo()`), por prioridad: celebración y reacción al examen (en los resultados) > tristeza por inactividad (`triste`: 2 días sin abrir la app; `muy_triste`: 3 o más) > `enojado` (el día en que se rompe la racha semanal) > `dormido` (de 0 a 5 a. m.) > `euforico` (más del máximo hoy, o Modo Hierro) > por las preguntas de hoy: `feliz` (desde el mínimo), y por debajo del mínimo `sonriente` si está en rojo normal, `cansado` si está pálido o `agotado` si está blanco. (Hasta el 4 de diciembre de 2026, por debajo del mínimo en rojo normal estaba `serio`.)
 - Durante el examen: `pensando` (junto al número de pregunta). Al responder: `feliz` con salto si acierta, `serio` si falla.
 - Reacción a la nota: menos de 5 `obnubilado`; de 5 a menos de 10 `serio`; de 10 a menos de 14 `feliz`; de 14 a menos de 17 `saltando`; de 17 a 20 `celebrando`. Si sube de nivel, `celebrando`.
-- Mensajes de Inicio según el ánimo (por ejemplo, serio: "Hoy llevamos 5 de 10. ¿Seguimos?").
+- Mensajes de Inicio según el ánimo (por ejemplo, sonriente: "¡Hola! Hoy toca banquear: la meta es 20 preguntas. ¿Empezamos?" o "¡Vamos bien! Hoy llevamos 5 de 20. ¿Seguimos?"; eufórico en Modo Hierro: "¡Sigo con la energía del Modo Hierro! Hoy llevamos 5 de 20.").
 
 ### 3.4 Niveles, XP y meta diaria
 
@@ -193,7 +199,7 @@ Las prendas se ganan al llegar a la etapa (`otorgarPrendas()`) y se ponen solas,
 
 Cada banqueo (práctica, simulacro, repaso o cuaderno) es un **examen con nota de 0 a 20**: nota = 20 × aciertos ÷ preguntas del examen (las no respondidas bajan la nota). La XP y las monedas se dan **al cerrar el examen** (`cerrarExamen()`), al terminar, al acabarse el tiempo del simulacro o al cerrar una sesión a medias.
 
-- **XP base** = por cada acierto 20 × factor de dificultad (Fácil ×0,75 = 15, Media 20, Difícil ×1,5 = 30) − 5 por cada error. Un examen **nunca resta XP**. Las no respondidas no restan.
+- **XP base** = por cada acierto 20 × factor de dificultad (Fácil ×0,75 = 15, Media 20, Difícil ×1,5 = 30, Muy difícil ×2 = 40) − 5 por cada error. Un examen **nunca resta XP**. Las no respondidas no restan.
 - **Bonus por nota** (solo en exámenes de **20 preguntas o más**; el límite exacto cuenta en el rango de arriba), multiplicado por el factor de dificultad promedio del examen:
 
 | Nota | 0–<5 | 5–<10 | 10–<14 | 14–<17 | 17–20 |
@@ -202,23 +208,23 @@ Cada banqueo (práctica, simulacro, repaso o cuaderno) es un **examen con nota d
 | Monedas | 0 | 3 | 8 | 12 | 15 |
 
 - **Sin bonus por repetir:** si más de la mitad de las preguntas del examen se respondieron en los últimos **5 días** (`NOVEDAD_DIAS`), no hay bonus ni monedas.
-- **Mis bancos** (en Banquear): cada examen de práctica o simulacro queda guardado (las últimas 50) con sus preguntas, curso, nota y fecha. El botón **"Repetir banco"** aparece **exactamente 5 días** (`REPETIR_BANCO_DIAS`) después de resolverlo; antes se muestra "Podrás repetirlo el AAAA-MM-DD a las HH:MM". Repetirlo trae las mismas preguntas en el mismo modo, y al terminar vuelve a contar 5 días. Los repasos y el cuaderno no se guardan como bancos.
+- **Mis bancos** (en Banquear): cada examen de práctica o simulacro queda guardado (las últimas 50) con sus preguntas, especialidad, nota y fecha. El botón **"Repetir banco"** aparece **exactamente 5 días** (`REPETIR_BANCO_DIAS`) después de resolverlo; antes se muestra "Podrás repetirlo el AAAA-MM-DD a las HH:MM". Repetirlo trae las mismas preguntas en el mismo modo, y al terminar vuelve a contar 5 días. Los repasos y el cuaderno no se guardan como bancos.
 - **Monedas:** salen del bonus por nota, de la racha semanal y de los logros. Ya no hay monedas por acierto, ni ×1,5 por "Seguro", ni +10 cada 5 seguidos. "Seguro / Dudo" sirve para marcar los errores peligrosos.
 - Las preguntas **externas** del cuaderno no dan XP ni cuentan en las estadísticas.
 - Ejemplo: examen de 40 preguntas con 24 aciertos (nota 12): 480 − 80 + 80 = 480 XP y 8 monedas. Con un 20 % de aciertos (azar) la XP base es 0.
 
 ### 3.6 Banqueo (vista `#banquear`)
 
-**Filtros de la pantalla "Arma tu banqueo":**
+**Filtros de la pantalla "Pruébate"** (antes "Arma tu banqueo"):
 - Examen: Todos, ENAM, RM o Preinternado.
-- Curso: lista generada desde el banco.
-- Dificultad: Todas, Fácil, Media o Difícil.
+- Especialidad (antes "Curso"; en los datos sigue siendo el campo `curso`): Todas o la lista generada desde el banco.
+- Dificultad: Todas, Fácil, Media, Difícil o Muy difícil.
 - Estado: Todas, Ya respondidas (memoria) o Falladas alguna vez (`ans.ok < ans.n`).
 - **No repetir preguntas** (botón que se activa y desactiva): solo preguntas que nunca se respondieron en la app. Desactiva el filtro de estado y se recuerda mientras la app está abierta.
-- Cantidad: 10, 20, 40, 50 o Todas.
+- Cantidad de preguntas: **la escribe el estudiante** (cualquier número entero desde 1; 10 por defecto), sin opciones fijas. Si escribe más de las que hay con esos filtros, van todas (aviso "Hay N preguntas con esos filtros: van todas"); si deja el campo vacío o pone 0, aparece "Escribe cuántas preguntas quieres (1 o más)". La nota siempre es sobre 20, sea cual sea la cantidad.
 - Modo: Práctica o Simulacro.
 
-**Memoria** (tarjeta debajo del formulario): cuántas preguntas se respondieron, cuántas se fallaron alguna vez y cuántas quedan por ver (con los filtros de examen, curso y dificultad), y los botones "Rehacer las falladas" y "Repasar las respondidas", que empiezan el banqueo directo.
+**Memoria** (tarjeta debajo del formulario): cuántas preguntas se respondieron, cuántas se fallaron alguna vez y cuántas quedan por ver (con los filtros de examen, especialidad y dificultad), y los botones "Rehacer las falladas" y "Repasar las respondidas", que empiezan el banqueo directo.
 
 El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empezar se desactiva si no hay coincidencias. Las preguntas se barajan con Fisher–Yates.
 
@@ -236,7 +242,7 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 - **Hemi reacciona** en la esquina de la explicación: feliz y saltando (`.hop`) al acertar; serio al fallar. Lleva sus accesorios puestos. No aparece en la revisión de resultados.
 
 **Modo simulacro:**
-- Tiempo total = `SIM_SEGUNDOS` (72, en `js/reglas.js`) × número de preguntas, con cuenta regresiva visible. Al llegar a 0 se termina solo.
+- Tiempo total = `SIM_SEGUNDOS` (78 s = 1,3 minutos por pregunta, en `js/reglas.js`) × número de preguntas, con cuenta regresiva visible: 45 preguntas = 58:30. Al llegar a 0 se termina solo. (Hasta el 4 de diciembre de 2026 eran 72 s.)
 - No hay explicación inmediata: al responder pasa a la siguiente.
 - Las recompensas se calculan igual en cada respuesta.
 
@@ -253,7 +259,7 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 - Muestra a Hemi reaccionando a la nota (o celebrando si subió de nivel; con animación y, en la evolución a Especialista, birrete), "X/N correctas · %", la **nota /20** (y cuántas quedaron sin responder), la XP y las monedas ganadas ("incluye +N por logros" si corresponde), el desglose ("Aciertos y errores: +X XP · Bonus por nota: +Y XP y Z monedas", con el motivo si no hubo bonus) y cuántas preguntas pasan al repaso.
 - Debajo hay una revisión pregunta por pregunta en elementos plegables, con la respuesta propia, la correcta y la explicación completa. En simulacro, las falladas aparecen abiertas.
 - Botones: "Nuevo banqueo" y "Ver misiones".
-- Los resultados se cierran al ir a otra vista: al volver a `#banquear` aparece "Arma tu banqueo".
+- Los resultados se cierran al ir a otra vista: al volver a `#banquear` aparece "Pruébate".
 
 ### 3.7 Repaso espaciado (vista `#repaso`)
 
@@ -314,7 +320,8 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 - **Exclusivos: 13.** Por logros: corona SatO₂ 100 %, lentes de especialista, bandana de O₂ (cuello), medallas de plata y oro, aura de hierro (efecto) y capa «Hemi veterano» (cuerpo). Por etapas: fotocheck, libreta, bata de interno, estetoscopio de residente, bata larga y birrete. Se ven en gris hasta ganarlos, con su origen.
 - **"Más adelante": 36.** Se listan en la tienda como "llegarán más adelante", sin dibujo todavía.
 - **Espacios:** cabeza, ojos, cara, cuello, cuerpo, pies, mano y efecto; uno por espacio (`alternarAccesorio`).
-- **La tienda** muestra filtros por espacio y, en cada tarjeta, a Hemi con el accesorio, la rareza, el texto, el precio, "≈ N días de banqueo" (ritmo regular) y "Qué hace". El estetoscopio arcoíris permite elegir el color (rosado, morado, turquesa o neón).
+- **La tienda** muestra filtros por espacio y, en cada tarjeta, a Hemi con el accesorio dentro de una vitrina redonda con el color de la rareza, la rareza, el texto, el precio, "≈ N días de banqueo" (ritmo regular) y "Qué hace". El estetoscopio arcoíris permite elegir el color (rosado, morado, turquesa o neón).
+- **Pose y animación por accesorio** (`POSE_TIENDA` en `js/mascota.js`, los 43 dibujados): en su tarjeta Hemi luce cada accesorio con una cara, una pose de brazos y piernas y una animación propias (por ejemplo, señala el pelito, se acomoda la gorra, sorbe el café de guardia, ausculta con el estetoscopio, vuela con la capa, levanta la pesa o hace magia con el sombrero). Las manos que tocan el gorro o los lentes se dibujan por delante. Para no cargar el celular, solo se animan las tarjetas que están en pantalla (`IntersectionObserver` en `js/vistas/tienda.js`).
 - **Comportamientos ya implementados** (variantes según el estado):
   - el pelito se pone de punta al celebrar (17+) y se marchita si Hemi está pálido o blanco;
   - el copete deja caer un mechón cuando Hemi está cansado;
@@ -323,7 +330,7 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
   - las zapatillas de racha cambian de color según los días de racha (1 a 7);
   - el desfibrilador de rachas reanima a Hemi (feliz) al volver tras 2 o más días;
   - el estetoscopio arcoíris tiene color a elegir.
-- **Pendientes para una fase posterior** (están descritos en "Qué hace"): sonidos (cornetita, coro, sirena, latido), animaciones (confeti, destellos, giros, gotas, burbujas que se mueven) y comportamientos durante el examen (ajustarse el gorro, rulos que crecen, lentes que se empañan, etc.).
+- **Pendientes para una fase posterior** (están descritos en "Qué hace"): sonidos (cornetita, coro, sirena, latido), efectos propios del accesorio (confeti, destellos, giros, gotas, burbujas que se mueven) y comportamientos durante el examen (ajustarse el gorro, rulos que crecen, lentes que se empañan, etc.).
 - **Migración:** los accesorios provisionales pasan a su equivalente (lentes → lentes de ratón de biblioteca, mascarilla → mascarilla de turno, gorro → gorro de quirófano «Primer día»); la medalla al mérito, que no está en el catálogo, se devuelve (200 monedas).
 
 **Botiquín (consumibles):**
@@ -430,6 +437,7 @@ app-banqueo/
 │   ├── cuaderno.js       ← datos del Cuaderno de errores: agregar, nota personal, archivar, quitar, lista de repaso
 │   ├── vistas/
 │   │   ├── inicio.js     ← vInicio
+│   │   ├── ayuda.js      ← abrirAyuda: la guía "¿Cómo funciona Banqueo JorG?" (botón "?" de Inicio)
 │   │   ├── banquear.js   ← vBanquear, startQuiz, renderQuiz, pick, setConf, doConfirm, fbHtml, next, finishQuiz, renderResults
 │   │   ├── repaso.js     ← vRepaso
 │   │   ├── tienda.js     ← vTienda
@@ -522,7 +530,7 @@ app-banqueo/
 
 - Diseño de Hemi, etapas, curva de XP, bonus por nota, monedas, racha semanal sin tope, Modo Hierro, consumibles y 12 logros según Jorge (secciones 3.3 a 3.10).
 - **"No repetir preguntas" y Memoria** en Banquear (sección 3.6).
-- La dificultad cambia la XP del acierto y el bonus (factor 0,75 / 1 / 1,5).
+- La dificultad cambia la XP del acierto y el bonus (factor 0,75 / 1 / 1,5; desde el 4 de diciembre de 2026, también "Muy difícil" con factor 2).
 
 **Confirmado por Jorge (30 de noviembre de 2026):** las metas por etapa (Cachimbo 20–50, Externo 40–70, Interno 60–90, Residente 80–120, Especialista 100–150), el sulfato ferroso a 75 monedas (luego cambiado a 128 por pastilla, ver abajo) y "Repetir banco" disponible 5 días después de resolver cada banco (la regla de novedad del bonus pasó de 24 horas a 5 días para ser coherente).
 
@@ -534,13 +542,25 @@ app-banqueo/
 - **Bonus por nota:** lo del chat: 0–5: 0 XP y 0 monedas; 5–10: 30 y 3; 10–14: 80 y 8; 14–17: 140 y 12; 17–20: 200 y 15 (la hoja "Supuestos" del Excel usaba 25/2, 50/5, 80/8, 120/11 y 200/15).
 - El Excel describe la bandana de O₂ y el aura de hierro con los umbrales anteriores (100 y 281 preguntas); en la app usan el máximo de tu etapa.
 
+### Correcciones de Jorge (4 de diciembre de 2026)
+
+- **Inicio:** fondo del recuadro de Hemi `#CCE2E4`; contenido más ancho (hasta 1680 px); la tarjeta "Cómo ganas" se quitó y su lugar queda **vacío** hasta que Jorge decida qué poner ahí.
+- **Guía de la app:** botón **"?"** en la esquina superior derecha del recuadro de Hemi. Abre un cuadro con 8 secciones contadas por Hemi, con dibujos (Pruébate y XP, bonus por nota, colores de salud, rachas y misiones, etapas, monedas/tienda/botiquín, repaso y cuaderno). Los números salen de `js/reglas.js`, así la guía no queda desactualizada.
+- **Hemi más animado**, sonriente en rojo normal, eufórico en Modo Hierro, y con la mirada que sigue al cursor (sección 3.3).
+- **Tienda:** mejor presentación y una pose y animación de Hemi para cada accesorio (sección 3.10).
+- **Banqueo:** "Pruébate" en vez de "Arma tu banqueo", "Especialidad" en vez de "Curso" en toda la app, dificultad "Muy difícil", cantidad de preguntas libre y simulacro de 1,3 minutos por pregunta (sección 3.6).
+
 ### Decisiones abiertas
+
+- **Tiempo exacto del simulacro.** Jorge pidió "1,3 minutos (1 minuto con 20 segundos) por pregunta: 45 preguntas = 58,5 minutos". 1,3 minutos son 78 s (y dan los 58,5 minutos), pero 1 minuto con 20 segundos son 80 s (60 minutos para 45). Se implementó **78 s**; falta que Jorge confirme. Cambiarlo es solo `SIM_SEGUNDOS` en `js/reglas.js`.
+- **XP de "Muy difícil".** Factor 2 (40 XP por acierto, y el doble de bonus que una Media), propuesto por Claude; Jorge no lo ha confirmado.
+- **Qué va en el espacio de "Cómo ganas"** (Inicio): queda vacío por pedido de Jorge.
 
 - **Proyecto de Supabase de Jorge.** Creado el 1 de diciembre de 2026: **banqueo-jorg**, región São Paulo (sa-east-1), plan gratuito, con el esquema aplicado y conectado en `js/config.js`. Falta que Jorge configure en el panel la URL de la app y el largo mínimo de la contraseña (paso 3 de `supabase/LEEME.md`) y, antes de publicar, el correo propio (paso 4). Se eligió Supabase en São Paulo y no un servidor propio en Lima: ningún proveedor grande tiene una región completa en el Perú (AWS solo tiene una "Local Zone" con servidores básicos), y la Ley 29733 con su reglamento (D.S. 016-2024-JUS) permite el flujo transfronterizo con las garantías que fija; el aviso de privacidad lo informa. Si más adelante se quiere tener los datos en el Perú, Supabase se puede instalar en un servidor propio sin cambiar la app (solo `js/config.js`). Condiciones del plan gratuito revisadas el 30 de noviembre de 2026: hasta 50 000 usuarios activos al mes y 500 MB de base de datos; el proyecto se pausa tras 7 días sin actividad; el correo incluido envía unos 2 correos por hora y solo a la propia organización, así que **antes de publicar hace falta un SMTP propio** (por ejemplo, Brevo o Resend) para la confirmación y la recuperación de contraseña.
 - **Detalles del Cuaderno de errores.** Hay que confirmar la propuesta de la sección 3.14 (en especial, las anotaciones manuales y dónde va en la navegación).
 - **Comportamientos animados del catálogo** (sonidos y animaciones de "Qué hace") y los 36 accesorios "Más adelante".
 - **Aviso de privacidad.** Al guardar correos y progreso de personas en Perú aplica la Ley 29733 de Protección de Datos Personales. Hay un borrador en la pantalla de crear cuenta (`AVISO_PRIVACIDAD` en `js/vistas/cuenta.js`); falta el correo de contacto del responsable, los términos de uso y revisarlo antes de publicar (fase 7).
-- **Valores numéricos.** Los precios de accesorios, las recompensas por dificultad, el tiempo del simulacro (72 s por pregunta), los umbrales de etapas y los logros los propuso Claude; **Jorge no los ha confirmado**.
+- **Valores numéricos.** Los precios de accesorios, las recompensas por dificultad, los umbrales de etapas y los logros los propuso Claude; **Jorge no los ha confirmado**.
 - **Duración real de los exámenes.** No se verificó contra ENAM, RM ni EsSalud para calibrar el simulacro.
 
 ---
@@ -1079,5 +1099,6 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Fase 3: errores conocidos y Cuaderno de errores.** Cuaderno de errores (sección 3.14) con migración de las "preguntas propias". Los 10 errores conocidos corregidos, cada uno con su prueba (tabla en la sección 5). `REPASO_DIAS` y `SIM_SEGUNDOS` quedan como valores ajustables en `js/reglas.js`. 255 pruebas.
 - [x] **Fase 4: diseño de Hemi y progresión.** Hemi nuevo en SVG por capas (5 etapas, 4 colores de salud, 13 ánimos, accesorios y exclusivos), motor de progreso (exámenes con nota, XP por dificultad, bonus, metas por etapa, salud, ánimos, rachas, consumibles, 12 logros), "No repetir preguntas", Memoria y "Mis bancos" (repetir a los 5 días). Fase 4c: catálogo de Jorge (30 accesorios a la venta y 13 exclusivos dibujados, prendas de etapa como exclusivos, filtros por espacio, rarezas y variantes de comportamiento). Fase 4d: Hemi redibujado al estilo de las láminas de Jorge (línea fina tipo *Rick y Morty*, sombra cel, guantes blancos, mochila de cuero, los 43 accesorios con volumen y fieles a su descripción) y "Hemi vivo" (respira, parpadea, saluda y se mueve según el ánimo). Pendiente: animaciones y sonidos del catálogo, y los 36 accesorios "Más adelante".
 - [x] **Fase 5: cuentas y sincronización.** Supabase por su API HTTP, sin librería ni CDN (sección 3.15). Crear cuenta (usuario, correo, contraseña y aviso de privacidad), entrar, recuperar contraseña, confirmar el correo, cerrar sesión y borrar la cuenta. Progreso, premios y cuaderno por usuario en la nube, con reglas que impiden ver o cambiar datos ajenos (`supabase/esquema.sql`). Funciona sin conexión y sincroniza al volver; si dos dispositivos cambiaron, se combinan. El progreso local existente pasa a la cuenta. Sin configuración, la app sigue en modo local (el artifact de claude.ai queda como vista previa sin cuentas). Probado con un Supabase falso: varios dispositivos, sin conexión, correos y sesión vencida. Proyecto **banqueo-jorg** creado en São Paulo y conectado; las reglas de la base de datos se comprobaron dentro de Supabase. Falta configurar la URL de la app y el correo propio en el panel (`supabase/LEEME.md`).
+- [x] **Correcciones del 4 de diciembre de 2026.** Inicio con fondo `#CCE2E4`, más ancho y con la guía "?"; Hemi más animado, con caras sonriente y eufórica y mirada que sigue al cursor; pose y animación propias para los 43 accesorios de la tienda; "Pruébate" con "Muy difícil", cantidad libre, 78 s por pregunta en simulacro y "Especialidad" (ver la sección 5).
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.

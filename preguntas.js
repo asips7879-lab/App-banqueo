@@ -13,7 +13,7 @@
 //    examen: ["ENAM", "RM", "Preinternado"],   // deja solo los que apliquen
 //    curso: "Pediatría",             // escríbelo siempre igual, con tildes
 //    tema: "Exantemas virales",
-//    dificultad: "Media",            // "Fácil" | "Media" | "Difícil" (con tilde)
+//    dificultad: "Media",            // "Fácil" | "Media" | "Difícil" | "Muy difícil" (con tilde)
 //    enunciado: "Texto de la pregunta",
 //    opciones: {
 //      A: "…",

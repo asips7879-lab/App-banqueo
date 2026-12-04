@@ -4,7 +4,7 @@ App web para banquear preguntas médicas tipo examen (**ENAM**, **Residentado M�
 
 La especificación completa (reglas, formato de preguntas, decisiones y plan de trabajo) está en [`SPEC.md`](SPEC.md).
 
-Cada banqueo es un examen con nota de 0 a 20. La XP depende de la dificultad y de la nota, y las monedas salen del bonus por nota, de la racha semanal y de los logros. Hemi cambia de color según cuántas preguntas haces cada día, de ánimo según lo que pasa, y de ropa al subir de etapa (Cachimbo, Externo, Interno, Residente, Especialista). Las referencias de su diseño están en `docs/hemi/` y el catálogo de la tienda, en `js/catalogo.js`.
+Cada banqueo es un examen con nota de 0 a 20. La XP depende de la dificultad y de la nota, y las monedas salen del bonus por nota, de la racha semanal y de los logros. Hemi cambia de color según cuántas preguntas haces cada día, de ánimo según lo que pasa, y de ropa al subir de etapa (Cachimbo, Externo, Interno, Residente, Especialista). Las referencias de su diseño están en `docs/hemi/` y el catálogo de la tienda, en `js/catalogo.js`. En Inicio, el botón **?** junto a Hemi abre una guía con dibujos que explica cómo funciona todo.
 
 ## Cómo abrirla
 
@@ -61,8 +61,8 @@ El detalle de cada archivo de `js/` está en la sección 4 de `SPEC.md`.
 
 Las preguntas oficiales van en `preguntas.js`. Al inicio del archivo hay una **plantilla**: cópiala, pégala justo antes del `];` final y rellénala. Cada pregunta va entre `{ }` y termina con una coma.
 
-- `dificultad`: exactamente `"Fácil"`, `"Media"` o `"Difícil"`, con tilde.
-- `curso`: escríbelo siempre igual (por ejemplo, siempre `"Pediatría"` con tilde). El filtro agrupa por el texto exacto.
+- `dificultad`: exactamente `"Fácil"`, `"Media"`, `"Difícil"` o `"Muy difícil"`, con tilde.
+- `curso`: la **especialidad** (en la app se muestra como "Especialidad"). Escríbela siempre igual (por ejemplo, siempre `"Pediatría"` con tilde): el filtro agrupa por el texto exacto.
 - `correcta`: la letra de la clave, en mayúscula. Tiene que ser una de las opciones.
 - `explicacion`: puedes dejarla vacía (`""`) y pedirle a Claude que la redacte.
 

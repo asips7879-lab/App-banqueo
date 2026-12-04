@@ -3,7 +3,7 @@
 //   npm run validar                    → revisa preguntas.js
 //   node scripts/validar.js otro.js    → revisa otro archivo con el mismo formato
 //
-// Muestra un resumen por curso y dificultad, los AVISOS (no impiden usar la app)
+// Muestra un resumen por especialidad y dificultad, los AVISOS (no impiden usar la app)
 // y los ERRORES (hay que corregirlos). Termina con código 1 si hay errores.
 'use strict';
 
@@ -12,7 +12,7 @@ const path = require('path');
 const vm = require('vm');
 
 const EXAMENES = ['ENAM', 'RM', 'Preinternado'];
-const DIFICULTADES = ['Fácil', 'Media', 'Difícil'];
+const DIFICULTADES = ['Fácil', 'Media', 'Difícil', 'Muy difícil'];
 const LETRAS = ['A', 'B', 'C', 'D', 'E'];
 const OBLIGATORIAS = ['A', 'B', 'C', 'D'];
 const CAMPOS = ['id', 'ejemplo', 'examen', 'curso', 'tema', 'dificultad', 'enunciado', 'opciones', 'correcta', 'explicacion', 'perla', 'fuente'];
@@ -115,10 +115,10 @@ function validar(preguntas) {
 
     // dificultad
     if (q.dificultad === undefined || q.dificultad === '') {
-      error(`falta "dificultad": "Fácil", "Media" o "Difícil".`);
+      error(`falta "dificultad": "Fácil", "Media", "Difícil" o "Muy difícil".`);
     } else if (!DIFICULTADES.includes(q.dificultad)) {
       const s = sugerir(q.dificultad, DIFICULTADES);
-      error(`la dificultad "${q.dificultad}" no es válida${s ? ` (¿quisiste decir "${s}"?)` : ''}. Usa exactamente "Fácil", "Media" o "Difícil", con tilde.`);
+      error(`la dificultad "${q.dificultad}" no es válida${s ? ` (¿quisiste decir "${s}"?)` : ''}. Usa exactamente "Fácil", "Media", "Difícil" o "Muy difícil", con tilde.`);
     }
 
     // enunciado
@@ -169,7 +169,7 @@ function validar(preguntas) {
   preguntas.forEach((q) => {
     if (!q || typeof q !== 'object') return;
     const c = typeof q.curso === 'string' && q.curso.trim() ? q.curso : '(sin curso)';
-    const fila = (porCurso[c] ||= { 'Fácil': 0, Media: 0, 'Difícil': 0, otra: 0, total: 0 });
+    const fila = (porCurso[c] ||= { 'Fácil': 0, Media: 0, 'Difícil': 0, 'Muy difícil': 0, otra: 0, total: 0 });
     fila[DIFICULTADES.includes(q.dificultad) ? q.dificultad : 'otra']++;
     fila.total++;
   });
@@ -180,14 +180,14 @@ function validar(preguntas) {
 
 function imprimirResumen({ total, ejemplos, porCurso }) {
   const filas = Object.entries(porCurso).sort(([a], [b]) => a.localeCompare(b, 'es'));
-  const ancho = Math.max(5, ...filas.map(([c]) => c.length));
+  const ancho = Math.max(12, ...filas.map(([c]) => c.length));
   const hayOtra = filas.some(([, f]) => f.otra);
-  const cols = ['Fácil', 'Media', 'Difícil', ...(hayOtra ? ['otra'] : []), 'total'];
-  const linea = (nombre, valores) => '  ' + nombre.padEnd(ancho) + valores.map((v) => String(v).padStart(9)).join('');
+  const cols = [...DIFICULTADES, ...(hayOtra ? ['otra'] : []), 'total'];
+  const linea = (nombre, valores) => '  ' + nombre.padEnd(ancho) + valores.map((v) => String(v).padStart(13)).join('');
 
   console.log(`\nBanco de preguntas: ${total} pregunta${total === 1 ? '' : 's'}` +
     (ejemplos ? ` (${ejemplos} de ejemplo: bórralas cuando tengas las tuyas)` : '') + '\n');
-  console.log(linea('Curso', cols.map((c) => (c === 'total' ? 'Total' : c === 'otra' ? '¿?' : c))));
+  console.log(linea('Especialidad', cols.map((c) => (c === 'total' ? 'Total' : c === 'otra' ? '¿?' : c))));
   filas.forEach(([c, f]) => console.log(linea(c, cols.map((k) => f[k]))));
   const tot = Object.fromEntries(cols.map((k) => [k, filas.reduce((s, [, f]) => s + f[k], 0)]));
   console.log(linea('Total', cols.map((k) => tot[k])) + '\n');

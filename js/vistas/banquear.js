@@ -8,18 +8,19 @@ function vBanquear() {
   if (Q && Q.finished) return renderResults();
   const qs = allQ(),
     cursos = [...new Set(qs.map((q) => q.curso))].sort();
-  $('#view').innerHTML = `<div class="card" style="max-width:720px;margin:auto"><h1>Arma tu banqueo</h1>
+  $('#view').innerHTML = `<div class="card" style="max-width:720px;margin:auto"><h1>Pruébate</h1>
  <p class="mute">Elige qué quieres practicar. ${qs.length} preguntas en el banco.</p>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
   <div><label for="f-ex">Examen</label><select id="f-ex"><option value="">Todos</option><option>ENAM</option><option>RM</option><option>Preinternado</option></select></div>
-  <div><label for="f-cu">Curso</label><select id="f-cu"><option value="">Todos</option>${cursos.map((c) => `<option>${esc(c)}</option>`).join('')}</select></div>
-  <div><label for="f-di">Dificultad</label><select id="f-di"><option value="">Todas</option><option>Fácil</option><option>Media</option><option>Difícil</option></select></div>
+  <div><label for="f-cu">Especialidad</label><select id="f-cu"><option value="">Todas</option>${cursos.map((c) => `<option>${esc(c)}</option>`).join('')}</select></div>
+  <div><label for="f-di">Dificultad</label><select id="f-di"><option value="">Todas</option>${DIFICULTADES.map((d) => `<option>${d}</option>`).join('')}</select></div>
   <div><label for="f-st">Estado</label><select id="f-st"><option value="">Todas</option><option value="vistas">Ya respondidas (memoria)</option><option value="bad">Falladas alguna vez</option></select></div>
-  <div><label for="f-n">Cantidad</label><select id="f-n"><option>10</option><option>20</option><option>40</option><option>50</option><option value="9999">Todas</option></select></div>
+  <div><label for="f-n">Cantidad de preguntas</label><input id="f-n" type="number" min="1" step="1" value="10" inputmode="numeric" aria-describedby="f-n-ayuda"></div>
   <div><label for="f-mo">Modo</label><select id="f-mo"><option value="practica">Práctica (explicación al instante)</option><option value="simulacro">Simulacro (cronometrado)</option></select></div>
  </div>
  <div class="row" style="margin:12px 0 4px"><button type="button" class="btn alt toggle" id="f-nuevas" aria-pressed="${filtroNoRepetir}">No repetir preguntas</button>
   <span class="small mute">Solo preguntas que nunca has respondido en la app.</span></div>
+ <p class="small mute" id="f-n-ayuda">Escribe cuántas quieres: la nota siempre es sobre 20, sean 10, 20 o 50 preguntas.</p>
  <p class="small mute" id="f-count"></p>
  <button class="btn" id="go" style="width:100%">Empezar</button></div>
  <div class="card" id="memoria" style="max-width:720px;margin:14px auto 0"></div>
@@ -41,7 +42,16 @@ function vBanquear() {
       st === 'nuevas' ? !vista(q) : st === 'vistas' ? vista(q) : st === 'bad' ? fallada(q) : true,
     );
   const pool = () => porEstado(filtroNoRepetir ? 'nuevas' : $('#f-st').value);
-  const empezar = (lista) => startQuiz(shuffle(lista).slice(0, +$('#f-n').value), $('#f-mo').value);
+  // Cantidad escrita por la persona: si pide más de las que hay con esos filtros, se usan todas.
+  const empezar = (lista) => {
+    const n = Math.floor(Number($('#f-n').value));
+    if (!(n >= 1)) {
+      $('#f-n').focus();
+      return toast('Escribe cuántas preguntas quieres (1 o más)');
+    }
+    if (n > lista.length) toast(`Hay ${lista.length} preguntas con esos filtros: van todas`);
+    startQuiz(shuffle(lista).slice(0, n), $('#f-mo').value);
+  };
   const upd = () => {
     $('#f-nuevas').setAttribute('aria-pressed', filtroNoRepetir);
     $('#f-st').disabled = filtroNoRepetir;
@@ -151,7 +161,7 @@ function empezarConAviso(lista, modo, aviso) {
 function renderQuiz() {
   const q = Q.list[Q.i],
     sim = Q.mode === 'simulacro',
-    dc = (q.dificultad || 'M')[0];
+    dc = CLASE_DIF[q.dificultad] || 'M';
   $('#view').innerHTML = `<div class="card" style="max-width:780px;margin:auto">
  <div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><span class="mini-hemi">${hemiAhora({ animo: 'pensando', cls: 'vivo' })}</span><b>${{ repaso: 'Repaso', simulacro: 'Simulacro', cuaderno: 'Cuaderno' }[Q.mode] || 'Práctica'} · ${Q.i + 1}/${Q.list.length}</b></div>
  ${sim ? `<span class="pill" style="background:var(--line)" id="timer">${clock(Q.end - Date.now())}</span>` : ''}

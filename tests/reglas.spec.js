@@ -34,6 +34,15 @@ test.describe('XP y monedas de un examen', () => {
     });
   }
 
+  test('acierto Muy difícil: +40 XP (factor 2) y su etiqueta propia', async ({ app, page }) => {
+    await app.abrir({ estado: neutro(), banco: bancoGrande(3, 'Muy difícil') });
+    await app.empezar({ dificultad: 'Muy difícil' });
+    await expect(page.locator('.tag.MD')).toHaveText('Muy difícil');
+    await app.responder();
+    await page.locator('#quit').click();
+    expect((await app.estado()).xp).toBe(XP_DIF['Muy difícil']);
+  });
+
   test('cada error resta 5, pero un examen nunca resta XP', async ({ app, page }) => {
     await app.abrir({ estado: neutro({ xp: 100 }) });
     await app.empezar({ curso: 'Pediatría' }); // 4 preguntas
@@ -307,7 +316,10 @@ test.describe('salud (color) y ánimo', () => {
   test('un usuario nuevo empieza sano', async ({ app, page }) => {
     await app.abrir();
     await expect(hemiHero(page)).toHaveAttribute('data-salud', 'normal');
-    await expect(hemiHero(page)).toHaveAttribute('data-animo', 'serio');
+    await expect(hemiHero(page)).toHaveAttribute('data-animo', 'sonriente');
+    await expect(page.locator('#mensaje')).toHaveText(
+      '¡Hola! Hoy toca banquear: la meta es 20 preguntas. ¿Empezamos?',
+    );
   });
 
   test('llegar hoy al mínimo devuelve el rojo al instante (y cuenta como transfusión)', async ({
@@ -368,10 +380,19 @@ test.describe('salud (color) y ánimo', () => {
     });
   }
 
-  test('el ánimo según las preguntas de hoy: serio, feliz y eufórico', async ({ app, page }) => {
+  test('el ánimo según las preguntas de hoy: en rojo normal, sonriente', async ({ app, page }) => {
     await app.abrir({ estado: sano({ dias: { [dia(-1)]: 25, [HOY]: 5 } }) });
-    await expect(hemiHero(page)).toHaveAttribute('data-animo', 'serio');
-    await expect(page.locator('#mensaje')).toHaveText('Hoy llevamos 5 de 20. ¿Seguimos?');
+    await expect(hemiHero(page)).toHaveAttribute('data-animo', 'sonriente');
+    await expect(page.locator('#mensaje')).toHaveText('¡Vamos bien! Hoy llevamos 5 de 20. ¿Seguimos?');
+  });
+
+  test('en rojo intenso (Modo Hierro de ayer) Hemi está eufórico', async ({ app, page }) => {
+    await app.abrir({ estado: sano({ dias: { [dia(-1)]: 60, [HOY]: 5 } }) });
+    await expect(hemiHero(page)).toHaveAttribute('data-salud', 'hierro');
+    await expect(hemiHero(page)).toHaveAttribute('data-animo', 'euforico');
+    await expect(page.locator('#mensaje')).toHaveText(
+      '¡Sigo con la energía del Modo Hierro! Hoy llevamos 5 de 20.',
+    );
   });
 
   test('la meta del día sube con la etapa', async ({ app, page }) => {

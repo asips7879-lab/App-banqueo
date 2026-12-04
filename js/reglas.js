@@ -53,7 +53,10 @@ const metaActual = () => META[stageOf(levelInfo(S.xp).l)];
 // (nunca menos de 0) + bonus por nota. Las monedas salen solo del bonus.
 const XP_ACIERTO = 20,
   XP_ERROR = 5;
-const FACTOR_DIF = { Fácil: 0.75, Media: 1, Difícil: 1.5 };
+const FACTOR_DIF = { Fácil: 0.75, Media: 1, Difícil: 1.5, 'Muy difícil': 2 };
+const DIFICULTADES = Object.keys(FACTOR_DIF);
+// Clase de la etiqueta de cada dificultad (colores en css/estilos.css)
+const CLASE_DIF = { Fácil: 'F', Media: 'M', Difícil: 'D', 'Muy difícil': 'MD' };
 // Rangos de nota: el límite exacto (5, 10, 14, 17) cuenta en el rango de arriba.
 const BONUS_NOTA = [
   { desde: 17, xp: 200, monedas: 15 },
@@ -73,7 +76,8 @@ const BANCOS_GUARDADOS = 50;
 // 1, 3, 7 y 15 días. Con un acierto más que intervalos (5 seguidos), sale del repaso.
 const REPASO_DIAS = [1, 3, 7, 15];
 // Simulacro: segundos por pregunta (tiempo total = SIM_SEGUNDOS × número de preguntas).
-const SIM_SEGUNDOS = 72;
+// 1,3 minutos por pregunta (Jorge, 4 de diciembre de 2026): 45 preguntas = 58,5 minutos.
+const SIM_SEGUNDOS = 78;
 
 // ---------- Racha semanal ----------
 // Cada 7 días seguidos por encima de tu máximo paga 20 monedas la primera semana y 5 más cada semana
@@ -135,7 +139,7 @@ const MIS = [
   { id: 'm1', t: (m) => `Cumple tu meta: ${m.min} preguntas`, g: (m) => m.min, v: (d) => d.n, r: 40 },
   { id: 'm2', t: () => 'Acierta 7 preguntas', g: () => 7, v: (d) => d.ok, r: 30 },
   { id: 'm3', t: () => 'Encadena 5 aciertos seguidos', g: () => 5, v: (d) => d.run, r: 30 },
-  { id: 'm4', t: () => 'Banquea 2 cursos distintos', g: () => 2, v: (d) => d.courses.length, r: 20 },
+  { id: 'm4', t: () => 'Banquea 2 especialidades distintas', g: () => 2, v: (d) => d.courses.length, r: 20 },
   { id: 'm5', t: () => 'Repasa 3 preguntas pendientes', g: () => 3, v: (d) => d.rev, r: 30 },
 ];
 const COFRE_XP = 60;

@@ -28,7 +28,7 @@ const LOGROS = [
   'transfusion',
 ];
 // XP por acierto según la dificultad (20 × factor) y por error.
-const XP_DIF = { Fácil: 15, Media: 20, Difícil: 30 };
+const XP_DIF = { Fácil: 15, Media: 20, Difícil: 30, 'Muy difícil': 40 };
 const XP_ERROR = 5;
 // Hora de las pruebas (10:00 en Lima) en milisegundos, para sembrar respuestas "recientes".
 const AHORA = new Date('2026-11-24T10:00:00-05:00').getTime();
@@ -119,7 +119,7 @@ class App {
   }
 
   // Arma un banqueo con los filtros indicados y lo empieza.
-  // cantidad: 10 | 20 | 40 | 50 | 'todas'; filtro: 'vistas' | 'bad'; modo: 'practica' | 'simulacro'
+  // cantidad: un número (se escribe en el campo) o 'todas'; filtro: 'vistas' | 'bad'; modo: 'practica' | 'simulacro'
   async empezar({ examen, curso, dificultad, filtro, cantidad, modo } = {}) {
     const { page } = this;
     if (!/#banquear$/.test(page.url())) await this.ir('banquear');
@@ -132,7 +132,7 @@ class App {
     await elegir('#f-cu', curso);
     await elegir('#f-di', dificultad);
     await elegir('#f-st', filtro);
-    await elegir('#f-n', cantidad === 'todas' ? '9999' : cantidad);
+    if (cantidad !== undefined) await page.fill('#f-n', String(cantidad === 'todas' ? 9999 : cantidad));
     await elegir('#f-mo', modo);
     await page.locator('#go').click();
     await base.expect(page.locator('.q')).toBeVisible();

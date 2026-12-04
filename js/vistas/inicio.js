@@ -2,7 +2,14 @@
 
 const MENSAJES = {
   feliz: (m, n) => `¡Meta cumplida! Llevamos ${n} preguntas hoy.`,
-  euforico: () => '¡Estoy a tope! Hoy superaste tu máximo: Modo Hierro.',
+  euforico: (m, n) =>
+    n > m.max
+      ? '¡Estoy a tope! Hoy superaste tu máximo: Modo Hierro.'
+      : `¡Sigo con la energía del Modo Hierro! Hoy llevamos ${n} de ${m.min}.`,
+  sonriente: (m, n) =>
+    n
+      ? `¡Vamos bien! Hoy llevamos ${n} de ${m.min}. ¿Seguimos?`
+      : `¡Hola! Hoy toca banquear: la meta es ${m.min} preguntas. ¿Empezamos?`,
   serio: (m, n) => `Hoy llevamos ${n} de ${m.min}. ¿Seguimos?`,
   cansado: (m) => `Me falta oxígeno… Responde ${m.min} preguntas hoy y recupero el color.`,
   agotado: (m) => `Estoy en anemia severa. ${m.min} preguntas hoy y vuelvo al rojo.`,
@@ -26,14 +33,15 @@ function vInicio() {
   const pct = (v) => Math.min(100, (v / m.max) * 100);
   $('#view').innerHTML = `
  <section class="hero">
+  <button type="button" class="ayuda-btn" id="ayuda-btn" aria-label="¿Cómo funciona la app?" title="¿Cómo funciona la app?">?</button>
   <div><div class="small" style="opacity:.85;font-weight:800">${STAGES[st].n} · Nivel ${li.l}</div>
    <h1>${esc(S.name)}</h1><p id="mensaje">${MENSAJES[an](m, n)}</p>
    <div class="bar" aria-label="Experiencia"><i style="width:${(li.r / li.need) * 100}%"></i></div>
    <p class="small">${li.r} / ${li.need} XP para el nivel ${li.l + 1}${st < 4 ? ` · evoluciona a ${STAGES[st + 1].n} en el nivel ${STAGES[st + 1].min}` : ''}</p>
    <p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p>
    <div class="row"><a class="btn gold" href="#banquear" style="text-decoration:none">Banquear ahora</a>
-   <a class="btn alt" href="#repaso" style="text-decoration:none;color:#fff">Repaso (${due})</a></div></div>
-  ${hemiAhora({ cls: 'vivo' })}
+   <a class="btn alt" href="#repaso" style="text-decoration:none">Repaso (${due})</a></div></div>
+  ${hemiAhora({ cls: 'vivo mira' })}
  </section>
  <div class="grid">
   <div class="card" id="meta"><h2>Meta de hoy</h2>
@@ -61,11 +69,7 @@ function vInicio() {
    <div class="mission"><div class="t"><b>Cofre del día</b><br><span class="small mute">Completa todas las misiones · +${COFRE_XP} XP</span></div>
    <button class="btn gold" data-claim="all" ${!allDone || d.claimed.includes('all') ? 'disabled' : ''}>${d.claimed.includes('all') ? 'Abierto' : 'Abrir'}</button></div>
   </div>
-  <div class="card"><h2>Cómo ganas</h2>
-   <p class="small">Cada banqueo es un <b>examen con nota de 0 a 20</b>. Cada acierto da XP según la dificultad (fácil ${Math.round(XP_ACIERTO * FACTOR_DIF['Fácil'])}, media ${XP_ACIERTO}, difícil ${XP_ACIERTO * FACTOR_DIF['Difícil']}) y cada error resta ${XP_ERROR}; un examen nunca resta XP.</p>
-   <p class="small">En exámenes de <b>${BONUS_MIN_PREGUNTAS} preguntas o más</b> hay bonus por nota: de 5 a 10, +30 XP y 3 monedas; de 10 a 14, +80 XP y 8 monedas; de 14 a 17, +140 XP y 12 monedas; de 17 a 20, +200 XP y 15 monedas (más si las preguntas son difíciles). Si más de la mitad de las preguntas ya las respondiste en los últimos ${NOVEDAD_DIAS} días, no hay bonus; tus exámenes se pueden repetir desde “Mis bancos” ${REPETIR_BANCO_DIAS} días después.</p>
-   <p class="small mute">Si marcas <b>“Seguro”</b> y fallas, la pregunta va primero a tu repaso como <b>error peligroso</b>. Banco disponible: <b>${allQ().length}</b> preguntas.</p>
-  </div>
+  <div class="card espacio-libre" aria-hidden="true"></div>
  </div>`;
   document.querySelectorAll('[data-claim]').forEach(
     (b) =>
@@ -82,6 +86,7 @@ function vInicio() {
       }),
   );
   enlazarBotiquin();
+  $('#ayuda-btn').onclick = abrirAyuda;
 }
 
 // Consumibles que tienes, con su botón para usarlos (también se muestra en la Tienda).
