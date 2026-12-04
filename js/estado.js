@@ -48,11 +48,23 @@ const def = () => ({
   bancos: [], // "Mis bancos": exámenes resueltos { id, ts, fecha, ids, modo, nota, total, cursos, veces }
 });
 let S = def();
-const save = () => {
+const guardarLocal = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(S));
   } catch (e) {}
 };
+// Guarda en el dispositivo y, con cuenta, programa la subida a la nube (js/nube.js).
+const save = () => {
+  guardarLocal();
+  if (typeof nubeCambio === 'function') nubeCambio();
+};
+// Progreso de alguien que recién empieza, con el regalo de bienvenida.
+function progresoNuevo() {
+  const p = def();
+  for (const [k, n] of Object.entries(REGALO_BIENVENIDA)) p.inventario[k] += n;
+  p.regaloBienvenida = true;
+  return p;
+}
 
 // Banco oficial. Solo el moderador lo cambia (en preguntas.js); los estudiantes no agregan preguntas.
 const allQ = () => [...(window.PREGUNTAS || [])];
@@ -128,13 +140,11 @@ function migrar() {
   }
   return cambio;
 }
-let regaloRecibido = false; // true si el regalo se entregó al abrir la app (para avisar)
+let regaloRecibido = false; // true si el regalo se entregó al abrir la app (js/app.js avisa)
 
 try {
   const raw = localStorage.getItem(KEY);
-  if (raw ? cargarEstado(JSON.parse(raw)) : migrar()) save();
+  if (raw ? cargarEstado(JSON.parse(raw)) : migrar()) guardarLocal();
 } catch (e) {}
-if (regaloRecibido)
-  toast(`Regalo de bienvenida: ${REGALO_BIENVENIDA.sulfato} pastillas de sulfato ferroso en tu botiquín`);
 
 let Q = null; // sesión de preguntas activa

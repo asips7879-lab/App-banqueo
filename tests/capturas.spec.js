@@ -4,7 +4,8 @@
 'use strict';
 
 const path = require('path');
-const { test, HOY, dia, entradaBanco, entradaExterna } = require('./ayudantes');
+const { test, expect, HOY, dia, entradaBanco, entradaExterna } = require('./ayudantes');
+const { NubeFalsa } = require('./nube-falsa');
 
 const DIR = path.join(__dirname, 'capturas');
 const VISTAS = ['inicio', 'banquear', 'repaso', 'tienda', 'progreso', 'ajustes'];
@@ -167,3 +168,35 @@ test('lámina del catálogo: cada accesorio dibujado', async ({ app, page }) => 
     </div></body>`);
   await foto(page, 'catalogo-lamina');
 });
+
+// Fase 5: pantallas de cuenta (con el Supabase falso de las pruebas)
+for (const [ancho, alto] of [
+  [390, 844],
+  [1280, 900],
+]) {
+  test(`cuentas a ${ancho} px`, async ({ app, page }) => {
+    const nube = new NubeFalsa();
+    await nube.conectar(page.context());
+    nube.crearUsuario('ana@ejemplo.pe', 'clave-segura-1', { usuario: 'Ana', datos: ESTADO });
+    await page.setViewportSize({ width: ancho, height: alto });
+    await app.abrir({ nube: true });
+    await page.evaluate(() => document.fonts.ready);
+    await foto(page, `${ancho}-cuenta-entrar`);
+    await page.fill('#cu-correo', 'ana@ejemplo.pe');
+    await page.fill('#cu-clave', 'equivocada-9');
+    await page.locator('#cu-ok').click();
+    await expect(page.locator('#cu-error')).toBeVisible();
+    await foto(page, `${ancho}-cuenta-error`);
+    await page.getByRole('link', { name: 'Crea tu cuenta' }).click();
+    await page.locator('.cu-privacidad summary').click();
+    await foto(page, `${ancho}-cuenta-crear`);
+    await page.getByRole('link', { name: 'Entra' }).click();
+    await page.fill('#cu-correo', 'ana@ejemplo.pe');
+    await page.fill('#cu-clave', 'clave-segura-1');
+    await page.locator('#cu-ok').click();
+    await expect(page.locator('#nav a').first()).toBeVisible();
+    await app.ir('ajustes');
+    await expect(page.locator('#nube-estado')).toContainText('Sincronizado');
+    await foto(page, `${ancho}-cuenta-ajustes`);
+  });
+}
