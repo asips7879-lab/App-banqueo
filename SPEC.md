@@ -1102,3 +1102,10 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Correcciones del 4 de diciembre de 2026.** Inicio con fondo `#CCE2E4`, más ancho y con la guía "?"; Hemi más animado, con caras sonriente y eufórica y mirada que sigue al cursor; pose y animación propias para los 43 accesorios de la tienda; "Pruébate" con "Muy difícil", cantidad libre, 70 s por pregunta en simulacro (con su duración a la vista) y "Especialidad" (ver la sección 5).
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
+  Notas para la app instalable (PWA), anotadas el 4 de diciembre de 2026; se hace al final, cuando la app esté completa:
+  - Solo se instala desde una dirección https. La versión con doble clic (`file://`) debe seguir funcionando, aunque no se pueda instalar.
+  - Las preguntas nuevas y los cambios tienen que llegar solos a quien ya la instaló, sin quedarse con la copia vieja.
+  - En iPhone no hay botón "Instalar": se instala desde Safari → Compartir → "Agregar a inicio". Explicarlo dentro de la app.
+  - La fuente Nunito viene de Google Fonts: guardarla para que la app se vea igual sin conexión. El ícono, con Hemi.
+  - Antes de abrirla a estudiantes: correo propio (SMTP) y la dirección de la app en Supabase (`supabase/LEEME.md`, pasos 3 y 4).
+  - Decidir qué hacer con el banco: al publicarla, `preguntas.js` se puede descargar con la dirección aunque no se tenga cuenta.
