@@ -1711,6 +1711,14 @@ body.sin-sesion header .pill {
 .espacio-libre {
   min-height: 120px;
 }
+/* Pruébate: cuánto durará el simulacro según la cantidad escrita */
+.sim-tiempo {
+  margin: 4px 0 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--teal) 10%, transparent);
+  color: var(--ink);
+}
 
 /* ---------- Guía de la app (botón "?") ---------- */
 .ayuda {

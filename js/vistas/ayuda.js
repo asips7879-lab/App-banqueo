@@ -14,7 +14,6 @@ function prendasDeEtapa(etapa) {
 
 function guiaHtml() {
   const m = metaActual(),
-    xp = (d) => Math.round(XP_ACIERTO * FACTOR_DIF[d]),
     sulfato = CONSUMIBLES.find((c) => c.id === 'sulfato'),
     guardia = CONSUMIBLES.find((c) => c.id === 'guardia'),
     bonus = [...BONUS_NOTA].sort((a, b) => a.desde - b.desde).filter((b) => b.xp > 0);
@@ -34,8 +33,8 @@ function guiaHtml() {
     'Pruébate y gana XP',
     `<p>Cada banqueo es un <b>examen con nota de 0 a 20</b>. No importa si eliges 10, 20 o 50 preguntas: la nota siempre es sobre 20.</p>
      <p>Cada acierto te da experiencia (XP) según qué tan difícil es la pregunta:</p>
-     <div class="gu-chips">${DIFICULTADES.map((d) => `<span class="tag ${CLASE_DIF[d]}">${d} +${xp(d)} XP</span>`).join('')}</div>
-     <p class="small">Cada error resta ${XP_ERROR} XP, pero tranquilo: <b>un examen nunca te quita XP</b>. En el simulacro tienes ${String(SIM_SEGUNDOS / 60).replace('.', ',')} minutos por pregunta.</p>`,
+     <div class="gu-chips">${DIFICULTADES.map((d) => `<span class="tag ${CLASE_DIF[d]}">${d} +${XP_DIF[d]} XP</span>`).join('')}</div>
+     <p class="small">Cada error resta ${XP_ERROR} XP, pero tranquilo: <b>un examen nunca te quita XP</b>. En el simulacro el cronómetro te da <b>${SIM_SEGUNDOS} segundos por cada pregunta</b> que elijas: con 45 preguntas tienes ${duracion(45 * SIM_SEGUNDOS)}.</p>`,
     dibujo({ animo: 'pensando' }, 'Pensando la respuesta…'),
   )}
   ${seccion(
@@ -49,7 +48,7 @@ function guiaHtml() {
            `<tr><td>${b.desde} a ${bonus[i + 1] ? bonus[i + 1].desde : 20}</td><td>+${b.xp}</td><td><i class="coin"></i> ${b.monedas}</td></tr>`,
        )
        .join('')}</tbody></table>
-     <p class="small">Si las preguntas son difíciles, el bonus crece. Para que valga, más de la mitad de las preguntas tienen que ser nuevas (no respondidas en los últimos ${NOVEDAD_DIAS} días). Tus exámenes quedan en <b>Mis bancos</b> y puedes repetirlos ${REPETIR_BANCO_DIAS} días después.</p>`,
+     <p class="small">Si las preguntas son difíciles, el bonus crece (con todas Muy difícil, es el doble). Para que valga, más de la mitad de las preguntas tienen que ser nuevas (no respondidas en los últimos ${NOVEDAD_DIAS} días). Tus exámenes quedan en <b>Mis bancos</b> y puedes repetirlos ${REPETIR_BANCO_DIAS} días después.</p>`,
     dibujo({ animo: 'celebrando' }, '¡Sacaste 18!'),
   )}
   ${seccion(

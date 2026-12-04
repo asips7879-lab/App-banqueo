@@ -204,9 +204,9 @@ test('simulacro: sin explicación, con cronómetro, y termina solo al acabarse e
   page,
 }) => {
   await app.abrir({ reloj: true });
-  await app.empezar({ curso: 'Pediatría', modo: 'simulacro' }); // 4 preguntas × 78 s = 5:12
+  await app.empezar({ curso: 'Pediatría', modo: 'simulacro' }); // 4 preguntas × 70 s = 4:40
   await expect(page.getByText('Simulacro · 1/4')).toBeVisible();
-  await expect(page.locator('#timer')).toHaveText('5:12');
+  await expect(page.locator('#timer')).toHaveText('4:40');
   await expect(page.locator('#ok')).toHaveText('Responder');
 
   await app.responder({ acertar: false });
@@ -215,7 +215,7 @@ test('simulacro: sin explicación, con cronómetro, y termina solo al acabarse e
   await app.responder();
   await expect(page.getByText('Simulacro · 3/4')).toBeVisible();
 
-  await page.clock.fastForward('05:15');
+  await page.clock.fastForward('04:45');
   await expect(page.locator('#view h1')).toHaveText('1/2 correctas · 50%');
   // En simulacro, las falladas aparecen abiertas en la revisión.
   await expect(page.locator('details')).toHaveCount(2);
@@ -357,8 +357,26 @@ test('Pruébate: sin una cantidad válida no empieza', async ({ app, page }) => 
   await expect(page.locator('#view h1')).toHaveText('Pruébate');
 });
 
-test('simulacro: 1,3 minutos por pregunta (45 preguntas = 58:30)', async ({ app, page }) => {
+test('simulacro: 70 s por pregunta (45 preguntas = 52:30)', async ({ app, page }) => {
   await app.abrir({ reloj: true, banco: bancoGrande(45) });
   await app.empezar({ cantidad: 45, modo: 'simulacro' });
-  await expect(page.locator('#timer')).toHaveText('58:30');
+  await expect(page.locator('#timer')).toHaveText('52:30');
+});
+
+test('Pruébate: en simulacro se ve cuánto durará según la cantidad escrita', async ({ app, page }) => {
+  await app.abrir({ vista: 'banquear', banco: bancoGrande(60) });
+  const tiempo = page.locator('#f-tiempo');
+  await expect(tiempo).toBeHidden(); // en práctica no hay cronómetro
+  await page.selectOption('#f-mo', 'simulacro');
+  await expect(tiempo).toHaveText('⏱ 70 s por pregunta → 10 preguntas = 11 min 40 s');
+  await page.fill('#f-n', '45');
+  await expect(tiempo).toContainText('45 preguntas = 52 min 30 s');
+  await page.fill('#f-n', '1');
+  await expect(tiempo).toContainText('1 pregunta = 1 min 10 s');
+  await page.fill('#f-n', '500'); // hay 60: el cronómetro cuenta las que de verdad tendrá el examen
+  await expect(tiempo).toContainText('60 preguntas = 1 h 10 min');
+  await page.fill('#f-n', '');
+  await expect(tiempo).toHaveText('⏱ 70 s por pregunta');
+  await page.selectOption('#f-mo', 'practica');
+  await expect(tiempo).toBeHidden();
 });

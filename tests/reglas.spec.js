@@ -34,7 +34,7 @@ test.describe('XP y monedas de un examen', () => {
     });
   }
 
-  test('acierto Muy difícil: +40 XP (factor 2) y su etiqueta propia', async ({ app, page }) => {
+  test('acierto Muy difícil: +35 XP y su etiqueta propia', async ({ app, page }) => {
     await app.abrir({ estado: neutro(), banco: bancoGrande(3, 'Muy difícil') });
     await app.empezar({ dificultad: 'Muy difícil' });
     await expect(page.locator('.tag.MD')).toHaveText('Muy difícil');
@@ -86,6 +86,14 @@ test.describe('XP y monedas de un examen', () => {
     await app.empezar({ cantidad: 'todas' });
     await responderN(app, 20);
     expect(await app.estado()).toMatchObject({ xp: 20 * 30 + 200 * 1.5, coins: Math.round(15 * 1.5) });
+  });
+
+  test('Muy difícil: +35 XP por acierto y el bonus por nota es el doble', async ({ app, page }) => {
+    await app.abrir({ banco: bancoGrande(20, 'Muy difícil'), estado: neutro() });
+    await app.empezar({ cantidad: 'todas' });
+    await responderN(app, 20); // nota 20: bonus 200 XP y 15 monedas, ×2
+    expect(await app.estado()).toMatchObject({ xp: 20 * 35 + 200 * 2, coins: 15 * 2 });
+    await expect(page.locator('#ganado')).toContainText('+1100 XP · +30 monedas');
   });
 
   test('repetir las mismas preguntas en menos de 5 días no da bonus ni monedas', async ({ app, page }) => {

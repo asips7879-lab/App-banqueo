@@ -199,8 +199,8 @@ Las prendas se ganan al llegar a la etapa (`otorgarPrendas()`) y se ponen solas,
 
 Cada banqueo (práctica, simulacro, repaso o cuaderno) es un **examen con nota de 0 a 20**: nota = 20 × aciertos ÷ preguntas del examen (las no respondidas bajan la nota). La XP y las monedas se dan **al cerrar el examen** (`cerrarExamen()`), al terminar, al acabarse el tiempo del simulacro o al cerrar una sesión a medias.
 
-- **XP base** = por cada acierto 20 × factor de dificultad (Fácil ×0,75 = 15, Media 20, Difícil ×1,5 = 30, Muy difícil ×2 = 40) − 5 por cada error. Un examen **nunca resta XP**. Las no respondidas no restan.
-- **Bonus por nota** (solo en exámenes de **20 preguntas o más**; el límite exacto cuenta en el rango de arriba), multiplicado por el factor de dificultad promedio del examen:
+- **XP base** = por cada acierto, según la dificultad (`XP_DIF`): Fácil 15, Media 20, Difícil 30, Muy difícil 35; − 5 por cada error. Un examen **nunca resta XP**. Las no respondidas no restan.
+- **Bonus por nota** (solo en exámenes de **20 preguntas o más**; el límite exacto cuenta en el rango de arriba), multiplicado por el factor de dificultad promedio del examen (`FACTOR_DIF`: Fácil 0,75, Media 1, Difícil 1,5, Muy difícil 2; con todas Muy difícil, el bonus es el doble):
 
 | Nota | 0–<5 | 5–<10 | 10–<14 | 14–<17 | 17–20 |
 |---|---|---|---|---|---|
@@ -242,7 +242,8 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 - **Hemi reacciona** en la esquina de la explicación: feliz y saltando (`.hop`) al acertar; serio al fallar. Lleva sus accesorios puestos. No aparece en la revisión de resultados.
 
 **Modo simulacro:**
-- Tiempo total = `SIM_SEGUNDOS` (78 s = 1,3 minutos por pregunta, en `js/reglas.js`) × número de preguntas, con cuenta regresiva visible: 45 preguntas = 58:30. Al llegar a 0 se termina solo. (Hasta el 4 de diciembre de 2026 eran 72 s.)
+- Tiempo total = `SIM_SEGUNDOS` (**70 s por pregunta**, en `js/reglas.js`) × las preguntas que tendrá el examen, con cuenta regresiva visible: 45 preguntas = 52:30. Al llegar a 0 se termina solo. (Hasta el 4 de diciembre de 2026 eran 72 s.)
+- En la pantalla Pruébate, al elegir Simulacro aparece cuánto durará con la cantidad escrita y los filtros ("⏱ 70 s por pregunta → 45 preguntas = 52 min 30 s"); si se pide más de las que hay, cuenta las que de verdad tendrá.
 - No hay explicación inmediata: al responder pasa a la siguiente.
 - Las recompensas se calculan igual en cada respuesta.
 
@@ -530,7 +531,7 @@ app-banqueo/
 
 - Diseño de Hemi, etapas, curva de XP, bonus por nota, monedas, racha semanal sin tope, Modo Hierro, consumibles y 12 logros según Jorge (secciones 3.3 a 3.10).
 - **"No repetir preguntas" y Memoria** en Banquear (sección 3.6).
-- La dificultad cambia la XP del acierto y el bonus (factor 0,75 / 1 / 1,5; desde el 4 de diciembre de 2026, también "Muy difícil" con factor 2).
+- La dificultad cambia la XP del acierto y el bonus (factor 0,75 / 1 / 1,5; desde el 4 de diciembre de 2026, "Muy difícil" da 35 XP por acierto y factor 2 en el bonus).
 
 **Confirmado por Jorge (30 de noviembre de 2026):** las metas por etapa (Cachimbo 20–50, Externo 40–70, Interno 60–90, Residente 80–120, Especialista 100–150), el sulfato ferroso a 75 monedas (luego cambiado a 128 por pastilla, ver abajo) y "Repetir banco" disponible 5 días después de resolver cada banco (la regla de novedad del bonus pasó de 24 horas a 5 días para ser coherente).
 
@@ -548,19 +549,18 @@ app-banqueo/
 - **Guía de la app:** botón **"?"** en la esquina superior derecha del recuadro de Hemi. Abre un cuadro con 8 secciones contadas por Hemi, con dibujos (Pruébate y XP, bonus por nota, colores de salud, rachas y misiones, etapas, monedas/tienda/botiquín, repaso y cuaderno). Los números salen de `js/reglas.js`, así la guía no queda desactualizada.
 - **Hemi más animado**, sonriente en rojo normal, eufórico en Modo Hierro, y con la mirada que sigue al cursor (sección 3.3).
 - **Tienda:** mejor presentación y una pose y animación de Hemi para cada accesorio (sección 3.10).
-- **Banqueo:** "Pruébate" en vez de "Arma tu banqueo", "Especialidad" en vez de "Curso" en toda la app, dificultad "Muy difícil", cantidad de preguntas libre y simulacro de 1,3 minutos por pregunta (sección 3.6).
+- **Banqueo:** "Pruébate" en vez de "Arma tu banqueo", "Especialidad" en vez de "Curso" en toda la app, dificultad "Muy difícil", cantidad de preguntas libre y simulacro de 70 s por pregunta (sección 3.6).
+- **Confirmado por Jorge (4 de diciembre de 2026, segunda parte):** simulacro de **70 s por pregunta**, con el cronómetro total según la cantidad que elija el estudiante (reemplaza la propuesta de 1,3 minutos); **"Muy difícil" da +35 XP por acierto** y el **bonus por nota doble** (factor 2).
 
 ### Decisiones abiertas
 
-- **Tiempo exacto del simulacro.** Jorge pidió "1,3 minutos (1 minuto con 20 segundos) por pregunta: 45 preguntas = 58,5 minutos". 1,3 minutos son 78 s (y dan los 58,5 minutos), pero 1 minuto con 20 segundos son 80 s (60 minutos para 45). Se implementó **78 s**; falta que Jorge confirme. Cambiarlo es solo `SIM_SEGUNDOS` en `js/reglas.js`.
-- **XP de "Muy difícil".** Factor 2 (40 XP por acierto, y el doble de bonus que una Media), propuesto por Claude; Jorge no lo ha confirmado.
 - **Qué va en el espacio de "Cómo ganas"** (Inicio): queda vacío por pedido de Jorge.
 
 - **Proyecto de Supabase de Jorge.** Creado el 1 de diciembre de 2026: **banqueo-jorg**, región São Paulo (sa-east-1), plan gratuito, con el esquema aplicado y conectado en `js/config.js`. Falta que Jorge configure en el panel la URL de la app y el largo mínimo de la contraseña (paso 3 de `supabase/LEEME.md`) y, antes de publicar, el correo propio (paso 4). Se eligió Supabase en São Paulo y no un servidor propio en Lima: ningún proveedor grande tiene una región completa en el Perú (AWS solo tiene una "Local Zone" con servidores básicos), y la Ley 29733 con su reglamento (D.S. 016-2024-JUS) permite el flujo transfronterizo con las garantías que fija; el aviso de privacidad lo informa. Si más adelante se quiere tener los datos en el Perú, Supabase se puede instalar en un servidor propio sin cambiar la app (solo `js/config.js`). Condiciones del plan gratuito revisadas el 30 de noviembre de 2026: hasta 50 000 usuarios activos al mes y 500 MB de base de datos; el proyecto se pausa tras 7 días sin actividad; el correo incluido envía unos 2 correos por hora y solo a la propia organización, así que **antes de publicar hace falta un SMTP propio** (por ejemplo, Brevo o Resend) para la confirmación y la recuperación de contraseña.
 - **Detalles del Cuaderno de errores.** Hay que confirmar la propuesta de la sección 3.14 (en especial, las anotaciones manuales y dónde va en la navegación).
 - **Comportamientos animados del catálogo** (sonidos y animaciones de "Qué hace") y los 36 accesorios "Más adelante".
 - **Aviso de privacidad.** Al guardar correos y progreso de personas en Perú aplica la Ley 29733 de Protección de Datos Personales. Hay un borrador en la pantalla de crear cuenta (`AVISO_PRIVACIDAD` en `js/vistas/cuenta.js`); falta el correo de contacto del responsable, los términos de uso y revisarlo antes de publicar (fase 7).
-- **Valores numéricos.** Los precios de accesorios, las recompensas por dificultad, los umbrales de etapas y los logros los propuso Claude; **Jorge no los ha confirmado**.
+- **Valores numéricos.** Los precios de accesorios, los umbrales de etapas y los logros los propuso Claude; **Jorge no los ha confirmado**.
 - **Duración real de los exámenes.** No se verificó contra ENAM, RM ni EsSalud para calibrar el simulacro.
 
 ---
@@ -1099,6 +1099,6 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Fase 3: errores conocidos y Cuaderno de errores.** Cuaderno de errores (sección 3.14) con migración de las "preguntas propias". Los 10 errores conocidos corregidos, cada uno con su prueba (tabla en la sección 5). `REPASO_DIAS` y `SIM_SEGUNDOS` quedan como valores ajustables en `js/reglas.js`. 255 pruebas.
 - [x] **Fase 4: diseño de Hemi y progresión.** Hemi nuevo en SVG por capas (5 etapas, 4 colores de salud, 13 ánimos, accesorios y exclusivos), motor de progreso (exámenes con nota, XP por dificultad, bonus, metas por etapa, salud, ánimos, rachas, consumibles, 12 logros), "No repetir preguntas", Memoria y "Mis bancos" (repetir a los 5 días). Fase 4c: catálogo de Jorge (30 accesorios a la venta y 13 exclusivos dibujados, prendas de etapa como exclusivos, filtros por espacio, rarezas y variantes de comportamiento). Fase 4d: Hemi redibujado al estilo de las láminas de Jorge (línea fina tipo *Rick y Morty*, sombra cel, guantes blancos, mochila de cuero, los 43 accesorios con volumen y fieles a su descripción) y "Hemi vivo" (respira, parpadea, saluda y se mueve según el ánimo). Pendiente: animaciones y sonidos del catálogo, y los 36 accesorios "Más adelante".
 - [x] **Fase 5: cuentas y sincronización.** Supabase por su API HTTP, sin librería ni CDN (sección 3.15). Crear cuenta (usuario, correo, contraseña y aviso de privacidad), entrar, recuperar contraseña, confirmar el correo, cerrar sesión y borrar la cuenta. Progreso, premios y cuaderno por usuario en la nube, con reglas que impiden ver o cambiar datos ajenos (`supabase/esquema.sql`). Funciona sin conexión y sincroniza al volver; si dos dispositivos cambiaron, se combinan. El progreso local existente pasa a la cuenta. Sin configuración, la app sigue en modo local (el artifact de claude.ai queda como vista previa sin cuentas). Probado con un Supabase falso: varios dispositivos, sin conexión, correos y sesión vencida. Proyecto **banqueo-jorg** creado en São Paulo y conectado; las reglas de la base de datos se comprobaron dentro de Supabase. Falta configurar la URL de la app y el correo propio en el panel (`supabase/LEEME.md`).
-- [x] **Correcciones del 4 de diciembre de 2026.** Inicio con fondo `#CCE2E4`, más ancho y con la guía "?"; Hemi más animado, con caras sonriente y eufórica y mirada que sigue al cursor; pose y animación propias para los 43 accesorios de la tienda; "Pruébate" con "Muy difícil", cantidad libre, 78 s por pregunta en simulacro y "Especialidad" (ver la sección 5).
+- [x] **Correcciones del 4 de diciembre de 2026.** Inicio con fondo `#CCE2E4`, más ancho y con la guía "?"; Hemi más animado, con caras sonriente y eufórica y mirada que sigue al cursor; pose y animación propias para los 43 accesorios de la tienda; "Pruébate" con "Muy difícil", cantidad libre, 70 s por pregunta en simulacro (con su duración a la vista) y "Especialidad" (ver la sección 5).
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.

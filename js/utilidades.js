@@ -28,6 +28,16 @@ const clock = (ms) => {
   const s = Math.ceil(ms / 1000);
   return Math.floor(s / 60) + ':' + pad(s % 60);
 };
+// Duración legible: 3150 → "52 min 30 s", 4200 → "1 h 10 min".
+const duracion = (seg) =>
+  [
+    [Math.floor(seg / 3600), 'h'],
+    [Math.floor((seg % 3600) / 60), 'min'],
+    [seg % 60, 's'],
+  ]
+    .filter(([n]) => n)
+    .map(([n, u]) => `${n} ${u}`)
+    .join(' ') || '0 s';
 function toast(m) {
   const d = document.createElement('div');
   d.className = 'toast';

@@ -22,6 +22,7 @@ function vBanquear() {
   <span class="small mute">Solo preguntas que nunca has respondido en la app.</span></div>
  <p class="small mute" id="f-n-ayuda">Escribe cuántas quieres: la nota siempre es sobre 20, sean 10, 20 o 50 preguntas.</p>
  <p class="small mute" id="f-count"></p>
+ <p class="small sim-tiempo" id="f-tiempo" hidden></p>
  <button class="btn" id="go" style="width:100%">Empezar</button></div>
  <div class="card" id="memoria" style="max-width:720px;margin:14px auto 0"></div>
  <div class="card" id="bancos" style="max-width:720px;margin:14px auto 0">${misBancosHtml()}</div>`;
@@ -52,6 +53,17 @@ function vBanquear() {
     if (n > lista.length) toast(`Hay ${lista.length} preguntas con esos filtros: van todas`);
     startQuiz(shuffle(lista).slice(0, n), $('#f-mo').value);
   };
+  // Simulacro: el cronómetro total sale de cuántas preguntas tendrá el examen.
+  const tiempo = () => {
+    const sim = $('#f-mo').value === 'simulacro',
+      pedidas = Math.floor(Number($('#f-n').value)),
+      n = Math.min(pedidas, pool().length);
+    $('#f-tiempo').hidden = !sim;
+    if (sim)
+      $('#f-tiempo').innerHTML =
+        `⏱ ${SIM_SEGUNDOS} s por pregunta` +
+        (n >= 1 ? ` → <b>${n} pregunta${n === 1 ? '' : 's'} = ${duracion(n * SIM_SEGUNDOS)}</b>` : '');
+  };
   const upd = () => {
     $('#f-nuevas').setAttribute('aria-pressed', filtroNoRepetir);
     $('#f-st').disabled = filtroNoRepetir;
@@ -61,6 +73,7 @@ function vBanquear() {
       ? `${n} preguntas nuevas coinciden`
       : `${n} preguntas coinciden`;
     $('#go').disabled = !n;
+    tiempo();
     const [vistas, falladas, nuevas] = ['vistas', 'bad', 'nuevas'].map((st) => porEstado(st).length);
     $('#memoria').innerHTML = `<h2>Memoria</h2>
   <p class="small mute">Las preguntas que ya rendiste quedan guardadas: vuelve a hacer las que fallaste o repásalas todas. (Con los filtros de arriba.)</p>
@@ -73,6 +86,8 @@ function vBanquear() {
     $('#mem-todas').onclick = () => empezar(porEstado('vistas'));
   };
   ['f-ex', 'f-cu', 'f-di', 'f-st'].forEach((id) => ($('#' + id).onchange = upd));
+  $('#f-mo').onchange = tiempo;
+  $('#f-n').oninput = tiempo;
   $('#f-nuevas').onclick = () => {
     filtroNoRepetir = !filtroNoRepetir;
     upd();

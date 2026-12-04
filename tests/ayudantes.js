@@ -28,7 +28,7 @@ const LOGROS = [
   'transfusion',
 ];
 // XP por acierto según la dificultad (20 × factor) y por error.
-const XP_DIF = { Fácil: 15, Media: 20, Difícil: 30, 'Muy difícil': 40 };
+const XP_DIF = { Fácil: 15, Media: 20, Difícil: 30, 'Muy difícil': 35 };
 const XP_ERROR = 5;
 // Hora de las pruebas (10:00 en Lima) en milisegundos, para sembrar respuestas "recientes".
 const AHORA = new Date('2026-11-24T10:00:00-05:00').getTime();

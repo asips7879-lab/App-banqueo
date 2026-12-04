@@ -146,7 +146,8 @@ test('la guía (botón ?) explica la app y se cierra', async ({ app, page }) => 
   const guia = page.locator('#ayuda');
   await expect(guia).toBeVisible();
   await expect(guia).toContainText('¿Cómo funciona Banqueo JorG?');
-  await expect(guia).toContainText('Muy difícil +40 XP');
+  await expect(guia).toContainText('Muy difícil +35 XP');
+  await expect(guia).toContainText('70 segundos por cada pregunta');
   await expect(guia).toContainText('17 a 20');
   await expect(guia.locator('.gu-colores svg')).toHaveCount(4);
   await expect(guia.locator('.gu-etapas svg')).toHaveCount(5);

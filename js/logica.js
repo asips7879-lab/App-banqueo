@@ -331,7 +331,7 @@ function resultadoExamen(q) {
   const notaExacta = (20 * aciertos) / q.list.length; // las no respondidas bajan la nota
   let xpBase = 0;
   respondidas.forEach((r) => {
-    xpBase += r.ok ? Math.round(XP_ACIERTO * (FACTOR_DIF[r.q.dificultad] || 1)) : -XP_ERROR;
+    xpBase += r.ok ? XP_DIF[r.q.dificultad] || XP_DIF.Media : -XP_ERROR;
   });
   xpBase = Math.max(0, xpBase); // un examen nunca resta XP
   const factor = banco.length
