@@ -1,4 +1,4 @@
-// Vista Progreso (#progreso): estadísticas, aciertos por curso y logros.
+// Vista Progreso (#progreso): estadísticas, aciertos por especialidad y logros.
 
 function vProgreso() {
   const cs = Object.entries(S.course).sort((a, b) => b[1].n - a[1].n);
@@ -18,7 +18,7 @@ function vProgreso() {
      ([v, l]) => `<div class="card"><div class="stat">${v}</div><span class="small mute">${l}</span></div>`,
    )
    .join('')}</div>
- <div class="grid" style="margin-top:14px"><div class="card"><h2>Aciertos por curso</h2>${
+ <div class="grid" style="margin-top:14px"><div class="card"><h2>Aciertos por especialidad</h2>${
    cs.length
      ? cs
          .map(([c, v]) => {

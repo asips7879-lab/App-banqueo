@@ -146,6 +146,20 @@ function vTienda() {
       }),
   );
   enlazarBotiquin();
+  animarVitrinas();
+}
+
+// En la tienda, cada Hemi se mueve solo mientras su tarjeta se ve en pantalla (así no pesa en el celular).
+let vitrinas = null;
+function animarVitrinas() {
+  if (vitrinas) vitrinas.disconnect();
+  const hemis = document.querySelectorAll('.item svg.mascot');
+  if (!('IntersectionObserver' in window)) return hemis.forEach((s) => s.classList.add('vivo'));
+  vitrinas = new IntersectionObserver(
+    (entradas) => entradas.forEach((e) => e.target.classList.toggle('vivo', e.isIntersecting)),
+    { rootMargin: '60px' },
+  );
+  hemis.forEach((s) => vitrinas.observe(s));
 }
 
 // Espacio elegido en la tienda ('' = todos); se recuerda mientras la app está abierta.
@@ -172,7 +186,8 @@ function tarjetaAccesorio(a) {
     : exclusivo
       ? `<p class="small mute" style="margin:0">${esc(a.obtiene)}</p>`
       : `<button class="btn gold" data-acc="${a.id}" ${S.coins < a.c ? 'disabled' : ''}><i class="coin"></i> ${a.c}</button>`;
-  return `<div class="card item ${exclusivo && !own ? 'bloqueado' : ''}" data-item="${a.id}">${hemiAhora({ animo: 'feliz', salud: 'normal', equip: [a.id] })}
+  const pose = POSE_TIENDA[a.id] || {};
+  return `<div class="card item ${exclusivo && !own ? 'bloqueado' : ''}" data-item="${a.id}"><div class="vitrina vitrina-${CLASE_RAREZA[a.rareza]}">${hemiAhora({ animo: pose.animo || 'sonriente', salud: 'normal', equip: [a.id], pose, cls: 'tienda' })}</div>
   <h3>${esc(a.n)}</h3><span class="rareza rareza-${CLASE_RAREZA[a.rareza]}">${a.rareza}</span>
   <p class="small item-texto">${esc(a.texto)}</p>${boton}
   ${a.dias && !own ? `<p class="small mute" style="margin:6px 0 0">≈ ${a.dias.regular} días de banqueo</p>` : ''}

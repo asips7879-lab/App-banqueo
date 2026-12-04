@@ -54,7 +54,7 @@ function vCuenta(modo = 'entrar', aviso = '', tipo = 'error') {
        <button class="btn alt" type="button" data-modo="entrar">Ir a entrar</button>`,
   };
   $('#view').innerHTML = `<section class="cuenta card">
-  <div class="cu-hemi">${hemi({ animo: modo === 'entrar' ? 'feliz' : 'pensando', cls: 'vivo' })}</div>
+  <div class="cu-hemi">${hemi({ animo: modo === 'entrar' ? 'sonriente' : 'pensando', cls: 'vivo mira' })}</div>
   <h1>${T[0]}</h1>${T[1] ? `<p class="mute">${T[1]}</p>` : ''}
   <form id="cu-form" novalidate>
    <div id="cu-error" class="cu-error ${tipo === 'ok' ? 'cu-bien' : ''}" role="alert" ${aviso && modo !== 'revisa-correo' ? '' : 'hidden'}>${esc(modo === 'revisa-correo' ? '' : aviso)}</div>

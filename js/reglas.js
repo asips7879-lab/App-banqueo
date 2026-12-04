@@ -49,11 +49,17 @@ const META = [
 const metaActual = () => META[stageOf(levelInfo(S.xp).l)];
 
 // ---------- Exámenes ----------
-// Cada banqueo es un examen con nota de 0 a 20. XP = acierto × factor de dificultad − 5 por error
+// Cada banqueo es un examen con nota de 0 a 20. XP = XP del acierto según la dificultad − 5 por error
 // (nunca menos de 0) + bonus por nota. Las monedas salen solo del bonus.
-const XP_ACIERTO = 20,
-  XP_ERROR = 5;
-const FACTOR_DIF = { Fácil: 0.75, Media: 1, Difícil: 1.5 };
+// XP por acierto: Muy difícil +35 (Jorge, 4 de diciembre de 2026).
+const XP_DIF = { Fácil: 15, Media: 20, Difícil: 30, 'Muy difícil': 35 };
+const XP_ERROR = 5;
+// El bonus por nota (XP y monedas) se multiplica por el factor promedio de dificultad del examen;
+// Muy difícil da el doble que Media (Jorge, 4 de diciembre de 2026).
+const FACTOR_DIF = { Fácil: 0.75, Media: 1, Difícil: 1.5, 'Muy difícil': 2 };
+const DIFICULTADES = Object.keys(XP_DIF);
+// Clase de la etiqueta de cada dificultad (colores en css/estilos.css)
+const CLASE_DIF = { Fácil: 'F', Media: 'M', Difícil: 'D', 'Muy difícil': 'MD' };
 // Rangos de nota: el límite exacto (5, 10, 14, 17) cuenta en el rango de arriba.
 const BONUS_NOTA = [
   { desde: 17, xp: 200, monedas: 15 },
@@ -72,8 +78,9 @@ const BANCOS_GUARDADOS = 50;
 // Repaso espaciado: una pregunta fallada vuelve hoy; tras cada acierto en el repaso vuelve a los
 // 1, 3, 7 y 15 días. Con un acierto más que intervalos (5 seguidos), sale del repaso.
 const REPASO_DIAS = [1, 3, 7, 15];
-// Simulacro: segundos por pregunta (tiempo total = SIM_SEGUNDOS × número de preguntas).
-const SIM_SEGUNDOS = 72;
+// Simulacro: segundos por pregunta; el cronómetro total es SIM_SEGUNDOS × las preguntas que elija
+// el estudiante. 70 s por pregunta (Jorge, 4 de diciembre de 2026): 45 preguntas = 52 min 30 s.
+const SIM_SEGUNDOS = 70;
 
 // ---------- Racha semanal ----------
 // Cada 7 días seguidos por encima de tu máximo paga 20 monedas la primera semana y 5 más cada semana
@@ -135,7 +142,7 @@ const MIS = [
   { id: 'm1', t: (m) => `Cumple tu meta: ${m.min} preguntas`, g: (m) => m.min, v: (d) => d.n, r: 40 },
   { id: 'm2', t: () => 'Acierta 7 preguntas', g: () => 7, v: (d) => d.ok, r: 30 },
   { id: 'm3', t: () => 'Encadena 5 aciertos seguidos', g: () => 5, v: (d) => d.run, r: 30 },
-  { id: 'm4', t: () => 'Banquea 2 cursos distintos', g: () => 2, v: (d) => d.courses.length, r: 20 },
+  { id: 'm4', t: () => 'Banquea 2 especialidades distintas', g: () => 2, v: (d) => d.courses.length, r: 20 },
   { id: 'm5', t: () => 'Repasa 3 preguntas pendientes', g: () => 3, v: (d) => d.rev, r: 30 },
 ];
 const COFRE_XP = 60;

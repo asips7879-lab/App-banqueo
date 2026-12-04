@@ -30,7 +30,7 @@ function htmlEntrada(e) {
   const q = preguntaDeEntrada(e);
   const corto = q.enunciado.length > 140 ? q.enunciado.slice(0, 140) + '…' : q.enunciado;
   return `<details class="card entrada" data-id="${e.id}">
- <summary><span class="tag">${esc(q.curso)}</span>${q.dificultad ? `<span class="tag ${esc(q.dificultad[0])}">${esc(q.dificultad)}</span>` : ''}<span class="tag">${e.origen === 'banco' ? 'Del banco' : 'Externa'}</span>${e.archivada ? '<span class="tag">Archivada</span>' : ''}${e.nota ? '<span class="tag nota">Con tu explicación</span>' : ''}
+ <summary><span class="tag">${esc(q.curso)}</span>${q.dificultad ? `<span class="tag ${CLASE_DIF[q.dificultad] || 'M'}">${esc(q.dificultad)}</span>` : ''}<span class="tag">${e.origen === 'banco' ? 'Del banco' : 'Externa'}</span>${e.archivada ? '<span class="tag">Archivada</span>' : ''}${e.nota ? '<span class="tag nota">Con tu explicación</span>' : ''}
  <div class="cu-enun">${esc(corto)}</div></summary>
  <div class="q">${esc(q.enunciado)}</div>
  <ul class="cu-ops">${LET.filter((l) => q.opciones[l])
@@ -75,9 +75,9 @@ function vCuaderno() {
  <details class="card" id="cu-nueva" style="margin-top:14px"><summary><b>Anotar una pregunta externa</b> <span class="small mute">(de un simulacro, otro banco o un examen pasado)</span></summary>
  <form id="cu-form" style="margin-top:12px">
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
-   <div><label for="ce-curso">Curso</label><input id="ce-curso" required list="ce-cursos"><datalist id="ce-cursos">${cursosTodos.map((c) => `<option value="${esc(c)}">`).join('')}</datalist></div>
+   <div><label for="ce-curso">Especialidad</label><input id="ce-curso" required list="ce-cursos"><datalist id="ce-cursos">${cursosTodos.map((c) => `<option value="${esc(c)}">`).join('')}</datalist></div>
    <div><label for="ce-tema">Tema</label><input id="ce-tema"></div>
-   <div><label for="ce-dif">Dificultad</label><select id="ce-dif"><option>Fácil</option><option selected>Media</option><option>Difícil</option></select></div></div>
+   <div><label for="ce-dif">Dificultad</label><select id="ce-dif">${DIFICULTADES.map((d) => `<option${d === 'Media' ? ' selected' : ''}>${d}</option>`).join('')}</select></div></div>
   <label for="ce-enun" style="margin-top:10px">Enunciado</label><textarea id="ce-enun" required></textarea>
   ${LET.map((l) => `<label for="ce-${l}" style="margin-top:8px">Opción ${l}${l === 'E' ? ' (opcional)' : ''}</label><input id="ce-${l}" ${l < 'E' ? 'required' : ''}>`).join('')}
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:8px">

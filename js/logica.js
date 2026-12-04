@@ -112,10 +112,11 @@ function animo() {
   }
   if (S.rachaSem.rota === t) return 'enojado';
   if (new Date().getHours() < 5) return 'dormido';
-  if (n > m.max) return 'euforico';
-  if (n >= m.min) return 'feliz';
   const s = salud();
-  return s === 'blanco' ? 'agotado' : s === 'palido' ? 'cansado' : 'serio';
+  // Rojo intenso (Modo Hierro): eufórico; rojo normal: sonriente (o feliz si ya cumplió la meta)
+  if (n > m.max || s === 'hierro') return 'euforico';
+  if (n >= m.min) return 'feliz';
+  return s === 'blanco' ? 'agotado' : s === 'palido' ? 'cansado' : 'sonriente';
 }
 // Reacción a la nota de un examen.
 const reaccionNota = (nota) =>
@@ -282,7 +283,7 @@ function record(q, sel, conf, mode) {
     S.bestRun = Math.max(S.bestRun, S.run);
     d.runHoy = (d.runHoy || 0) + 1; // la racha de ayer no cuenta para la misión de hoy
     d.run = Math.max(d.run, d.runHoy);
-    if (q.dificultad === 'Difícil') S.hardOk++;
+    if (q.dificultad === 'Difícil' || q.dificultad === 'Muy difícil') S.hardOk++;
   } else {
     S.run = 0;
     d.runHoy = 0;
@@ -330,7 +331,7 @@ function resultadoExamen(q) {
   const notaExacta = (20 * aciertos) / q.list.length; // las no respondidas bajan la nota
   let xpBase = 0;
   respondidas.forEach((r) => {
-    xpBase += r.ok ? Math.round(XP_ACIERTO * (FACTOR_DIF[r.q.dificultad] || 1)) : -XP_ERROR;
+    xpBase += r.ok ? XP_DIF[r.q.dificultad] || XP_DIF.Media : -XP_ERROR;
   });
   xpBase = Math.max(0, xpBase); // un examen nunca resta XP
   const factor = banco.length

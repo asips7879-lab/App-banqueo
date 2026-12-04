@@ -5,7 +5,7 @@ const { test, expect, HOY, dia } = require('./ayudantes');
 
 const VISTAS = [
   ['inicio', 'Hemi'],
-  ['banquear', 'Arma tu banqueo'],
+  ['banquear', 'Pruébate'],
   ['repaso', 'Repaso espaciado'],
   ['tienda', 'Tienda'],
   ['progreso', 'Progreso'],
@@ -111,15 +111,49 @@ for (const ancho of [1024, 1100, 1280]) {
   });
 }
 
-test('Hemi se mueve en Inicio, pero las miniaturas de la tienda quedan quietas', async ({ app, page }) => {
+test('Hemi se mueve en Inicio; en la tienda, cada uno se mueve solo mientras se ve', async ({
+  app,
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await app.abrir();
   const hero = page.locator('.hero svg.mascot');
   await expect(hero).toHaveClass(/\bvivo\b/);
   const enMovimiento = await hero.evaluate((svg) => svg.getAnimations({ subtree: true }).length);
   expect(enMovimiento).toBeGreaterThan(0);
   await app.ir('tienda');
-  await expect(page.locator('.item svg.mascot').first()).toBeVisible();
-  expect(await page.locator('.item svg.mascot.vivo').count()).toBe(0);
+  const primero = page.locator('[data-item="pelitoSuerte"] svg.mascot');
+  const ultimo = page.locator('[data-item="aura"] svg.mascot');
+  await primero.scrollIntoViewIfNeeded();
+  await expect(primero).toHaveClass(/\bvivo\b/);
+  await expect(primero).toHaveClass(/\banim-senala\b/); // su animación propia
+  await expect(ultimo).not.toHaveClass(/\bvivo\b/); // fuera de la pantalla, quieto
+  await ultimo.scrollIntoViewIfNeeded();
+  await expect(ultimo).toHaveClass(/\bvivo\b/);
+});
+
+test('cada accesorio de la tienda tiene su propia pose', async ({ app, page }) => {
+  await app.abrir({ vista: 'tienda' });
+  const poses = await page.evaluate(() => [...ACC, ...EXCLUSIVOS].map((a) => [a.id, POSE_TIENDA[a.id]]));
+  for (const [id, pose] of poses) expect(pose, id).toBeTruthy();
+  await expect(page.locator('[data-item="cafeGuardia"] svg')).toHaveClass(/anim-sorbo/);
+  await expect(page.locator('[data-item="capaSuperOxigenado"] svg')).toHaveClass(/anim-vuela/);
+});
+
+test('la guía (botón ?) explica la app y se cierra', async ({ app, page }) => {
+  await app.abrir();
+  await page.getByRole('button', { name: '¿Cómo funciona la app?' }).click();
+  const guia = page.locator('#ayuda');
+  await expect(guia).toBeVisible();
+  await expect(guia).toContainText('¿Cómo funciona Banqueo JorG?');
+  await expect(guia).toContainText('Muy difícil +35 XP');
+  await expect(guia).toContainText('70 segundos por cada pregunta');
+  await expect(guia).toContainText('17 a 20');
+  await expect(guia.locator('.gu-colores svg')).toHaveCount(4);
+  await expect(guia.locator('.gu-etapas svg')).toHaveCount(5);
+  await page.getByRole('button', { name: '¡Entendido, a banquear!' }).click();
+  await expect(guia).toBeHidden();
+  await expect(page.locator('#view')).not.toContainText('Cómo ganas');
 });
 
 test('con "reducir movimiento" Hemi no se anima', async ({ app, page }) => {
@@ -128,4 +162,17 @@ test('con "reducir movimiento" Hemi no se anima', async ({ app, page }) => {
   const hero = page.locator('.hero svg.mascot');
   await expect(hero).toHaveClass(/\bvivo\b/);
   expect(await hero.evaluate((svg) => svg.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
+test('en el Inicio, Hemi sigue el cursor con la mirada y se inclina hacia él', async ({ app, page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await app.abrir();
+  const hero = page.locator('.hero svg.mascot');
+  const caja = await hero.boundingBox();
+  await page.mouse.move(caja.x - 300, caja.y + caja.height / 2); // a la izquierda de Hemi
+  await expect(hero).toHaveClass(/\bsiguiendo\b/);
+  const mirar = await hero.locator('.hemi-mirar').evaluate((g) => g.style.transform);
+  expect(mirar).toMatch(/^translate\(-[\d.]+px/); // las pupilas miran a la izquierda
+  const inclina = await hero.locator('.hemi-inclina').evaluate((g) => g.style.transform);
+  expect(inclina).toMatch(/^rotate\(-[\d.]+deg\)$/);
 });

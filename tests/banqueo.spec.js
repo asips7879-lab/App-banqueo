@@ -1,14 +1,14 @@
 // Armar un banqueo, responder (práctica y simulacro), atajos de teclado y resultados.
 'use strict';
 
-const { test, expect, AHORA, dia } = require('./ayudantes');
+const { test, expect, AHORA, dia, bancoGrande } = require('./ayudantes');
 
 test('los filtros cuentan las coincidencias y desactivan Empezar si no hay', async ({ app, page }) => {
   await app.abrir({ vista: 'banquear' });
   const cuenta = page.locator('#f-count');
   await expect(cuenta).toHaveText('12 preguntas coinciden');
   await expect(page.locator('#f-cu option')).toHaveText([
-    'Todos',
+    'Todas',
     'Cardiología',
     'Pediatría',
     'Salud Pública',
@@ -183,7 +183,7 @@ test('Terminar sin responder vuelve a armar el banqueo', async ({ app, page }) =
   await app.abrir();
   await app.empezar();
   await page.locator('#quit').click();
-  await expect(page.locator('#view h1')).toHaveText('Arma tu banqueo');
+  await expect(page.locator('#view h1')).toHaveText('Pruébate');
 });
 
 test('Terminar a mitad muestra los resultados de lo respondido', async ({ app, page }) => {
@@ -196,7 +196,7 @@ test('Terminar a mitad muestra los resultados de lo respondido', async ({ app, p
   await expect(page.locator('#view')).toContainText('1 preguntas pasan a tu repaso');
   await expect(page.locator('details')).toHaveCount(1);
   await page.locator('#again').click();
-  await expect(page.locator('#view h1')).toHaveText('Arma tu banqueo');
+  await expect(page.locator('#view h1')).toHaveText('Pruébate');
 });
 
 test('simulacro: sin explicación, con cronómetro, y termina solo al acabarse el tiempo', async ({
@@ -204,9 +204,9 @@ test('simulacro: sin explicación, con cronómetro, y termina solo al acabarse e
   page,
 }) => {
   await app.abrir({ reloj: true });
-  await app.empezar({ curso: 'Pediatría', modo: 'simulacro' }); // 4 preguntas × 72 s = 4:48
+  await app.empezar({ curso: 'Pediatría', modo: 'simulacro' }); // 4 preguntas × 70 s = 4:40
   await expect(page.getByText('Simulacro · 1/4')).toBeVisible();
-  await expect(page.locator('#timer')).toHaveText('4:48');
+  await expect(page.locator('#timer')).toHaveText('4:40');
   await expect(page.locator('#ok')).toHaveText('Responder');
 
   await app.responder({ acertar: false });
@@ -215,7 +215,7 @@ test('simulacro: sin explicación, con cronómetro, y termina solo al acabarse e
   await app.responder();
   await expect(page.getByText('Simulacro · 3/4')).toBeVisible();
 
-  await page.clock.fastForward('04:50');
+  await page.clock.fastForward('04:45');
   await expect(page.locator('#view h1')).toHaveText('1/2 correctas · 50%');
   // En simulacro, las falladas aparecen abiertas en la revisión.
   await expect(page.locator('details')).toHaveCount(2);
@@ -230,7 +230,7 @@ test('al salir de los resultados, Banquear vuelve a empezar de cero', async ({ a
   await expect(page.locator('#view h1')).toHaveText('1/1 correctas · 100%');
   await page.getByRole('link', { name: 'Ver misiones' }).click();
   await app.ir('banquear');
-  await expect(page.locator('#view h1')).toHaveText('Arma tu banqueo');
+  await expect(page.locator('#view h1')).toHaveText('Pruébate');
 });
 
 test('Hemi reacciona al responder: salta al acertar y no aparece en la revisión', async ({ app, page }) => {
@@ -327,4 +327,56 @@ test.describe('Mis bancos', () => {
     await app.siguiente();
     expect((await app.estado()).bancos).toEqual([]);
   });
+});
+
+test('Pruébate: la cantidad se escribe; si pides más de las que hay, van todas', async ({ app, page }) => {
+  await app.abrir();
+  await expect(page.locator('#view h1')).toBeVisible();
+  await app.ir('banquear');
+  await expect(page.locator('label[for="f-cu"]')).toHaveText('Especialidad');
+  await expect(page.locator('#f-di option')).toHaveText([
+    'Todas',
+    'Fácil',
+    'Media',
+    'Difícil',
+    'Muy difícil',
+  ]);
+  await app.empezar({ cantidad: 3 });
+  await expect(page.getByText('Práctica · 1/3')).toBeVisible();
+  await page.locator('#quit').click();
+  await app.empezar({ curso: 'Pediatría', cantidad: 50 });
+  await expect(app.toasts()).toContainText('Hay 4 preguntas con esos filtros: van todas');
+  await expect(page.getByText('Práctica · 1/4')).toBeVisible();
+});
+
+test('Pruébate: sin una cantidad válida no empieza', async ({ app, page }) => {
+  await app.abrir({ vista: 'banquear' });
+  await page.fill('#f-n', '0');
+  await page.locator('#go').click();
+  await expect(app.toasts()).toContainText('Escribe cuántas preguntas quieres');
+  await expect(page.locator('#view h1')).toHaveText('Pruébate');
+});
+
+test('simulacro: 70 s por pregunta (45 preguntas = 52:30)', async ({ app, page }) => {
+  await app.abrir({ reloj: true, banco: bancoGrande(45) });
+  await app.empezar({ cantidad: 45, modo: 'simulacro' });
+  await expect(page.locator('#timer')).toHaveText('52:30');
+});
+
+test('Pruébate: en simulacro se ve cuánto durará según la cantidad escrita', async ({ app, page }) => {
+  await app.abrir({ vista: 'banquear', banco: bancoGrande(60) });
+  const tiempo = page.locator('#f-tiempo');
+  await expect(tiempo).toBeHidden(); // en práctica no hay cronómetro
+  await page.selectOption('#f-mo', 'simulacro');
+  await expect(tiempo).toHaveText('⏱ 70 s por pregunta → 10 preguntas = 11 min 40 s');
+  await page.fill('#f-n', '45');
+  await expect(tiempo).toContainText('45 preguntas = 52 min 30 s');
+  await page.fill('#f-n', '1');
+  await expect(tiempo).toContainText('1 pregunta = 1 min 10 s');
+  await page.fill('#f-n', '500'); // hay 60: el cronómetro cuenta las que de verdad tendrá el examen
+  await expect(tiempo).toContainText('60 preguntas = 1 h 10 min');
+  await page.fill('#f-n', '');
+  await expect(tiempo).toHaveText('⏱ 70 s por pregunta');
+  await page.selectOption('#f-mo', 'practica');
+  await expect(tiempo).toBeHidden();
 });

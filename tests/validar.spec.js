@@ -101,8 +101,8 @@ test('resumen por curso y dificultad', () => {
     total: 3,
     ejemplos: 1,
     porCurso: {
-      Pediatría: { Fácil: 1, Media: 1, Difícil: 0, otra: 0, total: 2 },
-      Cardiología: { Fácil: 0, Media: 0, Difícil: 1, otra: 0, total: 1 },
+      Pediatría: { Fácil: 1, Media: 1, Difícil: 0, 'Muy difícil': 0, otra: 0, total: 2 },
+      Cardiología: { Fácil: 0, Media: 0, Difícil: 1, 'Muy difícil': 0, otra: 0, total: 1 },
     },
   });
 });
