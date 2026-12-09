@@ -103,7 +103,20 @@ En Residente, la misión de nota **reemplaza** a "Acierta X preguntas".
 - **Bloqueo:** mientras la lista no esté terminada, todas las pantallas salvo **Repaso** y **Ajustes** muestran el cartel. **Terminar** es responder una vez cada pregunta de la lista en el repaso. Si fallas una, vuelve mañana (como hoy) y no te deja atrapado.
 - **Lo que fallas hoy entra a la lista de mañana** (su día 1). Para practicarlas hoy de forma voluntaria ya está "Rehacer las falladas" en Pruébate.
 - **Prioridad para elegir las 30:** primero los errores peligrosos (marcaste "Seguro" y fallaste). Después suman puntos las veces que fallaste esa pregunta, las preguntas parecidas (misma especialidad y tema) que también fallaste, y la dificultad (las más difíciles primero).
-- **Hemi indignado:** si pasó un día de repaso sin hacerlo (por ejemplo, no abriste la app). En Inicio se ve primero a Hemi indignado, con los brazos cruzados y la nube **"Ey ¿Por qué no estás repasando???"**, unos 2 segundos; luego aparece el cartel. Se le pasa al terminar la lista.
+- **Hemi indignado:** aparece si pasó un día de repaso sin hacerlo (por ejemplo, no abriste la app). En Inicio se ve primero a Hemi indignado, con los brazos cruzados y la nube **"Ey ¿Por qué no estás repasando???"**, durante unos 2 segundos; luego aparece el cartel. Se le pasa al terminar la lista.
+- **El enojo se suma a lo que ya pasaba, no lo reemplaza** (maqueta aprobada):
+  - **Siempre:** los brazos cruzados, la nube y la ceja indignada del Hemi pixelado.
+  - **El color** sigue la regla de salud de siempre, con la mochila de O₂ o CO₂ incluida.
+  - **La cara** sigue el ánimo que ya tenía según los días:
+
+| Situación | Color | Cara (más la ceja indignada) |
+|---|---|---|
+| Ayer no terminó el repaso, pero cumplió su meta | Rojo normal | Enojado: ojos entrecerrados y boca recta |
+| 1 día sin entrar | Pálido | Enojado y cansado, con sudor |
+| 2 días sin entrar | Pálido | Triste |
+| 3 o más días sin entrar | Blanco | Muy triste, llorando |
+
+  - **El mensaje de Inicio** también combina las dos cosas. Por ejemplo: "Te extrañé estos días… y tus repasos se acumularon."
 
 ### El cartel (maqueta aprobada)
 
@@ -133,12 +146,21 @@ Ventana al estilo clásico de escritorio (barra de título azul, cuerpo beige, b
 - **`dueList()`** (Repaso y el contador "Repaso (N)") devuelve las preguntas de `repasoHoy.ids` que todavía no están en `hechas`, en orden de prioridad.
 - **`record()` en modo repaso** agrega la pregunta a `hechas`.
 - **Bloqueo en `route()`:** si `repasoHoy` tiene pendientes y la vista no es `repaso` ni `ajustes`, se pinta la vista y encima se abre el cartel. También queda libre `#banquear` mientras haya un repaso en curso (`Q.mode === 'repaso'`), porque la pregunta se muestra ahí.
-- **Ánimo `indignado`** (nuevo en `ANIMOS`):
-  - **Cara:** una ceja levantada y la otra baja, ojos entrecerrados y boca recta, inspirada en la imagen pixelada.
-  - **Postura:** brazos cruzados, que ya existen.
-  - **Movimiento:** golpecitos con el pie.
-  - **Prioridad en `animo()`:** va **por encima de la tristeza por inactividad**, porque quien vuelve tras días sin abrir la app tiene repasos atrasados y el acuerdo es que Hemi se indigne. Queda por debajo de celebración y reacción al examen.
-  - **Mensaje en Inicio:** "Tienes repasos atrasados. ¡Ponte al día!"
+- **Indignado no es un ánimo más, sino una capa encima del ánimo.**
+  - `animo()` y `salud()` siguen igual (color, cansancio, tristeza por días sin entrar).
+  - Hay una condición aparte, `indignado()`, que vale cuando `repasoHoy.atrasado` es verdadero y la lista tiene pendientes. Con ella, Hemi en Inicio cruza los brazos (pose que ya existe), suma la **ceja indignada** y muestra la nube.
+- **La ceja indignada** es una pieza nueva del dibujo: una ceja levantada y la otra baja, inspirada en la imagen pixelada. Se dibuja sobre los ojos del ánimo de abajo.
+- **Cara según el ánimo de abajo:**
+  - Con `cansado`, `agotado`, `triste`, `muy_triste` o `enojado` (racha semanal rota), se quedan sus ojos, su boca y sus extras (sudor, lágrimas).
+  - Con los ánimos alegres (`sonriente`, `feliz`, `euforico`) o con `serio` o `dormido`, la cara pasa a la de enojo: ojos entrecerrados y boca recta. Una cara sonriente con la ceja indignada no se entendería.
+- **Movimiento:** golpecitos con el pie, salvo en `triste` y `muy_triste`, que conservan el suyo (suspiro y sollozo).
+- **Solo en Inicio:** durante el examen y en los resultados, Hemi reacciona como siempre.
+- **Mensajes de Inicio** (decisión del constructor, a pulir con `design:ux-copy`):
+  - Rojo normal: "Tienes repasos atrasados. ¡Ponte al día!"
+  - `cansado`: "Me falta oxígeno… y tus repasos se acumularon."
+  - `triste`: "Te extrañé estos días… y tus repasos se acumularon."
+  - `muy_triste`: "Pensé que no volverías… y tus repasos se acumularon."
+  - `agotado`: "Estoy en anemia severa… y tus repasos se acumularon."
 - **Puntaje de prioridad** (decisión del constructor):
   - Fórmula: `2 × veces fallada + preguntas parecidas falladas + dificultad`.
   - Dificultad: Fácil 0, Media 1, Difícil 2, Muy difícil 3.
@@ -165,10 +187,10 @@ Ventana al estilo clásico de escritorio (barra de título azul, cuerpo beige, b
 ## Archivos que toca
 
 - `js/reglas.js`: misiones por etapa, cofre por etapa, tope de repaso (30), sin `BANCOS_GUARDADOS`.
-- `js/logica.js`: `ensureDaily` (datos nuevos del día y lista de repaso), `record`, `cerrarExamen` (notas del día), `dueList`, `animo`, `guardarBanco`.
+- `js/logica.js`: `ensureDaily` (datos nuevos del día y lista de repaso), `record`, `cerrarExamen` (notas del día), `dueList`, `indignado()`, `guardarBanco`.
 - `js/estado.js`: campo `repasoHoy` y migración de los ids de misiones de hoy.
 - `js/fusion.js`: fusión de los campos nuevos.
-- `js/mascota.js`: ánimo `indignado`.
+- `js/mascota.js`: ceja indignada y capa "indignado" sobre el ánimo (brazos cruzados).
 - `js/app.js`: bloqueo en `route()`.
 - `js/vistas/inicio.js`: misiones por etapa, nube de Hemi, mensaje y secuencia.
 - `js/vistas/repaso.js`: textos (lista del día, "hasta 30").
@@ -179,7 +201,7 @@ Ventana al estilo clásico de escritorio (barra de título azul, cuerpo beige, b
 - `index.html`: fuente Pixelify Sans y el script nuevo, sin pasar Prettier por este archivo.
 - `scripts/validar.js`: aviso de temas escritos de varias formas.
 - `SPEC.md`: secciones 3.3, 3.7, 3.8 y 3.6 (Mis bancos), y la fase 7 (notificaciones del repaso).
-- Pruebas: misiones por etapa (XP exacta de cada una y del cofre), contadores del día, pocas pendientes, evolución a mitad del día, lista del día con tope y prioridad, bloqueo y pantallas libres, falladas que entran mañana, indignado y su prioridad, sincronización de los campos nuevos, Mis bancos sin límite y "Ver más", y aviso del validador.
+- Pruebas: misiones por etapa (XP exacta de cada una y del cofre), contadores del día, pocas pendientes, evolución a mitad del día, lista del día con tope y prioridad, bloqueo y pantallas libres, falladas que entran mañana, indignado combinado con el color y el ánimo de cada caso, sincronización de los campos nuevos, Mis bancos sin límite y "Ver más", y aviso del validador.
 
 ## Lo que queda al constructor
 
