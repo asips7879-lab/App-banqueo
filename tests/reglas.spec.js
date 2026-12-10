@@ -406,7 +406,7 @@ test.describe('consumibles', () => {
   }) => {
     await app.abrir({ estado: neutro({ regaloBienvenida: false, inventario: { guardia: 0, sulfato: 2 } }) });
     expect(await app.estado()).toMatchObject({ regaloBienvenida: true, inventario: { sulfato: 7 } });
-    await page.reload();
+    await app.recargar();
     await expect(page.locator('#view')).toContainText('Sulfato ferroso: 7 pastillas');
     expect((await app.estado()).inventario.sulfato).toBe(7);
   });

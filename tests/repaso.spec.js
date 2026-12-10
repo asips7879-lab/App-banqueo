@@ -14,7 +14,7 @@ test('fallar en práctica manda la pregunta al repaso de mañana; con Seguro, co
   await app.ir('repaso');
   await expect(page.locator('#view .stat')).toHaveText(['0', '0', '1']); // para hoy, peligrosos, en seguimiento
   await app.cambiarFecha(dia(1));
-  await page.reload();
+  await app.recargar();
   await expect(page.locator('#view .stat')).toHaveText(['1', '1', '1']);
   await expect(page.locator('#view .mission')).toContainText('Peligroso');
 });
