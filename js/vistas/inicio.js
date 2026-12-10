@@ -19,6 +19,14 @@ const MENSAJES = {
   dormido: () => 'Zzz… ¿Banqueando a esta hora? Descansar también cuenta.',
 };
 
+// Con repasos atrasados (Hemi indignado), el mensaje suma lo que ya le pasaba.
+const MENSAJES_REPASO = {
+  cansado: 'Me falta oxígeno… y tus repasos se acumularon.',
+  agotado: 'Estoy en anemia severa… y tus repasos se acumularon.',
+  triste: 'Te extrañé estos días… y tus repasos se acumularon.',
+  muy_triste: 'Pensé que no volverías… y tus repasos se acumularon.',
+};
+
 function vInicio() {
   const li = levelInfo(S.xp),
     st = stageOf(li.l),
@@ -28,6 +36,7 @@ function vInicio() {
     due = dueList().length,
     sal = salud(),
     an = animo(),
+    enojo = indignado(),
     r = S.rachaSem;
   const allDone = MIS.every((x) => d.claimed.includes(x.id));
   const pct = (v) => Math.min(100, (v / m.max) * 100);
@@ -35,13 +44,13 @@ function vInicio() {
  <section class="hero">
   <button type="button" class="ayuda-btn" id="ayuda-btn" aria-label="¿Cómo funciona la app?" title="¿Cómo funciona la app?">?</button>
   <div><div class="small" style="opacity:.85;font-weight:800">${STAGES[st].n} · Nivel ${li.l}</div>
-   <h1>${esc(S.name)}</h1><p id="mensaje">${MENSAJES[an](m, n)}</p>
+   <h1>${esc(S.name)}</h1><p id="mensaje">${enojo ? MENSAJES_REPASO[an] || 'Tienes repasos atrasados. ¡Ponte al día!' : MENSAJES[an](m, n)}</p>
    <div class="bar" aria-label="Experiencia"><i style="width:${(li.r / li.need) * 100}%"></i></div>
    <p class="small">${li.r} / ${li.need} XP para el nivel ${li.l + 1}${st < 4 ? ` · evoluciona a ${STAGES[st + 1].n} en el nivel ${STAGES[st + 1].min}` : ''}</p>
    <p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p>
    <div class="row"><a class="btn gold" href="#banquear" style="text-decoration:none">Banquear ahora</a>
    <a class="btn alt" href="#repaso" style="text-decoration:none">Repaso (${due})</a></div></div>
-  ${hemiAhora({ cls: 'vivo mira' })}
+  ${enojo ? `<div class="hemi-zona"><p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>${hemiAhora({ cls: 'vivo mira', indignado: true })}</div>` : hemiAhora({ cls: 'vivo mira' })}
  </section>
  <div class="grid">
   <div class="card" id="meta"><h2>Meta de hoy</h2>

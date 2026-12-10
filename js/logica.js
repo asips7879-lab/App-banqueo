@@ -176,6 +176,8 @@ function armarRepasoHoy() {
   for (const x of vencidas.slice(REPASO_TOPE)) x.s.due = addDays(t, 1);
   S.repasoHoy = { fecha: t, ids, hechas: [], atrasado: !primera && ids.some((id) => S.srs[id].due < t) };
 }
+// Hemi se indigna (en Inicio) si la lista de hoy trae repasos atrasados y aún no la terminas.
+const indignado = () => !!(S.repasoHoy && S.repasoHoy.atrasado && dueList().length);
 // Preguntas del repaso de hoy que faltan, en orden de prioridad.
 function dueList() {
   const r = S.repasoHoy;

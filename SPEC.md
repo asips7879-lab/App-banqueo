@@ -180,6 +180,16 @@ Las prendas se ganan al llegar a la etapa (`otorgarPrendas()`) y se ponen solas,
 - Durante el examen: `pensando` (junto al número de pregunta). Al responder: `feliz` con salto si acierta, `serio` si falla.
 - Reacción a la nota: menos de 5 `obnubilado`; de 5 a menos de 10 `serio`; de 10 a menos de 14 `feliz`; de 14 a menos de 17 `saltando`; de 17 a 20 `celebrando`. Si sube de nivel, `celebrando`.
 - Mensajes de Inicio según el ánimo (por ejemplo, sonriente: "¡Hola! Hoy toca banquear: la meta es 20 preguntas. ¿Empezamos?" o "¡Vamos bien! Hoy llevamos 5 de 20. ¿Seguimos?"; eufórico en Modo Hierro: "¡Sigo con la energía del Modo Hierro! Hoy llevamos 5 de 20.").
+**Hemi indignado** (repaso atrasado; solo en Inicio). `indignado()` es verdadero cuando la lista de repaso de hoy trae preguntas vencidas antes de hoy (`repasoHoy.atrasado`, ver 3.7) y aún tiene pendientes; se le pasa al terminarla. No es un ánimo más sino una **capa** encima: `hemi({ …, indignado: true })` cruza los brazos, suma una **ceja indignada** (la izquierda levantada en arco y la derecha baja, como en el Hemi pixelado) y Hemi da golpecitos impacientes con el pie (`hemi-zapateo`). El color sigue la salud de siempre. La cara depende del ánimo de abajo (`caraIndignada()`): `cansado`, `agotado`, `triste`, `muy_triste` y `enojado` conservan sus ojos, su boca y su sudor o vapor (triste y muy triste conservan también su suspiro y su sollozo, sin golpecitos); los demás pasan a ojos entrecerrados y boca recta. Encima de Hemi aparece la nube **"Ey ¿Por qué no estás repasando???"**, y a los 2 segundos el cartel "Hora de repasar".
+
+| Situación | Color | Cara (más la ceja indignada) | Mensaje de Inicio |
+|---|---|---|---|
+| Ayer no terminó el repaso, pero cumplió su meta | Rojo normal | Enojado: ojos entrecerrados y boca recta | "Tienes repasos atrasados. ¡Ponte al día!" |
+| 1 día sin entrar | Pálido | Cansado, con sudor | "Me falta oxígeno… y tus repasos se acumularon." |
+| 2 días sin entrar | Pálido | Triste | "Te extrañé estos días… y tus repasos se acumularon." |
+| 3 o más días sin entrar | Blanco | Muy triste, llorando | "Pensé que no volverías… y tus repasos se acumularon." |
+
+En blanco por días bajos (`agotado`): "Estoy en anemia severa… y tus repasos se acumularon." Cualquier otro ánimo usa el mensaje de rojo normal. El `<svg>` lleva `data-indignado="1"` y la clase `indignado`.
 
 ### 3.4 Niveles, XP y meta diaria
 

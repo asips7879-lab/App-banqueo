@@ -31,12 +31,17 @@ function abrirAlarma() {
   if (!d.open) d.showModal();
   d.querySelector('button').focus();
 }
+let esperaAlarma = 0;
 function cerrarAlarma() {
+  clearTimeout(esperaAlarma);
   const d = document.getElementById('alarma');
   if (d && d.open) d.close();
 }
-// route() la llama después de pintar cada vista.
+// route() la llama después de pintar cada vista. En Inicio, con Hemi indignado, primero se le ve a él unos
+// 2 segundos y después sale el cartel.
 function actualizarAlarma(view) {
+  clearTimeout(esperaAlarma);
   if (vistaLibre(view) || !dueList().length) cerrarAlarma();
+  else if (view === 'inicio' && indignado()) esperaAlarma = setTimeout(abrirAlarma, 2000);
   else abrirAlarma();
 }

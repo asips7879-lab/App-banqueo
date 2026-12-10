@@ -2442,3 +2442,70 @@ body.sin-sesion header .pill {
     animation: none;
   }
 }
+
+/* ---------- Hemi indignado (repaso atrasado, en Inicio) ---------- */
+.hero .hemi-zona {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.nube-hemi {
+  position: relative;
+  max-width: 280px;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: light-dark(#fff, #10232a);
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: center;
+}
+.hero .nube-hemi {
+  margin: 0 0 6px;
+  opacity: 1;
+}
+/* colita hacia Hemi */
+.nube-hemi::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+/* golpecitos impacientes con el pie (triste y muy triste conservan su suspiro y su sollozo) */
+.mascot.vivo.indignado:not([data-animo='triste'], [data-animo='muy_triste']) .hemi-piernas {
+  transform-origin: 99px 168px;
+  animation: hemi-zapateo 1.6s var(--suave) infinite;
+}
+@keyframes hemi-zapateo {
+  0%,
+  40%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  28% {
+    transform: rotate(-5deg);
+  }
+  19% {
+    transform: rotate(0);
+  }
+}
+@media (max-width: 640px) {
+  .hero .hemi-zona {
+    order: -1;
+  }
+  .hero .hemi-zona .mascot {
+    order: 0; /* la nube va arriba, Hemi debajo */
+  }
+  .hero .nube-hemi {
+    max-width: calc(100% - 132px); /* deja libre el botón "?" de la esquina */
+  }
+}

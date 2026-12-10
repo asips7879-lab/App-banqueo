@@ -117,3 +117,127 @@ test.describe('cartel "Hora de repasar"', () => {
     expect(boton.width).toBeGreaterThanOrEqual(44);
   });
 });
+
+// ---------- Hemi indignado ----------
+// Quedó una lista de repaso sin terminar. `ultima`: último día que abrió la app (y cumplió su meta).
+const atrasado = (ultima) =>
+  neutro({
+    inicio: dia(-10),
+    ultimaApertura: ultima,
+    dias: { [ultima]: 20 },
+    srs: { f01: { box: 0, due: ultima, danger: false } },
+    repasoHoy: { fecha: ultima, ids: ['f01'], hechas: [], atrasado: false },
+  });
+const CASOS = [
+  ['ayer no terminó el repaso', dia(-1), 'normal', 'sonriente', 'Tienes repasos atrasados. ¡Ponte al día!'],
+  ['1 día sin entrar', dia(-2), 'palido', 'cansado', 'Me falta oxígeno… y tus repasos se acumularon.'],
+  ['2 días sin entrar', dia(-3), 'palido', 'triste', 'Te extrañé estos días… y tus repasos se acumularon.'],
+  [
+    '3 o más días sin entrar',
+    dia(-4),
+    'blanco',
+    'muy_triste',
+    'Pensé que no volverías… y tus repasos se acumularon.',
+  ],
+];
+
+test.describe('Hemi indignado', () => {
+  for (const [caso, ultima, salud, animo, mensaje] of CASOS)
+    test(`${caso}: ${salud}, ${animo} e indignado`, async ({ app, page }) => {
+      await app.abrir({ estado: atrasado(ultima) });
+      const hemi = page.locator('.hero svg.mascot');
+      await expect(hemi).toHaveAttribute('data-salud', salud);
+      await expect(hemi).toHaveAttribute('data-animo', animo);
+      await expect(hemi).toHaveAttribute('data-indignado', '1');
+      await expect(hemi.locator('.hemi-ceja-indignada')).toHaveCount(1);
+      await expect(page.locator('#mensaje')).toHaveText(mensaje);
+      await expect(page.locator('.nube-hemi')).toHaveText('Ey ¿Por qué no estás repasando???');
+    });
+
+  test('la cara: los ánimos alegres pasan a enojo; los de cansancio, tristeza y enojo se quedan', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir();
+    const caras = await page.evaluate(() =>
+      Object.fromEntries(
+        [
+          'sonriente',
+          'feliz',
+          'euforico',
+          'serio',
+          'dormido',
+          'cansado',
+          'agotado',
+          'triste',
+          'muy_triste',
+          'enojado',
+        ].map((a) => [a, caraIndignada(a)]),
+      ),
+    );
+    const enojo = { ojos: 'entrecerrados', boca: 'recta', brazos: 'cruzados' };
+    expect(caras).toEqual({
+      sonriente: enojo,
+      feliz: enojo,
+      euforico: enojo,
+      serio: enojo,
+      dormido: enojo,
+      cansado: { ojos: 'cansados', boca: 'recta', brazos: 'cruzados', extra: 'sudor' },
+      agotado: { ojos: 'cansados', boca: 'triste', brazos: 'cruzados', extra: 'sudor' },
+      triste: { ojos: 'tristes', boca: 'triste', brazos: 'cruzados' },
+      muy_triste: { ojos: 'llorosos', boca: 'llanto', brazos: 'cruzados' },
+      enojado: { ojos: 'enojados', boca: 'grito', brazos: 'cruzados', extra: 'vapor' },
+    });
+  });
+
+  for (const [ultima, animo, zapatea] of [
+    [dia(-1), 'sonriente', true],
+    [dia(-3), 'triste', false],
+  ])
+    test(`golpecitos con el pie: ${animo} ${zapatea ? 'sí' : 'no (conserva su suspiro)'}`, async ({
+      app,
+      page,
+    }) => {
+      await app.abrir({ estado: atrasado(ultima) });
+      const anim = await page
+        .locator('.hero svg.mascot .hemi-piernas')
+        .evaluate((g) => getComputedStyle(g).animationName);
+      expect(anim === 'hemi-zapateo').toBe(zapatea);
+    });
+
+  test('primero Hemi indignado y a los 2 segundos el cartel', async ({ app, page }) => {
+    await app.abrir({ estado: atrasado(dia(-1)), reloj: true });
+    await expect(page.locator('.nube-hemi')).toBeVisible();
+    await expect(cartel(page)).toBeHidden();
+    await page.clock.runFor(2100);
+    await expect(cartel(page)).toBeVisible();
+  });
+
+  test('día de gracia: sin lista de ayer no se indigna, y el cartel sale directo', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ srs: { f01: { box: 0, due: dia(-3), danger: false } } }) });
+    await expect(cartel(page)).toBeVisible();
+    await expect(page.locator('.hero svg.mascot')).not.toHaveAttribute('data-indignado', '1');
+    await expect(page.locator('.nube-hemi')).toHaveCount(0);
+  });
+
+  test('al terminar el repaso se le pasa', async ({ app, page }) => {
+    await app.abrir({ estado: atrasado(dia(-1)) });
+    await cartel(page).getByRole('button', { name: 'A repasar' }).click();
+    await page.locator('#rgo').click();
+    await app.responder();
+    await app.siguiente();
+    await app.ir('inicio');
+    await expect(page.locator('.hero svg.mascot')).not.toHaveAttribute('data-indignado', '1');
+    await expect(cartel(page)).toBeHidden();
+  });
+
+  test('con "reducir movimiento", ni el cartel ni el pie se animan', async ({ app, page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await app.abrir({ estado: atrasado(dia(-1)) });
+    expect(
+      await page.locator('.hero svg.mascot .hemi-piernas').evaluate((g) => getComputedStyle(g).animationName),
+    ).toBe('none');
+    await expect(cartel(page)).toBeVisible();
+    expect(await page.locator('#alarma').evaluate((d) => getComputedStyle(d).animationName)).toBe('none');
+  });
+});
