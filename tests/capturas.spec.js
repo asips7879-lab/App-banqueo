@@ -43,8 +43,8 @@ const ESTADO = {
     claimed: ['m2'],
   },
   srs: {
-    f03: { box: 0, due: HOY, danger: true },
-    f06: { box: 1, due: HOY, danger: false },
+    f03: { box: 0, due: dia(1), danger: true }, // sin repaso pendiente hoy: el cartel taparía las vistas
+    f06: { box: 1, due: dia(1), danger: false },
     f09: { box: 2, due: dia(4), danger: false },
   },
   course: {

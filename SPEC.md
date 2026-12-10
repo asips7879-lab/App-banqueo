@@ -278,6 +278,9 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
   - Si acierta: `box++` (aciertos seguidos en el repaso). Si `box` supera la cantidad de intervalos de `REPASO_DIAS` (`[1, 3, 7, 15]`, en `js/reglas.js`), sale del repaso; si no, `due = hoy + REPASO_DIAS[box - 1]` y se quita `danger`. Es decir: vuelve a los **1, 3, 7 y 15 días** y sale al **5.º acierto seguido**.
   - Si falla: `box = 0`, vence mañana y `danger` se mantiene (o se activa si marcó "Seguro").
 - Acertar una pregunta en seguimiento desde práctica o simulacro **no** cambia su estado de repaso.
+- **Alarma de repaso (bloqueo).** Mientras la lista de hoy tenga pendientes, todas las vistas salvo **Repaso** y **Ajustes** se pintan con el cartel "Hora de repasar" encima (`js/vistas/alarma.js`, llamado desde `route()`). También queda libre **Banquear** mientras haya una sesión en curso o sus resultados (una empezada antes de la medianoche se termina). El Cuaderno de errores queda bloqueado.
+  - El cartel es un `<dialog>` modal con `role="alertdialog"`, estilo de ventana clásica de escritorio y letra Pixelify Sans: título "Hora de repasar", el Hemi pixelado (`img/hemi-pixel.png`), el texto `Click en "A repasar" para continuar.` y un único botón, **"A repasar"**, que lleva a `#repaso`. No tiene X; Escape no lo cierra. Al abrir, el foco va al botón (44 px o más).
+  - Ajustes se alcanza desde Repaso, así nadie queda atrapado (cerrar sesión o borrar la cuenta).
 - La vista muestra tres contadores (pendientes de la lista de hoy, errores peligrosos y total en seguimiento), el botón "Repasar ahora" y la lista de pendientes en orden de prioridad.
 
 ### 3.8 Misiones, racha de días y racha semanal
@@ -1109,6 +1112,7 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Correcciones del 4 de diciembre de 2026.** Inicio con fondo `#CCE2E4`, más ancho y con la guía "?"; Hemi más animado, con caras sonriente y eufórica y mirada que sigue al cursor; pose y animación propias para los 43 accesorios de la tienda; "Pruébate" con "Muy difícil", cantidad libre, 70 s por pregunta en simulacro (con su duración a la vista) y "Especialidad" (ver la sección 5).
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
+  - **Aviso del repaso con la app cerrada:** notificación en el celular o la PC cuando toca repasar (días 1, 3, 7 y 15). Necesita la app instalable y un envío programado desde Supabase. Dentro de la app ya existe el cartel "Hora de repasar" (sección 3.7).
   Notas para la app instalable (PWA), anotadas el 4 de diciembre de 2026; se hace al final, cuando la app esté completa:
   - Solo se instala desde una dirección https. La versión con doble clic (`file://`) debe seguir funcionando, aunque no se pueda instalar.
   - Las preguntas nuevas y los cambios tienen que llegar solos a quien ya la instaló, sin quedarse con la copia vieja.

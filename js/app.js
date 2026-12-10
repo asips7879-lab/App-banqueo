@@ -36,15 +36,20 @@ function route() {
   // Con la nube configurada, sin sesión solo se ve la pantalla de cuenta (js/vistas/cuenta.js)
   if (Nube.activa() && !Nube.sesion()) return vCuenta();
   document.body.classList.remove('sin-sesion');
-  const v = (location.hash || '#inicio').slice(1);
-  const view = VIEWS[v] ? v : 'inicio';
+  const view = vistaActual();
   // Los resultados de una sesión terminada se cierran al ir a otra vista: al volver, Banquear empieza de cero.
   if (Q && Q.finished && view !== 'banquear') Q = null;
   ensureDaily();
   renderNav(PESTANA_DE[view] || view);
   header();
   VIEWS[view]();
+  actualizarAlarma(view); // cartel "Hora de repasar" (js/vistas/alarma.js)
   window.scrollTo(0, 0);
+}
+// Vista pedida en el hash (#inicio, #banquear…); si no existe, Inicio.
+function vistaActual() {
+  const v = (location.hash || '#inicio').slice(1);
+  return VIEWS[v] ? v : 'inicio';
 }
 
 const VIEWS = {

@@ -1,0 +1,119 @@
+// Alarma de repaso: cartel "Hora de repasar" y bloqueo.
+'use strict';
+
+const { test, expect, HOY, dia, neutro } = require('./ayudantes');
+
+const PENDIENTE = neutro({ srs: { f01: { box: 0, due: HOY, danger: false } } });
+const irA = (page, vista) => page.evaluate((v) => (location.hash = v), '#' + vista);
+const cartel = (page) => page.getByRole('alertdialog', { name: 'Hora de repasar' });
+
+test.describe('cartel "Hora de repasar"', () => {
+  test('con repaso pendiente, bloquea Inicio, Banquear, Tienda, Progreso y Cuaderno', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({ estado: PENDIENTE });
+    for (const v of ['inicio', 'banquear', 'tienda', 'progreso', 'cuaderno']) {
+      await irA(page, v);
+      await expect(cartel(page)).toBeVisible();
+    }
+  });
+
+  test('Repaso y Ajustes quedan libres', async ({ app, page }) => {
+    await app.abrir({ vista: 'repaso', estado: PENDIENTE });
+    await expect(cartel(page)).toBeHidden();
+    await app.ir('ajustes');
+    await expect(cartel(page)).toBeHidden();
+  });
+
+  test('título, texto, imagen, un solo botón con el foco, y "A repasar" lleva al repaso', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({ estado: PENDIENTE });
+    const c = cartel(page);
+    await expect(c).toContainText('Click en "A repasar" para continuar.');
+    await expect(c.getByRole('button')).toHaveCount(1);
+    await expect(c.getByRole('button', { name: 'A repasar' })).toBeFocused();
+    await expect.poll(() => c.locator('img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+    await c.getByRole('button', { name: 'A repasar' }).click();
+    await expect(page).toHaveURL(/#repaso$/);
+    await expect(c).toBeHidden();
+  });
+
+  test('Escape no lo cierra, ni dos veces seguidas', async ({ app, page }) => {
+    await app.abrir({ estado: PENDIENTE });
+    await expect(cartel(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(cartel(page)).toBeVisible();
+  });
+
+  test('al terminar la lista del día, el cartel ya no aparece', async ({ app, page }) => {
+    await app.abrir({ estado: PENDIENTE });
+    await cartel(page).getByRole('button', { name: 'A repasar' }).click();
+    await page.locator('#rgo').click();
+    await app.responder();
+    await app.siguiente();
+    await app.ir('inicio');
+    await expect(cartel(page)).toBeHidden();
+  });
+
+  test('un banqueo empezado antes de medianoche se termina y se ven los resultados', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({ estado: neutro({ srs: { f01: { box: 0, due: dia(1), danger: false } } }) });
+    await app.empezar({ cantidad: 2 });
+    await app.responder();
+    await app.siguiente();
+    await app.cambiarFecha(dia(1));
+    await app.responder();
+    await app.siguiente();
+    await expect(page.locator('#again')).toBeVisible(); // resultados
+    await expect(cartel(page)).toBeHidden();
+    await irA(page, 'inicio');
+    await expect(cartel(page)).toBeVisible();
+  });
+
+  test('si la nube vuelve a dibujar con el cartel abierto, no se duplica ni da error', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({ estado: PENDIENTE });
+    await expect(cartel(page)).toBeVisible();
+    await page.evaluate(() => {
+      route();
+      route();
+    });
+    await expect(page.locator('dialog#alarma')).toHaveCount(1);
+    await expect(cartel(page)).toBeVisible();
+  });
+
+  test('una pregunta de la lista que ya no está en el banco no bloquea', async ({ app, page }) => {
+    await app.abrir({
+      estado: neutro({
+        srs: { x99: { box: 0, due: HOY, danger: false } },
+        repasoHoy: { fecha: HOY, ids: ['x99'], hechas: [], atrasado: true },
+      }),
+    });
+    await expect(page.locator('#view h1')).toBeVisible();
+    await expect(cartel(page)).toBeHidden();
+  });
+
+  test('en un celular de 360 px cabe con 16 px de margen y el botón mide 44 px o más', async ({
+    app,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await app.abrir({ estado: PENDIENTE });
+    // se mide cuando terminó la animación de entrada
+    await cartel(page).evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished)));
+    const caja = await cartel(page).boundingBox();
+    expect(caja.x).toBeGreaterThanOrEqual(15.5);
+    expect(caja.x + caja.width).toBeLessThanOrEqual(344.5);
+    const boton = await cartel(page).getByRole('button').boundingBox();
+    expect(boton.height).toBeGreaterThanOrEqual(44);
+    expect(boton.width).toBeGreaterThanOrEqual(44);
+  });
+});

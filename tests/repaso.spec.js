@@ -130,10 +130,12 @@ test('fallar en práctica una pregunta del repaso la devuelve a mañana desde ce
 });
 
 test('empezar el repaso con un banqueo a medias pide confirmación', async ({ app, page }) => {
-  await app.abrir({ estado: neutro({ srs: { f01: { box: 0, due: HOY, danger: false } } }) });
+  // El banqueo se empezó ayer, antes de que tocara el repaso (con repaso pendiente no se puede empezar otro).
+  await app.abrir({ estado: neutro({ srs: { f01: { box: 0, due: dia(1), danger: false } } }) });
   await app.empezar({ cantidad: 10 });
   await app.responder();
   await app.siguiente();
+  await app.cambiarFecha(dia(1));
   await app.ir('repaso');
   await page.locator('#rgo').click();
   await expect(page.locator('#r-aviso')).toContainText('Tienes un banqueo a medias (1 de 10 respondidas)');

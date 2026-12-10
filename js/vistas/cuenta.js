@@ -9,6 +9,7 @@ const AVISO_PRIVACIDAD = `<p><b>Qué datos guardamos.</b> Tu nombre de usuario, 
 <p><b>Responsable.</b> Banqueo JorG (Jorge). Contacto: <span class="pendiente">correo de contacto por confirmar</span>.</p>`;
 
 function vCuenta(modo = 'entrar', aviso = '', tipo = 'error') {
+  cerrarAlarma();
   document.body.classList.add('sin-sesion');
   $('#nav').innerHTML = '';
   const T = {
