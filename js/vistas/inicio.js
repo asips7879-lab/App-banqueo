@@ -38,7 +38,9 @@ function vInicio() {
     an = animo(),
     enojo = indignado(),
     r = S.rachaSem;
-  const allDone = MIS.every((x) => d.claimed.includes(x.id));
+  const mis = misionesDelDia(),
+    cofre = cofreDelDia(),
+    allDone = mis.every((x) => d.claimed.includes(x.id));
   const pct = (v) => Math.min(100, (v / m.max) * 100);
   $('#view').innerHTML = `
  <section class="hero">
@@ -67,15 +69,14 @@ function vInicio() {
    ${botiquinHtml()}
   </div>
   <div class="card"><h2>Misiones de hoy</h2>
-   ${MIS.map((x) => {
-     const g = x.g(m),
-       v = Math.min(x.v(d), g),
-       done = v >= g,
-       cl = d.claimed.includes(x.id);
-     return `<div class="mission"><div class="t"><b>${x.t(m)}</b><div class="bar" style="margin-top:6px"><i style="width:${(v / g) * 100}%"></i></div><span class="small mute">${v}/${g} · +${x.r} XP</span></div>
-    <button class="btn ${cl ? 'alt' : 'gold'}" data-claim="${x.id}" ${!done || cl ? 'disabled' : ''}>${cl ? 'Hecho' : 'Reclamar'}</button></div>`;
-   }).join('')}
-   <div class="mission"><div class="t"><b>Cofre del día</b><br><span class="small mute">Completa todas las misiones · +${COFRE_XP} XP</span></div>
+   ${mis
+     .map((x) => {
+       const cl = d.claimed.includes(x.id);
+       return `<div class="mission"><div class="t"><b>${esc(x.t)}</b><div class="bar" style="margin-top:6px"><i style="width:${x.pct}%"></i></div><span class="small mute">${esc(x.txt)} · +${x.r} XP</span></div>
+    <button class="btn ${cl ? 'alt' : 'gold'}" data-claim="${x.id}" ${!x.hecho || cl ? 'disabled' : ''}>${cl ? 'Hecho' : 'Reclamar'}</button></div>`;
+     })
+     .join('')}
+   <div class="mission"><div class="t"><b>Cofre del día</b><br><span class="small mute">Completa todas las misiones · +${cofre} XP</span></div>
    <button class="btn gold" data-claim="all" ${!allDone || d.claimed.includes('all') ? 'disabled' : ''}>${d.claimed.includes('all') ? 'Abierto' : 'Abrir'}</button></div>
   </div>
   <div class="card espacio-libre" aria-hidden="true"></div>
@@ -83,10 +84,11 @@ function vInicio() {
   document.querySelectorAll('[data-claim]').forEach(
     (b) =>
       (b.onclick = () => {
-        const id = b.dataset.claim;
-        if (S.daily.claimed.includes(id)) return;
+        const id = b.dataset.claim,
+          m = mis.find((x) => x.id === id);
+        if (S.daily.claimed.includes(id) || (id === 'all' ? !allDone : !m || !m.hecho)) return;
         S.daily.claimed.push(id);
-        const xp = id === 'all' ? COFRE_XP : MIS.find((x) => x.id === id).r;
+        const xp = id === 'all' ? cofre : m.r;
         gain(0, xp);
         toast('+' + xp + ' XP');
         checkLog();

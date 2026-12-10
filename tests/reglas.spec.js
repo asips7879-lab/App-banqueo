@@ -185,33 +185,10 @@ test.describe('niveles, etapas y celebración', () => {
 });
 
 test.describe('misiones y racha de días', () => {
-  test('las misiones dan XP (no monedas) y el cofre se abre al tenerlas todas', async ({ app, page }) => {
-    await app.abrir({
-      estado: neutro({
-        daily: {
-          date: HOY,
-          n: 20,
-          ok: 7,
-          run: 5,
-          courses: ['Pediatría', 'Cardiología'],
-          rev: 3,
-          claimed: [],
-        },
-      }),
-    });
-    for (const id of ['m1', 'm2', 'm3', 'm4', 'm5']) {
-      await page.locator(`[data-claim="${id}"]`).click();
-      await expect(page.locator(`[data-claim="${id}"]`)).toHaveText('Hecho');
-    }
-    await page.locator('[data-claim="all"]').click();
-    await expect(page.locator('[data-claim="all"]')).toHaveText('Abierto');
-    expect(await app.estado()).toMatchObject({ xp: 40 + 30 + 30 + 20 + 30 + 60, coins: 0 });
-  });
-
   test('la misión de la meta usa el mínimo de tu etapa', async ({ app, page }) => {
     await app.abrir({ estado: neutro({ xp: xpDelNivel(4) }) }); // Externo: mínimo 20
     await expect(page.locator('.mission', { hasText: 'Cumple tu meta: 40 preguntas' })).toContainText(
-      '0/40 · +40 XP',
+      '0/40 · +45 XP',
     );
   });
 

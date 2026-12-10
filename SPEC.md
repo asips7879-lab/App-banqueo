@@ -114,7 +114,8 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
   xp: 0, coins: 0, name: 'Hemi',
   ans: { [id]: { n, ok, last } },             // historial por pregunta
   srs: { [id]: { box, due: 'YYYY-MM-DD', danger } },   // repaso espaciado
-  daily: { date, n, ok, run, courses: [], rev, claimed: [] },  // contadores del día
+  daily: { date, etapa, n, ok, run, runHoy, courses: [], rev, revOk, hardOk,
+           nota30, notaSim40, debil, claimed: [] },  // contadores del día (misiones)
   run: 0, bestRun: 0,                          // aciertos seguidos (actual y récord)
   streak: 0, lastDay: '', lastAct: '',         // racha de días y última actividad
   owned: [], equip: [],                        // accesorios comprados y puestos
@@ -284,7 +285,7 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
   - Responder una pregunta de la lista en el repaso la agrega a `hechas`, aciertes o falles. Las pendientes son las de `ids` que no están en `hechas`.
   - Al sincronizar, con la misma fecha queda la lista local y se unen las `hechas`; con otra fecha, gana la más reciente.
 - **Al responder en modo repaso:**
-  - Suma 1 a `daily.rev`, que cuenta para la misión m5.
+  - Suma 1 a `daily.rev` (y a `daily.revOk` si acierta), que cuentan para la misión de repaso.
   - Si acierta: `box++` (aciertos seguidos en el repaso). Si `box` supera la cantidad de intervalos de `REPASO_DIAS` (`[1, 3, 7, 15]`, en `js/reglas.js`), sale del repaso; si no, `due = hoy + REPASO_DIAS[box - 1]` y se quita `danger`. Es decir: vuelve a los **1, 3, 7 y 15 días** y sale al **5.º acierto seguido**.
   - Si falla: `box = 0`, vence mañana y `danger` se mantiene (o se activa si marcó "Seguro").
 - Acertar una pregunta en seguimiento desde práctica o simulacro **no** cambia su estado de repaso.
@@ -295,15 +296,25 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 
 ### 3.8 Misiones, racha de días y racha semanal
 
-| id | Misión | Meta | Contador | Recompensa |
-|---|---|---|---|---|
-| m1 | Cumple tu meta | el mínimo de tu etapa | `daily.n` | +40 XP |
-| m2 | Acierta 7 preguntas | 7 | `daily.ok` | +30 XP |
-| m3 | Encadena 5 aciertos seguidos | 5 | `daily.run` (mejor racha de hoy; la de ayer no cuenta) | +30 XP |
-| m4 | Banquea 2 cursos distintos | 2 | `daily.courses.length` | +20 XP |
-| m5 | Repasa 3 preguntas pendientes | 3 | `daily.rev` | +30 XP |
-| all | Cofre del día (todas reclamadas) | — | — | +60 XP |
+Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `MISIONES` de `js/reglas.js`). La etapa se fija al empezar el día (`daily.etapa`): subir de nivel a media tarde no cambia las de hoy.
 
+| Misión | Cachimbo | Externo | Interno | Residente | Especialista |
+|---|---|---|---|---|---|
+| Cumple tu meta (mínimo de la etapa, `daily.n`) | 20 · +40 | 40 · +45 | 60 · +50 | 80 · +55 | 100 · +60 |
+| Acierta N preguntas (`daily.ok`) | 7 · +30 | 16 · +35 | 27 · +40 | — | — |
+| Saca N o más en un examen de 30+ (`daily.nota30`) | — | — | — | 13 · +45 | — |
+| Saca N o más en un simulacro de 40+ (`daily.notaSim40`) | — | — | — | — | 15 · +50 |
+| Encadena N aciertos seguidos (`daily.run`, solo de hoy) | 5 · +30 | 7 · +35 | 10 · +40 | 12 · +45 | 15 · +50 |
+| Banquea N especialidades distintas (`daily.courses`) | 2 · +20 | 3 · +25 | 4 · +30 | 5 · +35 | 5, incluida la más débil · +40 |
+| Repasa N pendientes y acierta M (`daily.rev`, `daily.revOk`) | 3 y 0 · +30 | 5 y 3 · +35 | 8 y 5 · +40 | 10 y 7 · +45 | 12 y 10 · +50 |
+| Acierta N difíciles o muy difíciles (`daily.hardOk`) | — | — | 5 · +40 | 8 · +45 | 12 · +50 |
+| Cofre del día (todas reclamadas) | +60 | +70 | +80 | +90 | +100 |
+| **Total del día** | **210 XP** | **245 XP** | **320 XP** | **360 XP** | **400 XP** |
+
+- **Notas:** cuentan la práctica, el simulacro y los bancos repetidos de 30+ preguntas (40+ y solo simulacro para Especialista), sin contar externas. Se guarda la mejor nota exacta del día; se muestra con un decimal sin redondear hacia arriba (12.95 → 12.9).
+- **Topes:** si el banco tiene menos especialidades o menos difíciles que la meta, la meta baja a lo que hay. En el repaso, N baja a las preguntas de la lista de hoy y M baja en proporción (redondeando hacia arriba). Sin pendientes, la misión dice "Repasa tus pendientes (hoy no tienes)" y se cumple sola.
+- **Especialidad más débil** (`daily.debil`, se fija al empezar el día): la de menor % de aciertos entre las que tienen 20+ respondidas y siguen en el banco; empate, por nombre. Si no hay ninguna, la misión pide solo las 5 especialidades.
+- Al actualizar desde la versión anterior, las misiones ya reclamadas hoy (m1 a m5) pasan a sus ids nuevos y no se vuelven a pagar.
 - Se reclaman con un botón, una vez por día. Dan **XP**, no monedas.
 - **Racha de días:** al llegar al **mínimo** del día; si `lastDay` fue ayer, `streak++`, si no, `streak = 1`. La racha mostrada es 0 si `lastDay` no es hoy ni ayer.
 - **Racha semanal:** cada día por encima del **máximo** (o con una dosis de sulfato ferroso) suma un día. Cada 7 días seguidos paga **20 monedas** la primera semana y **5 más cada semana seguida, sin tope** (semana 10: 65). Un día por debajo la rompe: ese día siguiente Hemi está enojado. Se calcula al cerrar los días (`cerrarDias()`).

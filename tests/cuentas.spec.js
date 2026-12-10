@@ -457,6 +457,39 @@ test.describe('fusión de progreso entre dispositivos', () => {
     expect(otra.repasoHoy).toEqual(lista(HOY, []).repasoHoy);
   });
 
+  test('el día de hoy: los contadores nuevos de las misiones', async ({ app, page }) => {
+    await app.abrir();
+    const d = (extra) => ({
+      date: HOY,
+      n: 0,
+      ok: 0,
+      run: 0,
+      runHoy: 0,
+      courses: [],
+      rev: 0,
+      revOk: 1,
+      hardOk: 1,
+      nota30: 0,
+      notaSim40: 0,
+      claimed: [],
+      ...extra,
+    });
+    const r = await fusionar(
+      page,
+      { daily: d({}) },
+      { daily: d({ revOk: 3, hardOk: 2, nota30: 14, etapa: 1, debil: 'Pediatría' }) },
+      { daily: d({ revOk: 2, hardOk: 4, nota30: 16.5, notaSim40: 15, etapa: 2, debil: 'Cardiología' }) },
+    );
+    expect(r.daily).toMatchObject({
+      revOk: 4,
+      hardOk: 5,
+      nota30: 16.5,
+      notaSim40: 15,
+      etapa: 1,
+      debil: 'Pediatría',
+    });
+  });
+
   test('el día de hoy: misiones con los avances de los dos dispositivos', async ({ app, page }) => {
     await app.abrir();
     const dia = (n, ok, extra = {}) => ({

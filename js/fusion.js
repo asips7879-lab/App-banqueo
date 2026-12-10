@@ -80,7 +80,8 @@ const fusionRepaso = (b, l, r) => {
   const antes = (l.due || '') <= (r.due || '') ? l : r;
   return { ...antes, danger: !!(l.danger || r.danger) };
 };
-// Progreso del día (misiones): si es el mismo día se suman los avances; si no, queda el día más reciente.
+// Progreso del día (misiones): si es el mismo día se suman los avances (las notas: la mejor; etapa y
+// especialidad más débil: las locales); si no, queda el día más reciente.
 function fusionDia(b, l, r) {
   l = l || {};
   r = r || {};
@@ -91,6 +92,10 @@ function fusionDia(b, l, r) {
     n: suma3(b.n, l.n, r.n),
     ok: suma3(b.ok, l.ok, r.ok),
     rev: suma3(b.rev, l.rev, r.rev),
+    revOk: suma3(b.revOk, l.revOk, r.revOk),
+    hardOk: suma3(b.hardOk, l.hardOk, r.hardOk),
+    nota30: Math.max(num(l.nota30), num(r.nota30)),
+    notaSim40: Math.max(num(l.notaSim40), num(r.notaSim40)),
     run: Math.max(num(l.run), num(r.run)),
     courses: conjunto3(b.courses, l.courses, r.courses),
     claimed: conjunto3(b.claimed, l.claimed, r.claimed),

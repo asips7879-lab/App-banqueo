@@ -18,8 +18,25 @@ function ensureDaily() {
     cambio = true;
   }
   if (S.daily.date !== t) {
-    // run: mejor racha de aciertos de hoy (misión m3); runHoy: racha de aciertos en curso, solo de hoy
-    S.daily = { date: t, n: 0, ok: 0, run: 0, runHoy: 0, courses: [], rev: 0, claimed: [] };
+    // Contadores del día para las misiones. etapa y debil se fijan al empezar el día. run: mejor racha de
+    // aciertos de hoy; runHoy: racha en curso, solo de hoy; nota30 / notaSim40: mejor nota exacta en un examen
+    // de 30+ preguntas / en un simulacro de 40+.
+    S.daily = {
+      date: t,
+      etapa: stageOf(levelInfo(S.xp).l),
+      n: 0,
+      ok: 0,
+      run: 0,
+      runHoy: 0,
+      courses: [],
+      rev: 0,
+      revOk: 0,
+      hardOk: 0,
+      nota30: 0,
+      notaSim40: 0,
+      debil: especialidadDebil(),
+      claimed: [],
+    };
     cambio = true;
   }
   if (!S.repasoHoy || S.repasoHoy.fecha !== t) {
@@ -188,6 +205,94 @@ function dueList() {
     .map((id) => porId.get(id));
 }
 
+// ---------- Misiones del día ----------
+// Especialidad más débil: la de menor % de aciertos entre las que tienen 20+ respondidas y siguen en el banco.
+function especialidadDebil() {
+  const enBanco = new Set(allQ().map((q) => q.curso));
+  const c = Object.entries(S.course)
+    .filter(([k, v]) => v.n >= 20 && enBanco.has(k))
+    .sort(([ka, a], [kb, b]) => a.ok / a.n - b.ok / b.n || ka.localeCompare(kb, 'es'));
+  return c.length ? c[0][0] : null;
+}
+// Misiones de hoy, de la etapa con la que empezó el día: { id, t (título), txt (progreso), pct, hecho, r (XP) }.
+function misionesDelDia() {
+  const d = S.daily,
+    etapa = d.etapa ?? stageOf(levelInfo(S.xp).l),
+    M = MISIONES[etapa],
+    qs = allQ();
+  const parte = (v, g) => ({ v: Math.min(v || 0, g), g });
+  const cuenta = (ps) => ps.map((p) => `${p.v}/${p.g}`);
+  const armar = (id, t, partes, txt) => ({
+    id,
+    t,
+    r: M[id].r,
+    txt: txt || cuenta(partes).join(' · '),
+    pct: (partes.reduce((s, p) => s + (p.g ? p.v / p.g : 1), 0) / partes.length) * 100,
+    hecho: partes.every((p) => p.v >= p.g),
+  });
+  const lista = [];
+  for (const id of Object.keys(M)) {
+    const x = M[id];
+    if (id === 'meta') {
+      const g = META[etapa].min;
+      lista.push(armar(id, `Cumple tu meta: ${g} preguntas`, [parte(d.n, g)]));
+    } else if (id === 'aciertos') lista.push(armar(id, `Acierta ${x.g} preguntas`, [parte(d.ok, x.g)]));
+    else if (id === 'nota') {
+      const v = (x.sim ? d.notaSim40 : d.nota30) || 0,
+        tipo = x.sim ? 'simulacro' : 'examen';
+      lista.push(
+        armar(
+          id,
+          `Saca ${x.g} o más en un ${tipo} de ${x.min}+ preguntas`,
+          [{ v: v >= x.g ? 1 : 0, g: 1 }],
+          v ? `Mejor nota de hoy: ${Math.floor(v * 10) / 10}` : `Aún sin ${tipo} de ${x.min}+`,
+        ),
+      );
+    } else if (id === 'racha')
+      lista.push(armar(id, `Encadena ${x.g} aciertos seguidos`, [parte(d.run, x.g)]));
+    else if (id === 'esp') {
+      const g = Math.min(x.g, new Set(qs.map((q) => q.curso)).size),
+        debil = x.debil ? d.debil : null,
+        partes = [parte(d.courses.length, g)];
+      if (!debil) lista.push(armar(id, `Banquea ${g} especialidades distintas`, partes));
+      else {
+        const incluida = d.courses.includes(debil);
+        partes.push({ v: incluida ? 1 : 0, g: 1 });
+        lista.push(
+          armar(
+            id,
+            `Banquea ${g} especialidades distintas, incluida ${debil}`,
+            partes,
+            `${partes[0].v}/${g} · ${debil}: ${incluida ? 'hecha' : 'falta'}`,
+          ),
+        );
+      }
+    } else if (id === 'repaso') {
+      // con menos pendientes que la meta, la meta baja (y los aciertos pedidos, en proporción)
+      const n = Math.min(x.g, S.repasoHoy ? S.repasoHoy.ids.length : 0),
+        ok = Math.ceil((n * x.ok) / x.g),
+        partes = [parte(d.rev, n)];
+      if (ok) partes.push(parte(d.revOk, ok));
+      const t = !n
+        ? 'Repasa tus pendientes (hoy no tienes)'
+        : ok
+          ? `Repasa ${n} pendientes y acierta ${ok}`
+          : `Repasa ${n} preguntas pendientes`;
+      const txt = cuenta(partes);
+      if (ok) txt[1] += ' aciertos';
+      lista.push(armar(id, t, partes, txt.join(' · ')));
+    } else if (id === 'dificiles') {
+      const g = Math.min(
+        x.g,
+        qs.filter((q) => q.dificultad === 'Difícil' || q.dificultad === 'Muy difícil').length,
+      );
+      lista.push(armar(id, `Acierta ${g} preguntas difíciles o muy difíciles`, [parte(d.hardOk, g)]));
+    }
+  }
+  return lista;
+}
+const cofreDelDia = () => MISIONES[S.daily.etapa ?? stageOf(levelInfo(S.xp).l)].cofre;
+
 // ---------- Recompensas y logros ----------
 // Suma monedas y XP. Avisa si sube de nivel o evoluciona, y lo devuelve.
 function gain(c, x) {
@@ -327,7 +432,10 @@ function record(q, sel, conf, mode) {
     S.bestRun = Math.max(S.bestRun, S.run);
     d.runHoy = (d.runHoy || 0) + 1; // la racha de ayer no cuenta para la misión de hoy
     d.run = Math.max(d.run, d.runHoy);
-    if (q.dificultad === 'Difícil' || q.dificultad === 'Muy difícil') S.hardOk++;
+    if (q.dificultad === 'Difícil' || q.dificultad === 'Muy difícil') {
+      S.hardOk++;
+      d.hardOk = (d.hardOk || 0) + 1;
+    }
   } else {
     S.run = 0;
     d.runHoy = 0;
@@ -336,6 +444,7 @@ function record(q, sel, conf, mode) {
   if (mode === 'repaso' && s) {
     d.rev++;
     if (ok) {
+      d.revOk = (d.revOk || 0) + 1;
       s.box++; // aciertos seguidos en el repaso
       if (s.box > REPASO_DIAS.length) delete S.srs[q.id];
       else {
@@ -415,9 +524,16 @@ function cerrarExamen() {
   const logrosAntes = S.logros.length;
   const subida = gain(r.monedas, r.xp);
   S.examenes++;
-  if (Q.list.filter((x) => !x.externa).length >= BONUS_MIN_PREGUNTAS) {
+  const n = Q.list.filter((x) => !x.externa).length,
+    d = S.daily;
+  if (n >= BONUS_MIN_PREGUNTAS) {
     S.mejorNota20 = Math.max(S.mejorNota20, r.notaExacta);
     S.seguidos14 = r.notaExacta >= 14 ? S.seguidos14 + 1 : 0;
+  }
+  // notas del día para las misiones de Residente y Especialista (práctica, simulacro o banco repetido)
+  if (Q.mode === 'practica' || Q.mode === 'simulacro') {
+    if (n >= 30) d.nota30 = Math.max(d.nota30 || 0, r.notaExacta);
+    if (Q.mode === 'simulacro' && n >= 40) d.notaSim40 = Math.max(d.notaSim40 || 0, r.notaExacta);
   }
   guardarBanco(r);
   checkLog();
