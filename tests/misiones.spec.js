@@ -113,6 +113,36 @@ test('repaso con pocas pendientes: Externo pide 5 y acertar 3; con 3 pendientes,
   await expect(mision(page, 'repaso')).toContainText('0/3 · 0/2 aciertos · +35 XP');
 });
 
+test('con una sola pendiente, el título de repaso va en singular', async ({ app, page }) => {
+  await app.abrir({
+    estado: neutro({
+      daily: diaCompleto(0, { rev: 0, revOk: 0 }),
+      srs: { f01: { box: 0, due: HOY, danger: false } },
+      repasoHoy: { fecha: HOY, ids: ['f01'], hechas: [], atrasado: false },
+    }),
+  });
+  await expect(mision(page, 'repaso')).toContainText('Repasa 1 pregunta pendiente');
+});
+
+test('con una pendiente, una especialidad y una difícil en el banco, todo va en singular', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({
+    banco: bancoGrande(3).map((q, i) => ({ ...q, curso: 'Pediatría', dificultad: i ? 'Fácil' : 'Difícil' })),
+    estado: neutro({
+      xp: xpDelNivel(8),
+      daily: diaCompleto(2, { courses: [], hardOk: 0, rev: 0, revOk: 0 }),
+      srs: { g02: { box: 0, due: HOY, danger: false } },
+      repasoHoy: { fecha: HOY, ids: ['g02'], hechas: [], atrasado: false },
+    }),
+  });
+  await expect(mision(page, 'repaso')).toContainText('Repasa 1 pendiente y acierta 1');
+  await expect(mision(page, 'esp')).toContainText('Banquea 1 especialidad');
+  await expect(mision(page, 'esp')).not.toContainText('especialidades');
+  await expect(mision(page, 'dificiles')).toContainText('Acierta 1 pregunta difícil o muy difícil');
+});
+
 test('sin pendientes de repaso, la misión de repaso se da por cumplida', async ({ app, page }) => {
   await app.abrir({ estado: neutro({ daily: diaCompleto(0, { rev: 0, revOk: 0 }), repasoHoy: SIN_REPASO }) });
   await expect(mision(page, 'repaso')).toContainText('Repasa tus pendientes (hoy no tienes)');

@@ -4,7 +4,7 @@
 'use strict';
 
 const path = require('path');
-const { test, expect, HOY, dia, entradaBanco, entradaExterna } = require('./ayudantes');
+const { test, expect, HOY, dia, neutro, entradaBanco, entradaExterna } = require('./ayudantes');
 const { NubeFalsa } = require('./nube-falsa');
 
 const DIR = path.join(__dirname, 'capturas');
@@ -74,6 +74,47 @@ for (const [ancho, alto] of [
     await foto(page, `${ancho}-pregunta`);
     await app.responder({ seguro: true });
     await foto(page, `${ancho}-explicacion`);
+  });
+}
+
+for (const ancho of [360, 1280]) {
+  test(`alarma de repaso a ${ancho} px`, async ({ app, page }) => {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    await app.abrir({
+      estado: neutro({ srs: { f01: { box: 0, due: HOY, danger: false } } }),
+      vista: 'tienda',
+    });
+    await page.evaluate(() => document.fonts.ready);
+    const d = page.getByRole('alertdialog');
+    await expect(d).toBeVisible();
+    await d.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    await page.screenshot({ path: path.join(DIR, `alarma-${ancho}.png`) });
+  });
+}
+
+// Los 4 casos de Hemi indignado, antes de que salga el cartel (a los 2 s; con reloj: true está detenido).
+for (const [caso, dias] of [
+  ['ayer', 1],
+  ['1-dia', 2],
+  ['2-dias', 3],
+  ['3-dias', 4],
+]) {
+  test(`Hemi indignado: ${caso}`, async ({ app, page }) => {
+    const ultima = dia(-dias);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await app.abrir({
+      reloj: true,
+      estado: neutro({
+        inicio: dia(-10),
+        ultimaApertura: ultima,
+        dias: { [ultima]: 20 },
+        srs: { f01: { box: 0, due: ultima, danger: false } },
+        repasoHoy: { fecha: ultima, ids: ['f01'], hechas: [], atrasado: false },
+      }),
+    });
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.nube-hemi')).toBeVisible();
+    await foto(page, `indignado-${caso}`);
   });
 }
 

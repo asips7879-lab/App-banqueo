@@ -230,6 +230,7 @@ function misionesDelDia() {
     pct: (partes.reduce((s, p) => s + (p.g ? p.v / p.g : 1), 0) / partes.length) * 100,
     hecho: partes.every((p) => p.v >= p.g),
   });
+  const s = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`; // "1 pregunta", "3 preguntas"
   const lista = [];
   for (const id of Object.keys(M)) {
     const x = M[id];
@@ -254,14 +255,15 @@ function misionesDelDia() {
       const g = Math.min(x.g, new Set(qs.map((q) => q.curso)).size),
         debil = x.debil ? d.debil : null,
         partes = [parte(d.courses.length, g)];
-      if (!debil) lista.push(armar(id, `Banquea ${g} especialidades distintas`, partes));
+      if (!debil)
+        lista.push(armar(id, `Banquea ${s(g, 'especialidad', 'especialidades distintas')}`, partes));
       else {
         const incluida = d.courses.includes(debil);
         partes.push({ v: incluida ? 1 : 0, g: 1 });
         lista.push(
           armar(
             id,
-            `Banquea ${g} especialidades distintas, incluida ${debil}`,
+            `Banquea ${s(g, 'especialidad', 'especialidades distintas')}, incluida ${debil}`,
             partes,
             `${partes[0].v}/${g} · ${debil}: ${incluida ? 'hecha' : 'falta'}`,
           ),
@@ -276,8 +278,8 @@ function misionesDelDia() {
       const t = !n
         ? 'Repasa tus pendientes (hoy no tienes)'
         : ok
-          ? `Repasa ${n} pendientes y acierta ${ok}`
-          : `Repasa ${n} preguntas pendientes`;
+          ? `Repasa ${s(n, 'pendiente', 'pendientes')} y acierta ${ok}`
+          : `Repasa ${s(n, 'pregunta pendiente', 'preguntas pendientes')}`;
       const txt = cuenta(partes);
       if (ok) txt[1] += ' aciertos';
       lista.push(armar(id, t, partes, txt.join(' · ')));
@@ -286,7 +288,13 @@ function misionesDelDia() {
         x.g,
         qs.filter((q) => q.dificultad === 'Difícil' || q.dificultad === 'Muy difícil').length,
       );
-      lista.push(armar(id, `Acierta ${g} preguntas difíciles o muy difíciles`, [parte(d.hardOk, g)]));
+      lista.push(
+        armar(
+          id,
+          `Acierta ${s(g, 'pregunta difícil o muy difícil', 'preguntas difíciles o muy difíciles')}`,
+          [parte(d.hardOk, g)],
+        ),
+      );
     }
   }
   return lista;
