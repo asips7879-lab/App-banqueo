@@ -220,7 +220,7 @@ Cada banqueo (práctica, simulacro, repaso o cuaderno) es un **examen con nota d
 | Monedas | 0 | 3 | 8 | 12 | 15 |
 
 - **Sin bonus por repetir:** si más de la mitad de las preguntas del examen se respondieron en los últimos **5 días** (`NOVEDAD_DIAS`), no hay bonus ni monedas.
-- **Mis bancos** (en Banquear): cada examen de práctica o simulacro queda guardado (las últimas 50) con sus preguntas, especialidad, nota y fecha. El botón **"Repetir banco"** aparece **exactamente 5 días** (`REPETIR_BANCO_DIAS`) después de resolverlo; antes se muestra "Podrás repetirlo el AAAA-MM-DD a las HH:MM". Repetirlo trae las mismas preguntas en el mismo modo, y al terminar vuelve a contar 5 días. Los repasos y el cuaderno no se guardan como bancos.
+- **Mis bancos** (en Banquear): cada examen de práctica o simulacro queda guardado, sin límite, con sus preguntas, especialidad, nota y fecha. Se ven los 10 más recientes y **"Ver más"** muestra 10 más cada vez. El botón **"Repetir banco"** aparece **exactamente 5 días** (`REPETIR_BANCO_DIAS`) después de resolverlo; antes se muestra "Podrás repetirlo el AAAA-MM-DD a las HH:MM". Repetirlo trae las mismas preguntas en el mismo modo, y al terminar vuelve a contar 5 días. Los repasos y el cuaderno no se guardan como bancos.
 - **Monedas:** salen del bonus por nota, de la racha semanal y de los logros. Ya no hay monedas por acierto, ni ×1,5 por "Seguro", ni +10 cada 5 seguidos. "Seguro / Dudo" sirve para marcar los errores peligrosos.
 - Las preguntas **externas** del cuaderno no dan XP ni cuentan en las estadísticas.
 - Ejemplo: examen de 40 preguntas con 24 aciertos (nota 12): 480 − 80 + 80 = 480 XP y 8 monedas. Con un 20 % de aciertos (azar) la XP base es 0.

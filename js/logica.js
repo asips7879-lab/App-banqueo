@@ -574,7 +574,6 @@ function guardarBanco(r) {
     cursos: [...new Set(banco.map((x) => x.curso))],
     veces: 1,
   });
-  S.bancos = S.bancos.slice(0, BANCOS_GUARDADOS);
 }
 // Momento (ms) desde el que se puede repetir un banco.
 const repetibleDesde = (b) => b.ts + REPETIR_BANCO_DIAS * 864e5;

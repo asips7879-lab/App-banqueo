@@ -74,7 +74,6 @@ const NOVEDAD_DIAS = 5;
 // "Mis bancos": cada examen de práctica o simulacro queda guardado; el botón "Repetir banco" aparece
 // exactamente REPETIR_BANCO_DIAS después de resolverlo.
 const REPETIR_BANCO_DIAS = 5;
-const BANCOS_GUARDADOS = 50;
 // Repaso espaciado: una pregunta fallada vuelve al día siguiente; tras cada acierto en el repaso vuelve a
 // los 1, 3, 7 y 15 días. Con un acierto más que intervalos (5 seguidos), sale del repaso.
 const REPASO_DIAS = [1, 3, 7, 15];
