@@ -98,6 +98,25 @@ for (const id of VISIBLES) {
   });
 }
 
+// La mano que saluda (sonriente, feliz, saltando) queda a la izquierda, a la altura del pelo.
+test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
+  await app.abrir();
+  const manoVisible = async (equip) => {
+    const svg = await page.evaluate((e) => hemi({ animo: 'sonriente', equip: e }), equip);
+    await pintar(page, svg);
+    return page.evaluate(() => {
+      const g = document.querySelector('.hemi-brazo-i > g:last-child'); // el guante
+      const r = g.getBoundingClientRect();
+      let n = 0;
+      for (let x = r.left; x < r.right; x += 2)
+        for (let y = r.top; y < r.bottom; y += 2) if (g.contains(document.elementFromPoint(x, y))) n++;
+      return n;
+    });
+  };
+  const sinNada = await manoVisible([]);
+  for (const id of VISIBLES) expect(await manoVisible([id]), id).toBeGreaterThanOrEqual(sinNada * 0.9);
+});
+
 test('el copete deja caer un mechón cuando Hemi está cansado', async ({ app, page }) => {
   await app.abrir();
   const svg = await page.evaluate(() => hemi({ animo: 'cansado', equip: ['copeteJefeGuardia'] }));
