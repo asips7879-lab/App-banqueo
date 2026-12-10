@@ -91,6 +91,18 @@ test('avisos: sin explicación, campo mal escrito, enunciado repetido y curso es
   ]);
 });
 
+test('aviso: el mismo tema escrito de varias formas dentro de una especialidad', () => {
+  const { errores, avisos } = validar([
+    buena({ tema: 'Asma' }),
+    buena({ id: 'p2', enunciado: '¿Otra?', tema: 'asma' }),
+    buena({ id: 'p3', enunciado: '¿Tercera?', curso: 'Cardiología', tema: 'ASMA' }),
+  ]);
+  expect(errores).toEqual([]);
+  expect(avisos).toEqual([
+    'En Pediatría, el mismo tema está escrito de varias formas: "Asma" (1), "asma" (1). Usa siempre la misma para que el repaso reconozca las preguntas parecidas.',
+  ]);
+});
+
 test('resumen por curso y dificultad', () => {
   const { resumen } = validar([
     buena(),

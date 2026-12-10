@@ -74,6 +74,7 @@ function validar(preguntas) {
   const ids = new Map(); // id → nº de pregunta
   const enunciados = new Map(); // enunciado normalizado → nº de pregunta
   const cursos = new Map(); // curso normalizado → Map(forma escrita → cantidad)
+  const temas = new Map(); // curso|tema normalizados → { curso: primera forma del curso, formas: Map(forma → cantidad) }
 
   preguntas.forEach((q, i) => {
     const n = i + 1;
@@ -111,6 +112,12 @@ function validar(preguntas) {
       if (!cursos.has(k)) cursos.set(k, new Map());
       const formas = cursos.get(k);
       formas.set(q.curso, (formas.get(q.curso) || 0) + 1);
+      if (typeof q.tema === 'string' && q.tema.trim()) {
+        const kt = k + '|' + normalizar(q.tema);
+        if (!temas.has(kt)) temas.set(kt, { curso: [...formas.keys()][0], formas: new Map() });
+        const t = temas.get(kt).formas;
+        t.set(q.tema, (t.get(q.tema) || 0) + 1);
+      }
     }
 
     // dificultad
@@ -161,6 +168,11 @@ function validar(preguntas) {
   cursos.forEach((formas) => {
     if (formas.size > 1) {
       avisos.push(`El mismo curso está escrito de varias formas: ${[...formas].map(([f, c]) => `"${f}" (${c})`).join(', ')}. Usa siempre la misma para que el filtro las agrupe.`);
+    }
+  });
+  temas.forEach(({ curso, formas }) => {
+    if (formas.size > 1) {
+      avisos.push(`En ${curso}, el mismo tema está escrito de varias formas: ${[...formas].map(([f, c]) => `"${f}" (${c})`).join(', ')}. Usa siempre la misma para que el repaso reconozca las preguntas parecidas.`);
     }
   });
 
