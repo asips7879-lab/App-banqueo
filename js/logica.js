@@ -22,6 +22,10 @@ function ensureDaily() {
     S.daily = { date: t, n: 0, ok: 0, run: 0, runHoy: 0, courses: [], rev: 0, claimed: [] };
     cambio = true;
   }
+  if (!S.repasoHoy || S.repasoHoy.fecha !== t) {
+    armarRepasoHoy();
+    cambio = true;
+  }
   if (cerrarDias()) cambio = true;
   if (vigilarSalud()) cambio = true;
   if (otorgarPrendas().length) cambio = true;
@@ -137,11 +141,49 @@ function hemiAhora(cambios = {}) {
 function streakNow() {
   return S.lastDay === today() || S.lastDay === addDays(today(), -1) ? S.streak : 0;
 }
+// ---------- Repaso del día ----------
+// Se arma una vez al día: las que tocan hoy o antes (y siguen en el banco), por prioridad, hasta REPASO_TOPE.
+// Las que no entran pasan a mañana, así no quedan atrasadas. "atrasado": alguna venció antes de hoy (el primer
+// día con esta versión no cuenta: nadie conocía la alarma).
+function armarRepasoHoy() {
+  const t = today(),
+    primera = !S.repasoHoy,
+    banco = allQ(),
+    porId = new Map(banco.map((q) => [q.id, q]));
+  const falladas = (id) => (S.ans[id] ? S.ans[id].n - S.ans[id].ok : 0);
+  // preguntas falladas por especialidad y tema (para las "parecidas")
+  const clave = (q) => q.curso + '|' + q.tema,
+    porTema = new Map();
+  for (const q of banco)
+    if (q.tema && falladas(q.id) > 0) porTema.set(clave(q), (porTema.get(clave(q)) || 0) + 1);
+  const puntos = (id) => {
+    const q = porId.get(id),
+      parecidas = q.tema ? (porTema.get(clave(q)) || 0) - (falladas(id) > 0 ? 1 : 0) : 0,
+      dif = DIFICULTADES.indexOf(q.dificultad);
+    return 2 * falladas(id) + parecidas + (dif < 0 ? 1 : dif);
+  };
+  const vencidas = Object.keys(S.srs)
+    .filter((id) => S.srs[id].due <= t && porId.has(id))
+    .map((id) => ({ id, s: S.srs[id], p: puntos(id) }))
+    .sort(
+      (a, b) =>
+        !!b.s.danger - !!a.s.danger ||
+        b.p - a.p ||
+        (a.s.due < b.s.due ? -1 : a.s.due > b.s.due ? 1 : 0) ||
+        (a.id < b.id ? -1 : 1),
+    );
+  const ids = vencidas.slice(0, REPASO_TOPE).map((x) => x.id);
+  for (const x of vencidas.slice(REPASO_TOPE)) x.s.due = addDays(t, 1);
+  S.repasoHoy = { fecha: t, ids, hechas: [], atrasado: !primera && ids.some((id) => S.srs[id].due < t) };
+}
+// Preguntas del repaso de hoy que faltan, en orden de prioridad.
 function dueList() {
-  const t = today();
-  return allQ()
-    .filter((q) => S.srs[q.id] && S.srs[q.id].due <= t)
-    .sort((a, b) => (S.srs[b.id].danger ? 1 : 0) - (S.srs[a.id].danger ? 1 : 0));
+  const r = S.repasoHoy;
+  if (!r) return [];
+  const porId = new Map(allQ().map((q) => [q.id, q]));
+  return r.ids
+    .filter((id) => !r.hechas.includes(id) && S.srs[id] && porId.has(id))
+    .map((id) => porId.get(id));
 }
 
 // ---------- Recompensas y logros ----------
@@ -304,9 +346,12 @@ function record(q, sel, conf, mode) {
       s.danger = s.danger || conf === 'seguro';
     }
   } else if (!ok) {
-    // Fallada fuera del repaso: vuelve hoy desde cero, sin perder una marca de error peligroso anterior.
-    S.srs[q.id] = { box: 0, due: t, danger: !!(s && s.danger) || conf === 'seguro' };
+    // Fallada fuera del repaso: vuelve mañana desde cero (no entra a la lista de hoy), sin perder una marca de
+    // error peligroso anterior.
+    S.srs[q.id] = { box: 0, due: addDays(t, 1), danger: !!(s && s.danger) || conf === 'seguro' };
   }
+  const rh = S.repasoHoy;
+  if (mode === 'repaso' && rh && rh.ids.includes(q.id) && !rh.hechas.includes(q.id)) rh.hechas.push(q.id);
   if (d.n === m.min) {
     if (S.lastDay === addDays(t, -1)) S.streak++;
     else if (S.lastDay !== t) S.streak = 1;

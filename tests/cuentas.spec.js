@@ -1,7 +1,7 @@
 // Fase 5: cuentas y sincronización con un Supabase falso (tests/nube-falsa.js).
 'use strict';
 
-const { test, expect, App, HOY, neutro, CLAVE } = require('./ayudantes');
+const { test, expect, App, HOY, dia, neutro, CLAVE } = require('./ayudantes');
 const { NubeFalsa } = require('./nube-falsa');
 
 const CORREO = 'ana@ejemplo.pe';
@@ -431,6 +431,30 @@ test.describe('fusión de progreso entre dispositivos', () => {
         { id: 'c3', nota: 'x' },
       ],
     });
+  });
+
+  test('repaso del día: con la misma fecha se unen las hechas; con otra, gana la más reciente', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir();
+    const lista = (fecha, hechas, ids = ['f01', 'f02', 'f03']) => ({
+      repasoHoy: { fecha, ids, hechas, atrasado: false },
+    });
+    const misma = await fusionar(
+      page,
+      lista(HOY, []),
+      lista(HOY, ['f01']),
+      lista(HOY, ['f02'], ['f02', 'f01']),
+    );
+    expect(misma.repasoHoy).toEqual({
+      fecha: HOY,
+      ids: ['f01', 'f02', 'f03'],
+      hechas: ['f01', 'f02'],
+      atrasado: false,
+    });
+    const otra = await fusionar(page, {}, lista(dia(-1), ['f01']), lista(HOY, []));
+    expect(otra.repasoHoy).toEqual(lista(HOY, []).repasoHoy);
   });
 
   test('el día de hoy: misiones con los avances de los dos dispositivos', async ({ app, page }) => {

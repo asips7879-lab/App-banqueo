@@ -1,4 +1,4 @@
-// Vista Repaso (#repaso): preguntas pendientes del repaso espaciado.
+// Vista Repaso (#repaso): la lista de repaso del día (hasta REPASO_TOPE preguntas, por prioridad).
 
 function vRepaso() {
   if (Q && Q.mode === 'repaso' && !Q.finished) {
@@ -9,7 +9,7 @@ function vRepaso() {
     all = Object.keys(S.srs).length,
     danger = due.filter((q) => S.srs[q.id].danger).length;
   $('#view').innerHTML = `<div class="card" style="max-width:720px;margin:auto"><h1>Repaso espaciado</h1>
- <p>Las preguntas que fallas vuelven hoy. Cada vez que las aciertas aquí, vuelven a los ${REPASO_DIAS.slice(0, -1).join(', ')} y ${REPASO_DIAS.at(-1)} días. Al acertarlas ${REPASO_DIAS.length + 1} veces seguidas, salen del repaso.</p>
+ <p>Las preguntas que fallas vuelven al día siguiente. Cada vez que las aciertas aquí, vuelven a los ${REPASO_DIAS.slice(0, -1).join(', ')} y ${REPASO_DIAS.at(-1)} días. Al acertarlas ${REPASO_DIAS.length + 1} veces seguidas, salen del repaso. Cada día repasas hasta ${REPASO_TOPE}, las más importantes primero.</p>
  <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin:16px 0">
   <div><div class="stat">${due.length}</div><span class="small mute">para hoy</span></div>
   <div><div class="stat" style="color:var(--bad)">${danger}</div><span class="small mute">errores peligrosos</span></div>

@@ -75,9 +75,11 @@ const NOVEDAD_DIAS = 5;
 // exactamente REPETIR_BANCO_DIAS después de resolverlo.
 const REPETIR_BANCO_DIAS = 5;
 const BANCOS_GUARDADOS = 50;
-// Repaso espaciado: una pregunta fallada vuelve hoy; tras cada acierto en el repaso vuelve a los
-// 1, 3, 7 y 15 días. Con un acierto más que intervalos (5 seguidos), sale del repaso.
+// Repaso espaciado: una pregunta fallada vuelve al día siguiente; tras cada acierto en el repaso vuelve a
+// los 1, 3, 7 y 15 días. Con un acierto más que intervalos (5 seguidos), sale del repaso.
 const REPASO_DIAS = [1, 3, 7, 15];
+// Cada día se repasan como máximo REPASO_TOPE preguntas, las de mayor prioridad; las demás esperan a mañana.
+const REPASO_TOPE = 30;
 // Simulacro: segundos por pregunta; el cronómetro total es SIM_SEGUNDOS × las preguntas que elija
 // el estudiante. 70 s por pregunta (Jorge, 4 de diciembre de 2026): 45 preguntas = 52 min 30 s.
 const SIM_SEGUNDOS = 70;

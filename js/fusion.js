@@ -97,6 +97,13 @@ function fusionDia(b, l, r) {
   };
 }
 
+// Repaso del día: con la misma fecha queda la lista local y se unen las hechas; si no, la más reciente.
+function fusionRepasoHoy(b, l, r) {
+  if (!l || !r) return l || r;
+  if (l.fecha !== r.fecha) return l.fecha > r.fecha ? l : r;
+  return { ...l, hechas: [...new Set([...(l.hechas || []), ...(r.hechas || [])])] };
+}
+
 const FUSIONES = {
   inventario: (b, l, r) => mapa3(b, l, r, suma3),
   dias: (b, l, r) => mapa3(b, l, r, suma3),
@@ -108,6 +115,7 @@ const FUSIONES = {
   ans: (b, l, r) => mapa3(b, l, r, fusionRespuesta),
   srs: (b, l, r) => mapa3(b, l, r, fusionRepaso),
   daily: fusionDia,
+  repasoHoy: fusionRepasoHoy,
   cuaderno: lista3,
   bancos: lista3,
   premios: lista3,

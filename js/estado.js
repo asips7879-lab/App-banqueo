@@ -46,6 +46,7 @@ const def = () => ({
   saludPrev: '', // última salud vista (para detectar la transfusión)
   colorEsteto: 'rosado', // color del estetoscopio arcoíris
   bancos: [], // "Mis bancos": exámenes resueltos { id, ts, fecha, ids, modo, nota, total, cursos, veces }
+  repasoHoy: null, // lista de repaso del día { fecha, ids, hechas, atrasado } (js/logica.js: armarRepasoHoy)
 });
 let S = def();
 const guardarLocal = () => {

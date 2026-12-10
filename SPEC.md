@@ -130,7 +130,8 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
   examenes, mejorNota20, seguidos14, diasHierro,      // para los logros
   rachaSem: { dias, semanas, revisado, rota },        // racha semanal
   inventario: { guardia, sulfato }, regaloBienvenida, guardias: [], dosis: [], alta,  // consumibles
-  transfusiones, saludPrev, ocultarPrendas
+  transfusiones, saludPrev, ocultarPrendas,
+  repasoHoy: { fecha, ids: [], hechas: [], atrasado }  // lista de repaso del día (sección 3.7)
 }
 ```
 `ans[id]` guarda además `ts`, la fecha y hora de la última respuesta (Memoria y regla de los 5 días). `bancos` guarda los exámenes resueltos ("Mis bancos"): `{ id, ts, fecha, ids, modo, nota, total, cursos, veces }`.
@@ -264,14 +265,20 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 
 ### 3.7 Repaso espaciado (vista `#repaso`)
 
-- Una pregunta fallada fuera del repaso se agrega con `box: 0`, vence **hoy** y lleva `danger` si se marcó "Seguro". Si ya estaba en seguimiento, vuelve a `box: 0` y a hoy, **conservando** la marca `danger` que tuviera.
-- La lista de pendientes son las que tienen `due <= hoy`. Los errores peligrosos van primero.
+- Una pregunta fallada fuera del repaso se agrega con `box: 0`, vence **mañana** y lleva `danger` si se marcó "Seguro". Si ya estaba en seguimiento, vuelve a `box: 0` y a mañana, **conservando** la marca `danger` que tuviera. Así lo que fallas hoy nunca entra a la lista de hoy (para practicarlas el mismo día está "Falladas alguna vez" en Pruébate).
+- **Lista de repaso del día (`repasoHoy`).** Se arma una sola vez, en el primer `ensureDaily()` del día:
+  - Entran las preguntas con `due <= hoy` que siguen en el banco, como máximo `REPASO_TOPE` (30).
+  - Si hay más, se eligen por prioridad y las demás pasan a `due = mañana`, sin contar como atrasadas.
+  - **Prioridad:** primero los errores peligrosos; luego el puntaje `2 × veces fallada + preguntas parecidas falladas + dificultad` (parecidas: misma especialidad y mismo `tema`; dificultad: Fácil 0, Media 1, Difícil 2, Muy difícil 3). Desempates: la más atrasada y luego el id.
+  - `atrasado` es verdadero si alguna de las elegidas vencía antes de hoy. El primer día con esta versión (sin `repasoHoy` guardado) es falso: día de gracia.
+  - Responder una pregunta de la lista en el repaso la agrega a `hechas`, aciertes o falles. Las pendientes son las de `ids` que no están en `hechas`.
+  - Al sincronizar, con la misma fecha queda la lista local y se unen las `hechas`; con otra fecha, gana la más reciente.
 - **Al responder en modo repaso:**
   - Suma 1 a `daily.rev`, que cuenta para la misión m5.
   - Si acierta: `box++` (aciertos seguidos en el repaso). Si `box` supera la cantidad de intervalos de `REPASO_DIAS` (`[1, 3, 7, 15]`, en `js/reglas.js`), sale del repaso; si no, `due = hoy + REPASO_DIAS[box - 1]` y se quita `danger`. Es decir: vuelve a los **1, 3, 7 y 15 días** y sale al **5.º acierto seguido**.
   - Si falla: `box = 0`, vence mañana y `danger` se mantiene (o se activa si marcó "Seguro").
 - Acertar una pregunta en seguimiento desde práctica o simulacro **no** cambia su estado de repaso.
-- La vista muestra tres contadores (pendientes para hoy, errores peligrosos y total en seguimiento), el botón "Repasar ahora" y la lista de pendientes.
+- La vista muestra tres contadores (pendientes de la lista de hoy, errores peligrosos y total en seguimiento), el botón "Repasar ahora" y la lista de pendientes en orden de prioridad.
 
 ### 3.8 Misiones, racha de días y racha semanal
 
