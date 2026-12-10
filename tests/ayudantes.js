@@ -104,6 +104,23 @@ class App {
     await this.page.clock.setFixedTime(new Date(`${fecha}T10:00:00-05:00`));
   }
 
+  // Recarga la página con el progreso que la app guardó. En file://, Chromium a veces le da a un
+  // documento un localStorage vacío y aislado (lo que se escribe ahí no pasa al siguiente), así que
+  // no basta con page.reload(): se le vuelve a poner al documento nuevo lo que la app había guardado.
+  async recargar() {
+    const { page } = this;
+    const guardado = await page.evaluate((k) => localStorage.getItem(k), CLAVE);
+    const restaurar = await page.addInitScript(
+      ([clave, guardado]) => {
+        sessionStorage.setItem('__sembrado', '1'); // que app.abrir no vuelva a sembrar el estado inicial
+        if (guardado !== null) localStorage.setItem(clave, guardado);
+      },
+      [CLAVE, guardado],
+    );
+    await page.reload();
+    await restaurar.dispose();
+  }
+
   async ir(vista) {
     await this.page.locator(`#nav a[href="#${vista}"]`).click();
     await base.expect(this.page.locator(`#nav a.on[href="#${vista}"]`)).toBeVisible();
