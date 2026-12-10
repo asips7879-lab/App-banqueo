@@ -74,7 +74,7 @@ async function tapados(page, svg) {
   );
 }
 
-const VISIBLES = ['copeteJefeGuardia', 'rulosEsponjosos', 'melenaAlViento'];
+const VISIBLES = ['copeteJefeGuardia', 'rulosEsponjosos', 'melenaAlViento', 'afroBolsillos'];
 for (const id of VISIBLES) {
   test(`${id}: se dibuja y deja ver ojos, cejas, mochila y burbujas`, async ({ app, page }) => {
     await app.abrir();
@@ -112,4 +112,23 @@ test('la melena cae detrás del cuerpo y de la mochila, con el flequillo delante
     };
   });
   expect(r).toEqual({ detrasDeLaMochila: true, delanteDeLaCapa: true, flequillo: true });
+});
+
+test('varios Hemis con peinado o mascarilla en la misma página no repiten ids', async ({ app, page }) => {
+  await app.abrir();
+  const ids = await page.evaluate(() => {
+    const d = document.createElement('div');
+    d.innerHTML = [
+      'copeteJefeGuardia',
+      'rulosEsponjosos',
+      'melenaAlViento',
+      'afroBolsillos',
+      'mascarillaTurno',
+    ]
+      .flatMap((id) => [hemi({ equip: [id] }), hemi({ equip: [id] })])
+      .join('');
+    return [...d.querySelectorAll('[id]')].map((e) => e.id);
+  });
+  expect(ids.length).toBeGreaterThan(0);
+  expect(new Set(ids).size).toBe(ids.length);
 });
