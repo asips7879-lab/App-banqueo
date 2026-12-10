@@ -1207,6 +1207,14 @@ function nubeRizada(pts, bulto) {
   });
   return d + ' Z';
 }
+// Textura de mechones en zigzag: n tramos de `paso` de largo y `alto` de amplitud, girada `giro` grados.
+const zigzagPelo = (x, y, n, paso, alto, giro, color = '#8C7262') =>
+  trazo(
+    `M${x} ${y}` + Array.from({ length: n }, (_, i) => ` l${paso} ${i % 2 ? alto : -alto}`).join(''),
+    color,
+    1.3,
+    `transform="rotate(${giro} ${x} ${y})"`,
+  );
 // Espiral de un rulo: ~1,5 vueltas desde el radio r hacia el centro; giro 1 o -1 cambia el sentido e
 // `inicio` (grados) gira el punto donde empieza, para que no salgan todos iguales.
 const rizo = (x, y, r, giro = 1, inicio = -90) =>
@@ -1440,13 +1448,6 @@ const DIBUJO_ACC = {
         ],
         true,
       );
-      const zigzag = (x, y, n, paso, alto, giro, color = '#8C7262') =>
-        trazo(
-          `M${x} ${y}` + Array.from({ length: n }, (_, i) => ` l${paso} ${i % 2 ? alto : -alto}`).join(''),
-          color,
-          1.3,
-          `transform="rotate(${giro} ${x} ${y})"`,
-        );
       return (
         conVolumen(`cg${c.k}`, gancho, PELO.base, PELO.sombra, {
           dx: -2,
@@ -1454,7 +1455,7 @@ const DIBUJO_ACC = {
           dentro:
             trazo('M62 30 C66 14 84 6 106 8', PELO.claro, 5, 'stroke-opacity=".7"') +
             trazo('M76 30 C80 20 90 14 104 12', PELO.sombra, 1.6) +
-            zigzag(68, 22, 5, 4, 1.6, -36),
+            zigzagPelo(68, 22, 5, 4, 1.6, -36),
         }) +
         conVolumen(`cp${c.k}`, rollo, PELO.base, PELO.sombra, {
           dx: -3,
@@ -1468,12 +1469,12 @@ const DIBUJO_ACC = {
             trazo('M151 22 C152 28 152 32 150 36', PELO.sombra, 1.6) +
             trazo('M160 26 C165 38 168 50 176 63', PELO.sombra, 2) +
             // textura de mechones en zigzag
-            zigzag(58, 46, 5, 5, 2, -38) +
-            zigzag(88, 30, 5, 5, 2, -8) +
-            zigzag(124, 28, 5, 5, 2, 4) +
-            zigzag(150, 32, 3, 5, 1.8, 24) +
-            zigzag(100, 40, 6, 5, 1.6, 2, PELO.claro) +
-            zigzag(170, 52, 4, 4, 1.6, 62, PELO.claro),
+            zigzagPelo(58, 46, 5, 5, 2, -38) +
+            zigzagPelo(88, 30, 5, 5, 2, -8) +
+            zigzagPelo(124, 28, 5, 5, 2, 4) +
+            zigzagPelo(150, 32, 3, 5, 1.8, 24) +
+            zigzagPelo(100, 40, 6, 5, 1.6, 2, PELO.claro) +
+            zigzagPelo(170, 52, 4, 4, 1.6, 62, PELO.claro),
         }) +
         brilloD('M54 52 C58 42 66 34 76 29', 2.2, 0.45) +
         (v === 'mechon'
@@ -1563,6 +1564,170 @@ const DIBUJO_ACC = {
         })
         .join('') +
       brilloGorro(-166, 17, 0.6),
+  },
+  melenaAlViento: {
+    capa: 'cabeza',
+    // Pelo largo y ondulado: la parte de atrás cae detrás del cuerpo y de la mochila hasta cerca de las
+    // piernas; delante, un flequillo con raya al costado enmarca la cara sin tapar ojos ni cejas.
+    atras: (c) =>
+      conVolumen(
+        `ma${c.k}`,
+        curvaSuave([
+          [118, 20],
+          [140, 22],
+          [160, 28],
+          [178, 38],
+          [190, 49],
+          [200, 46],
+          [196, 58],
+          [208, 64],
+          [200, 73],
+          [212, 86],
+          [204, 95],
+          [216, 110],
+          [207, 118],
+          [217, 134],
+          [208, 141],
+          [215, 159],
+          [204, 156],
+          [207, 176],
+          [194, 166],
+          [191, 186],
+          [180, 172],
+          [170, 182],
+          [160, 170],
+          [150, 166],
+          [118, 168],
+          [86, 166],
+          [76, 170],
+          [66, 182],
+          [56, 172],
+          [46, 186],
+          [42, 167],
+          [29, 176],
+          [32, 156],
+          [19, 158],
+          [28, 141],
+          [17, 132],
+          [28, 119],
+          [19, 107],
+          [30, 95],
+          [23, 82],
+          [36, 73],
+          [31, 60],
+          [46, 56],
+          [54, 42],
+          [70, 32],
+          [92, 24],
+        ]),
+        PELO.base,
+        PELO.sombra,
+        {
+          dx: 4,
+          dy: -3,
+          dentro:
+            // mechones ondulados que bajan
+            [
+              ['M44 64 C30 90 40 112 26 136 C20 148 26 160 22 170', PELO.claro, 2],
+              ['M54 74 C40 104 50 128 38 152 C34 162 40 172 44 182', PELO.claro, 1.6],
+              ['M36 92 C26 110 34 124 24 140', PELO.sombra, 1.6],
+              ['M48 110 C40 130 46 150 34 166', PELO.sombra, 1.4],
+              ['M188 56 C206 84 196 108 210 132 C214 144 208 156 212 166', PELO.claro, 2],
+              ['M182 70 C196 100 186 126 198 150 C202 160 196 172 192 182', PELO.claro, 1.6],
+              ['M200 92 C210 110 202 124 212 140', PELO.sombra, 1.6],
+              ['M190 112 C198 132 192 150 202 166', PELO.sombra, 1.4],
+            ]
+              .map(([d, col, w]) => trazo(d, col, w))
+              .join(''),
+        },
+      ),
+    svg: (c) =>
+      conVolumen(
+        `mf${c.k}`,
+        curvaSuave([
+          [44, 104],
+          [42, 90],
+          [44, 74],
+          [49, 60],
+          [53, 50],
+          [61, 42],
+          [69, 37],
+          [77, 30],
+          [89, 27],
+          [99, 22],
+          [111, 22],
+          [122, 18],
+          [134, 22],
+          [146, 23],
+          [156, 29],
+          [166, 33],
+          [174, 43],
+          [181, 50],
+          [187, 62],
+          [193, 76],
+          [198, 90],
+          [190, 91],
+          [192, 104],
+          [184, 96],
+          [180, 82],
+          [174, 68],
+          [166, 58],
+          [156, 52],
+          [146, 49],
+          [138, 52],
+          [130, 47],
+          [118, 46],
+          [108, 44],
+          [101, 45],
+          [94, 48],
+          [86, 52],
+          [79, 54],
+          [71, 61],
+          [64, 71],
+          [60, 83],
+          [58, 94],
+          [54, 101],
+        ]),
+        PELO.base,
+        PELO.sombra,
+        {
+          dx: -3,
+          dy: -3,
+          dentro:
+            // raya al costado y mechones que salen de ella hacia los dos lados
+            trazo('M104 22 C103 30 102 38 101 45', PELO.sombra, 1.8) +
+            zigzagPelo(64, 52, 5, 4, 1.6, -60) +
+            zigzagPelo(84, 34, 5, 4, 1.6, -24) +
+            zigzagPelo(118, 28, 6, 4, 1.6, 10) +
+            zigzagPelo(160, 42, 5, 4, 1.6, 50) +
+            zigzagPelo(180, 70, 4, 4, 1.4, 72) +
+            trazo('M100 26 C80 32 62 48 54 72 C50 82 50 92 52 100', PELO.claro, 2.2) +
+            trazo('M98 36 C82 40 70 52 64 66', PELO.claro, 1.6) +
+            trazo('M108 26 C134 28 160 40 174 58 C182 70 186 84 186 98', PELO.claro, 2.2) +
+            trazo('M110 38 C132 38 152 46 166 60', PELO.claro, 1.6) +
+            trazo('M86 32 C72 40 60 54 56 70', PELO.sombra, 1.4) +
+            trazo('M124 32 C146 36 164 48 176 66', PELO.sombra, 1.4),
+        },
+      ) +
+      // dos mechoncitos sueltos arriba
+      [
+        [
+          [114, 24],
+          [106, 15],
+          [97, 14],
+        ],
+        [
+          [138, 26],
+          [146, 17],
+          [155, 17],
+        ],
+      ]
+        .map(
+          (ps) =>
+            `<path d="${formaAhusada(ps, (t) => 5 - 4.4 * t, 10)}" fill="${PELO.base}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>`,
+        )
+        .join('') +
+      brilloD('M60 52 C68 40 80 32 94 28', 2.2, 0.4),
   },
   rulosEsponjosos: {
     capa: 'cabeza',
@@ -2798,8 +2963,17 @@ function hemi({
   s += `<ellipse class="hemi-sombra" cx="118" cy="206" rx="52" ry="6" fill="rgba(0,0,0,.16)"/>`;
   s += `<g class="hemi-inclina"><g class="hemi-todo">`;
   s += capa('efecto') + capa('capa');
+  // Parte de atrás de un accesorio (la melena): detrás del cuerpo y de la mochila
+  s += puesto
+    .filter((id) => DIBUJO_ACC[id].atras)
+    .map((id) => {
+      const d = DIBUJO_ACC[id],
+        v = d.variante ? d.variante(c) : '';
+      return `<g data-accesorio="${id}" data-parte="atras"${v ? ` data-variante="${v}"` : ''}>${d.atras(c, v)}</g>`;
+    })
+    .join('');
   // Mochila (detrás del cuerpo) y burbujas
-  s += mochilaHemi(salud, k);
+  s += `<g class="hemi-mochila">${mochilaHemi(salud, k)}</g>`;
   // Piernas y calzado (el de la tienda reemplaza a los zapatos)
   s += '<g class="hemi-piernas">';
   s += [piernas.i, piernas.d].map((ps) => extremidad(ps, 7.8, 6.6, p.cuerpo, p.sombra)).join('');

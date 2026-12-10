@@ -74,7 +74,7 @@ async function tapados(page, svg) {
   );
 }
 
-const VISIBLES = ['copeteJefeGuardia', 'rulosEsponjosos'];
+const VISIBLES = ['copeteJefeGuardia', 'rulosEsponjosos', 'melenaAlViento'];
 for (const id of VISIBLES) {
   test(`${id}: se dibuja y deja ver ojos, cejas, mochila y burbujas`, async ({ app, page }) => {
     await app.abrir();
@@ -96,4 +96,20 @@ test('el copete deja caer un mechón cuando Hemi está cansado', async ({ app, p
   await app.abrir();
   const svg = await page.evaluate(() => hemi({ animo: 'cansado', equip: ['copeteJefeGuardia'] }));
   expect(svg).toContain('data-variante="mechon"');
+});
+
+test('la melena cae detrás del cuerpo y de la mochila, con el flequillo delante', async ({ app, page }) => {
+  await app.abrir();
+  const r = await page.evaluate(() => {
+    const d = document.createElement('div');
+    d.innerHTML = hemi({ equip: ['melenaAlViento', 'capa'] });
+    const atras = d.querySelector('[data-accesorio="melenaAlViento"][data-parte="atras"]');
+    const sigue = (a, b) => !!(a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return {
+      detrasDeLaMochila: sigue(atras, d.querySelector('.hemi-mochila')),
+      delanteDeLaCapa: sigue(d.querySelector('[data-accesorio="capa"]'), atras),
+      flequillo: !!d.querySelector('.hemi-cabeza [data-accesorio="melenaAlViento"]:not([data-parte])'),
+    };
+  });
+  expect(r).toEqual({ detrasDeLaMochila: true, delanteDeLaCapa: true, flequillo: true });
 });
