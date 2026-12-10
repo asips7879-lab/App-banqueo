@@ -114,7 +114,8 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
   xp: 0, coins: 0, name: 'Hemi',
   ans: { [id]: { n, ok, last } },             // historial por pregunta
   srs: { [id]: { box, due: 'YYYY-MM-DD', danger } },   // repaso espaciado
-  daily: { date, n, ok, run, courses: [], rev, claimed: [] },  // contadores del día
+  daily: { date, etapa, n, ok, run, runHoy, courses: [], rev, revOk, hardOk,
+           nota30, notaSim40, debil, claimed: [] },  // contadores del día (misiones)
   run: 0, bestRun: 0,                          // aciertos seguidos (actual y récord)
   streak: 0, lastDay: '', lastAct: '',         // racha de días y última actividad
   owned: [], equip: [],                        // accesorios comprados y puestos
@@ -130,7 +131,8 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
   examenes, mejorNota20, seguidos14, diasHierro,      // para los logros
   rachaSem: { dias, semanas, revisado, rota },        // racha semanal
   inventario: { guardia, sulfato }, regaloBienvenida, guardias: [], dosis: [], alta,  // consumibles
-  transfusiones, saludPrev, ocultarPrendas
+  transfusiones, saludPrev, ocultarPrendas,
+  repasoHoy: { fecha, ids: [], hechas: [], atrasado }  // lista de repaso del día (sección 3.7)
 }
 ```
 `ans[id]` guarda además `ts`, la fecha y hora de la última respuesta (Memoria y regla de los 5 días). `bancos` guarda los exámenes resueltos ("Mis bancos"): `{ id, ts, fecha, ids, modo, nota, total, cursos, veces }`.
@@ -179,6 +181,16 @@ Las prendas se ganan al llegar a la etapa (`otorgarPrendas()`) y se ponen solas,
 - Durante el examen: `pensando` (junto al número de pregunta). Al responder: `feliz` con salto si acierta, `serio` si falla.
 - Reacción a la nota: menos de 5 `obnubilado`; de 5 a menos de 10 `serio`; de 10 a menos de 14 `feliz`; de 14 a menos de 17 `saltando`; de 17 a 20 `celebrando`. Si sube de nivel, `celebrando`.
 - Mensajes de Inicio según el ánimo (por ejemplo, sonriente: "¡Hola! Hoy toca banquear: la meta es 20 preguntas. ¿Empezamos?" o "¡Vamos bien! Hoy llevamos 5 de 20. ¿Seguimos?"; eufórico en Modo Hierro: "¡Sigo con la energía del Modo Hierro! Hoy llevamos 5 de 20.").
+**Hemi indignado** (repaso atrasado; solo en Inicio). `indignado()` es verdadero cuando la lista de repaso de hoy trae preguntas vencidas antes de hoy (`repasoHoy.atrasado`, ver 3.7) y aún tiene pendientes; se le pasa al terminarla. No es un ánimo más sino una **capa** encima: `hemi({ …, indignado: true })` cruza los brazos, suma una **ceja indignada** (la izquierda levantada en arco y la derecha baja, como en el Hemi pixelado) y Hemi da golpecitos impacientes con el pie (`hemi-zapateo`). El color sigue la salud de siempre. La cara depende del ánimo de abajo (`caraIndignada()`): `cansado`, `agotado`, `triste`, `muy_triste` y `enojado` conservan sus ojos, su boca y su sudor o vapor (triste y muy triste conservan también su suspiro y su sollozo, sin golpecitos); los demás pasan a ojos entrecerrados y boca recta. Encima de Hemi aparece la nube **"Ey ¿Por qué no estás repasando???"**, y a los 2 segundos el cartel "Hora de repasar".
+
+| Situación | Color | Cara (más la ceja indignada) | Mensaje de Inicio |
+|---|---|---|---|
+| Ayer no terminó el repaso, pero cumplió su meta | Rojo normal | Enojado: ojos entrecerrados y boca recta | "Tienes repasos atrasados. ¡Ponte al día!" |
+| 1 día sin entrar | Pálido | Cansado, con sudor | "Me falta oxígeno… y tus repasos se acumularon." |
+| 2 días sin entrar | Pálido | Triste | "Te extrañé estos días… y tus repasos se acumularon." |
+| 3 o más días sin entrar | Blanco | Muy triste, llorando | "Pensé que no volverías… y tus repasos se acumularon." |
+
+En blanco por días bajos (`agotado`): "Estoy en anemia severa… y tus repasos se acumularon." Cualquier otro ánimo usa el mensaje de rojo normal. El `<svg>` lleva `data-indignado="1"` y la clase `indignado`.
 
 ### 3.4 Niveles, XP y meta diaria
 
@@ -208,7 +220,7 @@ Cada banqueo (práctica, simulacro, repaso o cuaderno) es un **examen con nota d
 | Monedas | 0 | 3 | 8 | 12 | 15 |
 
 - **Sin bonus por repetir:** si más de la mitad de las preguntas del examen se respondieron en los últimos **5 días** (`NOVEDAD_DIAS`), no hay bonus ni monedas.
-- **Mis bancos** (en Banquear): cada examen de práctica o simulacro queda guardado (las últimas 50) con sus preguntas, especialidad, nota y fecha. El botón **"Repetir banco"** aparece **exactamente 5 días** (`REPETIR_BANCO_DIAS`) después de resolverlo; antes se muestra "Podrás repetirlo el AAAA-MM-DD a las HH:MM". Repetirlo trae las mismas preguntas en el mismo modo, y al terminar vuelve a contar 5 días. Los repasos y el cuaderno no se guardan como bancos.
+- **Mis bancos** (en Banquear): cada examen de práctica o simulacro queda guardado, sin límite, con sus preguntas, especialidad, nota y fecha. Se ven los 10 más recientes y **"Ver más"** muestra 10 más cada vez. El botón **"Repetir banco"** aparece **exactamente 5 días** (`REPETIR_BANCO_DIAS`) después de resolverlo; antes se muestra "Podrás repetirlo el AAAA-MM-DD a las HH:MM". Repetirlo trae las mismas preguntas en el mismo modo, y al terminar vuelve a contar 5 días. Los repasos y el cuaderno no se guardan como bancos.
 - **Monedas:** salen del bonus por nota, de la racha semanal y de los logros. Ya no hay monedas por acierto, ni ×1,5 por "Seguro", ni +10 cada 5 seguidos. "Seguro / Dudo" sirve para marcar los errores peligrosos.
 - Las preguntas **externas** del cuaderno no dan XP ni cuentan en las estadísticas.
 - Ejemplo: examen de 40 preguntas con 24 aciertos (nota 12): 480 − 80 + 80 = 480 XP y 8 monedas. Con un 20 % de aciertos (azar) la XP base es 0.
@@ -264,26 +276,47 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 
 ### 3.7 Repaso espaciado (vista `#repaso`)
 
-- Una pregunta fallada fuera del repaso se agrega con `box: 0`, vence **hoy** y lleva `danger` si se marcó "Seguro". Si ya estaba en seguimiento, vuelve a `box: 0` y a hoy, **conservando** la marca `danger` que tuviera.
-- La lista de pendientes son las que tienen `due <= hoy`. Los errores peligrosos van primero.
+- Una pregunta fallada fuera del repaso se agrega con `box: 0`, vence **mañana** y lleva `danger` si se marcó "Seguro". Si ya estaba en seguimiento, vuelve a `box: 0` y a mañana, **conservando** la marca `danger` que tuviera. Así lo que fallas hoy nunca entra a la lista de hoy (para practicarlas el mismo día está "Falladas alguna vez" en Pruébate).
+- **Lista de repaso del día (`repasoHoy`).** Se arma una sola vez, en el primer `ensureDaily()` del día:
+  - Entran las preguntas con `due <= hoy` que siguen en el banco, como máximo `REPASO_TOPE` (30).
+  - Si hay más, se eligen por prioridad y las demás pasan a `due = mañana`, sin contar como atrasadas.
+  - **Prioridad:** primero los errores peligrosos; luego el puntaje `2 × veces fallada + preguntas parecidas falladas + dificultad` (parecidas: misma especialidad y mismo `tema`; dificultad: Fácil 0, Media 1, Difícil 2, Muy difícil 3). Desempates: la más atrasada y luego el id.
+  - `atrasado` es verdadero si alguna de las elegidas vencía antes de hoy. El primer día con esta versión (sin `repasoHoy` guardado) es falso: día de gracia.
+  - Responder una pregunta de la lista en el repaso la agrega a `hechas`, aciertes o falles. Las pendientes son las de `ids` que no están en `hechas`.
+  - Al sincronizar, con la misma fecha queda la lista local y se unen las `hechas`; con otra fecha, gana la más reciente.
+  - **Con dos dispositivos** (la lista puede armarse antes de que llegue la nube): sale de la lista lo que otro dispositivo ya repasó (su `due` pasó a otro día), y se agrega durante el día lo que llegue con `due <= hoy` hasta completar el tope (lo demás pasa a mañana, sin cambiar `atrasado`). Hemi se indigna solo si queda pendiente alguna que vencía antes de hoy.
 - **Al responder en modo repaso:**
-  - Suma 1 a `daily.rev`, que cuenta para la misión m5.
+  - Suma 1 a `daily.rev` (y a `daily.revOk` si acierta), que cuentan para la misión de repaso.
   - Si acierta: `box++` (aciertos seguidos en el repaso). Si `box` supera la cantidad de intervalos de `REPASO_DIAS` (`[1, 3, 7, 15]`, en `js/reglas.js`), sale del repaso; si no, `due = hoy + REPASO_DIAS[box - 1]` y se quita `danger`. Es decir: vuelve a los **1, 3, 7 y 15 días** y sale al **5.º acierto seguido**.
   - Si falla: `box = 0`, vence mañana y `danger` se mantiene (o se activa si marcó "Seguro").
 - Acertar una pregunta en seguimiento desde práctica o simulacro **no** cambia su estado de repaso.
-- La vista muestra tres contadores (pendientes para hoy, errores peligrosos y total en seguimiento), el botón "Repasar ahora" y la lista de pendientes.
+- **Alarma de repaso (bloqueo).** Mientras la lista de hoy tenga pendientes, todas las vistas salvo **Repaso** y **Ajustes** se pintan con el cartel "Hora de repasar" encima (`js/vistas/alarma.js`, llamado desde `route()`). También queda libre **Banquear** mientras haya una sesión en curso o sus resultados (una empezada antes de la medianoche se termina). El Cuaderno de errores queda bloqueado.
+  - El cartel es un `<dialog>` modal con `role="alertdialog"`, estilo de ventana clásica de escritorio y letra Pixelify Sans: título "Hora de repasar", el Hemi pixelado (`img/hemi-pixel.png`), el texto `Click en "A repasar" para continuar.` y un único botón, **"A repasar"**, que lleva a `#repaso`. No tiene X; Escape no lo cierra. Al abrir, el foco va al botón (44 px o más).
+  - Ajustes se alcanza desde Repaso, así nadie queda atrapado (cerrar sesión o borrar la cuenta). Con repaso pendiente, "Repasar cuaderno" en Ajustes queda desactivado ("Termina tu repaso de hoy para repasar el cuaderno.").
+  - Si el sistema cierra el cartel igual (gesto "Atrás" de Android), vuelve a abrirse.
+- La vista muestra tres contadores (pendientes de la lista de hoy, errores peligrosos y total en seguimiento), el botón "Repasar ahora" y la lista de pendientes en orden de prioridad.
 
 ### 3.8 Misiones, racha de días y racha semanal
 
-| id | Misión | Meta | Contador | Recompensa |
-|---|---|---|---|---|
-| m1 | Cumple tu meta | el mínimo de tu etapa | `daily.n` | +40 XP |
-| m2 | Acierta 7 preguntas | 7 | `daily.ok` | +30 XP |
-| m3 | Encadena 5 aciertos seguidos | 5 | `daily.run` (mejor racha de hoy; la de ayer no cuenta) | +30 XP |
-| m4 | Banquea 2 cursos distintos | 2 | `daily.courses.length` | +20 XP |
-| m5 | Repasa 3 preguntas pendientes | 3 | `daily.rev` | +30 XP |
-| all | Cofre del día (todas reclamadas) | — | — | +60 XP |
+Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `MISIONES` de `js/reglas.js`). La etapa se fija al empezar el día (`daily.etapa`): subir de nivel a media tarde no cambia las de hoy.
 
+| Misión | Cachimbo | Externo | Interno | Residente | Especialista |
+|---|---|---|---|---|---|
+| Cumple tu meta (mínimo de la etapa, `daily.n`) | 20 · +40 | 40 · +45 | 60 · +50 | 80 · +55 | 100 · +60 |
+| Acierta N preguntas (`daily.ok`) | 7 · +30 | 16 · +35 | 27 · +40 | — | — |
+| Saca N o más en un examen de 30+ (`daily.nota30`) | — | — | — | 13 · +45 | — |
+| Saca N o más en un simulacro de 40+ (`daily.notaSim40`) | — | — | — | — | 15 · +50 |
+| Encadena N aciertos seguidos (`daily.run`, solo de hoy) | 5 · +30 | 7 · +35 | 10 · +40 | 12 · +45 | 15 · +50 |
+| Banquea N especialidades distintas (`daily.courses`) | 2 · +20 | 3 · +25 | 4 · +30 | 5 · +35 | 5, incluida la más débil · +40 |
+| Repasa N pendientes y acierta M (`daily.rev`, `daily.revOk`) | 3 y 0 · +30 | 5 y 3 · +35 | 8 y 5 · +40 | 10 y 7 · +45 | 12 y 10 · +50 |
+| Acierta N difíciles o muy difíciles (`daily.hardOk`) | — | — | 5 · +40 | 8 · +45 | 12 · +50 |
+| Cofre del día (todas reclamadas) | +60 | +70 | +80 | +90 | +100 |
+| **Total del día** | **210 XP** | **245 XP** | **320 XP** | **360 XP** | **400 XP** |
+
+- **Notas:** cuentan la práctica, el simulacro y los bancos repetidos de 30+ preguntas (40+ y solo simulacro para Especialista), sin contar externas. Se guarda la mejor nota exacta del día; se muestra con un decimal sin redondear hacia arriba (12.95 → 12.9).
+- **Topes:** si el banco tiene menos especialidades o menos difíciles que la meta, la meta baja a lo que hay. En el repaso, N baja a las preguntas de la lista de hoy y M baja en proporción (redondeando hacia arriba). Sin pendientes, la misión dice "Repasa tus pendientes (hoy no tienes)" y se cumple sola.
+- **Especialidad más débil** (`daily.debil`, se fija al empezar el día): la de menor % de aciertos entre las que tienen 20+ respondidas y siguen en el banco; empate, por nombre. Si no hay ninguna, la misión pide solo las 5 especialidades.
+- Al actualizar desde la versión anterior, las misiones ya reclamadas hoy (m1 a m5) pasan a sus ids nuevos y no se vuelven a pagar.
 - Se reclaman con un botón, una vez por día. Dan **XP**, no monedas.
 - **Racha de días:** al llegar al **mínimo** del día; si `lastDay` fue ayer, `streak++`, si no, `streak = 1`. La racha mostrada es 0 si `lastDay` no es hoy ni ayer.
 - **Racha semanal:** cada día por encima del **máximo** (o con una dosis de sulfato ferroso) suma un día. Cada 7 días seguidos paga **20 monedas** la primera semana y **5 más cada semana seguida, sin tope** (semana 10: 65). Un día por debajo la rompe: ese día siguiente Hemi está enojado. Se calcula al cerrar los días (`cerrarDias()`).
@@ -1102,6 +1135,7 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Correcciones del 4 de diciembre de 2026.** Inicio con fondo `#CCE2E4`, más ancho y con la guía "?"; Hemi más animado, con caras sonriente y eufórica y mirada que sigue al cursor; pose y animación propias para los 43 accesorios de la tienda; "Pruébate" con "Muy difícil", cantidad libre, 70 s por pregunta en simulacro (con su duración a la vista) y "Especialidad" (ver la sección 5).
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
+  - **Aviso del repaso con la app cerrada:** notificación en el celular o la PC cuando toca repasar (días 1, 3, 7 y 15). Necesita la app instalable y un envío programado desde Supabase. Dentro de la app ya existe el cartel "Hora de repasar" (sección 3.7).
   Notas para la app instalable (PWA), anotadas el 4 de diciembre de 2026; se hace al final, cuando la app esté completa:
   - Solo se instala desde una dirección https. La versión con doble clic (`file://`) debe seguir funcionando, aunque no se pueda instalar.
   - Las preguntas nuevas y los cambios tienen que llegar solos a quien ya la instaló, sin quedarse con la copia vieja.

@@ -317,6 +317,34 @@ test.describe('Mis bancos', () => {
     expect(s.bancos[0]).toMatchObject({ id: 'b1', ts: AHORA, veces: 2, nota: 20 });
   });
 
+  test('Mis bancos guarda todos los exámenes (ya no hay límite de 50)', async ({ app }) => {
+    const bancos = Array.from({ length: 60 }, (_, k) => banco(`b${k + 1}`, AHORA - (k + 1) * 1000));
+    await app.abrir({ estado: { bancos } });
+    await app.empezar({ cantidad: 1 });
+    await app.responder();
+    await app.siguiente();
+    expect((await app.estado()).bancos).toHaveLength(61);
+  });
+
+  test('Mis bancos muestra 10 y "Ver más" agrega 10 cada vez; "Repetir banco" sigue funcionando', async ({
+    app,
+    page,
+  }) => {
+    const bancos = Array.from({ length: 25 }, (_, k) =>
+      banco(`b${k + 1}`, AHORA - 6 * 864e5 - (k + 1) * 1000),
+    );
+    await app.abrir({ vista: 'banquear', estado: { bancos } });
+    const lista = page.locator('#bancos .banco');
+    await expect(lista).toHaveCount(10);
+    await page.getByRole('button', { name: 'Ver más' }).click();
+    await expect(lista).toHaveCount(20);
+    await page.getByRole('button', { name: 'Ver más' }).click();
+    await expect(lista).toHaveCount(25);
+    await expect(page.getByRole('button', { name: 'Ver más' })).toHaveCount(0);
+    await page.locator('[data-repetir="b25"]').click();
+    await expect(page.getByText('Práctica · 1/2')).toBeVisible();
+  });
+
   test('los repasos y el cuaderno no se guardan como bancos', async ({ app, page }) => {
     await app.abrir({
       vista: 'repaso',

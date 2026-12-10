@@ -19,6 +19,14 @@ const MENSAJES = {
   dormido: () => 'Zzz… ¿Banqueando a esta hora? Descansar también cuenta.',
 };
 
+// Con repasos atrasados (Hemi indignado), el mensaje suma lo que ya le pasaba.
+const MENSAJES_REPASO = {
+  cansado: 'Me falta oxígeno… y tus repasos se acumularon.',
+  agotado: 'Estoy en anemia severa… y tus repasos se acumularon.',
+  triste: 'Te extrañé estos días… y tus repasos se acumularon.',
+  muy_triste: 'Pensé que no volverías… y tus repasos se acumularon.',
+};
+
 function vInicio() {
   const li = levelInfo(S.xp),
     st = stageOf(li.l),
@@ -28,20 +36,23 @@ function vInicio() {
     due = dueList().length,
     sal = salud(),
     an = animo(),
+    enojo = indignado(),
     r = S.rachaSem;
-  const allDone = MIS.every((x) => d.claimed.includes(x.id));
+  const mis = misionesDelDia(),
+    cofre = cofreDelDia(),
+    allDone = mis.every((x) => d.claimed.includes(x.id));
   const pct = (v) => Math.min(100, (v / m.max) * 100);
   $('#view').innerHTML = `
  <section class="hero">
   <button type="button" class="ayuda-btn" id="ayuda-btn" aria-label="¿Cómo funciona la app?" title="¿Cómo funciona la app?">?</button>
   <div><div class="small" style="opacity:.85;font-weight:800">${STAGES[st].n} · Nivel ${li.l}</div>
-   <h1>${esc(S.name)}</h1><p id="mensaje">${MENSAJES[an](m, n)}</p>
+   <h1>${esc(S.name)}</h1><p id="mensaje">${enojo ? MENSAJES_REPASO[an] || 'Tienes repasos atrasados. ¡Ponte al día!' : MENSAJES[an](m, n)}</p>
    <div class="bar" aria-label="Experiencia"><i style="width:${(li.r / li.need) * 100}%"></i></div>
    <p class="small">${li.r} / ${li.need} XP para el nivel ${li.l + 1}${st < 4 ? ` · evoluciona a ${STAGES[st + 1].n} en el nivel ${STAGES[st + 1].min}` : ''}</p>
    <p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p>
    <div class="row"><a class="btn gold" href="#banquear" style="text-decoration:none">Banquear ahora</a>
    <a class="btn alt" href="#repaso" style="text-decoration:none">Repaso (${due})</a></div></div>
-  ${hemiAhora({ cls: 'vivo mira' })}
+  ${enojo ? `<div class="hemi-zona"><p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>${hemiAhora({ cls: 'vivo mira', indignado: true })}</div>` : hemiAhora({ cls: 'vivo mira' })}
  </section>
  <div class="grid">
   <div class="card" id="meta"><h2>Meta de hoy</h2>
@@ -58,15 +69,14 @@ function vInicio() {
    ${botiquinHtml()}
   </div>
   <div class="card"><h2>Misiones de hoy</h2>
-   ${MIS.map((x) => {
-     const g = x.g(m),
-       v = Math.min(x.v(d), g),
-       done = v >= g,
-       cl = d.claimed.includes(x.id);
-     return `<div class="mission"><div class="t"><b>${x.t(m)}</b><div class="bar" style="margin-top:6px"><i style="width:${(v / g) * 100}%"></i></div><span class="small mute">${v}/${g} · +${x.r} XP</span></div>
-    <button class="btn ${cl ? 'alt' : 'gold'}" data-claim="${x.id}" ${!done || cl ? 'disabled' : ''}>${cl ? 'Hecho' : 'Reclamar'}</button></div>`;
-   }).join('')}
-   <div class="mission"><div class="t"><b>Cofre del día</b><br><span class="small mute">Completa todas las misiones · +${COFRE_XP} XP</span></div>
+   ${mis
+     .map((x) => {
+       const cl = d.claimed.includes(x.id);
+       return `<div class="mission"><div class="t"><b>${esc(x.t)}</b><div class="bar" style="margin-top:6px"><i style="width:${x.pct}%"></i></div><span class="small mute">${esc(x.txt)} · +${x.r} XP</span></div>
+    <button class="btn ${cl ? 'alt' : 'gold'}" data-claim="${x.id}" ${!x.hecho || cl ? 'disabled' : ''}>${cl ? 'Hecho' : 'Reclamar'}</button></div>`;
+     })
+     .join('')}
+   <div class="mission"><div class="t"><b>Cofre del día</b><br><span class="small mute">Completa todas las misiones · +${cofre} XP</span></div>
    <button class="btn gold" data-claim="all" ${!allDone || d.claimed.includes('all') ? 'disabled' : ''}>${d.claimed.includes('all') ? 'Abierto' : 'Abrir'}</button></div>
   </div>
   <div class="card espacio-libre" aria-hidden="true"></div>
@@ -74,10 +84,11 @@ function vInicio() {
   document.querySelectorAll('[data-claim]').forEach(
     (b) =>
       (b.onclick = () => {
-        const id = b.dataset.claim;
-        if (S.daily.claimed.includes(id)) return;
+        const id = b.dataset.claim,
+          m = mis.find((x) => x.id === id);
+        if (S.daily.claimed.includes(id) || (id === 'all' ? !allDone : !m || !m.hecho)) return;
         S.daily.claimed.push(id);
-        const xp = id === 'all' ? COFRE_XP : MIS.find((x) => x.id === id).r;
+        const xp = id === 'all' ? cofre : m.r;
         gain(0, xp);
         toast('+' + xp + ' XP');
         checkLog();

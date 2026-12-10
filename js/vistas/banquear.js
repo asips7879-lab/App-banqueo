@@ -25,7 +25,7 @@ function vBanquear() {
  <p class="small sim-tiempo" id="f-tiempo" hidden></p>
  <button class="btn" id="go" style="width:100%">Empezar</button></div>
  <div class="card" id="memoria" style="max-width:720px;margin:14px auto 0"></div>
- <div class="card" id="bancos" style="max-width:720px;margin:14px auto 0">${misBancosHtml()}</div>`;
+ <div class="card" id="bancos" style="max-width:720px;margin:14px auto 0"></div>`;
   // Filtros de examen, curso y dificultad (sin el estado).
   const base = () => {
     const ex = $('#f-ex').value,
@@ -94,21 +94,28 @@ function vBanquear() {
   };
   upd();
   $('#go').onclick = () => empezar(pool());
-  document.querySelectorAll('[data-repetir]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        const banco = S.bancos.find((x) => x.id === b.dataset.repetir);
-        const preguntas = banco.ids.map((id) => qs.find((q) => q.id === id)).filter(Boolean);
-        startQuiz(shuffle(preguntas), banco.modo, { banco: banco.id });
-      }),
-  );
+  const pintarBancos = (cuantos) => {
+    $('#bancos').innerHTML = misBancosHtml(cuantos);
+    document.querySelectorAll('[data-repetir]').forEach(
+      (b) =>
+        (b.onclick = () => {
+          const banco = S.bancos.find((x) => x.id === b.dataset.repetir);
+          const preguntas = banco.ids.map((id) => qs.find((q) => q.id === id)).filter(Boolean);
+          startQuiz(shuffle(preguntas), banco.modo, { banco: banco.id });
+        }),
+    );
+    const mas = $('#bancos-mas');
+    if (mas) mas.onclick = () => pintarBancos(cuantos + 10);
+  };
+  pintarBancos(10);
 }
 
 // "Mis bancos": los exámenes resueltos; el botón "Repetir banco" aparece 5 días después de resolver cada uno.
-function misBancosHtml() {
+function misBancosHtml(cuantos = 10) {
   const qs = allQ(),
     ahora = Date.now();
-  const lista = S.bancos.filter((b) => b.ids.some((id) => qs.some((q) => q.id === id))).slice(0, 10);
+  const todos = S.bancos.filter((b) => b.ids.some((id) => qs.some((q) => q.id === id))),
+    lista = todos.slice(0, cuantos);
   const cuando = (ms) => {
     const d = new Date(ms);
     return `${fmt(d)} a las ${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -126,7 +133,7 @@ function misBancosHtml() {
          )
          .join('')
      : '<p class="mute">Todavía no terminas ningún examen.</p>'
- }`;
+ }${todos.length > cuantos ? '<button class="btn alt" id="bancos-mas">Ver más</button>' : ''}`;
 }
 function startQuiz(list, mode, opciones = {}) {
   if (!list.length) return;

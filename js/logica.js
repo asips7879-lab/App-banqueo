@@ -18,10 +18,28 @@ function ensureDaily() {
     cambio = true;
   }
   if (S.daily.date !== t) {
-    // run: mejor racha de aciertos de hoy (misión m3); runHoy: racha de aciertos en curso, solo de hoy
-    S.daily = { date: t, n: 0, ok: 0, run: 0, runHoy: 0, courses: [], rev: 0, claimed: [] };
+    // Contadores del día para las misiones. etapa y debil se fijan al empezar el día. run: mejor racha de
+    // aciertos de hoy; runHoy: racha en curso, solo de hoy; nota30 / notaSim40: mejor nota exacta en un examen
+    // de 30+ preguntas / en un simulacro de 40+.
+    S.daily = {
+      date: t,
+      etapa: stageOf(levelInfo(S.xp).l),
+      n: 0,
+      ok: 0,
+      run: 0,
+      runHoy: 0,
+      courses: [],
+      rev: 0,
+      revOk: 0,
+      hardOk: 0,
+      nota30: 0,
+      notaSim40: 0,
+      debil: especialidadDebil(),
+      claimed: [],
+    };
     cambio = true;
   }
+  if (armarRepasoHoy()) cambio = true;
   if (cerrarDias()) cambio = true;
   if (vigilarSalud()) cambio = true;
   if (otorgarPrendas().length) cambio = true;
@@ -137,12 +155,160 @@ function hemiAhora(cambios = {}) {
 function streakNow() {
   return S.lastDay === today() || S.lastDay === addDays(today(), -1) ? S.streak : 0;
 }
-function dueList() {
-  const t = today();
-  return allQ()
-    .filter((q) => S.srs[q.id] && S.srs[q.id].due <= t)
-    .sort((a, b) => (S.srs[b.id].danger ? 1 : 0) - (S.srs[a.id].danger ? 1 : 0));
+// ---------- Repaso del día ----------
+// Se arma al empezar el día: las que tocan hoy o antes (y siguen en el banco), por prioridad, hasta REPASO_TOPE.
+// Las que no entran pasan a mañana, así no quedan atrasadas. "atrasado": alguna venció antes de hoy (el primer
+// día con esta versión no cuenta: nadie conocía la alarma). Durante el día se completa con las que traiga la
+// nube de otro dispositivo (aquí, lo fallado ya vence mañana). Devuelve si cambió algo.
+function armarRepasoHoy() {
+  const t = today(),
+    primera = !S.repasoHoy,
+    hoy = !primera && S.repasoHoy.fecha === t ? S.repasoHoy : null,
+    banco = allQ(),
+    porId = new Map(banco.map((q) => [q.id, q]));
+  const nuevas = Object.keys(S.srs).filter(
+    (id) => S.srs[id].due <= t && porId.has(id) && !(hoy && hoy.ids.includes(id)),
+  );
+  if (hoy && !nuevas.length) return false;
+  const falladas = (id) => (S.ans[id] ? S.ans[id].n - S.ans[id].ok : 0);
+  // preguntas falladas por especialidad y tema (para las "parecidas")
+  const clave = (q) => q.curso + '|' + q.tema,
+    porTema = new Map();
+  for (const q of banco)
+    if (q.tema && falladas(q.id) > 0) porTema.set(clave(q), (porTema.get(clave(q)) || 0) + 1);
+  const puntos = (id) => {
+    const q = porId.get(id),
+      parecidas = q.tema ? (porTema.get(clave(q)) || 0) - (falladas(id) > 0 ? 1 : 0) : 0,
+      dif = DIFICULTADES.indexOf(q.dificultad);
+    return 2 * falladas(id) + parecidas + (dif < 0 ? 1 : dif);
+  };
+  const vencidas = nuevas
+    .map((id) => ({ id, s: S.srs[id], p: puntos(id) }))
+    .sort(
+      (a, b) =>
+        !!b.s.danger - !!a.s.danger ||
+        b.p - a.p ||
+        (a.s.due < b.s.due ? -1 : a.s.due > b.s.due ? 1 : 0) ||
+        (a.id < b.id ? -1 : 1),
+    );
+  const cupo = Math.max(0, REPASO_TOPE - (hoy ? hoy.ids.length : 0)),
+    ids = vencidas.slice(0, cupo).map((x) => x.id);
+  for (const x of vencidas.slice(cupo)) x.s.due = addDays(t, 1);
+  if (hoy) hoy.ids.push(...ids);
+  else S.repasoHoy = { fecha: t, ids, hechas: [], atrasado: !primera && ids.some((id) => S.srs[id].due < t) };
+  return true;
 }
+// Hemi se indigna (en Inicio) si la lista de hoy trae repasos atrasados y aún le queda alguno de esos.
+const indignado = () =>
+  !!(S.repasoHoy && S.repasoHoy.atrasado && dueList().some((q) => S.srs[q.id].due < S.repasoHoy.fecha));
+// Preguntas del repaso de hoy que faltan, en orden de prioridad.
+function dueList() {
+  const r = S.repasoHoy;
+  if (!r) return [];
+  const porId = new Map(allQ().map((q) => [q.id, q]));
+  return (
+    r.ids
+      // sin las que otro dispositivo ya repasó (su fecha pasó a otro día)
+      .filter((id) => !r.hechas.includes(id) && S.srs[id] && S.srs[id].due <= r.fecha && porId.has(id))
+      .map((id) => porId.get(id))
+  );
+}
+
+// ---------- Misiones del día ----------
+// Especialidad más débil: la de menor % de aciertos entre las que tienen 20+ respondidas y siguen en el banco.
+function especialidadDebil() {
+  const enBanco = new Set(allQ().map((q) => q.curso));
+  const c = Object.entries(S.course)
+    .filter(([k, v]) => v.n >= 20 && enBanco.has(k))
+    .sort(([ka, a], [kb, b]) => a.ok / a.n - b.ok / b.n || ka.localeCompare(kb, 'es'));
+  return c.length ? c[0][0] : null;
+}
+// Misiones de hoy, de la etapa con la que empezó el día: { id, t (título), txt (progreso), pct, hecho, r (XP) }.
+function misionesDelDia() {
+  const d = S.daily,
+    etapa = d.etapa ?? stageOf(levelInfo(S.xp).l),
+    M = MISIONES[etapa],
+    qs = allQ();
+  const parte = (v, g) => ({ v: Math.min(v || 0, g), g });
+  const cuenta = (ps) => ps.map((p) => `${p.v}/${p.g}`);
+  const armar = (id, t, partes, txt) => ({
+    id,
+    t,
+    r: M[id].r,
+    txt: txt || cuenta(partes).join(' · '),
+    pct: (partes.reduce((s, p) => s + (p.g ? p.v / p.g : 1), 0) / partes.length) * 100,
+    hecho: partes.every((p) => p.v >= p.g),
+  });
+  const s = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`; // "1 pregunta", "3 preguntas"
+  const lista = [];
+  for (const id of Object.keys(M)) {
+    const x = M[id];
+    if (id === 'meta') {
+      const g = META[etapa].min;
+      lista.push(armar(id, `Cumple tu meta: ${g} preguntas`, [parte(d.n, g)]));
+    } else if (id === 'aciertos') lista.push(armar(id, `Acierta ${x.g} preguntas`, [parte(d.ok, x.g)]));
+    else if (id === 'nota') {
+      const v = (x.sim ? d.notaSim40 : d.nota30) || 0,
+        tipo = x.sim ? 'simulacro' : 'examen';
+      lista.push(
+        armar(
+          id,
+          `Saca ${x.g} o más en un ${tipo} de ${x.min}+ preguntas`,
+          [{ v: v >= x.g ? 1 : 0, g: 1 }],
+          v ? `Mejor nota de hoy: ${Math.floor(v * 10) / 10}` : `Aún sin ${tipo} de ${x.min}+`,
+        ),
+      );
+    } else if (id === 'racha')
+      lista.push(armar(id, `Encadena ${x.g} aciertos seguidos`, [parte(d.run, x.g)]));
+    else if (id === 'esp') {
+      const g = Math.min(x.g, new Set(qs.map((q) => q.curso)).size),
+        debil = x.debil ? d.debil : null,
+        partes = [parte(d.courses.length, g)];
+      if (!debil)
+        lista.push(armar(id, `Banquea ${s(g, 'especialidad', 'especialidades distintas')}`, partes));
+      else {
+        const incluida = d.courses.includes(debil);
+        partes.push({ v: incluida ? 1 : 0, g: 1 });
+        lista.push(
+          armar(
+            id,
+            `Banquea ${s(g, 'especialidad', 'especialidades distintas')}, incluida ${debil}`,
+            partes,
+            `${partes[0].v}/${g} · ${debil}: ${incluida ? 'hecha' : 'falta'}`,
+          ),
+        );
+      }
+    } else if (id === 'repaso') {
+      // con menos pendientes que la meta, la meta baja (y los aciertos pedidos, en proporción)
+      const n = Math.min(x.g, (S.repasoHoy ? S.repasoHoy.hechas.length : 0) + dueList().length),
+        ok = Math.ceil((n * x.ok) / x.g),
+        partes = [parte(d.rev, n)];
+      if (ok) partes.push(parte(d.revOk, ok));
+      const t = !n
+        ? 'Repasa tus pendientes (hoy no tienes)'
+        : ok
+          ? `Repasa ${s(n, 'pendiente', 'pendientes')} y acierta ${ok}`
+          : `Repasa ${s(n, 'pregunta pendiente', 'preguntas pendientes')}`;
+      const txt = cuenta(partes);
+      if (ok) txt[1] += ' aciertos';
+      lista.push(armar(id, t, partes, txt.join(' · ')));
+    } else if (id === 'dificiles') {
+      const g = Math.min(
+        x.g,
+        qs.filter((q) => q.dificultad === 'Difícil' || q.dificultad === 'Muy difícil').length,
+      );
+      lista.push(
+        armar(
+          id,
+          `Acierta ${s(g, 'pregunta difícil o muy difícil', 'preguntas difíciles o muy difíciles')}`,
+          [parte(d.hardOk, g)],
+        ),
+      );
+    }
+  }
+  return lista;
+}
+const cofreDelDia = () => MISIONES[S.daily.etapa ?? stageOf(levelInfo(S.xp).l)].cofre;
 
 // ---------- Recompensas y logros ----------
 // Suma monedas y XP. Avisa si sube de nivel o evoluciona, y lo devuelve.
@@ -283,7 +449,10 @@ function record(q, sel, conf, mode) {
     S.bestRun = Math.max(S.bestRun, S.run);
     d.runHoy = (d.runHoy || 0) + 1; // la racha de ayer no cuenta para la misión de hoy
     d.run = Math.max(d.run, d.runHoy);
-    if (q.dificultad === 'Difícil' || q.dificultad === 'Muy difícil') S.hardOk++;
+    if (q.dificultad === 'Difícil' || q.dificultad === 'Muy difícil') {
+      S.hardOk++;
+      d.hardOk = (d.hardOk || 0) + 1;
+    }
   } else {
     S.run = 0;
     d.runHoy = 0;
@@ -292,6 +461,7 @@ function record(q, sel, conf, mode) {
   if (mode === 'repaso' && s) {
     d.rev++;
     if (ok) {
+      d.revOk = (d.revOk || 0) + 1;
       s.box++; // aciertos seguidos en el repaso
       if (s.box > REPASO_DIAS.length) delete S.srs[q.id];
       else {
@@ -304,9 +474,12 @@ function record(q, sel, conf, mode) {
       s.danger = s.danger || conf === 'seguro';
     }
   } else if (!ok) {
-    // Fallada fuera del repaso: vuelve hoy desde cero, sin perder una marca de error peligroso anterior.
-    S.srs[q.id] = { box: 0, due: t, danger: !!(s && s.danger) || conf === 'seguro' };
+    // Fallada fuera del repaso: vuelve mañana desde cero (no entra a la lista de hoy), sin perder una marca de
+    // error peligroso anterior.
+    S.srs[q.id] = { box: 0, due: addDays(t, 1), danger: !!(s && s.danger) || conf === 'seguro' };
   }
+  const rh = S.repasoHoy;
+  if (mode === 'repaso' && rh && rh.ids.includes(q.id) && !rh.hechas.includes(q.id)) rh.hechas.push(q.id);
   if (d.n === m.min) {
     if (S.lastDay === addDays(t, -1)) S.streak++;
     else if (S.lastDay !== t) S.streak = 1;
@@ -368,9 +541,16 @@ function cerrarExamen() {
   const logrosAntes = S.logros.length;
   const subida = gain(r.monedas, r.xp);
   S.examenes++;
-  if (Q.list.filter((x) => !x.externa).length >= BONUS_MIN_PREGUNTAS) {
+  const n = Q.list.filter((x) => !x.externa).length,
+    d = S.daily;
+  if (n >= BONUS_MIN_PREGUNTAS) {
     S.mejorNota20 = Math.max(S.mejorNota20, r.notaExacta);
     S.seguidos14 = r.notaExacta >= 14 ? S.seguidos14 + 1 : 0;
+  }
+  // notas del día para las misiones de Residente y Especialista (práctica, simulacro o banco repetido)
+  if (Q.mode === 'practica' || Q.mode === 'simulacro') {
+    if (n >= 30) d.nota30 = Math.max(d.nota30 || 0, r.notaExacta);
+    if (Q.mode === 'simulacro' && n >= 40) d.notaSim40 = Math.max(d.notaSim40 || 0, r.notaExacta);
   }
   guardarBanco(r);
   checkLog();
@@ -411,7 +591,6 @@ function guardarBanco(r) {
     cursos: [...new Set(banco.map((x) => x.curso))],
     veces: 1,
   });
-  S.bancos = S.bancos.slice(0, BANCOS_GUARDADOS);
 }
 // Momento (ms) desde el que se puede repetir un banco.
 const repetibleDesde = (b) => b.ts + REPETIR_BANCO_DIAS * 864e5;

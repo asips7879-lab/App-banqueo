@@ -74,10 +74,11 @@ const NOVEDAD_DIAS = 5;
 // "Mis bancos": cada examen de práctica o simulacro queda guardado; el botón "Repetir banco" aparece
 // exactamente REPETIR_BANCO_DIAS después de resolverlo.
 const REPETIR_BANCO_DIAS = 5;
-const BANCOS_GUARDADOS = 50;
-// Repaso espaciado: una pregunta fallada vuelve hoy; tras cada acierto en el repaso vuelve a los
-// 1, 3, 7 y 15 días. Con un acierto más que intervalos (5 seguidos), sale del repaso.
+// Repaso espaciado: una pregunta fallada vuelve al día siguiente; tras cada acierto en el repaso vuelve a
+// los 1, 3, 7 y 15 días. Con un acierto más que intervalos (5 seguidos), sale del repaso.
 const REPASO_DIAS = [1, 3, 7, 15];
+// Cada día se repasan como máximo REPASO_TOPE preguntas, las de mayor prioridad; las demás esperan a mañana.
+const REPASO_TOPE = 30;
 // Simulacro: segundos por pregunta; el cronómetro total es SIM_SEGUNDOS × las preguntas que elija
 // el estudiante. 70 s por pregunta (Jorge, 4 de diciembre de 2026): 45 preguntas = 52 min 30 s.
 const SIM_SEGUNDOS = 70;
@@ -136,16 +137,56 @@ const SULFATO_DIAS = 3;
 // vez, aunque reinicie su progreso). Las siguientes se compran en la Tienda.
 const REGALO_BIENVENIDA = { sulfato: 5 };
 
-// ---------- Misiones diarias (dan XP) ----------
-// g puede ser un número o depender de la meta del día.
-const MIS = [
-  { id: 'm1', t: (m) => `Cumple tu meta: ${m.min} preguntas`, g: (m) => m.min, v: (d) => d.n, r: 40 },
-  { id: 'm2', t: () => 'Acierta 7 preguntas', g: () => 7, v: (d) => d.ok, r: 30 },
-  { id: 'm3', t: () => 'Encadena 5 aciertos seguidos', g: () => 5, v: (d) => d.run, r: 30 },
-  { id: 'm4', t: () => 'Banquea 2 especialidades distintas', g: () => 2, v: (d) => d.courses.length, r: 20 },
-  { id: 'm5', t: () => 'Repasa 3 preguntas pendientes', g: () => 3, v: (d) => d.rev, r: 30 },
+// ---------- Misiones diarias por etapa (dan XP) ----------
+// Jorge, 9 de diciembre de 2026. g: meta · r: XP · ok: aciertos que pide el repaso · min: preguntas mínimas
+// del examen · sim: solo simulacro · debil: incluir tu especialidad más débil. La meta de "meta" es el mínimo
+// diario de la etapa (META). Cada misión da 5 XP más que en la etapa anterior; el cofre, 10 más.
+// El orden de las claves es el orden en pantalla.
+const MISIONES = [
+  {
+    meta: { r: 40 },
+    aciertos: { g: 7, r: 30 },
+    racha: { g: 5, r: 30 },
+    esp: { g: 2, r: 20 },
+    repaso: { g: 3, ok: 0, r: 30 },
+    cofre: 60,
+  },
+  {
+    meta: { r: 45 },
+    aciertos: { g: 16, r: 35 },
+    racha: { g: 7, r: 35 },
+    esp: { g: 3, r: 25 },
+    repaso: { g: 5, ok: 3, r: 35 },
+    cofre: 70,
+  },
+  {
+    meta: { r: 50 },
+    aciertos: { g: 27, r: 40 },
+    racha: { g: 10, r: 40 },
+    esp: { g: 4, r: 30 },
+    repaso: { g: 8, ok: 5, r: 40 },
+    dificiles: { g: 5, r: 40 },
+    cofre: 80,
+  },
+  {
+    meta: { r: 55 },
+    nota: { g: 13, min: 30, r: 45 },
+    racha: { g: 12, r: 45 },
+    esp: { g: 5, r: 35 },
+    repaso: { g: 10, ok: 7, r: 45 },
+    dificiles: { g: 8, r: 45 },
+    cofre: 90,
+  },
+  {
+    meta: { r: 60 },
+    nota: { g: 15, min: 40, sim: true, r: 50 },
+    racha: { g: 15, r: 50 },
+    esp: { g: 5, r: 40, debil: true },
+    repaso: { g: 12, ok: 10, r: 50 },
+    dificiles: { g: 12, r: 50 },
+    cofre: 100,
+  },
 ];
-const COFRE_XP = 60;
 
 // ---------- Logros ----------
 const LOG = [

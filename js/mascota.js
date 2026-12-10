@@ -43,6 +43,16 @@ const ANIMOS = {
   dormido: { ojos: 'dormidos', boca: 'dormida', brazos: 'caidos', extra: 'zzz' },
 };
 
+// Capa "indignado" (repaso atrasado, solo en Inicio): brazos cruzados y ceja indignada sobre el ánimo. Los
+// ánimos de cansancio, tristeza y enojo conservan su cara (y su sudor o vapor); los demás pasan a una cara
+// de enojo, porque una sonrisa con la ceja indignada no se entendería.
+const CARA_PROPIA = ['cansado', 'agotado', 'triste', 'muy_triste', 'enojado'];
+function caraIndignada(animo) {
+  if (!CARA_PROPIA.includes(animo)) return { ojos: 'entrecerrados', boca: 'recta', brazos: 'cruzados' };
+  const { ojos, boca, extra } = ANIMOS[animo];
+  return { ojos, boca, brazos: 'cruzados', extra };
+}
+
 let hemiSerie = 0; // para que los recortes (clipPath) de cada dibujo tengan id único
 
 // ---------- Ayudantes de dibujo ----------
@@ -786,7 +796,8 @@ function cuerpoHemi(p, k, salud) {
 }
 
 // ---------- Cara ----------
-function ojosHemi(tipo, p, k) {
+// cejas: reemplaza las cejas propias del tipo de ojos (p. ej. 'indignada').
+function ojosHemi(tipo, p, k, cejas) {
   const [I, D] = OJOS;
   const recortes = OJOS.map(
     (o, i) => `<clipPath id="ho${i}${k}"><circle cx="${o.x}" cy="${o.y}" r="${o.r}"/></clipPath>`,
@@ -865,6 +876,7 @@ function ojosHemi(tipo, p, k) {
       lagrimas: true,
     },
   }[tipo] || { pi: [2.4, 0.8], pd: [-1.6, 1] };
+  if (cejas) C.cejas = cejas;
   const r = C.r || 3.6;
   const pupila = (o, [dx, dy]) =>
     `<circle cx="${o.x + dx}" cy="${o.y + dy}" r="${r}" fill="#160E0E"/>` +
@@ -928,6 +940,21 @@ function ojosHemi(tipo, p, k) {
   }
   if (C.cejas === 'enojo')
     s += ceja([I.x - 17, I.y - 22], [I.x + 13, I.y - 11]) + ceja([D.x - 13, D.y - 11], [D.x + 18, D.y - 23]);
+  // Indignada (como en el Hemi pixelado): la izquierda levantada en arco y la derecha baja hacia el centro
+  if (C.cejas === 'indignada')
+    s +=
+      '<g class="hemi-ceja-indignada">' +
+      `<path d="${formaAhusada(
+        [
+          [I.x - 15, I.y - 21],
+          [I.x - 2, I.y - 32],
+          [I.x + 12, I.y - 25],
+        ],
+        huso(4.8, 1.6),
+        12,
+      )}" fill="${LINEA}" stroke="${LINEA}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      ceja([D.x - 13, D.y - 12], [D.x + 16, D.y - 24], 5) +
+      '</g>';
   if (C.cejas === 'pena')
     s +=
       ceja([I.x - 15, I.y - 18], [I.x + 9, I.y - 26], 4) + ceja([D.x - 9, D.y - 26], [D.x + 16, D.y - 18], 4);
@@ -2556,10 +2583,14 @@ function hemi({
   cls = '',
   nombre = S.name,
   pose = null, // { brazos, piernas, ojos, boca, extra, anim }: cambia la postura (tarjetas de la tienda)
+  indignado = false, // capa "indignado" sobre el ánimo (ver caraIndignada)
 } = {}) {
   const k = ++hemiSerie;
   const p = PIEL[salud] || PIEL.normal;
-  const a = { ...(ANIMOS[animo] || ANIMOS.feliz), ...(pose || {}) };
+  const a = indignado
+    ? caraIndignada(ANIMOS[animo] ? animo : 'feliz')
+    : { ...(ANIMOS[animo] || ANIMOS.feliz), ...(pose || {}) };
+  if (indignado) cls += ' indignado';
   if (pose && pose.anim) cls += ' ' + pose.anim;
   const brazos = BRAZOS[a.brazos];
   const piernas = PIERNAS[a.piernas || 'quieto'];
@@ -2602,7 +2633,7 @@ function hemi({
     item +
     guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo);
 
-  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}">`;
+  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}"${indignado ? ' data-indignado="1"' : ''}>`;
   s += `<ellipse class="hemi-sombra" cx="118" cy="206" rx="52" ry="6" fill="rgba(0,0,0,.16)"/>`;
   s += `<g class="hemi-inclina"><g class="hemi-todo">`;
   s += capa('efecto') + capa('capa');
@@ -2625,7 +2656,7 @@ function hemi({
       ),
     ).join('');
   // Cara
-  s += ojosHemi(a.ojos, p, k);
+  s += ojosHemi(a.ojos, p, k, indignado ? 'indignada' : undefined);
   s += puesto.some((id) => DIBUJO_ACC[id].tapaBoca) ? '' : `<g class="hemi-boca">${bocaHemi(a.boca, k)}</g>`;
   s += capa('cara') + capa('cuello');
   // Correa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)

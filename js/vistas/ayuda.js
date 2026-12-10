@@ -68,7 +68,7 @@ function guiaHtml() {
     'Rachas y misiones',
     `<p><b>Racha de días:</b> suma uno cada día que llegas a tu mínimo.</p>
      <p><b>Racha semanal:</b> 7 días seguidos por encima de tu máximo te dan <b>${RACHA_SEMANA_BASE} monedas</b>, y cada semana seguida paga ${RACHA_SEMANA_PASO} más, sin tope.</p>
-     <p><b>Misiones del día:</b> son retos cortos que dan XP; complétalas todas y abre el cofre (+${COFRE_XP} XP).</p>`,
+     <p><b>Misiones del día:</b> son retos que dan XP y crecen con tu etapa. Complétalas todas y abre el cofre: +${MISIONES[0].cofre} XP en ${STAGES[0].n}, hasta +${MISIONES[4].cofre} XP en ${STAGES[4].n}.</p>`,
     dibujo({ animo: 'euforico', salud: 'hierro' }, '¡Racha encendida!'),
   )}
   ${seccion(
@@ -91,7 +91,7 @@ function guiaHtml() {
   ${seccion(
     7,
     'Repaso y errores peligrosos',
-    `<p>Las preguntas que fallas vuelven en el <b>Repaso</b> en los días justos para que no se te olviden.</p>
+    `<p>Las preguntas que fallas vuelven en el <b>Repaso</b> al día siguiente, y después en los días justos para que no se te olviden. Cada día repasas hasta ${REPASO_TOPE}, las más importantes primero.</p>
      <p>Si marcaste <b>“Seguro”</b> y fallaste, es un <b>error peligroso</b>: esos van primero, porque son los que más cuestan en el examen real.</p>`,
     dibujo({ animo: 'serio' }, 'Ojo con esa…'),
   )}

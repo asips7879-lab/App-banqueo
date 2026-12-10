@@ -2369,3 +2369,143 @@ body.sin-sesion header .pill {
     transform: translate(-0.5px, 0) scale(1.02, 0.98);
   }
 }
+
+/* ---------- Alarma de repaso: cartel "Hora de repasar" (ventana clásica de escritorio, letra pixelada) ---------- */
+.alarma {
+  width: min(420px, calc(100% - 32px));
+  max-width: none;
+  padding: 0;
+  border: 3px solid #0831d9;
+  border-radius: 8px 8px 4px 4px;
+  background: #ece9d8;
+  color: #000;
+  font-family: 'Pixelify Sans', ui-monospace, monospace;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  animation: alarma-entra 0.25s ease-out;
+}
+.alarma::backdrop {
+  background: rgba(8, 20, 30, 0.6);
+}
+.alarma-barra {
+  padding: 6px 10px;
+  background: linear-gradient(180deg, #3d95ff 0%, #0a5ee8 12%, #0453dd 50%, #0a5ee8 88%, #0848c4 100%);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-shadow: 1px 1px 0 #0a246a;
+}
+.alarma-cuerpo {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+}
+.alarma-cuerpo img {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+}
+.alarma-cuerpo p {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+.alarma-btn {
+  min-width: 120px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid #003c74;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fff, #d6d0c5);
+  color: #000;
+  font: inherit;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.alarma-btn:hover {
+  background: linear-gradient(180deg, #fff, #ece5d4);
+}
+.alarma-btn:focus-visible {
+  outline: 2px dotted #000;
+  outline-offset: -5px;
+  box-shadow: 0 0 0 2px #7aa7f5;
+}
+@keyframes alarma-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alarma {
+    animation: none;
+  }
+}
+
+/* ---------- Hemi indignado (repaso atrasado, en Inicio) ---------- */
+.hero .hemi-zona {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.nube-hemi {
+  position: relative;
+  max-width: 280px;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: light-dark(#fff, #10232a);
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: center;
+}
+.hero .nube-hemi {
+  margin: 0 0 6px;
+  opacity: 1;
+}
+/* colita hacia Hemi */
+.nube-hemi::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+/* golpecitos impacientes con el pie (triste y muy triste conservan su suspiro y su sollozo) */
+.mascot.vivo.indignado:not([data-animo='triste'], [data-animo='muy_triste']) .hemi-piernas {
+  transform-origin: 99px 168px;
+  animation: hemi-zapateo 1.6s var(--suave) infinite;
+}
+@keyframes hemi-zapateo {
+  0%,
+  40%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  28% {
+    transform: rotate(-5deg);
+  }
+  19% {
+    transform: rotate(0);
+  }
+}
+@media (max-width: 640px) {
+  .hero .hemi-zona {
+    order: -1;
+  }
+  .hero .hemi-zona .mascot {
+    order: 0; /* la nube va arriba, Hemi debajo */
+  }
+  .hero .nube-hemi {
+    max-width: calc(100% - 132px); /* deja libre el botón "?" de la esquina */
+  }
+}

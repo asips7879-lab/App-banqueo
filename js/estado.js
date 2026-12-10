@@ -46,6 +46,7 @@ const def = () => ({
   saludPrev: '', // última salud vista (para detectar la transfusión)
   colorEsteto: 'rosado', // color del estetoscopio arcoíris
   bancos: [], // "Mis bancos": exámenes resueltos { id, ts, fecha, ids, modo, nota, total, cursos, veces }
+  repasoHoy: null, // lista de repaso del día { fecha, ids, hechas, atrasado } (js/logica.js: armarRepasoHoy)
 });
 let S = def();
 const guardarLocal = () => {
@@ -129,6 +130,22 @@ function migrar() {
   }
   if ('ocultarPrendas' in S) {
     delete S.ocultarPrendas;
+    cambio = true;
+  }
+  // Misiones por etapa (9 de diciembre de 2026): el día de hoy, si viene de la versión anterior, pasa a los ids
+  // nuevos (las ya reclamadas se respetan) y gana los contadores nuevos.
+  const d = S.daily;
+  if (d && d.date && d.etapa === undefined) {
+    const IDS = { m1: 'meta', m2: 'aciertos', m3: 'racha', m4: 'esp', m5: 'repaso' };
+    d.claimed = (d.claimed || []).map((id) => IDS[id] || id);
+    Object.assign(d, {
+      etapa: stageOf(levelInfo(S.xp).l),
+      revOk: 0,
+      hardOk: 0,
+      nota30: 0,
+      notaSim40: 0,
+      debil: null,
+    });
     cambio = true;
   }
   // Regalo de bienvenida: una sola vez por usuario (también a quien ya usaba la app antes del regalo).
