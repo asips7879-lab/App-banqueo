@@ -16,8 +16,8 @@
 //   cls    clases del <svg>; con 'vivo' Hemi se mueve (respira, parpadea, saluda…: css/estilos.css)
 
 const LINEA = '#2A1A1A';
-// Pelo de los peinados: café muy oscuro con mechones algo más claros (referencias en docs/hemi/referencias/).
-const PELO = { base: '#3D2C25', sombra: '#231812', claro: '#6A5042' };
+// Colores del pelo, medidos en las referencias de docs/hemi/referencias/ (brillo: los reflejos en zigzag).
+const PELO = { base: '#47362F', sombra: '#2F211E', claro: '#7B675E', brillo: '#8F776D' };
 // cuerpo: color base · sombra: media luna de sombra · hondo: fondo de la depresión · oscuro: bordes · brillo: luz
 const PIEL = {
   normal: { cuerpo: '#E3271F', sombra: '#B5171A', hondo: '#D42119', oscuro: '#8A0F13', brillo: '#FF9C8F' },
@@ -1208,11 +1208,11 @@ function nubeRizada(pts, bulto) {
   return d + ' Z';
 }
 // Textura de mechones en zigzag: n tramos de `paso` de largo y `alto` de amplitud, girada `giro` grados.
-const zigzagPelo = (x, y, n, paso, alto, giro, color = '#8C7262') =>
+const zigzagPelo = (x, y, n, paso, alto, giro, color = PELO.brillo, ancho = 1.3) =>
   trazo(
     `M${x} ${y}` + Array.from({ length: n }, (_, i) => ` l${paso} ${i % 2 ? alto : -alto}`).join(''),
     color,
-    1.3,
+    ancho,
     `transform="rotate(${giro} ${x} ${y})"`,
   );
 // Espiral de un rulo: ~1,5 vueltas desde el radio r hacia el centro; giro 1 o -1 cambia el sentido e
@@ -1399,86 +1399,148 @@ const DIBUJO_ACC = {
   copeteJefeGuardia: {
     capa: 'cabeza',
     variante: (c) => (c.animo === 'cansado' || c.animo === 'agotado' ? 'mechon' : 'normal'),
-    // Pelo corto arriba y un mechón alto delante que sube en ola y se curva hacia atrás (punta arriba al
-    // centro); raya al costado izquierdo y patilla hacia la mochila. El borde de delante queda sobre las cejas.
+    // Tupé liso de una pieza (ver docs/hemi/referencias/copete.webp): sube por la izquierda, hace una cresta en
+    // punta que se curva hacia la derecha, baja suave y termina en un mechón redondo a la derecha, por debajo
+    // de la burbuja chica. El borde de delante queda sobre las cejas.
     svg: (c, v) => {
-      // Rollo ancho acostado sobre la cabeza, con el borde de arriba en mechones; de su lado izquierdo sale un
-      // gancho que sube y se curva hacia la derecha, y por la derecha baja un mechón aparte (hacia la mochila).
-      const gancho = formaAhusada(
+      // Silueta y reflejos calcados de la referencia y pasados a las medidas de Hemi; la parte de delante sube
+      // 5 para dejar libres las cejas (la referencia no tiene) y el mechón de la derecha queda bajo las burbujas.
+      const tupe = curvaSuave(
         [
-          [66, 40],
-          [68, 14],
-          [90, 3],
-          [112, 9],
-        ],
-        (t) => 24 - 22 * t,
-        22,
-      );
-      const rollo = curvaSuave(
-        [
-          [57, 66],
-          [50, 57],
-          [50, 46],
-          [57, 36],
-          [70, 27],
-          [86, 21],
-          [102, 18],
-          [114, 17],
-          [119, 20],
-          [128, 16],
-          [144, 18],
-          [151, 22],
-          [160, 23],
-          [168, 31],
-          [172, 43],
-          [176, 52],
-          [183, 61],
-          [187, 73],
-          [185, 85],
-          [179, 76],
-          [173, 66],
-          [166, 58],
-          [154, 52],
-          [140, 49],
-          [126, 48],
-          [112, 48],
-          [98, 48],
-          [86, 50],
-          [76, 54],
-          [68, 59],
-          [62, 64],
+          [64.2, 44],
+          [65.6, 34],
+          [70.4, 25],
+          [80.5, 18.2],
+          [88, 14.6],
+          [95, 13.6],
+          [101.5, 15.2],
+          [105.6, 19],
+          [107, 23.6],
+          [105.4, 28.2],
+          [103.2, 25.4],
+          [100.4, 24.6],
+          [101.6, 29.6],
+          [107, 31.2],
+          [116, 30.6],
+          [131.5, 26.2],
+          [145.1, 25.4],
+          [159.3, 29.3],
+          [166.1, 37],
+          [169.2, 48.7],
+          [176, 49.3],
+          [182.5, 53.8],
+          [185.5, 59.8],
+          [187.6, 67],
+          [186.2, 72.4],
+          [179.1, 70.9],
+          [168.2, 68.6],
+          [162.7, 64],
+          [159.3, 53],
+          [149, 50.5],
+          [137.6, 50.5],
+          [114, 51.5],
+          [105, 52],
+          [89, 52.5],
+          [82, 53.5],
+          [76, 55],
+          [70, 57],
+          [64.1, 61.9],
+          [60.6, 62.6],
+          [60.4, 58.3],
+          [62.4, 52],
         ],
         true,
       );
+      // reflejos claros (polígonos calcados)
+      const reflejos = [
+        [
+          [168.9, 58],
+          [169.5, 60.7],
+          [166.5, 60],
+          [170.9, 63.1],
+          [170.9, 58.3],
+        ],
+        [
+          [177, 55.6],
+          [176.3, 57.1],
+          [172.3, 55.9],
+          [173.6, 58.9],
+          [171.6, 58.9],
+          [171.6, 60.1],
+          [175.3, 61.3],
+          [175, 57.7],
+          [178.7, 59.2],
+          [176.7, 57.4],
+        ],
+        [
+          [95.1, 38.3],
+          [95.4, 40.1],
+          [102.9, 42.8],
+          [117.2, 42.5],
+          [106, 41.6],
+        ],
+        [
+          [157.6, 34.7],
+          [153.9, 32],
+          [146.8, 32],
+          [146.1, 32.9],
+          [149.5, 35.3],
+          [142.7, 35.3],
+          [146.8, 38.3],
+          [139.6, 37.7],
+          [136.6, 38.9],
+          [143, 38.6],
+          [150.8, 40.4],
+          [148.1, 36.8],
+          [155.3, 38.3],
+          [151.9, 34.4],
+          [157, 35.6],
+        ],
+        [
+          [142.3, 28.1],
+          [130.8, 28.7],
+          [111.4, 32.3],
+          [121.6, 32.3],
+        ],
+        [
+          [73.3, 26],
+          [71.3, 31.4],
+          [73.7, 33.8],
+          [73, 35.6],
+          [75.4, 40.7],
+          [77.7, 34.7],
+          [83.5, 42.8],
+          [85.2, 43.1],
+          [84.5, 38],
+          [81.5, 37.4],
+          [85.6, 37.1],
+          [89, 41.3],
+          [96.8, 44.6],
+          [92.4, 38.3],
+          [93.4, 36.8],
+          [90, 33.2],
+          [89.3, 38.3],
+          [83.9, 30.2],
+          [81.5, 35.9],
+          [80.5, 28.4],
+          [83.9, 22.4],
+          [79.1, 26.3],
+          [76, 34.1],
+          [75.4, 29.9],
+          [74, 29.6],
+          [74.7, 25.4],
+        ],
+      ];
       return (
-        conVolumen(`cg${c.k}`, gancho, PELO.base, PELO.sombra, {
-          dx: -2,
-          dy: -2,
+        conVolumen(`cp${c.k}`, tupe, PELO.base, PELO.sombra, {
+          dx: -2.5,
+          dy: -2.5,
           dentro:
-            trazo('M62 30 C66 14 84 6 106 8', PELO.claro, 5, 'stroke-opacity=".7"') +
-            trazo('M76 30 C80 20 90 14 104 12', PELO.sombra, 1.6) +
-            zigzagPelo(68, 22, 5, 4, 1.6, -36),
+            // la ola: debajo del gancho de la cresta, una raya que baja hacia el costado izquierdo
+            trazo('M100.4 26 C92 28 83 32 76 39', PELO.sombra, 1.8) +
+            trazo('M166.5 39 C166 45 167 50 170 54', PELO.sombra, 1.6) +
+            reflejos.map((r) => `<path d="M${r.map(pxy).join(' L')} Z" fill="${PELO.brillo}"/>`).join(''),
         }) +
-        conVolumen(`cp${c.k}`, rollo, PELO.base, PELO.sombra, {
-          dx: -3,
-          dy: -3,
-          dentro:
-            // banda clara arriba (el rollo brilla por encima) y sombra abajo
-            trazo('M50 56 C56 38 80 28 114 26 C140 25 158 30 170 42', PELO.claro, 12, 'stroke-opacity=".7"') +
-            trazo('M58 66 C70 54 92 46 120 44 C140 43 156 46 168 56', PELO.sombra, 4) +
-            // separaciones entre mechones y el mechón de la derecha aparte
-            trazo('M119 20 C118 26 116 30 112 34', PELO.sombra, 1.6) +
-            trazo('M151 22 C152 28 152 32 150 36', PELO.sombra, 1.6) +
-            trazo('M160 26 C165 38 168 50 176 63', PELO.sombra, 2) +
-            // textura de mechones en zigzag
-            zigzagPelo(58, 46, 5, 5, 2, -38) +
-            zigzagPelo(88, 30, 5, 5, 2, -8) +
-            zigzagPelo(124, 28, 5, 5, 2, 4) +
-            zigzagPelo(150, 32, 3, 5, 1.8, 24) +
-            zigzagPelo(100, 40, 6, 5, 1.6, 2, PELO.claro) +
-            zigzagPelo(170, 52, 4, 4, 1.6, 62, PELO.claro),
-        }) +
-        brilloD('M54 52 C58 42 66 34 76 29', 2.2, 0.45) +
         (v === 'mechon'
           ? `<path d="${formaAhusada(
               [
