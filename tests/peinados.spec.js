@@ -191,3 +191,21 @@ test('se combinan: lo comprado en espacios distintos se lleva todo junto', async
   expect(puesto).toEqual([...juntos.filter((id) => id !== 'lentesRatonBiblioteca'), 'lupasCirujano'].sort());
   await expect(page.locator('.hero svg.mascot .hemi-boca')).toHaveCount(0); // la mascarilla tapa la boca
 });
+
+// Como uno real colgado del cuello: de borde a borde del cuerpo, y encima de la mascarilla.
+test('el estetoscopio ocupa el ancho del cuerpo, encima de la mascarilla', async ({ app, page }) => {
+  await app.abrir();
+  for (const id of ['estetoscopio', 'estetoscopioArcoiris']) {
+    const svg = await page.evaluate((id) => hemi({ equip: [id, 'mascarillaTurno'] }), id);
+    expect(
+      await accesorioEn(page, svg, [
+        [62, 140],
+        [174, 140],
+      ]),
+      id,
+    ).toEqual([id, id]);
+    expect(svg.indexOf(`data-accesorio="${id}"`), id).toBeGreaterThan(
+      svg.indexOf('data-accesorio="mascarillaTurno"'),
+    );
+  }
+});

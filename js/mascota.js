@@ -1296,14 +1296,16 @@ function bataSVG(c, { largo = 0, texto = 'Hemi', tinta = '#0E7C86', enBolsillo =
   );
 }
 
+// Colgado del cuello: las olivas llegan a los bordes del cuerpo y la U ocupa todo el ancho (coordenadas del
+// cuerpo, sin CORRIDO). Va en la capa del cuello, encima de la mascarilla.
 const estetoscopioSVG = (tubo, pieza, piezaS) =>
-  // olivas y tubos que bajan por los lados, unión y campana
-  `<path d="M86 132 L87.6 142 M160 126 L158.6 136" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round"/>` +
-  `<circle cx="85.6" cy="130.6" r="2.8" fill="#1F2937"/><circle cx="160.4" cy="124.6" r="2.8" fill="#1F2937"/>` +
-  cordel('M87.6 142 C89 160 104 172 120 174', tubo, 3.6) +
-  cordel('M158.6 136 C157 156 142 170 126 174', tubo, 3.6) +
-  cordel('M123 173 C121.6 184 128 193 139 191.4', tubo, 3.6) +
-  `<circle cx="123" cy="173.6" r="3.6" fill="#94A3B8" stroke="${LINEA}" stroke-width="1.8"/>` +
+  // olivas y tubos de metal a los lados, tubos que bajan por los bordes, unión y campana
+  `<path d="M58 124 L60 134 M178 124 L176 134" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round"/>` +
+  `<circle cx="57.6" cy="122" r="2.8" fill="#1F2937"/><circle cx="178.4" cy="122" r="2.8" fill="#1F2937"/>` +
+  cordel('M60 134 C64 160 96 176 120 176', tubo, 3.6) +
+  cordel('M176 134 C172 160 142 176 124 176', tubo, 3.6) +
+  cordel('M122 176 C121 184 128 192 139 191.4', tubo, 3.6) +
+  `<circle cx="122" cy="176" r="3.6" fill="#94A3B8" stroke="${LINEA}" stroke-width="1.8"/>` +
   `<circle cx="146" cy="190" r="8" fill="${piezaS}" stroke="${LINEA}" stroke-width="2.4"/><circle cx="145" cy="189" r="6.4" fill="${pieza}"/>` +
   `<circle cx="146" cy="190" r="3.8" fill="none" stroke="${piezaS}" stroke-width="1.6"/>` +
   brilloD('M141.6 186.6 a5 5 0 0 1 3.6 -2.4', 1.6, 0.9);
@@ -2474,10 +2476,15 @@ const DIBUJO_ACC = {
   },
   estetoscopioArcoiris: {
     capa: 'cuello',
+    corrido: [0, 0],
     variante: (c) => (ESTETO_COLORES[c.color] ? c.color : 'rosado'),
     svg: (c, v) => estetoscopioSVG(ESTETO_COLORES[v], ORO.base, ORO.sombra),
   },
-  estetoscopio: { capa: 'cuello', svg: () => estetoscopioSVG('#374151', '#E2E8F0', '#94A3B8') },
+  estetoscopio: {
+    capa: 'cuello',
+    corrido: [0, 0],
+    svg: () => estetoscopioSVG('#374151', '#E2E8F0', '#94A3B8'),
+  },
   fotocheck: {
     capa: 'cuello',
     svg: (c) =>
