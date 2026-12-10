@@ -210,6 +210,68 @@ test('lámina del catálogo: cada accesorio dibujado', async ({ app, page }) => 
   await foto(page, 'catalogo-lamina');
 });
 
+// Fase 0 de logros: cada peinado solo, con otros objetos y en todas las caras, para revisar choques.
+test('lámina de peinados y combinaciones', async ({ app, page }) => {
+  await app.abrir();
+  const filas = await page.evaluate(() => {
+    const todo = [
+      'lentesRatonBiblioteca',
+      'mascarillaTurno',
+      'estetoscopioArcoiris',
+      'amboInterno',
+      'zapatillasPasarVisita',
+      'cafeGuardia',
+    ];
+    const peinado = (id) => {
+      const f = [
+        ['solo', {}],
+        ['mascarilla', { equip: ['mascarillaTurno'] }],
+        ['lentes', { equip: ['lentesRatonBiblioteca'] }],
+        ['estetoscopio', { equip: ['estetoscopio'] }],
+        ['bata interno', { etapa: 2, equip: ['bataInterno'] }],
+        ['bata larga', { etapa: 4, equip: ['bataLarga'] }],
+        ['capa', { equip: ['capa'] }],
+        ['todo junto', { equip: todo }],
+        ['normal', { salud: 'normal', animo: 'feliz' }],
+        ['hierro', { salud: 'hierro', animo: 'euforico' }],
+        ['pálido', { salud: 'palido', animo: 'cansado' }],
+        ['blanco', { salud: 'blanco', animo: 'agotado' }],
+        ['indignado', { indignado: true }],
+        ...(POSE_TIENDA[id]
+          ? [['pose tienda', { animo: POSE_TIENDA[id].animo, pose: POSE_TIENDA[id] }]]
+          : []),
+        ['48 px', { px: 48 }],
+        ['oscuro', { oscuro: true }],
+      ];
+      return f.map(([t, o]) => [
+        t,
+        hemi({ animo: 'sonriente', ...o, equip: [id, ...(o.equip || [])] }),
+        o.px,
+        o.oscuro,
+      ]);
+    };
+    const m = { equip: ['mascarillaTurno'] };
+    return [
+      ...['copeteJefeGuardia', 'rulosEsponjosos', 'melenaAlViento', 'afroBolsillos'].map(peinado),
+      [
+        ['sonriente', { animo: 'sonriente' }],
+        ['triste', { animo: 'triste' }],
+        ['enojado', { animo: 'enojado' }],
+        ['cirujano', { animo: 'sonriente', pose: POSE_TIENDA.mascarillaTurno }],
+        ['pálido', { salud: 'palido', animo: 'cansado' }],
+      ].map(([t, o]) => ['mascarilla ' + t, hemi({ ...o, ...m })]),
+    ];
+  });
+  const celda = ([t, svg, px, oscuro]) =>
+    `<figure style="margin:0;background:${oscuro ? '#1f3a3d;color:#fff' : '#fff'};border-radius:10px;padding:3px;text-align:center"><div style="width:${px || 104}px;margin:auto">${svg}</div><figcaption>${t}</figcaption></figure>`;
+  await page.setViewportSize({ width: 1840, height: 800 });
+  await page.setContent(`<body style="margin:0;font:700 11px system-ui;background:#f3f7f7;color:#10232a">
+    <div style="display:grid;grid-template-columns:repeat(16,1fr);gap:6px;padding:10px;align-items:end">
+    ${filas.map((f) => f.map(celda).join('') + '<div style="grid-column:1/-1;height:4px"></div>').join('')}
+    </div></body>`);
+  await foto(page, 'peinados-lamina');
+});
+
 // Fase 5: pantallas de cuenta (con el Supabase falso de las pruebas)
 for (const [ancho, alto] of [
   [390, 844],
