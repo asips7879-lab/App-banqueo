@@ -2327,23 +2327,45 @@ const DIBUJO_ACC = {
   mascarillaTurno: {
     capa: 'cara',
     tapaBoca: true,
-    svg: (c) =>
-      cordel('M99 121 C84 114 66 104 52 98 M148 117 C163 110 176 101 187 95', '#F8FAFC', 1.6) +
-      conVolumen(
-        `mz${c.k}`,
-        'M98 117 C110 121 136 120 150 114 C153 130 150 146 140 154 C130 160 114 160 104 154 C96 146 95 130 98 117 Z',
-        '#B3E1F8',
-        '#7CC2EA',
-        {
+    corrido: [0, 0],
+    // Quirúrgica (ver docs/hemi/referencias/mascarilla.webp): ancha, de los ojos al mentón, con 3 pliegues,
+    // borde cosido, tira de nariz y dos tiras por lado que van al borde del cuerpo.
+    svg: (c) => {
+      const d =
+        'M66 114 C84 107 102 105.5 118 105.5 C134 105.5 152 107 170 114 C171 126 169 140 164 150 C148 156 88 156 72 150 C67 140 65 126 66 114 Z';
+      const pliegues = [
+        'M64 121 C92 115 144 115 172 121',
+        'M64 132 C92 128 144 128 172 132',
+        'M66 143 C92 141 144 141 170 143',
+      ];
+      return (
+        cordel('M68 117 C61 112 54 108 48 105 M71 146 C66 143 61 141 56 139', '#F8FAFC', 1.6) +
+        cordel('M168 117 C175 112 182 108 188 105 M165 146 C170 143 175 141 180 139', '#F8FAFC', 1.6) +
+        conVolumen(`mz${c.k}`, d, '#B3E1F8', '#7CC2EA', {
           dx: -3,
           dy: -3,
           dentro:
-            trazo('M98 128 C112 131 136 130 152 125', '#7CC2EA', 2) +
-            trazo('M98 137 C112 140 136 139 152 134', '#7CC2EA', 2) +
-            trazo('M100 146 C112 149 136 148 150 143', '#7CC2EA', 2),
-        },
-      ) +
-      trazo('M101 119 C112 122.6 134 121.6 147 116.6', '#fff', 2, 'stroke-opacity=".9"'),
+            pliegues
+              .map(
+                (p) =>
+                  trazo(p, '#7CC2EA', 4.5, 'stroke-opacity=".45" transform="translate(0 2.5)"') +
+                  trazo(p, '#7CC2EA', 1.8),
+              )
+              .join('') +
+            // dobladillo y costura por dentro del contorno
+            trazo(d, '#9ED6F4', 9) +
+            trazo(
+              d,
+              '#fff',
+              1.2,
+              'stroke-dasharray="3 2.6" stroke-opacity=".9" transform="translate(118 130) scale(.93 .87) translate(-118 -130)"',
+            ) +
+            // tira de nariz
+            trazo('M104 109.5 C112 108 124 108 132 109.5', '#D9E1EA', 2.6),
+        }) +
+        brilloD('M76 118 C92 112.5 106 111.5 116 111.5', 1.8, 0.6)
+      );
+    },
   },
   bigoteDoctorCabecera: {
     capa: 'cara',

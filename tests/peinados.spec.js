@@ -74,7 +74,13 @@ async function tapados(page, svg) {
   );
 }
 
-const VISIBLES = ['copeteJefeGuardia', 'rulosEsponjosos', 'melenaAlViento', 'afroBolsillos'];
+const VISIBLES = [
+  'copeteJefeGuardia',
+  'rulosEsponjosos',
+  'melenaAlViento',
+  'afroBolsillos',
+  'mascarillaTurno',
+];
 for (const id of VISIBLES) {
   test(`${id}: se dibuja y deja ver ojos, cejas, mochila y burbujas`, async ({ app, page }) => {
     await app.abrir();
@@ -131,4 +137,38 @@ test('varios Hemis con peinado o mascarilla en la misma página no repiten ids',
   });
   expect(ids.length).toBeGreaterThan(0);
   expect(new Set(ids).size).toBe(ids.length);
+});
+
+test('la mascarilla de turno es ancha y tapa la boca', async ({ app, page }) => {
+  await app.abrir();
+  const svg = await page.evaluate(() => hemi({ equip: ['mascarillaTurno'] }));
+  expect(svg).not.toContain('hemi-boca');
+  expect(
+    await accesorioEn(page, svg, [
+      [72, 128],
+      [118, 128],
+      [164, 128],
+      [118, 146],
+    ]),
+  ).toEqual(Array(4).fill('mascarillaTurno'));
+});
+
+// Lo que el usuario compra en espacios distintos se lleva junto; otro del mismo espacio reemplaza solo a ese.
+test('se combinan: lo comprado en espacios distintos se lleva todo junto', async ({ app, page }) => {
+  const juntos = [
+    'rulosEsponjosos',
+    'lentesRatonBiblioteca',
+    'mascarillaTurno',
+    'estetoscopioArcoiris',
+    'amboInterno',
+    'zapatillasPasarVisita',
+    'cafeGuardia',
+  ];
+  await app.abrir({ vista: 'tienda', estado: { owned: [...juntos, 'lupasCirujano'] } });
+  for (const id of juntos) await page.locator(`[data-eq="${id}"]`).click();
+  await page.locator('[data-eq="lupasCirujano"]').click(); // otro de ojos: cambia solo los lentes
+  await app.ir('inicio');
+  const puesto = (await page.locator('.hero svg.mascot').getAttribute('data-equip')).split(' ').sort();
+  expect(puesto).toEqual([...juntos.filter((id) => id !== 'lentesRatonBiblioteca'), 'lupasCirujano'].sort());
+  await expect(page.locator('.hero svg.mascot .hemi-boca')).toHaveCount(0); // la mascarilla tapa la boca
 });
