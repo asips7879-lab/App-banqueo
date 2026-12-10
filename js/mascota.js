@@ -1736,116 +1736,84 @@ const DIBUJO_ACC = {
   },
   rulosEsponjosos: {
     capa: 'cabeza',
-    // Masa de crespos chicos y apretados sobre la cabeza: borde lobulado e irregular y espirales de varios
-    // tamaños. Por la derecha deja libre la burbuja grande de la mochila.
+    // Rizos sueltos como en rulos.webp: el borde de arriba son bucles que terminan en una puntita curva, el de
+    // abajo cuelga en rulos chicos sin bajar de las cejas; adentro, trazos en «c» y «s» y unos pocos
+    // remolinos. Por la derecha termina antes de las burbujas y de la correa.
     svg: (c) => {
-      const borde = nubeRizada(
-        [
-          [58, 74],
-          [51, 66],
-          [47, 55],
-          [50, 44],
-          [53, 37],
-          [61, 28],
-          [72, 20],
-          [79, 17],
-          [92, 10],
-          [103, 9],
-          [114, 6],
-          [126, 8],
-          [134, 9],
-          [147, 14],
-          [156, 19],
-          [164, 28],
-          [168, 35],
-          [171, 44],
-          [178, 52],
-          [183, 61],
-          [187, 72],
-          [182, 81],
-          [174, 72],
-          [168, 62],
-          [160, 52],
-          [150, 48],
-          [140, 46],
-          [130, 47],
-          [120, 46],
-          [110, 47],
-          [100, 46],
-          [90, 47],
-          [80, 49],
-          [72, 54],
-          [66, 62],
-          [62, 70],
-        ],
-        0.3,
-      );
-      // puntitas de rulo que salen del borde: [x, y, ángulo hacia afuera]
-      const puntas = [
-        [54, 42, -150],
-        [70, 21, -120],
-        [100, 8, -95],
-        [131, 8, -80],
-        [160, 23, -50],
-        [182, 64, -20],
+      const en = (a, d) => {
+        const r = (a * Math.PI) / 180;
+        return [red1(110 + (58 + d) * Math.cos(r)), red1(54 + (38 + d) * Math.sin(r))];
+      };
+      // arriba, bucles de ancho desigual; la puntita curva mira hacia afuera de la coronilla
+      const pts = [],
+        bulto = [];
+      for (let a = 186, k = 0; a < 336; k++) {
+        const w = [14, 18, 12, 16][k % 4],
+          izq = a + w / 2 < 268;
+        pts.push(en(a, 0), en(izq ? a + 4 : a + w - 4, a > 316 ? 3 : [7, 9, 6, 8][k % 4]));
+        bulto.push(...(izq ? [-0.25, 0.38] : [0.38, -0.25]));
+        a += w;
+      }
+      // abajo, de derecha a izquierda: [valle, rulo que cuelga]
+      for (const p of [
+        [168, 46],
+        [160, 52],
+        [150, 44],
+        [140, 52],
+        [130, 44],
+        [119, 52],
+        [108, 44],
+        [98, 52],
+        [88, 44],
+        [78, 52],
+        [68, 48],
+        [57, 60],
+      ]) {
+        pts.push(p);
+        bulto.push(pts.length % 2 ? 0.3 : -0.15);
+      }
+      const ces = [
+        [68, 36, 7, 200, 1],
+        [86, 24, 7, 230, -1],
+        [138, 24, 7, 300, 1],
+        [154, 36, 6.5, 330, -1],
+        [76, 46, 5, 160, -1],
+        [94, 38, 6, 180, 1],
+        [128, 40, 6, 20, -1],
+        [148, 46, 4.5, 200, 1],
+        [60, 50, 4.5, 120, 1],
+        [164, 42, 4, 280, 1],
       ];
-      const rulos = [
-        [62, 40, 8, -1, 20],
-        [80, 27, 9, 1, -60],
-        [100, 19, 7.5, -1, 140],
-        [118, 16, 9, 1, -100],
-        [138, 20, 7, -1, 60],
-        [153, 30, 8, 1, -30],
-        [92, 36, 6, 1, 200],
-        [110, 33, 5, -1, -10],
-        [128, 33, 6.5, 1, 90],
-        [72, 50, 6, 1, 160],
-        [57, 60, 5.5, -1, -120],
-        [145, 41, 5, -1, 210],
-        [163, 46, 6, 1, 30],
-        [174, 61, 5.5, -1, 120],
-        [181, 74, 4, 1, -40],
-        [86, 46, 3.8, -1, 80],
-        [102, 44, 3.4, 1, -150],
-        [120, 44, 3.8, -1, 30],
-        [137, 45, 3.4, 1, 170],
-        [154, 47, 3.2, -1, -60],
-        [66, 66, 3.6, 1, 0],
-        [88, 13, 3.4, 1, 100],
-        [132, 11, 3.2, -1, -20],
+      const remolinos = [
+        [104, 22, 8, 1, -90],
+        [121, 21, 7, -1, 60],
+        [111, 36, 6, 1, 160],
       ];
-      return (
-        puntas
-          .map(([x, y, a]) => {
-            const r = (a * Math.PI) / 180,
-              [ox, oy] = [Math.cos(r), Math.sin(r)];
-            return `<path d="${formaAhusada(
-              [
-                [x - ox * 3, y - oy * 3],
-                [x + ox * 5, y + oy * 5],
-                [x + ox * 7 - oy * 4, y + oy * 7 + ox * 4],
-              ],
-              (t) => 6 - 5 * t,
-              10,
-            )}" fill="${PELO.base}" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>`;
-          })
-          .join('') +
-        // fondo oscuro y, encima, cada rulo como un mechón redondo con su espiral (los de abajo tapan a
-        // los de arriba, como pelo que cae hacia adelante)
-        conVolumen(`ru${c.k}`, borde, PELO.sombra, '#170F0B', {
-          dx: -3,
-          dy: -3,
-          dentro: [...rulos]
-            .sort((p, q) => p[1] - q[1])
-            .map(
-              ([x, y, r, g, a]) =>
-                `<circle cx="${x}" cy="${y}" r="${red1(r + 1.6)}" fill="${PELO.base}" stroke="#170F0B" stroke-width="1.3"/>` +
-                trazo(rizo(x, y, r, g, a), PELO.sombra, red1(r * 0.28 + 0.9)) +
-                trazo(rizo(x - 0.8, y - 0.8, r * 0.9, g, a), PELO.claro, red1(r * 0.2 + 0.9)),
-            )
-            .join(''),
-        }) +
-        brilloD('M58 40 C64 30 74 22 86 17', 2, 0.35)
+      return conVolumen(
+        `ru${c.k}`,
+        nubeRizada(pts, (i) => bulto[i]),
+        PELO.base,
+        PELO.sombra,
+        {
+          dx: -2.5,
+          dy: -2.5,
+          dentro:
+            ces
+              .map(([x, y, r, a, g]) => {
+                const d = curvaSuave(arco(x, y, r, r, a, a + 220 * g, 6), false);
+                return (
+                  trazo(d, PELO.sombra, 2.8) + trazo(d, PELO.claro, 1.6, 'transform="translate(-.9 -.9)"')
+                );
+              })
+              .join('') +
+            remolinos
+              .map(
+                ([x, y, r, g, a]) =>
+                  trazo(rizo(x, y, r, g, a), PELO.sombra, 2.6) +
+                  trazo(rizo(x - 0.9, y - 0.9, r * 0.9, g, a), PELO.claro, 1.6),
+              )
+              .join(''),
+        },
       );
     },
   },

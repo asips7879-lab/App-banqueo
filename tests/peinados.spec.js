@@ -209,3 +209,10 @@ test('el estetoscopio ocupa el ancho del cuerpo, encima de la mascarilla', async
     );
   }
 });
+
+// Los rulos eran crespos apretados (más del doble de SVG que Hemi solo); los nuevos son rizos sueltos.
+test('los rulos no pesan más que antes', async ({ app, page }) => {
+  await app.abrir();
+  const largo = await page.evaluate(() => hemi({ equip: ['rulosEsponjosos'] }).length);
+  expect(largo).toBeLessThan(45000);
+});
