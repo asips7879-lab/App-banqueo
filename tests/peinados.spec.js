@@ -98,23 +98,30 @@ for (const id of VISIBLES) {
   });
 }
 
-// La mano que saluda (sonriente, feliz, saltando) queda a la izquierda, a la altura del pelo.
+// La mano que saluda (sonriente, feliz, saltando) queda a la izquierda, a la altura del pelo; se mira quieta y
+// en los extremos del saludo (hemi-saluda en css/estilos.css gira el brazo de -7° a 13°).
 test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
   await app.abrir();
-  const manoVisible = async (equip) => {
+  const manoVisible = async (equip, giro) => {
     const svg = await page.evaluate((e) => hemi({ animo: 'sonriente', equip: e }), equip);
     await pintar(page, svg);
-    return page.evaluate(() => {
-      const g = document.querySelector('.hemi-brazo-i > g:last-child'); // el guante
+    return page.evaluate((giro) => {
+      const brazo = document.querySelector('.hemi-brazo-i');
+      brazo.style.transformOrigin = '55px 123px';
+      brazo.style.transform = `rotate(${giro}deg)`;
+      const g = brazo.querySelector(':scope > g:last-child'); // el guante
       const r = g.getBoundingClientRect();
       let n = 0;
       for (let x = r.left; x < r.right; x += 2)
         for (let y = r.top; y < r.bottom; y += 2) if (g.contains(document.elementFromPoint(x, y))) n++;
       return n;
-    });
+    }, giro);
   };
-  const sinNada = await manoVisible([]);
-  for (const id of VISIBLES) expect(await manoVisible([id]), id).toBeGreaterThanOrEqual(sinNada * 0.9);
+  for (const giro of [0, -7, 13]) {
+    const sinNada = await manoVisible([], giro);
+    for (const id of VISIBLES)
+      expect(await manoVisible([id], giro), `${id} ${giro}°`).toBeGreaterThanOrEqual(sinNada * 0.9);
+  }
 });
 
 test('el copete deja caer un mechón cuando Hemi está cansado', async ({ app, page }) => {
@@ -215,4 +222,30 @@ test('los rulos no pesan más que antes', async ({ app, page }) => {
   await app.abrir();
   const largo = await page.evaluate(() => hemi({ equip: ['rulosEsponjosos'] }).length);
   expect(largo).toBeLessThan(45000);
+});
+
+// El estetoscopio no tapa ninguna letra del nombre bordado de las batas (premios de las etapas 3 y 5). Con
+// «serio» los brazos cruzados tapan el nombre: eso es la pose, no el estetoscopio.
+test('el estetoscopio no tapa el nombre bordado de las batas', async ({ app, page }) => {
+  await app.abrir();
+  for (const bata of ['bataInterno', 'bataLarga'])
+    for (const esteto of ['estetoscopio', 'estetoscopioArcoiris'])
+      for (const animo of ['sonriente', 'serio']) {
+        await pintar(page, await page.evaluate((o) => hemi(o), { animo, equip: [bata, esteto] }));
+        const tapadas = await page.evaluate(
+          ([bata, esteto]) => {
+            const t = document.querySelector(`[data-accesorio="${bata}"] text`);
+            const M = t.getScreenCTM();
+            return [...Array(t.getNumberOfChars()).keys()].filter((i) => {
+              const r = t.getExtentOfChar(i);
+              const p = new DOMPoint(r.x + r.width / 2, r.y + r.height / 2).matrixTransform(M);
+              return (
+                document.elementFromPoint(p.x, p.y)?.closest('[data-accesorio]')?.dataset.accesorio === esteto
+              );
+            });
+          },
+          [bata, esteto],
+        );
+        expect(tapadas, `${bata} + ${esteto} (${animo})`).toEqual([]);
+      }
 });

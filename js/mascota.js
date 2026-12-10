@@ -293,6 +293,7 @@ const BRAZOS = {
     ],
     gi: 'abierta',
     gd: 'puno',
+    delante: true, // la mano que saluda pasa por delante del pelo en lo alto del saludo
   },
   arriba: {
     i: [
@@ -1297,18 +1298,19 @@ function bataSVG(c, { largo = 0, texto = 'Hemi', tinta = '#0E7C86', enBolsillo =
 }
 
 // Colgado del cuello: las olivas llegan a los bordes del cuerpo y la U ocupa todo el ancho (coordenadas del
-// cuerpo, sin CORRIDO). Va en la capa del cuello, encima de la mascarilla.
+// cuerpo, sin CORRIDO). Va en la capa del cuello, encima de la mascarilla; la U pasa por encima del bolsillo
+// y del nombre bordado de las batas, y la campana cuelga al medio, entre los dos.
 const estetoscopioSVG = (tubo, pieza, piezaS) =>
   // olivas y tubos de metal a los lados, tubos que bajan por los bordes, unión y campana
   `<path d="M58 124 L60 134 M178 124 L176 134" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round"/>` +
   `<circle cx="57.6" cy="122" r="2.8" fill="#1F2937"/><circle cx="178.4" cy="122" r="2.8" fill="#1F2937"/>` +
-  cordel('M60 134 C64 160 96 176 120 176', tubo, 3.6) +
-  cordel('M176 134 C172 160 142 176 124 176', tubo, 3.6) +
-  cordel('M122 176 C121 184 128 192 139 191.4', tubo, 3.6) +
-  `<circle cx="122" cy="176" r="3.6" fill="#94A3B8" stroke="${LINEA}" stroke-width="1.8"/>` +
-  `<circle cx="146" cy="190" r="8" fill="${piezaS}" stroke="${LINEA}" stroke-width="2.4"/><circle cx="145" cy="189" r="6.4" fill="${pieza}"/>` +
-  `<circle cx="146" cy="190" r="3.8" fill="none" stroke="${piezaS}" stroke-width="1.6"/>` +
-  brilloD('M141.6 186.6 a5 5 0 0 1 3.6 -2.4', 1.6, 0.9);
+  cordel('M60 134 C66 146 94 150 120 150', tubo, 3.6) +
+  cordel('M176 134 C170 146 146 150 124 150', tubo, 3.6) +
+  cordel('M122 150 C121 153 121 155 122 157', tubo, 3.6) +
+  `<circle cx="122" cy="150" r="3.6" fill="#94A3B8" stroke="${LINEA}" stroke-width="1.8"/>` +
+  `<circle cx="122" cy="165" r="8" fill="${piezaS}" stroke="${LINEA}" stroke-width="2.4"/><circle cx="121" cy="164" r="6.4" fill="${pieza}"/>` +
+  `<circle cx="122" cy="165" r="3.8" fill="none" stroke="${piezaS}" stroke-width="1.6"/>` +
+  brilloD('M117.6 161.6 a5 5 0 0 1 3.6 -2.4', 1.6, 0.9);
 
 function medallaSVG(c, metal, metalS, cinta, cintaS) {
   return (
