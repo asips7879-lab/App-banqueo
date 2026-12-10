@@ -284,6 +284,7 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
   - `atrasado` es verdadero si alguna de las elegidas vencía antes de hoy. El primer día con esta versión (sin `repasoHoy` guardado) es falso: día de gracia.
   - Responder una pregunta de la lista en el repaso la agrega a `hechas`, aciertes o falles. Las pendientes son las de `ids` que no están en `hechas`.
   - Al sincronizar, con la misma fecha queda la lista local y se unen las `hechas`; con otra fecha, gana la más reciente.
+  - **Con dos dispositivos** (la lista puede armarse antes de que llegue la nube): sale de la lista lo que otro dispositivo ya repasó (su `due` pasó a otro día), y se agrega durante el día lo que llegue con `due <= hoy` hasta completar el tope (lo demás pasa a mañana, sin cambiar `atrasado`). Hemi se indigna solo si queda pendiente alguna que vencía antes de hoy.
 - **Al responder en modo repaso:**
   - Suma 1 a `daily.rev` (y a `daily.revOk` si acierta), que cuentan para la misión de repaso.
   - Si acierta: `box++` (aciertos seguidos en el repaso). Si `box` supera la cantidad de intervalos de `REPASO_DIAS` (`[1, 3, 7, 15]`, en `js/reglas.js`), sale del repaso; si no, `due = hoy + REPASO_DIAS[box - 1]` y se quita `danger`. Es decir: vuelve a los **1, 3, 7 y 15 días** y sale al **5.º acierto seguido**.
@@ -291,7 +292,8 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 - Acertar una pregunta en seguimiento desde práctica o simulacro **no** cambia su estado de repaso.
 - **Alarma de repaso (bloqueo).** Mientras la lista de hoy tenga pendientes, todas las vistas salvo **Repaso** y **Ajustes** se pintan con el cartel "Hora de repasar" encima (`js/vistas/alarma.js`, llamado desde `route()`). También queda libre **Banquear** mientras haya una sesión en curso o sus resultados (una empezada antes de la medianoche se termina). El Cuaderno de errores queda bloqueado.
   - El cartel es un `<dialog>` modal con `role="alertdialog"`, estilo de ventana clásica de escritorio y letra Pixelify Sans: título "Hora de repasar", el Hemi pixelado (`img/hemi-pixel.png`), el texto `Click en "A repasar" para continuar.` y un único botón, **"A repasar"**, que lleva a `#repaso`. No tiene X; Escape no lo cierra. Al abrir, el foco va al botón (44 px o más).
-  - Ajustes se alcanza desde Repaso, así nadie queda atrapado (cerrar sesión o borrar la cuenta).
+  - Ajustes se alcanza desde Repaso, así nadie queda atrapado (cerrar sesión o borrar la cuenta). Con repaso pendiente, "Repasar cuaderno" en Ajustes queda desactivado ("Termina tu repaso de hoy para repasar el cuaderno.").
+  - Si el sistema cierra el cartel igual (gesto "Atrás" de Android), vuelve a abrirse.
 - La vista muestra tres contadores (pendientes de la lista de hoy, errores peligrosos y total en seguimiento), el botón "Repasar ahora" y la lista de pendientes en orden de prioridad.
 
 ### 3.8 Misiones, racha de días y racha semanal

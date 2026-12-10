@@ -39,7 +39,11 @@ function vAjustes() {
   };
   enlazarCuenta();
   const repasoAjustes = listaRepasoCuaderno();
-  $('#cu-repasar').disabled = !repasoAjustes.length;
+  // con repaso pendiente no se empieza otra sesión (el cartel "Hora de repasar" bloquea el resto)
+  const pendiente = dueList().length > 0;
+  $('#cu-repasar').disabled = !repasoAjustes.length || pendiente;
+  if (pendiente)
+    $('#cu-aviso').innerHTML = '<p class="small mute">Termina tu repaso de hoy para repasar el cuaderno.</p>';
   $('#cu-repasar').onclick = () => empezarConAviso(shuffle(repasoAjustes), 'cuaderno', $('#cu-aviso'));
   $('#rst').onclick = () => {
     $('#rstc').innerHTML =

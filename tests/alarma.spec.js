@@ -1,7 +1,7 @@
 // Alarma de repaso: cartel "Hora de repasar" y bloqueo.
 'use strict';
 
-const { test, expect, HOY, dia, neutro } = require('./ayudantes');
+const { test, expect, HOY, dia, neutro, bancoGrande, entradaExterna } = require('./ayudantes');
 
 const PENDIENTE = neutro({ srs: { f01: { box: 0, due: HOY, danger: false } } });
 const irA = (page, vista) => page.evaluate((v) => (location.hash = v), '#' + vista);
@@ -240,4 +240,79 @@ test.describe('Hemi indignado', () => {
     await expect(cartel(page)).toBeVisible();
     expect(await page.locator('#alarma').evaluate((d) => getComputedStyle(d).animationName)).toBe('none');
   });
+});
+
+// ---------- Revisión final: dos dispositivos, cuaderno y gesto "Atrás" ----------
+test.describe('lista del día después de sincronizar con otro dispositivo', () => {
+  test('lo que otro dispositivo ya repasó sale de la lista: sin cartel ni Hemi indignado', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({
+      reloj: true,
+      estado: neutro({
+        srs: { f01: { box: 2, due: dia(2), danger: false } },
+        repasoHoy: { fecha: HOY, ids: ['f01'], hechas: [], atrasado: true },
+      }),
+    });
+    await expect(page.locator('.nube-hemi')).toHaveCount(0);
+    await page.clock.runFor(2500);
+    await expect(cartel(page)).toBeHidden();
+    await expect(page.locator('.mission', { has: page.locator('[data-claim="repaso"]') })).toContainText(
+      'Repasa tus pendientes (hoy no tienes)',
+    );
+  });
+
+  test('si lo atrasado ya lo repasó en otro dispositivo, Hemi no se indigna por lo que vence hoy', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({
+      estado: neutro({
+        srs: { f01: { box: 2, due: dia(2), danger: false }, f02: { box: 0, due: HOY, danger: false } },
+        repasoHoy: { fecha: HOY, ids: ['f01', 'f02'], hechas: [], atrasado: true },
+      }),
+    });
+    await expect(cartel(page)).toBeVisible();
+    await expect(page.locator('.nube-hemi')).toHaveCount(0);
+  });
+
+  test('lo que otro dispositivo falló y vence hoy entra a la lista de hoy', async ({ app }) => {
+    const hoy = { box: 0, due: HOY, danger: false };
+    await app.abrir({
+      vista: 'tienda',
+      estado: neutro({
+        srs: { f01: hoy, f02: hoy, f03: { box: 0, due: dia(1), danger: false } },
+        repasoHoy: { fecha: HOY, ids: ['f01'], hechas: [], atrasado: false },
+      }),
+    });
+    expect((await app.estado()).repasoHoy.ids).toEqual(['f01', 'f02']);
+  });
+
+  test('sin cupo en la lista, lo que llega de otro dispositivo pasa a mañana', async ({ app }) => {
+    const banco = bancoGrande(31);
+    const hoy = { box: 0, due: HOY, danger: false };
+    const srs = Object.fromEntries(banco.map((q) => [q.id, { ...hoy }]));
+    const ids = banco.slice(0, 30).map((q) => q.id);
+    await app.abrir({
+      banco,
+      estado: neutro({ srs, repasoHoy: { fecha: HOY, ids, hechas: [], atrasado: false } }),
+    });
+    const s = await app.estado();
+    expect(s.repasoHoy.ids).toHaveLength(30);
+    expect(s.srs.g31.due).toBe(dia(1));
+  });
+});
+
+test('con repaso pendiente, "Repasar cuaderno" en Ajustes no empieza otra sesión', async ({ app, page }) => {
+  await app.abrir({ vista: 'ajustes', estado: { ...PENDIENTE, cuaderno: [entradaExterna()] } });
+  await expect(page.locator('#cu-repasar')).toBeDisabled();
+  await expect(page.locator('#cu-aviso')).toContainText('Termina tu repaso de hoy');
+});
+
+test('si el sistema cierra el cartel (gesto "Atrás" en Android), vuelve a abrirse', async ({ app, page }) => {
+  await app.abrir({ vista: 'tienda', estado: PENDIENTE });
+  await expect(cartel(page)).toBeVisible();
+  await page.locator('#alarma').evaluate((d) => d.close());
+  await expect(cartel(page)).toBeVisible();
 });

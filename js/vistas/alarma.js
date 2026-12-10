@@ -23,6 +23,10 @@ function cartelAlarma() {
     if (e.key === 'Escape') e.preventDefault();
   });
   d.addEventListener('cancel', (e) => e.preventDefault());
+  // Si el sistema lo cierra igual (gesto "Atrás" de Android), vuelve a abrirse; no en la pantalla de cuenta.
+  d.addEventListener('close', () => {
+    if (!document.body.classList.contains('sin-sesion')) actualizarAlarma(vistaActual());
+  });
   document.body.appendChild(d);
   return d;
 }

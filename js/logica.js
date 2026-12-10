@@ -39,10 +39,7 @@ function ensureDaily() {
     };
     cambio = true;
   }
-  if (!S.repasoHoy || S.repasoHoy.fecha !== t) {
-    armarRepasoHoy();
-    cambio = true;
-  }
+  if (armarRepasoHoy()) cambio = true;
   if (cerrarDias()) cambio = true;
   if (vigilarSalud()) cambio = true;
   if (otorgarPrendas().length) cambio = true;
@@ -159,14 +156,20 @@ function streakNow() {
   return S.lastDay === today() || S.lastDay === addDays(today(), -1) ? S.streak : 0;
 }
 // ---------- Repaso del día ----------
-// Se arma una vez al día: las que tocan hoy o antes (y siguen en el banco), por prioridad, hasta REPASO_TOPE.
+// Se arma al empezar el día: las que tocan hoy o antes (y siguen en el banco), por prioridad, hasta REPASO_TOPE.
 // Las que no entran pasan a mañana, así no quedan atrasadas. "atrasado": alguna venció antes de hoy (el primer
-// día con esta versión no cuenta: nadie conocía la alarma).
+// día con esta versión no cuenta: nadie conocía la alarma). Durante el día se completa con las que traiga la
+// nube de otro dispositivo (aquí, lo fallado ya vence mañana). Devuelve si cambió algo.
 function armarRepasoHoy() {
   const t = today(),
     primera = !S.repasoHoy,
+    hoy = !primera && S.repasoHoy.fecha === t ? S.repasoHoy : null,
     banco = allQ(),
     porId = new Map(banco.map((q) => [q.id, q]));
+  const nuevas = Object.keys(S.srs).filter(
+    (id) => S.srs[id].due <= t && porId.has(id) && !(hoy && hoy.ids.includes(id)),
+  );
+  if (hoy && !nuevas.length) return false;
   const falladas = (id) => (S.ans[id] ? S.ans[id].n - S.ans[id].ok : 0);
   // preguntas falladas por especialidad y tema (para las "parecidas")
   const clave = (q) => q.curso + '|' + q.tema,
@@ -179,8 +182,7 @@ function armarRepasoHoy() {
       dif = DIFICULTADES.indexOf(q.dificultad);
     return 2 * falladas(id) + parecidas + (dif < 0 ? 1 : dif);
   };
-  const vencidas = Object.keys(S.srs)
-    .filter((id) => S.srs[id].due <= t && porId.has(id))
+  const vencidas = nuevas
     .map((id) => ({ id, s: S.srs[id], p: puntos(id) }))
     .sort(
       (a, b) =>
@@ -189,20 +191,27 @@ function armarRepasoHoy() {
         (a.s.due < b.s.due ? -1 : a.s.due > b.s.due ? 1 : 0) ||
         (a.id < b.id ? -1 : 1),
     );
-  const ids = vencidas.slice(0, REPASO_TOPE).map((x) => x.id);
-  for (const x of vencidas.slice(REPASO_TOPE)) x.s.due = addDays(t, 1);
-  S.repasoHoy = { fecha: t, ids, hechas: [], atrasado: !primera && ids.some((id) => S.srs[id].due < t) };
+  const cupo = Math.max(0, REPASO_TOPE - (hoy ? hoy.ids.length : 0)),
+    ids = vencidas.slice(0, cupo).map((x) => x.id);
+  for (const x of vencidas.slice(cupo)) x.s.due = addDays(t, 1);
+  if (hoy) hoy.ids.push(...ids);
+  else S.repasoHoy = { fecha: t, ids, hechas: [], atrasado: !primera && ids.some((id) => S.srs[id].due < t) };
+  return true;
 }
-// Hemi se indigna (en Inicio) si la lista de hoy trae repasos atrasados y aún no la terminas.
-const indignado = () => !!(S.repasoHoy && S.repasoHoy.atrasado && dueList().length);
+// Hemi se indigna (en Inicio) si la lista de hoy trae repasos atrasados y aún le queda alguno de esos.
+const indignado = () =>
+  !!(S.repasoHoy && S.repasoHoy.atrasado && dueList().some((q) => S.srs[q.id].due < S.repasoHoy.fecha));
 // Preguntas del repaso de hoy que faltan, en orden de prioridad.
 function dueList() {
   const r = S.repasoHoy;
   if (!r) return [];
   const porId = new Map(allQ().map((q) => [q.id, q]));
-  return r.ids
-    .filter((id) => !r.hechas.includes(id) && S.srs[id] && porId.has(id))
-    .map((id) => porId.get(id));
+  return (
+    r.ids
+      // sin las que otro dispositivo ya repasó (su fecha pasó a otro día)
+      .filter((id) => !r.hechas.includes(id) && S.srs[id] && S.srs[id].due <= r.fecha && porId.has(id))
+      .map((id) => porId.get(id))
+  );
 }
 
 // ---------- Misiones del día ----------
@@ -271,7 +280,7 @@ function misionesDelDia() {
       }
     } else if (id === 'repaso') {
       // con menos pendientes que la meta, la meta baja (y los aciertos pedidos, en proporción)
-      const n = Math.min(x.g, S.repasoHoy ? S.repasoHoy.ids.length : 0),
+      const n = Math.min(x.g, (S.repasoHoy ? S.repasoHoy.hechas.length : 0) + dueList().length),
         ok = Math.ceil((n * x.ok) / x.g),
         partes = [parte(d.rev, n)];
       if (ok) partes.push(parte(d.revOk, ok));
