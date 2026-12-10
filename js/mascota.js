@@ -16,6 +16,8 @@
 //   cls    clases del <svg>; con 'vivo' Hemi se mueve (respira, parpadea, saluda…: css/estilos.css)
 
 const LINEA = '#2A1A1A';
+// Pelo de los peinados: café muy oscuro con mechones algo más claros (referencias en docs/hemi/referencias/).
+const PELO = { base: '#3D2C25', sombra: '#231812', claro: '#6A5042' };
 // cuerpo: color base · sombra: media luna de sombra · hondo: fondo de la depresión · oscuro: bordes · brillo: luz
 const PIEL = {
   normal: { cuerpo: '#E3271F', sombra: '#B5171A', hondo: '#D42119', oscuro: '#8A0F13', brillo: '#FF9C8F' },
@@ -1362,51 +1364,105 @@ const DIBUJO_ACC = {
   copeteJefeGuardia: {
     capa: 'cabeza',
     variante: (c) => (c.animo === 'cansado' || c.animo === 'agotado' ? 'mechon' : 'normal'),
+    // Pelo corto arriba y un mechón alto delante que sube en ola y se curva hacia atrás (punta arriba al
+    // centro); raya al costado izquierdo y patilla hacia la mochila. El borde de delante queda sobre las cejas.
     svg: (c, v) => {
-      const p0 = enCuerpo(-152, 1),
-        p1 = enCuerpo(-30, 1);
-      const copa = curvaSuave(
+      // Rollo ancho acostado sobre la cabeza, con el borde de arriba en mechones; de su lado izquierdo sale un
+      // gancho que sube y se curva hacia la derecha, y por la derecha baja un mechón aparte (hacia la mochila).
+      const gancho = formaAhusada(
         [
-          p0,
-          [60, 50],
-          [76, 30],
-          [100, 16],
-          [128, 8],
-          [154, 6],
-          [174, 14],
-          [182, 28],
-          [173, 36],
-          [162, 31],
-          [170, 46],
-          p1,
+          [66, 40],
+          [68, 14],
+          [90, 3],
+          [112, 9],
         ],
-        false,
+        (t) => 24 - 22 * t,
+        22,
       );
-      const d = `${copa} Q${pxy([(p0[0] + p1[0]) / 2, 2 * 58 - (p0[1] + p1[1]) / 2])} ${pxy(p0)} Z`;
+      const rollo = curvaSuave(
+        [
+          [57, 66],
+          [50, 57],
+          [50, 46],
+          [57, 36],
+          [70, 27],
+          [86, 21],
+          [102, 18],
+          [114, 17],
+          [119, 20],
+          [128, 16],
+          [144, 18],
+          [151, 22],
+          [160, 23],
+          [168, 31],
+          [172, 43],
+          [176, 52],
+          [183, 61],
+          [187, 73],
+          [185, 85],
+          [179, 76],
+          [173, 66],
+          [166, 58],
+          [154, 52],
+          [140, 49],
+          [126, 48],
+          [112, 48],
+          [98, 48],
+          [86, 50],
+          [76, 54],
+          [68, 59],
+          [62, 64],
+        ],
+        true,
+      );
+      const zigzag = (x, y, n, paso, alto, giro, color = '#8C7262') =>
+        trazo(
+          `M${x} ${y}` + Array.from({ length: n }, (_, i) => ` l${paso} ${i % 2 ? alto : -alto}`).join(''),
+          color,
+          1.3,
+          `transform="rotate(${giro} ${x} ${y})"`,
+        );
       return (
-        conVolumen(`cp${c.k}`, d, '#2E2629', '#141012', {
-          dx: -3,
-          dy: -4,
+        conVolumen(`cg${c.k}`, gancho, PELO.base, PELO.sombra, {
+          dx: -2,
+          dy: -2,
           dentro:
-            trazo('M62 64 C66 44 88 24 126 16 C148 12 168 15 178 24', '#0B0809', 1.6) +
-            trazo('M78 58 C86 42 108 30 144 26 C158 25 166 29 170 34', '#0B0809', 1.4) +
-            trazo('M98 56 C110 46 132 40 160 42', '#0B0809', 1.3),
+            trazo('M62 30 C66 14 84 6 106 8', PELO.claro, 5, 'stroke-opacity=".7"') +
+            trazo('M76 30 C80 20 90 14 104 12', PELO.sombra, 1.6) +
+            zigzag(68, 22, 5, 4, 1.6, -36),
         }) +
-        trazo('M70 44 C84 28 106 18 134 13', '#8A8294', 2.6, 'stroke-opacity=".85"') +
-        trazo('M150 10 C164 10 174 16 179 24', '#8A8294', 2, 'stroke-opacity=".7"') +
-        trazo('M90 38 C104 29 118 25 132 24', '#8A8294', 1.4, 'stroke-opacity=".5"') +
+        conVolumen(`cp${c.k}`, rollo, PELO.base, PELO.sombra, {
+          dx: -3,
+          dy: -3,
+          dentro:
+            // banda clara arriba (el rollo brilla por encima) y sombra abajo
+            trazo('M50 56 C56 38 80 28 114 26 C140 25 158 30 170 42', PELO.claro, 12, 'stroke-opacity=".7"') +
+            trazo('M58 66 C70 54 92 46 120 44 C140 43 156 46 168 56', PELO.sombra, 4) +
+            // separaciones entre mechones y el mechón de la derecha aparte
+            trazo('M119 20 C118 26 116 30 112 34', PELO.sombra, 1.6) +
+            trazo('M151 22 C152 28 152 32 150 36', PELO.sombra, 1.6) +
+            trazo('M160 26 C165 38 168 50 176 63', PELO.sombra, 2) +
+            // textura de mechones en zigzag
+            zigzag(58, 46, 5, 5, 2, -38) +
+            zigzag(88, 30, 5, 5, 2, -8) +
+            zigzag(124, 28, 5, 5, 2, 4) +
+            zigzag(150, 32, 3, 5, 1.8, 24) +
+            zigzag(100, 40, 6, 5, 1.6, 2, PELO.claro) +
+            zigzag(170, 52, 4, 4, 1.6, 62, PELO.claro),
+        }) +
+        brilloD('M54 52 C58 42 66 34 76 29', 2.2, 0.45) +
         (v === 'mechon'
-          ? mechon(
+          ? `<path d="${formaAhusada(
               [
-                [100, 60],
-                [92, 70],
-                [101, 78],
-                [92, 88],
+                [112, 44],
+                [126, 56],
+                [113, 64],
+                [120, 75],
               ],
-              4.4,
-              1.2,
-              '#2E2629',
-            )
+              (t) => 9 - 8 * t,
+              18,
+            )}" fill="${PELO.base}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>` +
+            trazo('M115 50 C121 54 120 58 116 62', PELO.claro, 1.4)
           : '')
       );
     },

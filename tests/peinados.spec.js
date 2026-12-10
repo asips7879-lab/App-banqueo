@@ -1,0 +1,99 @@
+// Peinados y mascarilla (Fase 0): se dibujan, no tapan ojos, cejas, mochila ni burbujas y se combinan.
+'use strict';
+
+const { test, expect } = require('./ayudantes');
+
+// Caras que cambian cejas u ojos: altas, enojo, pena, arriba, cansado (copete caído) e indignada.
+const CARAS = [
+  { animo: 'sonriente' },
+  { animo: 'saltando' },
+  { animo: 'enojado' },
+  { animo: 'triste' },
+  { animo: 'pensando' },
+  { animo: 'cansado' },
+  { animo: 'agotado' },
+  { animo: 'sonriente', indignado: true },
+];
+const OJOS_PUNTOS = [
+  [94, 90],
+  [142, 90],
+  [94, 79],
+  [142, 79],
+  [94, 101],
+  [142, 101],
+];
+// Burbujas (BURBUJAS en js/mascota.js), solapa y bolsillo de la mochila
+const MOCHILA = [
+  [201, 52],
+  [179, 38],
+  [224, 70],
+  [221, 33],
+  [195, 25],
+  [215, 100],
+  [207, 155],
+];
+
+// Pone a Hemi solo en la página (sin estilos ni animaciones, 480 px de ancho).
+async function pintar(page, svg) {
+  await page.setContent(`<body style="margin:0"><div style="width:480px">${svg}</div></body>`);
+}
+// Id del accesorio que queda encima de cada punto (o '').
+async function accesorioEn(page, svg, puntos) {
+  await pintar(page, svg);
+  return page.evaluate((ps) => {
+    const s = document.querySelector('svg');
+    return ps.map(([x, y]) => {
+      const p = new DOMPoint(x, y).matrixTransform(s.getScreenCTM());
+      return document.elementFromPoint(p.x, p.y)?.closest('[data-accesorio]')?.dataset.accesorio || '';
+    });
+  }, puntos);
+}
+// Puntos de ojos, cejas, mochila y burbujas que quedan debajo de un accesorio.
+async function tapados(page, svg) {
+  await pintar(page, svg);
+  return page.evaluate(
+    ({ ojos, mochila }) => {
+      const s = document.querySelector('svg');
+      const tapa = (el, x, y) => {
+        const p = new DOMPoint(x, y).matrixTransform(el.getScreenCTM());
+        return !!document.elementFromPoint(p.x, p.y)?.closest('[data-accesorio]');
+      };
+      const out = [];
+      document.querySelectorAll('.hemi-cejas path').forEach((c) => {
+        const L = c.getTotalLength();
+        for (const t of [0.15, 0.5, 0.85]) {
+          const q = c.getPointAtLength(L * t);
+          if (tapa(c, q.x, q.y)) out.push(`ceja ${Math.round(q.x)},${Math.round(q.y)}`);
+        }
+      });
+      for (const [x, y] of ojos) if (tapa(s, x, y)) out.push(`ojo ${x},${y}`);
+      for (const [x, y] of mochila) if (tapa(s, x, y)) out.push(`mochila ${x},${y}`);
+      return out;
+    },
+    { ojos: OJOS_PUNTOS, mochila: MOCHILA },
+  );
+}
+
+const VISIBLES = ['copeteJefeGuardia'];
+for (const id of VISIBLES) {
+  test(`${id}: se dibuja y deja ver ojos, cejas, mochila y burbujas`, async ({ app, page }) => {
+    await app.abrir();
+    const casos = await page.evaluate(
+      ([id, caras]) =>
+        [...caras, ...(POSE_TIENDA[id] ? [{ animo: POSE_TIENDA[id].animo, pose: POSE_TIENDA[id] }] : [])].map(
+          (c) => [JSON.stringify(c), hemi({ ...c, equip: [id] })],
+        ),
+      [id, CARAS],
+    );
+    for (const [cara, svg] of casos) {
+      expect(svg, cara).toContain(`data-accesorio="${id}"`);
+      expect(await tapados(page, svg), cara).toEqual([]);
+    }
+  });
+}
+
+test('el copete deja caer un mechón cuando Hemi está cansado', async ({ app, page }) => {
+  await app.abrir();
+  const svg = await page.evaluate(() => hemi({ animo: 'cansado', equip: ['copeteJefeGuardia'] }));
+  expect(svg).toContain('data-variante="mechon"');
+});
