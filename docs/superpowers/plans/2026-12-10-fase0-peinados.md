@@ -393,12 +393,21 @@ test('la mascarilla de turno es ancha y tapa la boca', async ({ app, page }) => 
   );
 });
 
-test('se combinan: rulos, mascarilla, lentes, estetoscopio y bata', async ({ app, page }) => {
-  await app.abrir();
-  const equip = ['rulosEsponjosos', 'mascarillaTurno', 'lentesRatonBiblioteca', 'estetoscopio', 'bataInterno'];
-  const svg = await page.evaluate((e) => hemi({ equip: e }), equip);
-  for (const id of equip) expect(svg).toContain(`data-accesorio="${id}"`);
-  expect(svg).not.toContain('hemi-boca');
+// Lo que el usuario compra en espacios distintos se lleva junto; otro del mismo espacio reemplaza solo a ese.
+test('se combinan: lo comprado en espacios distintos se lleva todo junto', async ({ app, page }) => {
+  const juntos = [
+    'rulosEsponjosos', 'lentesRatonBiblioteca', 'mascarillaTurno', 'estetoscopioArcoiris',
+    'amboInterno', 'zapatillasPasarVisita', 'cafeGuardia',
+  ];
+  await app.abrir({ vista: 'tienda', estado: { owned: [...juntos, 'lupasCirujano'] } });
+  for (const id of juntos) await page.locator(`[data-eq="${id}"]`).click();
+  await page.locator('[data-eq="lupasCirujano"]').click(); // otro de ojos: cambia solo los lentes
+  await app.ir('inicio');
+  const puesto = (await page.locator('.hero svg.mascot').getAttribute('data-equip')).split(' ').sort();
+  expect(puesto).toEqual(
+    [...juntos.filter((id) => id !== 'lentesRatonBiblioteca'), 'lupasCirujano'].sort(),
+  );
+  await expect(page.locator('.hero svg.mascot .hemi-boca')).toHaveCount(0); // la mascarilla tapa la boca
 });
 ```
 
@@ -406,7 +415,8 @@ test('se combinan: rulos, mascarilla, lentes, estetoscopio y bata', async ({ app
 
 Run: `npx playwright test tests/peinados.spec.js --project=http -g mascarilla`
 Expected: FAIL en «ancha»: los puntos (72, 128) y (164, 128) salen `''`. La de combinación es una guarda y ya
-pasa.
+pasa: hoy la tienda ya permite llevar un objeto por espacio, todos a la vez (`alternarAccesorio`). La prueba
+evita que se pierda.
 
 - [ ] **Step 3: Redibujar `mascarillaTurno`**
 
@@ -451,6 +461,7 @@ Mismo formato que `lámina del catálogo` (`page.setContent` con una cuadrícula
 - con mascarilla, con `lentesRatonBiblioteca`, con `estetoscopio`, con `bataInterno` (etapa 2) y con `bataLarga`
   (etapa 4);
 - con la `capa`;
+- con un objeto en cada espacio a la vez: lentes, mascarilla, estetoscopio arcoíris, ambo, zapatillas y café;
 - los 4 colores de salud (normal/feliz, hierro/euforico, palido/cansado, blanco/agotado);
 - indignado;
 - la pose de `POSE_TIENDA` si existe;
