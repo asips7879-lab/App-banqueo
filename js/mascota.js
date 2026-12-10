@@ -1194,13 +1194,13 @@ const brilloGorro = (a1, alto, o = 0.55) =>
     huso(4),
   )}" fill="#fff" fill-opacity="${o}"/>`;
 // Silueta cerrada y lobulada (crespos, afro): pasa por `pts` (en sentido horario) y cada tramo se abomba
-// hacia afuera `bulto` veces su largo.
+// hacia afuera `bulto` veces su largo (con una función, distinto en cada tramo: puntas de pelo).
 function nubeRizada(pts, bulto) {
   let d = `M${pxy(pts[0])}`;
   pts.forEach((a, i) => {
     const b = pts[(i + 1) % pts.length];
     const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-    const h = (bulto * 4) / 3;
+    const h = ((typeof bulto === 'function' ? bulto(i) : bulto) * 4) / 3;
     const c1 = [a[0] + dx / 4 + dy * h, a[1] + dy / 4 - dx * h];
     const c2 = [a[0] + (3 * dx) / 4 + dy * h, a[1] + (3 * dy) / 4 - dx * h];
     d += ` C${pxy(c1)} ${pxy(c2)} ${pxy(b)}`;
@@ -1631,167 +1631,108 @@ const DIBUJO_ACC = {
   },
   melenaAlViento: {
     capa: 'cabeza',
-    // Pelo largo y ondulado: la parte de atrás cae detrás del cuerpo y de la mochila hasta cerca de las
-    // piernas; delante, un flequillo con raya al costado enmarca la cara sin tapar ojos ni cejas.
-    atras: (c) =>
-      conVolumen(
+    // Melena larga y desgreñada calcada de melena.webp: detrás, mechones de puntas finas alrededor de todo el
+    // cuerpo (bajo la mochila y las piernas); delante, el pelo de arriba con raya al medio, que no baja de las
+    // cejas, deja libres las burbujas y no tapa la correa.
+    atras: (c) => {
+      // Mechones de 3 puntas finas alrededor del cuerpo (más largos a los costados de arriba, cortos en la
+      // coronilla, donde los tapa el pelo de arriba), inclinados hacia abajo; bulto: el lado de arriba de cada punta se abomba, el otro se hunde.
+      const L = [18, 24, 12, 14, 20, 9, 22, 16, 10, 15, 26, 11, 13, 19, 8];
+      const pts = [],
+        bulto = [],
+        hebras = [];
+      for (let i = 0; i < 33; i++) {
+        const a = -90 + i * (360 / 33),
+          co = Math.cos((a * Math.PI) / 180),
+          si = Math.sin((a * Math.PI) / 180),
+          largo = L[i % 15] * (si < -0.75 ? 0.45 : si > 0.8 ? 0.65 : si < 0.3 ? 1.25 : 1),
+          punta = enCuerpo(a + 6 + 16 * co, 6 + largo);
+        pts.push(enCuerpo(a, i % 3 ? 8 : 2), punta);
+        bulto.push(co >= 0 ? 0.2 : -0.1, co >= 0 ? -0.1 : 0.2);
+        if (i % 3 === 1)
+          hebras.push(
+            trazo(
+              `M${pxy(enCuerpo(a - 2, 0))} Q${pxy(enCuerpo(a + 2 * co, 8))} ${pxy(punta)}`,
+              PELO.claro,
+              1.6,
+            ),
+          );
+        if (i % 3 === 0)
+          hebras.push(trazo(`M${pxy(enCuerpo(a, -2))} L${pxy(enCuerpo(a + 3 * co, 9))}`, PELO.sombra, 1.6));
+      }
+      return conVolumen(
         `ma${c.k}`,
-        curvaSuave([
-          [118, 20],
-          [140, 22],
-          [160, 28],
-          [178, 38],
-          [190, 49],
-          [200, 46],
-          [196, 58],
-          [208, 64],
-          [200, 73],
-          [212, 86],
-          [204, 95],
-          [216, 110],
-          [207, 118],
-          [217, 134],
-          [208, 141],
-          [215, 159],
-          [204, 156],
-          [207, 176],
-          [194, 166],
-          [191, 186],
-          [180, 172],
-          [170, 182],
-          [160, 170],
-          [150, 166],
-          [118, 168],
-          [86, 166],
-          [76, 170],
-          [66, 182],
-          [56, 172],
-          [46, 186],
-          [42, 167],
-          [29, 176],
-          [32, 156],
-          [19, 158],
-          [28, 141],
-          [17, 132],
-          [28, 119],
-          [19, 107],
-          [30, 95],
-          [23, 82],
-          [36, 73],
-          [31, 60],
-          [46, 56],
-          [54, 42],
-          [70, 32],
-          [92, 24],
-        ]),
+        nubeRizada(pts, (i) => bulto[i]),
         PELO.base,
         PELO.sombra,
         {
-          dx: 4,
-          dy: -3,
-          dentro:
-            // mechones ondulados que bajan
-            [
-              ['M44 64 C30 90 40 112 26 136 C20 148 26 160 22 170', PELO.claro, 2],
-              ['M54 74 C40 104 50 128 38 152 C34 162 40 172 44 182', PELO.claro, 1.6],
-              ['M36 92 C26 110 34 124 24 140', PELO.sombra, 1.6],
-              ['M48 110 C40 130 46 150 34 166', PELO.sombra, 1.4],
-              ['M188 56 C206 84 196 108 210 132 C214 144 208 156 212 166', PELO.claro, 2],
-              ['M182 70 C196 100 186 126 198 150 C202 160 196 172 192 182', PELO.claro, 1.6],
-              ['M200 92 C210 110 202 124 212 140', PELO.sombra, 1.6],
-              ['M190 112 C198 132 192 150 202 166', PELO.sombra, 1.4],
-            ]
-              .map(([d, col, w]) => trazo(d, col, w))
-              .join(''),
+          dx: -2,
+          dy: -2,
+          dentro: hebras.join(''),
         },
-      ),
+      );
+    },
     svg: (c) =>
       conVolumen(
         `mf${c.k}`,
         curvaSuave([
-          [44, 104],
-          [42, 90],
-          [44, 74],
-          [49, 60],
-          [53, 50],
-          [61, 42],
-          [69, 37],
-          [77, 30],
-          [89, 27],
-          [99, 22],
-          [111, 22],
-          [122, 18],
-          [134, 22],
-          [146, 23],
-          [156, 29],
-          [166, 33],
-          [174, 43],
-          [181, 50],
-          [187, 62],
-          [193, 76],
-          [198, 90],
-          [190, 91],
-          [192, 104],
-          [184, 96],
-          [180, 82],
-          [174, 68],
-          [166, 58],
-          [156, 52],
-          [146, 49],
-          [138, 52],
-          [130, 47],
-          [118, 46],
-          [108, 44],
-          [101, 45],
-          [94, 48],
-          [86, 52],
-          [79, 54],
-          [71, 61],
-          [64, 71],
-          [60, 83],
-          [58, 94],
-          [54, 101],
+          [46, 60],
+          [52, 56],
+          [56, 47],
+          [61, 41],
+          [70, 35],
+          [78, 37],
+          [85, 27],
+          [96, 25],
+          [106, 19],
+          [114, 19],
+          [121, 25],
+          [128, 21],
+          [138, 20],
+          [147, 29],
+          [157, 29],
+          [166, 36],
+          [172, 46],
+          [185, 61],
+          [174, 54],
+          [163, 51],
+          [155, 49],
+          [147, 52],
+          [140, 47],
+          [126, 49],
+          [112, 52],
+          [101, 46],
+          [88, 47],
+          [78, 51],
+          [68, 57],
+          [58, 62],
         ]),
         PELO.base,
         PELO.sombra,
         {
-          dx: -3,
-          dy: -3,
+          dx: -2.5,
+          dy: -2.5,
           dentro:
-            // raya al costado y mechones que salen de ella hacia los dos lados
-            trazo('M104 22 C103 30 102 38 101 45', PELO.sombra, 1.8) +
-            zigzagPelo(64, 52, 5, 4, 1.6, -60) +
-            zigzagPelo(84, 34, 5, 4, 1.6, -24) +
-            zigzagPelo(118, 28, 6, 4, 1.6, 10) +
-            zigzagPelo(160, 42, 5, 4, 1.6, 50) +
-            zigzagPelo(180, 70, 4, 4, 1.4, 72) +
-            trazo('M100 26 C80 32 62 48 54 72 C50 82 50 92 52 100', PELO.claro, 2.2) +
-            trazo('M98 36 C82 40 70 52 64 66', PELO.claro, 1.6) +
-            trazo('M108 26 C134 28 160 40 174 58 C182 70 186 84 186 98', PELO.claro, 2.2) +
-            trazo('M110 38 C132 38 152 46 166 60', PELO.claro, 1.6) +
-            trazo('M86 32 C72 40 60 54 56 70', PELO.sombra, 1.4) +
-            trazo('M124 32 C146 36 164 48 176 66', PELO.sombra, 1.4),
+            // raya al medio y mechones que bajan hacia los dos lados
+            trazo('M113 21 C111 27 109 33 108 40', PELO.sombra, 1.8) +
+            [
+              ['M106 25 C88 29 72 40 62 58', PELO.sombra],
+              ['M104 34 C90 36 78 44 70 56', PELO.claro],
+              ['M98 24 C84 28 70 36 60 50', PELO.claro],
+              ['M110 40 C100 40 92 42 86 46', PELO.claro],
+              ['M120 26 C142 28 162 38 176 54', PELO.sombra],
+              ['M118 36 C136 36 152 42 164 50', PELO.claro],
+              ['M128 24 C146 26 158 32 166 40', PELO.claro],
+              ['M118 44 C128 42 138 44 146 48', PELO.claro],
+            ]
+              .map(([d, col]) => trazo(d, col, 1.6))
+              .join('') +
+            zigzagPelo(68, 44, 4, 4, 1.5, -56, PELO.brillo, 1.8) +
+            zigzagPelo(88, 32, 4, 4, 1.5, -24, PELO.brillo, 1.8) +
+            zigzagPelo(124, 31, 6, 4, 1.5, 6, PELO.brillo, 1.8) +
+            zigzagPelo(152, 38, 4, 4, 1.5, 40, PELO.brillo, 1.8),
         },
-      ) +
-      // dos mechoncitos sueltos arriba
-      [
-        [
-          [114, 24],
-          [106, 15],
-          [97, 14],
-        ],
-        [
-          [138, 26],
-          [146, 17],
-          [155, 17],
-        ],
-      ]
-        .map(
-          (ps) =>
-            `<path d="${formaAhusada(ps, (t) => 5 - 4.4 * t, 10)}" fill="${PELO.base}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>`,
-        )
-        .join('') +
-      brilloD('M60 52 C68 40 80 32 94 28', 2.2, 0.4),
+      ),
   },
   rulosEsponjosos: {
     capa: 'cabeza',
