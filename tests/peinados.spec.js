@@ -74,7 +74,7 @@ async function tapados(page, svg) {
   );
 }
 
-const VISIBLES = ['copeteJefeGuardia'];
+const VISIBLES = ['copeteJefeGuardia', 'rulosEsponjosos'];
 for (const id of VISIBLES) {
   test(`${id}: se dibuja y deja ver ojos, cejas, mochila y burbujas`, async ({ app, page }) => {
     await app.abrir();

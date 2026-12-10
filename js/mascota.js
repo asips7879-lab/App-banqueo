@@ -1193,6 +1193,31 @@ const brilloGorro = (a1, alto, o = 0.55) =>
     Array.from({ length: 9 }, (_, i) => enCuerpo(a1 + 14 + i * 6, 2.5 + alto * 0.55)),
     huso(4),
   )}" fill="#fff" fill-opacity="${o}"/>`;
+// Silueta cerrada y lobulada (crespos, afro): pasa por `pts` (en sentido horario) y cada tramo se abomba
+// hacia afuera `bulto` veces su largo.
+function nubeRizada(pts, bulto) {
+  let d = `M${pxy(pts[0])}`;
+  pts.forEach((a, i) => {
+    const b = pts[(i + 1) % pts.length];
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    const h = (bulto * 4) / 3;
+    const c1 = [a[0] + dx / 4 + dy * h, a[1] + dy / 4 - dx * h];
+    const c2 = [a[0] + (3 * dx) / 4 + dy * h, a[1] + (3 * dy) / 4 - dx * h];
+    d += ` C${pxy(c1)} ${pxy(c2)} ${pxy(b)}`;
+  });
+  return d + ' Z';
+}
+// Espiral de un rulo: ~1,5 vueltas desde el radio r hacia el centro; giro 1 o -1 cambia el sentido e
+// `inicio` (grados) gira el punto donde empieza, para que no salgan todos iguales.
+const rizo = (x, y, r, giro = 1, inicio = -90) =>
+  curvaSuave(
+    Array.from({ length: 13 }, (_, i) => {
+      const t = i / 12,
+        a = giro * (t * 3 * Math.PI) + (inicio * Math.PI) / 180;
+      return [x + r * (1 - 0.72 * t) * Math.cos(a), y + r * (1 - 0.72 * t) * Math.sin(a)];
+    }),
+    false,
+  );
 const mechon = (ps, w0, w1, color = '#1B1414') =>
   `<path d="${formaAhusada(ps, (t) => w0 + (w1 - w0) * t, 18)}" fill="${color}" stroke="${color}" stroke-width=".8" stroke-linejoin="round"/>`;
 const destello = (x, y, r, color = '#F5C542', cls = 'hemi-chispa') =>
@@ -1541,40 +1566,120 @@ const DIBUJO_ACC = {
   },
   rulosEsponjosos: {
     capa: 'cabeza',
+    // Masa de crespos chicos y apretados sobre la cabeza: borde lobulado e irregular y espirales de varios
+    // tamaños. Por la derecha deja libre la burbuja grande de la mochila.
     svg: (c) => {
+      const borde = nubeRizada(
+        [
+          [58, 74],
+          [51, 66],
+          [47, 55],
+          [50, 44],
+          [53, 37],
+          [61, 28],
+          [72, 20],
+          [79, 17],
+          [92, 10],
+          [103, 9],
+          [114, 6],
+          [126, 8],
+          [134, 9],
+          [147, 14],
+          [156, 19],
+          [164, 28],
+          [168, 35],
+          [171, 44],
+          [178, 52],
+          [183, 61],
+          [187, 72],
+          [182, 81],
+          [174, 72],
+          [168, 62],
+          [160, 52],
+          [150, 48],
+          [140, 46],
+          [130, 47],
+          [120, 46],
+          [110, 47],
+          [100, 46],
+          [90, 47],
+          [80, 49],
+          [72, 54],
+          [66, 62],
+          [62, 70],
+        ],
+        0.3,
+      );
+      // puntitas de rulo que salen del borde: [x, y, ángulo hacia afuera]
+      const puntas = [
+        [54, 42, -150],
+        [70, 21, -120],
+        [100, 8, -95],
+        [131, 8, -80],
+        [160, 23, -50],
+        [182, 64, -20],
+      ];
       const rulos = [
-        [-172, 4, 10],
-        [-158, 8, 12],
-        [-142, 10, 13],
-        [-126, 11, 13.5],
-        [-110, 12, 14],
-        [-94, 12, 14],
-        [-78, 12, 14],
-        [-62, 11, 13.5],
-        [-46, 10, 13],
-        [-30, 8, 12],
-        [-15, 4, 10],
-        [-118, -6, 11],
-        [-90, -4, 11],
-        [-62, -6, 11],
-      ].map(([a, d, r]) => [...enCuerpo(a, d), r]);
+        [62, 40, 8, -1, 20],
+        [80, 27, 9, 1, -60],
+        [100, 19, 7.5, -1, 140],
+        [118, 16, 9, 1, -100],
+        [138, 20, 7, -1, 60],
+        [153, 30, 8, 1, -30],
+        [92, 36, 6, 1, 200],
+        [110, 33, 5, -1, -10],
+        [128, 33, 6.5, 1, 90],
+        [72, 50, 6, 1, 160],
+        [57, 60, 5.5, -1, -120],
+        [145, 41, 5, -1, 210],
+        [163, 46, 6, 1, 30],
+        [174, 61, 5.5, -1, 120],
+        [181, 74, 4, 1, -40],
+        [86, 46, 3.8, -1, 80],
+        [102, 44, 3.4, 1, -150],
+        [120, 44, 3.8, -1, 30],
+        [137, 45, 3.4, 1, 170],
+        [154, 47, 3.2, -1, -60],
+        [66, 66, 3.6, 1, 0],
+        [88, 13, 3.4, 1, 100],
+        [132, 11, 3.2, -1, -20],
+      ];
       return (
-        rulos.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 2.4}" fill="${LINEA}"/>`).join('') +
-        rulos.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#6B3E1F"/>`).join('') +
-        rulos
-          .map(
-            ([x, y, r]) =>
-              `<circle cx="${x - r * 0.18}" cy="${y - r * 0.2}" r="${r * 0.8}" fill="#8A5530"/>` +
-              trazo(
-                `M${pxy([x - r * 0.42, y + r * 0.05])} a${red1(r * 0.38)} ${red1(r * 0.38)} 0 1 1 ${red1(r * 0.6)} ${red1(r * 0.32)}`,
-                '#C08550',
-                1.8,
-              ),
-          )
-          .join('')
+        puntas
+          .map(([x, y, a]) => {
+            const r = (a * Math.PI) / 180,
+              [ox, oy] = [Math.cos(r), Math.sin(r)];
+            return `<path d="${formaAhusada(
+              [
+                [x - ox * 3, y - oy * 3],
+                [x + ox * 5, y + oy * 5],
+                [x + ox * 7 - oy * 4, y + oy * 7 + ox * 4],
+              ],
+              (t) => 6 - 5 * t,
+              10,
+            )}" fill="${PELO.base}" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>`;
+          })
+          .join('') +
+        // fondo oscuro y, encima, cada rulo como un mechón redondo con su espiral (los de abajo tapan a
+        // los de arriba, como pelo que cae hacia adelante)
+        conVolumen(`ru${c.k}`, borde, PELO.sombra, '#170F0B', {
+          dx: -3,
+          dy: -3,
+          dentro: [...rulos]
+            .sort((p, q) => p[1] - q[1])
+            .map(
+              ([x, y, r, g, a]) =>
+                `<circle cx="${x}" cy="${y}" r="${red1(r + 1.6)}" fill="${PELO.base}" stroke="#170F0B" stroke-width="1.3"/>` +
+                trazo(rizo(x, y, r, g, a), PELO.sombra, red1(r * 0.28 + 0.9)) +
+                trazo(rizo(x - 0.8, y - 0.8, r * 0.9, g, a), PELO.claro, red1(r * 0.2 + 0.9)),
+            )
+            .join(''),
+        }) +
+        brilloD('M58 40 C64 30 74 22 86 17', 2, 0.35)
       );
     },
   },
+
   gorroEquipoHemi: {
     capa: 'cabeza',
     svg: (c) => {
