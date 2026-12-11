@@ -27,6 +27,15 @@ CONFIG = {
 TOPE = 52.5  # sobre las cejas (x 78-160) el borde de abajo del pelo no baja de aquí
 
 
+def hoyos(vacio, area=400):
+    """Partes chicas de `vacio` encerradas (que no tocan el borde de la imagen)."""
+    H, W = vacio.shape
+    n, lab, st, _ = cv2.connectedComponentsWithStats(vacio.astype(np.uint8))
+    dentro = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] < area and st[i, 0] > 0 and st[i, 1] > 0
+              and st[i, 0] + st[i, 2] < W and st[i, 1] + st[i, 3] < H]
+    return np.isin(lab, dentro)
+
+
 def cortar(nombre, cfg):
     """Pelo de la referencia con fondo transparente (BGRA) y su caja en unidades de Hemi."""
     im = cv2.imread(os.path.join(RAIZ, 'docs/hemi/referencias', nombre + '.webp'))
@@ -42,6 +51,9 @@ def cortar(nombre, cfg):
     quedan = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 1500 and st[i, cv2.CC_STAT_TOP] < cfg['arriba']]
     masc = np.isin(lab, quedan).astype(np.uint8) * 255
     masc = cv2.morphologyEx(masc, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    # agujeritos encerrados por el pelo (café algo más rojizo que el umbral): son pelo; el blanco y el rojo
+    # del cuerpo se quitan igual más abajo
+    masc[hoyos(masc == 0)] = 255
     # la línea negra del dibujo: oscuros pegados al pelo
     borde = cv2.bitwise_and(cv2.dilate(masc, np.ones((11, 11), np.uint8)), (lum < 80).astype(np.uint8) * 255)
     alfa = cv2.morphologyEx(cv2.bitwise_or(masc, borde), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
@@ -111,23 +123,41 @@ def rellenar(im, c):
     a = (im[..., 3] > 128).astype(np.uint8)
     cerrado = cv2.morphologyEx(a, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45)))
     tapado = (cerrado > 0) & (a == 0) & fuera & (lum < 200)
-    # agujeritos encerrados por el pelo (reflejos blancos de la referencia): chicos y sin tocar el borde
-    n, lab, st, _ = cv2.connectedComponentsWithStats((a == 0).astype(np.uint8))
-    H, W = a.shape
-    encerrado = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] < 400 and st[i, 0] > 0 and st[i, 1] > 0
-                 and st[i, 0] + st[i, 2] < W and st[i, 1] + st[i, 3] < H]
-    chicos = np.isin(lab, encerrado) & fuera
+    # agujeritos encerrados por el pelo (reflejos blancos de la referencia)
+    chicos = hoyos(a == 0) & fuera
     hueco = (tapado | chicos).astype(np.uint8)
     # el color sale solo del pelo de tono medio: el fondo, la línea negra del brazo y las piernas tapados y el
     # borde gris (pelo mezclado con el blanco de la referencia) no cuentan; si no, el relleno sale blanco o negro
     junto = cv2.dilate(hueco, np.ones((15, 15), np.uint8)) > 0
     cerca = (a == 0) | (((lum < 70) | (lum > 95)) & junto)
     bgr = np.clip(im[..., :3], 0, 255).astype(np.uint8)
+    original = im.copy()
     im[..., :3] = cv2.inpaint(bgr, (hueco | cerca).astype(np.uint8), 7, cv2.INPAINT_TELEA)
     im[hueco > 0, 3] = 255
-    # el borde del relleno lleva la línea del dibujo
+    # lo tapado por el brazo y las piernas copia los mechones de la franja de pelo de al lado (izquierda o
+    # derecha, donde haya más) en vez de un café liso; lo de las piernas, que llega abajo del todo, copia también
+    # el alfa, para terminar en puntas y no en bloque
+    fuente = (original[..., 3] > 0) & (hueco == 0)
+    clonado = np.zeros_like(fuente)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(tapado.astype(np.uint8))
+    for i in range(1, n):
+        x, y, w, h = st[i, :4]
+        m = lab[y:y + h, x:x + w] == i
+        lados = [d for d in range(-3 * w, 3 * w + 1) if abs(d) >= w and 0 <= x + d and x + d + w <= W]
+        if not lados:
+            continue
+        d = max(lados, key=lambda d: (fuente[y:y + h, x + d:x + d + w] & m).sum())
+        src, hay = original[y:y + h, x + d:x + d + w], fuente[y:y + h, x + d:x + d + w]
+        bloque = im[y:y + h, x:x + w]
+        if y + h >= H - 3:
+            bloque[m] = np.where(hay[m][:, None], src[m], 0)
+        else:
+            ok = m & hay
+            bloque[ok, :3] = src[ok, :3]
+        clonado[y:y + h, x:x + w] |= m
+    # el borde de lo que se inventó (agujeritos y lo que no tuvo de dónde copiar) lleva la línea del dibujo
     fuera_pelo = cv2.dilate((im[..., 3] == 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
-    im[(hueco > 0) & fuera_pelo, :3] = LINEA[:3]
+    im[(hueco > 0) & ~clonado & fuera_pelo, :3] = LINEA[:3]
     return im
 
 
