@@ -48,31 +48,157 @@ async function accesorioEn(page, svg, puntos) {
     });
   }, puntos);
 }
-// Puntos de ojos, cejas, mochila y burbujas que quedan debajo de un accesorio.
-async function tapados(page, svg) {
-  await pintar(page, svg);
+// Pinta cada SVG en un cuadro de 480 px sobre blanco (sin estilos), espera a que carguen sus <image> y devuelve
+// la captura de cada cuadro en base64. Se mira por píxeles porque elementFromPoint en una <image> responde con su
+// rectángulo entero, aunque esa parte sea transparente.
+async function fotos(page, svgs) {
+  await page.setContent(
+    `<body style="margin:0;background:#fff">${svgs.map((s) => `<div class="f" style="width:480px">${s}</div>`).join('')}</body>`,
+  );
+  await page.evaluate(() =>
+    Promise.all([...document.querySelectorAll('svg image')].map((im) => im.decode())),
+  );
+  return Promise.all(
+    svgs.map((_, i) =>
+      page
+        .locator('.f')
+        .nth(i)
+        .screenshot()
+        .then((b) => b.toString('base64')),
+    ),
+  );
+}
+// Lee los píxeles de las capturas en el navegador: f(datos[], ancho) corre en la página con un ImageData por foto.
+function enPixeles(page, pngs, f, arg) {
   return page.evaluate(
+    async ({ pngs, f, arg }) => {
+      const datos = await Promise.all(
+        pngs.map(async (b) => {
+          const i = new Image();
+          i.src = 'data:image/png;base64,' + b;
+          await i.decode();
+          const c = document.createElement('canvas');
+          [c.width, c.height] = [i.width, i.height];
+          const x = c.getContext('2d');
+          x.drawImage(i, 0, 0);
+          return x.getImageData(0, 0, i.width, i.height);
+        }),
+      );
+      return new Function('return ' + f)()(datos, arg);
+    },
+    { pngs, f: f.toString(), arg },
+  );
+}
+// Puntos de ojos, cejas, mochila y burbujas de `sin` que cambian de color al poner el accesorio (`con`).
+async function tapadosPx(page, con, sin) {
+  const pngs = await fotos(page, [con, sin]);
+  // puntos en píxeles del cuadro, medidos sobre el Hemi sin accesorio
+  const puntos = await page.evaluate(
     ({ ojos, mochila }) => {
-      const s = document.querySelector('svg');
-      const tapa = (el, x, y) => {
+      const caja = document.querySelectorAll('.f')[1].getBoundingClientRect();
+      const s = document.querySelectorAll('.f svg')[1];
+      const px = (el, x, y, t) => {
         const p = new DOMPoint(x, y).matrixTransform(el.getScreenCTM());
-        return !!document.elementFromPoint(p.x, p.y)?.closest('[data-accesorio]');
+        return [Math.round(p.x - caja.left), Math.round(p.y - caja.top), t];
       };
       const out = [];
-      document.querySelectorAll('.hemi-cejas path').forEach((c) => {
+      s.querySelectorAll('.hemi-cejas path').forEach((c) => {
         const L = c.getTotalLength();
         for (const t of [0.15, 0.5, 0.85]) {
           const q = c.getPointAtLength(L * t);
-          if (tapa(c, q.x, q.y)) out.push(`ceja ${Math.round(q.x)},${Math.round(q.y)}`);
+          out.push(px(c, q.x, q.y, `ceja ${Math.round(q.x)},${Math.round(q.y)}`));
         }
       });
-      for (const [x, y] of ojos) if (tapa(s, x, y)) out.push(`ojo ${x},${y}`);
-      for (const [x, y] of mochila) if (tapa(s, x, y)) out.push(`mochila ${x},${y}`);
+      for (const [x, y] of ojos) out.push(px(s, x, y, `ojo ${x},${y}`));
+      for (const [x, y] of mochila) out.push(px(s, x, y, `mochila ${x},${y}`));
       return out;
     },
     { ojos: OJOS_PUNTOS, mochila: MOCHILA },
   );
+  return enPixeles(
+    page,
+    pngs,
+    ([a, b], puntos) =>
+      puntos
+        .filter(([x, y]) => {
+          const i = (y * a.width + x) * 4;
+          return Math.max(...[0, 1, 2].map((k) => Math.abs(a.data[i + k] - b.data[i + k]))) > 48;
+        })
+        .map((p) => p[2]),
+    puntos,
+  );
 }
+// Columnas x (64…170) donde hay pelo 4 unidades encima del contorno del cuerpo y algún píxel blanco entre ahí y el
+// borde de arriba de la línea del contorno (contorno − 1,5): el pelo se ve despegado de la cabeza.
+async function huecosBajoElPelo(page, svg) {
+  const d = await page.evaluate(() => CUERPO_D);
+  const [png] = await fotos(page, [svg]);
+  const borde = await page.evaluate((d) => {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d);
+    document.querySelector('.f svg').append(p);
+    const b = {};
+    for (let t = 0, L = p.getTotalLength(); t <= L; t += 0.05) {
+      const q = p.getPointAtLength(t),
+        x = Math.round(q.x);
+      if (q.y < 106) b[x] = Math.min(b[x] ?? 999, q.y);
+    }
+    p.remove();
+    return b;
+  }, d);
+  return enPixeles(
+    page,
+    [png],
+    ([a], borde) => {
+      const esc = a.width / 240; // píxeles por unidad de Hemi
+      const blanco = (x, y) => {
+        const i = (Math.round(y * esc) * a.width + Math.round(x * esc)) * 4;
+        return a.data[i] > 235 && a.data[i + 1] > 235 && a.data[i + 2] > 235;
+      };
+      const malas = [];
+      for (let x = 64; x <= 170; x++) {
+        const y0 = borde[x] - 4;
+        if (blanco(x, y0)) continue; // no hay pelo encima de la cabeza
+        for (let y = y0; y <= borde[x] - 1.5; y += 1 / esc)
+          if (blanco(x, y)) {
+            malas.push(x);
+            break;
+          }
+      }
+      return malas;
+    },
+    borde,
+  );
+}
+
+test('el detector de píxeles ve pelo encima de una ceja (dibujo o imagen)', async ({ app, page }) => {
+  await app.abrir();
+  const sin = await page.evaluate(() => hemi({ animo: 'sonriente' }));
+  const tapa = (pieza) => sin.replace('</svg>', `<g data-accesorio="prueba">${pieza}</g></svg>`);
+  expect(await tapadosPx(page, sin, sin)).toEqual([]);
+  for (const pieza of [
+    '<rect x="78" y="52" width="32" height="18" fill="#47362F"/>',
+    '<image href="img/hemi-pixel.png" x="78" y="52" width="32" height="18" preserveAspectRatio="none"/>',
+  ])
+    expect(
+      (await tapadosPx(page, tapa(pieza), sin)).some((t) => t.startsWith('ceja')),
+      pieza,
+    ).toBe(true);
+});
+
+test('el detector de huecos ve blanco entre el pelo y la cabeza', async ({ app, page }) => {
+  await app.abrir();
+  const svg = await page.evaluate(() =>
+    // pelo que flota: llega hasta y 37,5 y la cabeza empieza en ~40 (x 90–130)
+    hemi({ animo: 'sonriente' }).replace(
+      '</svg>',
+      '<rect x="90" y="30" width="40" height="7.5" fill="#47362F"/></svg>',
+    ),
+  );
+  const x = await huecosBajoElPelo(page, svg);
+  expect(x).toContain(110);
+  expect(x).not.toContain(70);
+});
 
 const VISIBLES = [
   'copeteJefeGuardia',
@@ -87,13 +213,13 @@ for (const id of VISIBLES) {
     const casos = await page.evaluate(
       ([id, caras]) =>
         [...caras, ...(POSE_TIENDA[id] ? [{ animo: POSE_TIENDA[id].animo, pose: POSE_TIENDA[id] }] : [])].map(
-          (c) => [JSON.stringify(c), hemi({ ...c, equip: [id] })],
+          (c) => [JSON.stringify(c), hemi({ ...c, equip: [id] }), hemi(c)],
         ),
       [id, CARAS],
     );
-    for (const [cara, svg] of casos) {
+    for (const [cara, svg, sin] of casos) {
       expect(svg, cara).toContain(`data-accesorio="${id}"`);
-      expect(await tapados(page, svg), cara).toEqual([]);
+      expect(await tapadosPx(page, svg, sin), cara).toEqual([]);
     }
   });
 }
