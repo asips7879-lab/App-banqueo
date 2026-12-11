@@ -56,7 +56,13 @@ const ESTADO = {
   canjes: [{ nombre: 'Un episodio de mi serie', costo: 150, fecha: dia(-2) }],
 };
 
-const foto = (page, nombre) => page.screenshot({ path: path.join(DIR, `${nombre}.png`), fullPage: true });
+// Antes de la foto, espera a que carguen las imágenes de los Hemis (los peinados de img/peinados/).
+const foto = async (page, nombre) => {
+  await page.evaluate(() =>
+    Promise.all([...document.querySelectorAll('svg image')].map((im) => im.decode())),
+  );
+  return page.screenshot({ path: path.join(DIR, `${nombre}.png`), fullPage: true });
+};
 
 for (const [ancho, alto] of [
   [390, 844],

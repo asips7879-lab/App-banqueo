@@ -250,6 +250,63 @@ test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
   }
 });
 
+// Peinados que usan el dibujo de su referencia: imágenes que deben estar y cargar. Las Tareas 3 y 4 agregan filas.
+const DE_IMAGEN = [['copeteJefeGuardia', ['copete']]];
+
+test('los peinados usan el dibujo de su referencia y la imagen carga', async ({ app, page }) => {
+  await app.abrir();
+  for (const [id, archivos] of DE_IMAGEN) {
+    const r = await page.evaluate(async (id) => {
+      const d = document.createElement('div');
+      d.innerHTML = hemi({ equip: [id] });
+      const imgs = [...d.querySelectorAll(`[data-accesorio="${id}"] image`)];
+      const carga = async (href) => {
+        const i = new Image();
+        i.src = new URL(href, document.baseURI).href;
+        await i.decode();
+        return i.naturalWidth > 0;
+      };
+      return Promise.all(
+        imgs.map(async (im) => ({
+          href: im.getAttribute('href'),
+          medida: !!(im.getAttribute('width') && im.getAttribute('height')),
+          carga: await carga(im.getAttribute('href')),
+        })),
+      );
+    }, id);
+    expect(r.map((i) => i.href).sort(), id).toEqual(archivos.map((a) => `img/peinados/${a}.webp`).sort());
+    expect(
+      r.every((i) => i.medida && i.carga),
+      id,
+    ).toBe(true);
+  }
+});
+
+test('el pelo está pegado a la cabeza: sin blanco entre pelo y cabeza', async ({ app, page }) => {
+  await app.abrir();
+  for (const [id] of DE_IMAGEN)
+    for (const animo of ['sonriente', 'cansado', 'saltando'])
+      expect(
+        await huecosBajoElPelo(page, await page.evaluate((o) => hemi(o), { animo, equip: [id] })),
+        `${id} ${animo}`,
+      ).toEqual([]);
+});
+
+test('el pelo no rebota aparte de la cabeza (los gorros sí)', async ({ app, page }) => {
+  await app.abrir();
+  const anim = (equip) =>
+    page.evaluate((equip) => {
+      const d = document.createElement('div');
+      d.innerHTML = hemi({ animo: 'saltando', equip, cls: 'vivo' });
+      document.body.append(d);
+      const a = getComputedStyle(d.querySelector('.hemi-cabeza')).animationName;
+      d.remove();
+      return a;
+    }, equip);
+  for (const [id] of DE_IMAGEN) expect(await anim([id]), id).toBe('none');
+  expect(await anim(['gorraTurnoManana'])).not.toBe('none');
+});
+
 test('el copete deja caer un mechón cuando Hemi está cansado', async ({ app, page }) => {
   await app.abrir();
   const svg = await page.evaluate(() => hemi({ animo: 'cansado', equip: ['copeteJefeGuardia'] }));

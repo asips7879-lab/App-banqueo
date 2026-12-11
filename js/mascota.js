@@ -18,6 +18,15 @@
 const LINEA = '#2A1A1A';
 // Colores del pelo, medidos en las referencias de docs/hemi/referencias/ (brillo: los reflejos en zigzag).
 const PELO = { base: '#47362F', sombra: '#2F211E', claro: '#7B675E', brillo: '#8F776D' };
+// Peinados recortados de las referencias (img/peinados/, hechos con docs/hemi/recorte/): x, y, ancho y alto en
+// unidades de Hemi. Van en archivos aparte para que el navegador los cargue una vez aunque haya muchos Hemis.
+const PEINADOS_IMG = {
+  copete: [59.05, 20.53, 131.91, 56.32],
+};
+const peloImg = (archivo) => {
+  const [x, y, w, h] = PEINADOS_IMG[archivo];
+  return `<image href="img/peinados/${archivo}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+};
 // cuerpo: color base · sombra: media luna de sombra · hondo: fondo de la depresión · oscuro: bordes · brillo: luz
 const PIEL = {
   normal: { cuerpo: '#E3271F', sombra: '#B5171A', hondo: '#D42119', oscuro: '#8A0F13', brillo: '#FF9C8F' },
@@ -1400,164 +1409,24 @@ const DIBUJO_ACC = {
   },
   copeteJefeGuardia: {
     capa: 'cabeza',
+    pelo: true,
     variante: (c) => (c.animo === 'cansado' || c.animo === 'agotado' ? 'mechon' : 'normal'),
-    // Tupé liso de una pieza (ver docs/hemi/referencias/copete.webp): sube por la izquierda, hace una cresta en
-    // punta que se curva hacia la derecha, baja suave y termina en un mechón redondo a la derecha, por debajo
-    // de la burbuja chica. El borde de delante queda sobre las cejas.
-    svg: (c, v) => {
-      // Silueta y reflejos calcados de la referencia y pasados a las medidas de Hemi; la parte de delante sube
-      // 5 para dejar libres las cejas (la referencia no tiene) y el mechón de la derecha queda bajo las burbujas.
-      const tupe = curvaSuave(
-        [
-          [64.2, 44],
-          [65.6, 34],
-          [70.4, 25],
-          [80.5, 18.2],
-          [88, 14.6],
-          [95, 13.6],
-          [101.5, 15.2],
-          [105.6, 19],
-          [107, 23.6],
-          [105.4, 28.2],
-          [103.2, 25.4],
-          [100.4, 24.6],
-          [101.6, 29.6],
-          [107, 31.2],
-          [116, 30.6],
-          [131.5, 26.2],
-          [145.1, 25.4],
-          [159.3, 29.3],
-          [166.1, 37],
-          [169.2, 48.7],
-          [176, 49.3],
-          [182.5, 53.8],
-          [185.5, 59.8],
-          [187.6, 67],
-          [186.2, 72.4],
-          [179.1, 70.9],
-          [168.2, 68.6],
-          [162.7, 64],
-          [159.3, 53],
-          [149, 50.5],
-          [137.6, 50.5],
-          [114, 51.5],
-          [105, 52],
-          [89, 52.5],
-          [82, 53.5],
-          [76, 55],
-          [70, 57],
-          [64.1, 61.9],
-          [60.6, 62.6],
-          [60.4, 58.3],
-          [62.4, 52],
-        ],
-        true,
-      );
-      // reflejos claros (polígonos calcados)
-      const reflejos = [
-        [
-          [168.9, 58],
-          [169.5, 60.7],
-          [166.5, 60],
-          [170.9, 63.1],
-          [170.9, 58.3],
-        ],
-        [
-          [177, 55.6],
-          [176.3, 57.1],
-          [172.3, 55.9],
-          [173.6, 58.9],
-          [171.6, 58.9],
-          [171.6, 60.1],
-          [175.3, 61.3],
-          [175, 57.7],
-          [178.7, 59.2],
-          [176.7, 57.4],
-        ],
-        [
-          [95.1, 38.3],
-          [95.4, 40.1],
-          [102.9, 42.8],
-          [117.2, 42.5],
-          [106, 41.6],
-        ],
-        [
-          [157.6, 34.7],
-          [153.9, 32],
-          [146.8, 32],
-          [146.1, 32.9],
-          [149.5, 35.3],
-          [142.7, 35.3],
-          [146.8, 38.3],
-          [139.6, 37.7],
-          [136.6, 38.9],
-          [143, 38.6],
-          [150.8, 40.4],
-          [148.1, 36.8],
-          [155.3, 38.3],
-          [151.9, 34.4],
-          [157, 35.6],
-        ],
-        [
-          [142.3, 28.1],
-          [130.8, 28.7],
-          [111.4, 32.3],
-          [121.6, 32.3],
-        ],
-        [
-          [73.3, 26],
-          [71.3, 31.4],
-          [73.7, 33.8],
-          [73, 35.6],
-          [75.4, 40.7],
-          [77.7, 34.7],
-          [83.5, 42.8],
-          [85.2, 43.1],
-          [84.5, 38],
-          [81.5, 37.4],
-          [85.6, 37.1],
-          [89, 41.3],
-          [96.8, 44.6],
-          [92.4, 38.3],
-          [93.4, 36.8],
-          [90, 33.2],
-          [89.3, 38.3],
-          [83.9, 30.2],
-          [81.5, 35.9],
-          [80.5, 28.4],
-          [83.9, 22.4],
-          [79.1, 26.3],
-          [76, 34.1],
-          [75.4, 29.9],
-          [74, 29.6],
-          [74.7, 25.4],
-        ],
-      ];
-      return (
-        conVolumen(`cp${c.k}`, tupe, PELO.base, PELO.sombra, {
-          dx: -2.5,
-          dy: -2.5,
-          dentro:
-            // la ola: debajo del gancho de la cresta, una raya que baja hacia el costado izquierdo
-            trazo('M100.4 26 C92 28 83 32 76 39', PELO.sombra, 1.8) +
-            trazo('M166.5 39 C166 45 167 50 170 54', PELO.sombra, 1.6) +
-            reflejos.map((r) => `<path d="M${r.map(pxy).join(' L')} Z" fill="${PELO.brillo}"/>`).join(''),
-        }) +
-        (v === 'mechon'
-          ? `<path d="${formaAhusada(
-              [
-                [112, 44],
-                [126, 56],
-                [113, 64],
-                [120, 75],
-              ],
-              (t) => 9 - 8 * t,
-              18,
-            )}" fill="${PELO.base}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>` +
-            trazo('M115 50 C121 54 120 58 116 62', PELO.claro, 1.4)
-          : '')
-      );
-    },
+    // El tupé de docs/hemi/referencias/copete.webp, recortado y ajustado a la cabeza (docs/hemi/recorte/). Cansado o
+    // agotado, le cae un mechón sobre la frente: va debajo de la imagen, así sale desde dentro del flequillo.
+    svg: (c, v) =>
+      (v === 'mechon'
+        ? `<path d="${formaAhusada(
+            [
+              [112, 44],
+              [126, 56],
+              [113, 64],
+              [120, 75],
+            ],
+            (t) => 9 - 8 * t,
+            18,
+          )}" fill="${PELO.base}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>` +
+          trazo('M115 50 C121 54 120 58 116 62', PELO.claro, 1.4)
+        : '') + peloImg('copete'),
   },
   gorraTurnoManana: {
     capa: 'cabeza',
@@ -3126,7 +2995,9 @@ function hemi({
   const brazosSvg = `<g class="hemi-brazo-i">${brazo(bi)}</g><g class="hemi-brazo-d">${brazo(bd, capa('mano'))}</g>`;
   // Lentes y gorros (en algunas posturas la mano va por encima: se toca la gorra, se sube los lentes)
   if (!brazos.delante) s += brazosSvg;
-  s += capa('ojos') + `<g class="hemi-cabeza">${capa('cabeza')}</g>`;
+  // Los peinados de imagen no rebotan aparte (css: .hemi-pelo): se despegarían de la cabeza
+  const pelo = de('cabeza').some((id) => DIBUJO_ACC[id].pelo);
+  s += capa('ojos') + `<g class="hemi-cabeza${pelo ? ' hemi-pelo' : ''}">${capa('cabeza')}</g>`;
   if (brazos.delante) s += brazosSvg;
   if (a.extra) s += `<g class="hemi-efecto">${EFECTOS[a.extra]()}</g>`;
   return s + '</g></g></svg>';

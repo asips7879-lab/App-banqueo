@@ -1968,6 +1968,10 @@ body.sin-sesion header .pill {
 .mascot.vivo.anim-rock .hemi-cabeza {
   animation: tienda-rock 0.55s var(--suave) infinite reverse;
 }
+/* Los peinados de imagen se mueven con el cuerpo: si la cabeza rebotara aparte, el pelo se despegaría */
+.mascot.vivo .hemi-cabeza.hemi-pelo {
+  animation: none;
+}
 .mascot.vivo.anim-presume .hemi-todo {
   animation: tienda-presume 2.4s var(--suave) infinite;
 }
