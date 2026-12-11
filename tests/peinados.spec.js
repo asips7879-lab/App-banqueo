@@ -250,7 +250,152 @@ test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
   }
 });
 
-// Peinados que usan el dibujo de su referencia: imágenes que deben estar y cargar. Las Tareas 3 y 4 agregan filas.
+// Puntos del Hemi sin peinado (`sin`, 2.º cuadro) que cambian de color con el peinado (`con`): el interior de
+// cada elemento de `sel` (sin sus bordes, que se mezclan con lo de atrás). Devuelve [cambian, total].
+async function cambianDentro(page, con, sin, sel) {
+  const pngs = await fotos(page, [con, sin]);
+  const puntos = await page.evaluate((sel) => {
+    const f = document.querySelectorAll('.f')[1],
+      caja = f.getBoundingClientRect(),
+      out = [];
+    f.querySelectorAll(sel).forEach((el) => {
+      const r = el.getBoundingClientRect(),
+        es = (x, y) => el.contains(document.elementFromPoint(x, y));
+      for (let x = r.left + 1; x < r.right; x += 2)
+        for (let y = r.top + 1; y < r.bottom; y += 2)
+          if (es(x, y) && es(x - 2, y) && es(x + 2, y) && es(x, y - 2) && es(x, y + 2))
+            out.push([Math.round(x - caja.left), Math.round(y - caja.top)]);
+    });
+    return out;
+  }, sel);
+  const cambian = await enPixeles(
+    page,
+    pngs,
+    ([a, b], ps) =>
+      ps.filter(([x, y]) => {
+        const i = (y * a.width + x) * 4;
+        return Math.max(...[0, 1, 2].map((k) => Math.abs(a.data[i + k] - b.data[i + k]))) > 48;
+      }).length,
+    puntos,
+  );
+  return [cambian, puntos.length];
+}
+
+// Los estados de la animación de las burbujas (css/estilos.css, @keyframes hemi-burbuja): se mueven y crecen.
+const MOVIMIENTOS_BURBUJA = [
+  ...require('fs')
+    .readFileSync(require('path').join(__dirname, '..', 'css', 'estilos.css'), 'utf8')
+    .match(/@keyframes hemi-burbuja \{[\s\S]*?\n\}/)[0]
+    .matchAll(/transform: ([^;]+);/g),
+].map((m) => m[1]);
+
+// Solo el peinado `id`, sin el resto de Hemi ni las burbujas, sobre `fondo`.
+const soloPelo = (id, fondo) =>
+  `<style>body{background:${fondo}!important}svg *{visibility:hidden}svg [data-accesorio],svg [data-accesorio] *{visibility:visible}</style>` +
+  hemi({ animo: 'sonriente', equip: [id] }).replace(/<g class="hemi-burbuja"[^>]*>[\s\S]*?<\/g>/g, '');
+
+// Al moverse, una burbuja deja ver lo que tapaba: si está metida en el pelo (la mitad o más del anillo de 2 a 5
+// unidades por fuera es pelo), debajo tiene que haber pelo, no un agujero. En el borde del pelo no se exige: ahí las
+// referencias dibujan el contorno alrededor de la burbuja (rulos, melena).
+test('el pelo sigue debajo de las burbujas (no les deja agujeros)', async ({ app, page }) => {
+  await app.abrir();
+  for (const [id] of DE_IMAGEN) {
+    const svg = await page.evaluate(`(${soloPelo})(${JSON.stringify(id)}, '#fff')`);
+    const pngs = await fotos(page, [svg]);
+    const burbujas = await page.evaluate(() => BURBUJAS);
+    // por burbuja: [parte con pelo dentro de ella, parte con pelo en el anillo]
+    const partes = await enPixeles(
+      page,
+      pngs,
+      ([a], burbujas) =>
+        burbujas.map(([bx, by, r]) => {
+          const n = [0, 0, 0, 0];
+          for (let x = bx - r - 5; x <= bx + r + 5; x += 0.5)
+            for (let y = by - r - 5; y <= by + r + 5; y += 0.5) {
+              const d = Math.hypot(x - bx, y - by),
+                k = d <= r - 0.5 ? 0 : d >= r + 2 && d <= r + 5 ? 2 : -1;
+              if (k < 0) continue;
+              const i = (Math.round(y * 2) * a.width + Math.round(x * 2)) * 4;
+              n[k + 1]++;
+              if (Math.min(a.data[i], a.data[i + 1], a.data[i + 2]) < 207) n[k]++;
+            }
+          return [n[0] / n[1], n[2] / n[3]];
+        }),
+      burbujas,
+    );
+    partes.forEach(([dentro, fuera], i) => {
+      if (fuera >= 0.5)
+        expect.soft(dentro, `${id} burbuja ${i} (anillo ${fuera.toFixed(2)})`).toBeGreaterThan(fuera - 0.15);
+    });
+  }
+});
+
+test('el pelo no tiene un halo claro sobre el fondo oscuro', async ({ app, page }) => {
+  await app.abrir();
+  for (const [id] of DE_IMAGEN) {
+    const svg = await page.evaluate(`(${soloPelo})(${JSON.stringify(id)}, '#13201f')`);
+    const pngs = await fotos(page, [svg]);
+    // píxeles del borde del pelo (con un vecino de fondo) más claros que el café claro del pelo; alguno suelto
+    // puede ser la punta clara de un mechón, el halo era una fila entera (35 en la melena)
+    const claros = await enPixeles(page, pngs, ([a]) => {
+      const W = a.width,
+        H = a.height,
+        d = a.data,
+        fondo = (i) => Math.abs(d[i] - 0x13) + Math.abs(d[i + 1] - 0x20) + Math.abs(d[i + 2] - 0x1f) < 12;
+      let n = 0;
+      for (let y = 1; y < H - 1; y++)
+        for (let x = 1; x < W - 1; x++) {
+          const i = (y * W + x) * 4;
+          if (fondo(i) || ![i - 4, i + 4, i - W * 4, i + W * 4].some(fondo)) continue;
+          if ((d[i] + d[i + 1] + d[i + 2]) / 3 > 110) n++;
+        }
+      return n;
+    });
+    expect.soft(claros, id).toBeLessThan(5);
+  }
+});
+
+test('el pelo no tapa las burbujas en ningún momento de su animación', async ({ app, page }) => {
+  await app.abrir();
+  expect(MOVIMIENTOS_BURBUJA.length).toBeGreaterThanOrEqual(3);
+  for (const [id] of DE_IMAGEN)
+    for (const t of MOVIMIENTOS_BURBUJA) {
+      const [con, sin] = await page.evaluate(
+        ([id, t]) =>
+          [[id], []].map((e) =>
+            hemi({ animo: 'sonriente', equip: e }).replace(
+              /class="hemi-burbuja" style="/g,
+              `$&transform:${t};`,
+            ),
+          ),
+        [id, t],
+      );
+      const [cambian, total] = await cambianDentro(page, con, sin, '.hemi-burbuja');
+      expect(total, `${id} ${t}`).toBeGreaterThan(300);
+      expect(cambian, `${id} ${t}`).toBe(0);
+    }
+});
+
+test('el pelo no tapa las manos levantadas (celebrando, eufórico)', async ({ app, page }) => {
+  await app.abrir();
+  for (const [id] of DE_IMAGEN)
+    for (const animo of ['celebrando', 'euforico']) {
+      const [con, sin] = await page.evaluate(
+        ([id, animo]) => [[id], []].map((e) => hemi({ animo, equip: e })),
+        [id, animo],
+      );
+      const [cambian, total] = await cambianDentro(
+        page,
+        con,
+        sin,
+        '.hemi-brazo-i > g:last-child, .hemi-brazo-d > g:last-child',
+      );
+      expect(total, `${id} ${animo}`).toBeGreaterThan(100);
+      expect(cambian, `${id} ${animo}`).toBe(0);
+    }
+});
+
+// Peinados que usan el dibujo de su referencia: imágenes que deben estar y cargar.
 const DE_IMAGEN = [
   ['copeteJefeGuardia', ['copete']],
   ['melenaAlViento', ['melena', 'melena-atras']],

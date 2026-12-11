@@ -1158,8 +1158,11 @@ function mochilaHemi(salud, k) {
   s += trazo('M203 122 V128', ORO.sombra, 1.4) + brilloD('M197.8 121 H201.2', 1.2, 0.8);
   if (salud === 'hierro')
     s += `<g transform="translate(184 92) rotate(-8)"><path d="M0 -7.5 L6.5 -3.75 V3.75 L0 7.5 L-6.5 3.75 V-3.75 Z" fill="#6B5B57" stroke="${LINEA}" stroke-width="2"/>${textoSvg(0, 2.6, 'Fe', 7, '#fff')}</g>`;
+  return s;
+}
+function burbujasHemi(salud) {
   const tipos = TIPOS_BURBUJA[salud] || TIPOS_BURBUJA.normal;
-  return s + BURBUJAS.map((b, i) => burbujaHemi(b, tipos[i], i)).join('');
+  return BURBUJAS.map((b, i) => burbujaHemi(b, tipos[i], i)).join('');
 }
 const CORREA_D = 'M170 60 C166 94 178 124 198 144';
 const correaHemi = () =>
@@ -2647,8 +2650,11 @@ function hemi({
       return `<g data-accesorio="${id}" data-parte="atras"${v ? ` data-variante="${v}"` : ''}>${d.atras(c, v)}</g>`;
     })
     .join('');
-  // Mochila (detrás del cuerpo) y burbujas
-  s += `<g class="hemi-mochila">${mochilaHemi(salud, k)}</g>`;
+  // Mochila (detrás del cuerpo) y burbujas. Con un peinado de imagen las burbujas y los brazos van encima del
+  // pelo: las burbujas se mueven y el pelo es una foto quieta que las taparía.
+  const pelo = de('cabeza').some((id) => DIBUJO_ACC[id].pelo);
+  const burbujas = burbujasHemi(salud);
+  s += `<g class="hemi-mochila">${mochilaHemi(salud, k)}${pelo ? '' : burbujas}</g>`;
   // Piernas y calzado (el de la tienda reemplaza a los zapatos)
   s += '<g class="hemi-piernas">';
   s += [piernas.i, piernas.d].map((ps) => extremidad(ps, 7.8, 6.6, p.cuerpo, p.sombra)).join('');
@@ -2673,11 +2679,11 @@ function hemi({
   s += correaHemi();
   const brazosSvg = `<g class="hemi-brazo-i">${brazo(bi)}</g><g class="hemi-brazo-d">${brazo(bd, capa('mano'))}</g>`;
   // Lentes y gorros (en algunas posturas la mano va por encima: se toca la gorra, se sube los lentes)
-  if (!brazos.delante) s += brazosSvg;
+  if (!brazos.delante && !pelo) s += brazosSvg;
   // Los peinados de imagen no rebotan aparte (css: .hemi-pelo): se despegarían de la cabeza
-  const pelo = de('cabeza').some((id) => DIBUJO_ACC[id].pelo);
   s += capa('ojos') + `<g class="hemi-cabeza${pelo ? ' hemi-pelo' : ''}">${capa('cabeza')}</g>`;
-  if (brazos.delante) s += brazosSvg;
+  if (pelo) s += burbujas;
+  if (brazos.delante || pelo) s += brazosSvg;
   if (a.extra) s += `<g class="hemi-efecto">${EFECTOS[a.extra]()}</g>`;
   return s + '</g></g></svg>';
 }

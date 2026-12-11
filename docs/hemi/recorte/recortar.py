@@ -185,16 +185,15 @@ def ajustar_caja(im, c):
     return im[y0:y1, x0:x1], dict(x=c['x'] + x0 * ux, y=c['y'] + y0 * uy, w=(x1 - x0) * ux, h=(y1 - y0) * uy)
 
 
-def limpiar(im, c, m, burbujas=True):
-    """Alfa a 0 en las burbujas (+2) y lo rojizo que deja el recorte (el cuerpo de la referencia), al color de la
-    línea: el pelo es café (rojo - verde < 25), nunca rojo."""
-    H, W = im.shape[:2]
-    X = c['x'] + (np.arange(W)[None, :] + 0.5) * c['w'] / W
-    Y = c['y'] + (np.arange(H)[:, None] + 0.5) * c['h'] / H
-    for bx, by, r in m['burbujas'] if burbujas else []:
-        im[(X - bx) ** 2 + (Y - by) ** 2 < (r + 2) ** 2, 3] = 0
-    rojizo = (im[..., 3] > 0) & (im[..., 2] - im[..., 1] > 40)
-    im[rojizo, :3] = LINEA[:3]
+def limpiar(im):
+    """Al color de la línea: lo rojizo que deja el recorte (el cuerpo de la referencia; el pelo es café, rojo -
+    verde < 25, nunca rojo), el borde semitransparente y el borde más claro que el pelo (los dos, línea mezclada
+    con el blanco de la referencia: en modo oscuro serían un halo claro). Las burbujas no se borran: van encima
+    del pelo (js/mascota.js)."""
+    a = im[..., 3]
+    borde = (a > 0) & (cv2.dilate((a < 128).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
+    claro = im[..., :3].mean(2) > 110
+    im[(a > 0) & ((im[..., 2] - im[..., 1] > 40) | (a < 250) | (borde & claro)), :3] = LINEA[:3]
     return im
 
 
@@ -213,11 +212,11 @@ def main(nombre):
     c['y'] -= cfg.get('subir', 0)
     if cfg.get('partes'):
         frente, atras = dividir(im, c, m)
-        atras = limpiar(rellenar(atras, c), c, m, burbujas=False)
+        atras = limpiar(rellenar(atras, c))
         guardar(nombre + '-atras', *ajustar_caja(atras, c))
         im, c = ajustar_caja(frente, c)
     im, c = ajustar(im, c, m, cfg['ancla'])
-    guardar(nombre, limpiar(im, c, m), c)
+    guardar(nombre, limpiar(im), c)
 
 
 if __name__ == '__main__':
