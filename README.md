@@ -47,6 +47,7 @@ index.html            estructura de la página y lista de scripts
 css/estilos.css       estilos
 js/                   código de la app (reglas, estado, mascota, vistas…)
 preguntas.js          banco de preguntas (window.PREGUNTAS = [...]), con plantilla al inicio
+img/peinados/         peinados de Hemi recortados de docs/hemi/referencias/ (se rehacen con docs/hemi/recorte/)
 SPEC.md               especificación y plan de trabajo
 supabase/             esquema de la base de datos y guía para conectar las cuentas
 scripts/servidor.js   servidor local para `npm run dev`

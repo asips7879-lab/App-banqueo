@@ -50,7 +50,9 @@ se parezca.
     llega al contorno + 1; nunca a menos de 1,5 de una ceja; el estiramiento por columna se suaviza;
   - sello: los piquitos transparentes justo encima del contorno se pintan con la línea oscura;
   - alfa a cero dentro de las burbujas (más un margen), para que el pelo nunca las tape;
-  - la franja rojiza que deja el recorte en el borde del pelo se oscurece.
+  - la franja rojiza que deja el recorte en el borde del pelo se oscurece;
+  - el afro sube 10 unidades antes de ajustarse: si no, sobre las cejas se encogía a dos tercios y quedaba
+    aplastado (decisión del constructor al recortarlo).
 - **Pruebas de visibilidad**: hoy usan `elementFromPoint`, que en una `<image>` responde con su rectángulo entero.
   Pasan a comparar píxeles: Hemi con y sin el peinado, misma cara, en los mismos puntos (ojos, cejas, mochila y
   burbujas). Sin dependencias: captura de Playwright y lectura de píxeles en el navegador.

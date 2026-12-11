@@ -16,8 +16,8 @@
 //   cls    clases del <svg>; con 'vivo' Hemi se mueve (respira, parpadea, saluda…: css/estilos.css)
 
 const LINEA = '#2A1A1A';
-// Colores del pelo, medidos en las referencias de docs/hemi/referencias/ (brillo: los reflejos en zigzag).
-const PELO = { base: '#47362F', sombra: '#2F211E', claro: '#7B675E', brillo: '#8F776D' };
+// Colores del pelo, medidos en las referencias de docs/hemi/referencias/ (los usa el mechón del copete).
+const PELO = { base: '#47362F', claro: '#7B675E' };
 // Peinados recortados de las referencias (img/peinados/, hechos con docs/hemi/recorte/): x, y, ancho y alto en
 // unidades de Hemi. Van en archivos aparte para que el navegador los cargue una vez aunque haya muchos Hemis.
 const PEINADOS_IMG = {
@@ -1207,39 +1207,6 @@ const brilloGorro = (a1, alto, o = 0.55) =>
     Array.from({ length: 9 }, (_, i) => enCuerpo(a1 + 14 + i * 6, 2.5 + alto * 0.55)),
     huso(4),
   )}" fill="#fff" fill-opacity="${o}"/>`;
-// Silueta cerrada y lobulada (crespos, afro): pasa por `pts` (en sentido horario) y cada tramo se abomba
-// hacia afuera `bulto` veces su largo (con una función, distinto en cada tramo: puntas de pelo).
-function nubeRizada(pts, bulto) {
-  let d = `M${pxy(pts[0])}`;
-  pts.forEach((a, i) => {
-    const b = pts[(i + 1) % pts.length];
-    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-    const h = ((typeof bulto === 'function' ? bulto(i) : bulto) * 4) / 3;
-    const c1 = [a[0] + dx / 4 + dy * h, a[1] + dy / 4 - dx * h];
-    const c2 = [a[0] + (3 * dx) / 4 + dy * h, a[1] + (3 * dy) / 4 - dx * h];
-    d += ` C${pxy(c1)} ${pxy(c2)} ${pxy(b)}`;
-  });
-  return d + ' Z';
-}
-// Textura de mechones en zigzag: n tramos de `paso` de largo y `alto` de amplitud, girada `giro` grados.
-const zigzagPelo = (x, y, n, paso, alto, giro, color = PELO.brillo, ancho = 1.3) =>
-  trazo(
-    `M${x} ${y}` + Array.from({ length: n }, (_, i) => ` l${paso} ${i % 2 ? alto : -alto}`).join(''),
-    color,
-    ancho,
-    `transform="rotate(${giro} ${x} ${y})"`,
-  );
-// Espiral de un rulo: ~1,5 vueltas desde el radio r hacia el centro; giro 1 o -1 cambia el sentido e
-// `inicio` (grados) gira el punto donde empieza, para que no salgan todos iguales.
-const rizo = (x, y, r, giro = 1, inicio = -90) =>
-  curvaSuave(
-    Array.from({ length: 13 }, (_, i) => {
-      const t = i / 12,
-        a = giro * (t * 3 * Math.PI) + (inicio * Math.PI) / 180;
-      return [x + r * (1 - 0.72 * t) * Math.cos(a), y + r * (1 - 0.72 * t) * Math.sin(a)];
-    }),
-    false,
-  );
 const mechon = (ps, w0, w1, color = '#1B1414') =>
   `<path d="${formaAhusada(ps, (t) => w0 + (w1 - w0) * t, 18)}" fill="${color}" stroke="${color}" stroke-width=".8" stroke-linejoin="round"/>`;
 const destello = (x, y, r, color = '#F5C542', cls = 'hemi-chispa') =>
