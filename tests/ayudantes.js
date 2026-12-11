@@ -84,9 +84,12 @@ class App {
         // Siembra el progreso solo la primera vez: al recargar se conserva lo que guardó la app.
         // Un progreso sembrado es el de alguien que ya recibió el regalo de bienvenida, salvo que la
         // prueba diga regaloBienvenida: false.
-        if (estado && !sessionStorage.getItem('__sembrado')) {
+        // La marca va en window.name, no en el almacenamiento: en file://, si este script toca
+        // localStorage o sessionStorage al recargar, a veces la página nueva lo ve vacío (y se volvía a
+        // sembrar, borrando lo que la prueba acababa de responder).
+        if (estado && window.name !== '__sembrado') {
           localStorage.setItem(clave, JSON.stringify({ regaloBienvenida: true, ...estado }));
-          sessionStorage.setItem('__sembrado', '1');
+          window.name = '__sembrado';
         }
       },
       {
