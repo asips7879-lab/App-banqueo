@@ -16,9 +16,13 @@ HEMI = (118, 106, 70, 66)  # elipse del cuerpo de Hemi: cx, cy, rx, ry
 #   arriba: el pelo empieza por encima de esta fila de la referencia (deja fuera piernas y brazos)
 #   ancla:  y de Hemi que casi no se mueve al ajustar (lo más alto del pelo; en la melena, lo de delante)
 #   partes: el pelo va en dos imágenes, <peinado> delante (lo que pisa la cabeza) y <peinado>-atras
+#   subir:  unidades que sube todo el pelo antes de ajustarlo (el afro: así se encoge menos y sigue redondo)
 CONFIG = {
     'copete': dict(elipse=(718.4, 312.3, 205.9, 220.3), arriba=330, ancla=21.0),
     'melena': dict(elipse=(718.4, 312.3, 205.9, 220.3), arriba=736, ancla=40.0, partes=True),
+    # rulos y afro: el mismo cuerpo que el copete (bordes iguales fila por fila)
+    'rulos': dict(elipse=(718.4, 312.3, 205.9, 220.3), arriba=330, ancla=21.0),
+    'afro': dict(elipse=(718.4, 312.3, 205.9, 220.3), arriba=330, ancla=8.0, subir=10.0),
 }
 TOPE = 52.5  # sobre las cejas (x 78-160) el borde de abajo del pelo no baja de aquí
 
@@ -176,6 +180,7 @@ def main(nombre):
     cfg = CONFIG[nombre]
     m = json.load(open(os.path.join(AQUI, 'medidas.json')))
     im, c = cortar(nombre, cfg)
+    c['y'] -= cfg.get('subir', 0)
     if cfg.get('partes'):
         frente, atras = dividir(im, c, m)
         atras = limpiar(rellenar(atras, c), c, m, burbujas=False)

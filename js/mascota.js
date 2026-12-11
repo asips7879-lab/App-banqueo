@@ -24,6 +24,8 @@ const PEINADOS_IMG = {
   copete: [59.05, 20.53, 131.91, 56.32],
   melena: [69.25, 37.3, 107.43, 48.83],
   'melena-atras': [21.31, 19.93, 208.74, 170.17],
+  rulos: [47.49, 17.53, 145.17, 65.31],
+  afro: [31.51, 6.03, 177.12, 93.47],
 };
 const peloImg = (archivo) => {
   const [x, y, w, h] = PEINADOS_IMG[archivo];
@@ -1513,211 +1515,15 @@ const DIBUJO_ACC = {
   },
   rulosEsponjosos: {
     capa: 'cabeza',
-    // Rizos sueltos como en rulos.webp: el borde de arriba son bucles que terminan en una puntita curva, el de
-    // abajo cuelga en rulos chicos sin bajar de las cejas; adentro, trazos en «c» y «s» y unos pocos
-    // remolinos. Por la derecha termina antes de las burbujas y de la correa.
-    svg: (c) => {
-      const en = (a, d) => {
-        const r = (a * Math.PI) / 180;
-        return [red1(110 + (58 + d) * Math.cos(r)), red1(54 + (38 + d) * Math.sin(r))];
-      };
-      // arriba, bucles de ancho desigual; la puntita curva mira hacia afuera de la coronilla
-      const pts = [],
-        bulto = [];
-      for (let a = 186, k = 0; a < 336; k++) {
-        const w = [14, 18, 12, 16][k % 4],
-          izq = a + w / 2 < 268;
-        pts.push(en(a, 0), en(izq ? a + 4 : a + w - 4, a > 316 ? 3 : [7, 9, 6, 8][k % 4]));
-        bulto.push(...(izq ? [-0.25, 0.38] : [0.38, -0.25]));
-        a += w;
-      }
-      // abajo, de derecha a izquierda: [valle, rulo que cuelga]
-      for (const p of [
-        [168, 46],
-        [160, 52],
-        [150, 44],
-        [140, 52],
-        [130, 44],
-        [119, 52],
-        [108, 44],
-        [98, 52],
-        [88, 44],
-        [78, 52],
-        [68, 48],
-        [57, 60],
-      ]) {
-        pts.push(p);
-        bulto.push(pts.length % 2 ? 0.3 : -0.15);
-      }
-      const ces = [
-        [68, 36, 7, 200, 1],
-        [86, 24, 7, 230, -1],
-        [138, 24, 7, 300, 1],
-        [154, 36, 6.5, 330, -1],
-        [76, 46, 5, 160, -1],
-        [94, 38, 6, 180, 1],
-        [128, 40, 6, 20, -1],
-        [148, 46, 4.5, 200, 1],
-        [60, 50, 4.5, 120, 1],
-        [164, 42, 4, 280, 1],
-      ];
-      const remolinos = [
-        [104, 22, 8, 1, -90],
-        [121, 21, 7, -1, 60],
-        [111, 36, 6, 1, 160],
-      ];
-      return conVolumen(
-        `ru${c.k}`,
-        nubeRizada(pts, (i) => bulto[i]),
-        PELO.base,
-        PELO.sombra,
-        {
-          dx: -2.5,
-          dy: -2.5,
-          dentro:
-            ces
-              .map(([x, y, r, a, g]) => {
-                const d = curvaSuave(arco(x, y, r, r, a, a + 220 * g, 6), false);
-                return (
-                  trazo(d, PELO.sombra, 2.8) + trazo(d, PELO.claro, 1.6, 'transform="translate(-.9 -.9)"')
-                );
-              })
-              .join('') +
-            remolinos
-              .map(
-                ([x, y, r, g, a]) =>
-                  trazo(rizo(x, y, r, g, a), PELO.sombra, 2.6) +
-                  trazo(rizo(x - 0.9, y - 0.9, r * 0.9, g, a), PELO.claro, 1.6),
-              )
-              .join(''),
-        },
-      );
-    },
+    pelo: true,
+    // Los rizos de docs/hemi/referencias/rulos.webp, recortados y pegados a la cabeza (docs/hemi/recorte/).
+    svg: () => peloImg('rulos'),
   },
   afroBolsillos: {
     capa: 'cabeza',
-    // Nube grande y esponjosa: por los costados baja hasta los ojos, por fuera de la cara, y por la
-    // derecha se queda bajo las burbujas de la mochila.
-    svg: (c) => {
-      const borde = nubeRizada(
-        [
-          [62, 96],
-          [55, 99],
-          [49, 93],
-          [46, 82],
-          [45, 70],
-          [46, 58],
-          [48, 47],
-          [51, 36],
-          [56, 27],
-          [63, 18],
-          [75, 12],
-          [88, 8],
-          [101, 6],
-          [114, 6],
-          [127, 7],
-          [139, 10],
-          [150, 15],
-          [159, 22],
-          [165, 30],
-          [168, 40],
-          [170, 49],
-          [178, 53],
-          [184, 61],
-          [187, 71],
-          [186, 81],
-          [182, 90],
-          [175, 96],
-          [171, 88],
-          [169, 78],
-          [166, 68],
-          [161, 59],
-          [153, 53],
-          [145, 50],
-          [136, 49],
-          [127, 50],
-          [118, 49],
-          [109, 50],
-          [100, 49],
-          [91, 50],
-          [82, 51],
-          [74, 54],
-          [68, 60],
-          [65, 70],
-          [64, 82],
-        ],
-        0.3,
-      );
-      // lóbulos oscuros abajo (el pelo que queda en sombra junto a la cara)
-      const sombras = [
-        [70, 60, 7],
-        [84, 54, 6.5],
-        [99, 53, 6.5],
-        [114, 53, 6.5],
-        [129, 53, 6.5],
-        [144, 54, 6.5],
-        [157, 58, 6.5],
-        [52, 90, 7],
-        [58, 92, 6],
-        [178, 84, 7],
-        [172, 94, 5],
-      ];
-      // crespos claros: [x, y, radio, sentido, ángulo donde empieza]
-      const crespos = [
-        [82, 14, 3.6, 1, 30],
-        [100, 12, 4, -1, 160],
-        [118, 12, 3.4, 1, -60],
-        [136, 15, 4, -1, 90],
-        [151, 22, 3.4, 1, 200],
-        [62, 26, 3.8, -1, -30],
-        [76, 24, 4.2, 1, 120],
-        [92, 23, 3.2, -1, 0],
-        [109, 22, 4.4, 1, 250],
-        [126, 24, 3.6, -1, -120],
-        [143, 27, 4.2, 1, 60],
-        [159, 32, 3.4, -1, 180],
-        [56, 38, 4, 1, -90],
-        [68, 36, 3.4, -1, 40],
-        [85, 34, 4.4, 1, 200],
-        [101, 33, 3.4, -1, -150],
-        [117, 34, 4.2, 1, 10],
-        [134, 36, 3.4, -1, 130],
-        [150, 38, 4, 1, -40],
-        [163, 44, 3.2, -1, 90],
-        [60, 48, 3.4, 1, 160],
-        [77, 44, 3, -1, -20],
-        [93, 43, 3.6, 1, 70],
-        [110, 43, 3, -1, 220],
-        [127, 44, 3.6, 1, -100],
-        [143, 45, 3, -1, 20],
-        [51, 58, 3.4, 1, 100],
-        [50, 72, 3.2, -1, -60],
-        [53, 64, 3, 1, 30],
-        [53, 84, 3, 1, 180],
-        [58, 78, 2.8, -1, 60],
-        [176, 62, 3.4, -1, 140],
-        [180, 75, 3, 1, -30],
-        [174, 88, 2.8, -1, 70],
-      ];
-      return (
-        conVolumen(`af${c.k}`, borde, PELO.base, PELO.sombra, {
-          dx: -3,
-          dy: -4,
-          dentro:
-            sombras
-              .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${PELO.sombra}"/>`)
-              .join('') +
-            // cada crespo es un arco abierto de ~200°, como una «c» de pelo rizado
-            crespos
-              .map(([x, y, r, g, a]) => {
-                const p = (t) => pxy([x + r * Math.cos(t), y + r * Math.sin(t)]),
-                  t0 = (a * Math.PI) / 180;
-                return trazo(`M${p(t0)} A${r} ${r} 0 1 ${g > 0 ? 1 : 0} ${p(t0 + g * 3.5)}`, PELO.claro, 1.7);
-              })
-              .join(''),
-        }) + brilloD('M53 48 C55 37 61 27 71 19', 2, 0.35)
-      );
-    },
+    pelo: true,
+    // El afro de docs/hemi/referencias/afro.webp: por los costados baja hasta los ojos, por fuera de la cara.
+    svg: () => peloImg('afro'),
   },
 
   gorroEquipoHemi: {

@@ -254,6 +254,8 @@ test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
 const DE_IMAGEN = [
   ['copeteJefeGuardia', ['copete']],
   ['melenaAlViento', ['melena', 'melena-atras']],
+  ['rulosEsponjosos', ['rulos']],
+  ['afroBolsillos', ['afro']],
 ];
 
 test('los peinados usan el dibujo de su referencia y la imagen carga', async ({ app, page }) => {
