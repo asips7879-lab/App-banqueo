@@ -122,10 +122,9 @@ def rellenar(im, c):
     im[fuera & (lum < 80) & (cv2.dilate(rojo, np.ones((9, 9), np.uint8)) > 0), 3] = 0
     a = (im[..., 3] > 128).astype(np.uint8)
     cerrado = cv2.morphologyEx(a, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45)))
-    tapado = (cerrado > 0) & (a == 0) & fuera & (lum < 200)
-    # agujeritos encerrados por el pelo (reflejos blancos de la referencia)
-    chicos = hoyos(a == 0) & fuera
-    hueco = (tapado | chicos).astype(np.uint8)
+    # (el blanco encerrado por el pelo es fondo: el de dentro del mechón suelto en arco de arriba)
+    hueco = ((cerrado > 0) & (a == 0) & fuera & (lum < 200)).astype(np.uint8)
+    tapado = hueco > 0
     # el color sale solo del pelo de tono medio: el fondo, la línea negra del brazo y las piernas tapados y el
     # borde gris (pelo mezclado con el blanco de la referencia) no cuentan; si no, el relleno sale blanco o negro
     junto = cv2.dilate(hueco, np.ones((15, 15), np.uint8)) > 0
@@ -155,7 +154,7 @@ def rellenar(im, c):
             ok = m & hay
             bloque[ok, :3] = src[ok, :3]
         clonado[y:y + h, x:x + w] |= m
-    # el borde de lo que se inventó (agujeritos y lo que no tuvo de dónde copiar) lleva la línea del dibujo
+    # el borde de lo que se inventó (lo que no tuvo de dónde copiar) lleva la línea del dibujo
     fuera_pelo = cv2.dilate((im[..., 3] == 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     im[(hueco > 0) & ~clonado & fuera_pelo, :3] = LINEA[:3]
     return im
@@ -163,7 +162,9 @@ def rellenar(im, c):
 
 def dividir(im, c, m):
     """Delante: lo que pisa la cabeza (desde 2 encima del contorno, que así queda tapado; x 70-176, y < 85).
-    Atrás: lo demás."""
+    Atrás: lo demás, y también debajo de lo de delante hasta 1 dentro del contorno. Si se cortaran en la misma
+    línea, como delante se estira y atrás no, entre las dos quedaría una raya por donde se ve el fondo; más abajo
+    lo tapa el cuerpo."""
     H, W = im.shape[:2]
     X = c['x'] + (np.arange(W)[None, :] + 0.5) * c['w'] / W
     Y = c['y'] + (np.arange(H)[:, None] + 0.5) * c['h'] / H
@@ -172,7 +173,7 @@ def dividir(im, c, m):
     delante = (Y >= borde - 2) & (Y < 85) & (X >= 70) & (X <= 176)
     frente, atras = im.copy(), im.copy()
     frente[~delante, 3] = 0
-    atras[delante, 3] = 0
+    atras[delante & (Y >= borde + 1), 3] = 0
     return frente, atras
 
 
@@ -185,15 +186,18 @@ def ajustar_caja(im, c):
     return im[y0:y1, x0:x1], dict(x=c['x'] + x0 * ux, y=c['y'] + y0 * uy, w=(x1 - x0) * ux, h=(y1 - y0) * uy)
 
 
-def limpiar(im):
+def limpiar(im, halo=True):
     """Al color de la línea: lo rojizo que deja el recorte (el cuerpo de la referencia; el pelo es café, rojo -
-    verde < 25, nunca rojo), el borde semitransparente y el borde más claro que el pelo (los dos, línea mezclada
-    con el blanco de la referencia: en modo oscuro serían un halo claro). Las burbujas no se borran: van encima
-    del pelo (js/mascota.js)."""
+    verde < 25, nunca rojo) y, con `halo`, el borde semitransparente y el borde más claro que el pelo (los dos,
+    línea mezclada con el blanco de la referencia: en modo oscuro serían un halo claro). Sin `halo` en lo de
+    delante de la melena: su borde es el corte, sobre el pelo de atrás, y pintado sería una raya. Las burbujas no
+    se borran: van encima del pelo (js/mascota.js)."""
     a = im[..., 3]
-    borde = (a > 0) & (cv2.dilate((a < 128).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
-    claro = im[..., :3].mean(2) > 110
-    im[(a > 0) & ((im[..., 2] - im[..., 1] > 40) | (a < 250) | (borde & claro)), :3] = LINEA[:3]
+    malo = (a > 0) & (im[..., 2] - im[..., 1] > 40)
+    if halo:
+        borde = (a > 0) & (cv2.dilate((a < 128).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
+        malo |= (a > 0) & ((a < 250) | (borde & (im[..., :3].mean(2) > 110)))
+    im[malo, :3] = LINEA[:3]
     return im
 
 
@@ -216,7 +220,7 @@ def main(nombre):
         guardar(nombre + '-atras', *ajustar_caja(atras, c))
         im, c = ajustar_caja(frente, c)
     im, c = ajustar(im, c, m, cfg['ancla'])
-    guardar(nombre, limpiar(im), c)
+    guardar(nombre, limpiar(im, halo=not cfg.get('partes')), c)
 
 
 if __name__ == '__main__':

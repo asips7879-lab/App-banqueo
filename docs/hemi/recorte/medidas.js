@@ -1,12 +1,11 @@
 // Mide a Hemi en la app y escribe medidas.json para recortar.py (herramienta de desarrollo, la app no la usa).
 //   borde:    por cada x entera, lo más alto del contorno del cuerpo (CUERPO_D), en unidades de Hemi
 //   cejas:    por cada x entera, lo más alto de las cejas en todas las caras (ANIMOS, con y sin indignado)
-//   burbujas: [x, y, r] de cada burbuja de la mochila (BURBUJAS)
 // Uso, desde la raíz del repo: node docs/hemi/recorte/medidas.js
 'use strict';
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require('playwright');
+const { chromium } = require('@playwright/test');
 
 (async () => {
   const b = await chromium.launch();
@@ -45,7 +44,7 @@ const { chromium } = require('playwright');
         x = Math.round(q.x);
       if (q.y < CU.y) borde[x] = Math.round(Math.min(borde[x] ?? 999, q.y) * 100) / 100;
     }
-    return { borde, cejas, burbujas: BURBUJAS.map(([x, y, r]) => [x, y, r]) };
+    return { borde, cejas };
   });
   fs.writeFileSync(path.join(__dirname, 'medidas.json'), JSON.stringify(m) + '\n');
   console.log('medidas.json:', Object.keys(m.borde).length, 'columnas de contorno,', Object.keys(m.cejas).length, 'de cejas');

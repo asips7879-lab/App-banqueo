@@ -49,8 +49,14 @@ se parezca.
   - sobre las cejas (x 78–160) el borde de abajo del pelo no baja de y = 52,5; en toda la cabeza (x 56–172) el pelo
     llega al contorno + 1; nunca a menos de 1,5 de una ceja; el estiramiento por columna se suaviza;
   - sello: los piquitos transparentes justo encima del contorno se pintan con la línea oscura;
-  - alfa a cero dentro de las burbujas (más un margen), para que el pelo nunca las tape;
-  - la franja rojiza que deja el recorte en el borde del pelo se oscurece;
+  - ~~alfa a cero dentro de las burbujas~~: las burbujas se mueven y el pelo no, así que quedaban agujeros en el
+    pelo y burbujas tapadas. Con un peinado de imagen, las burbujas y los brazos van encima del pelo (cambio tras
+    la revisión final);
+  - la franja rojiza que deja el recorte en el borde del pelo y el borde semitransparente o más claro que el pelo
+    (halo en modo oscuro) se pintan con la línea;
+  - la melena de atrás sigue debajo de la de delante hasta 1 dentro del contorno (cortadas en la misma línea
+    quedaba una raya, porque delante se estira y atrás no); el mechón suelto en arco de la referencia queda con el
+    fondo adentro, como en la referencia (cambios tras la revisión final);
   - el afro sube 10 unidades antes de ajustarse: si no, sobre las cejas se encogía a dos tercios y quedaba
     aplastado (decisión del constructor al recortarlo).
 - **Pruebas de visibilidad**: hoy usan `elementFromPoint`, que en una `<image>` responde con su rectángulo entero.
@@ -67,4 +73,4 @@ se parezca.
 - Los umbrales de color del recorte por referencia y cómo rellenar los huecos de la melena (p. ej. cierre
   morfológico del alfa + `cv2.inpaint`), mirando el resultado.
 - La resolución y calidad WebP (meta: 3 px por unidad, ~10–20 KB por imagen).
-- El margen alrededor de las burbujas y cómo esperar la carga de las imágenes en pruebas y capturas.
+- Cómo esperar la carga de las imágenes en pruebas y capturas.

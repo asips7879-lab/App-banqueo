@@ -10,7 +10,7 @@ Python 3 con numpy y OpenCV (una excepción aprobada a "Node solo para desarroll
 
 1. Crea un entorno de Python fuera del repo, una sola vez:
    `python3 -m venv ~/recorte-venv && ~/recorte-venv/bin/pip install -r docs/hemi/recorte/requirements.txt`
-2. Si cambiaron el contorno del cuerpo, las cejas o las burbujas en `js/mascota.js`, mide de nuevo a Hemi:
+2. Si cambiaron el contorno del cuerpo o las cejas en `js/mascota.js`, mide de nuevo a Hemi:
    `node docs/hemi/recorte/medidas.js` (reescribe `medidas.json`).
 3. Recorta un peinado: `~/recorte-venv/bin/python -I docs/hemi/recorte/recortar.py copete`.
    Escribe `img/peinados/copete.webp` e imprime su fila (`copete: [x, y, ancho, alto],`), que va en
@@ -25,5 +25,10 @@ Python 3 con numpy y OpenCV (una excepción aprobada a "Node solo para desarroll
   baja de y = 52,5 y nunca queda a menos de 1,5 de una ceja de ninguna cara (`medidas.json`).
 - **Sello:** los piquitos transparentes justo encima del contorno se pintan con la línea oscura, para que no se
   vea blanco entre pelo y cabeza.
-- **Limpieza:** nada de pelo dentro de las burbujas (+2) y lo rojizo que queda del cuerpo de la referencia pasa al
-  color de la línea.
+- **Limpieza:** lo rojizo que queda del cuerpo de la referencia y el borde semitransparente o más claro que el pelo
+  (la línea mezclada con el blanco de la referencia; en modo oscuro sería un halo) pasan al color de la línea. Las
+  burbujas no se recortan: con estos peinados van encima del pelo (`js/mascota.js`).
+- **Melena en dos piezas:** delante (lo que pisa la cabeza, se ajusta) y atrás (no se ajusta; va detrás del
+  cuerpo). Atrás sigue debajo de delante hasta 1 dentro del contorno: si se cortaran en la misma línea quedaría
+  una raya. Lo que la referencia tapaba (brazo, piernas, mochila) se rellena copiando la franja de pelo de al lado;
+  el blanco encerrado por el pelo (dentro del mechón suelto en arco) es fondo y no se rellena.

@@ -403,6 +403,72 @@ const DE_IMAGEN = [
   ['afroBolsillos', ['afro']],
 ];
 
+// La melena va en dos imágenes: delante (sobre la cabeza) y atrás. A lo largo del borde de arriba de la de delante,
+// donde hay pelo opaco encima y debajo, no se puede ver el fondo: el pelo pintado sobre blanco y sobre oscuro tiene
+// que dar el mismo color (si no, hay una raya por donde asoma el fondo).
+test('la melena no tiene una costura entre sus dos imágenes', async ({ app, page }) => {
+  await app.abrir();
+  const svgs = await page.evaluate((soloPelo) => {
+    const f = new Function('return ' + soloPelo)();
+    return [
+      f('melenaAlViento', '#fff'),
+      f('melenaAlViento', '#13201f'),
+      f('melenaAlViento', '#fff').replace(
+        'svg [data-accesorio],svg [data-accesorio] *',
+        'svg [data-accesorio]:not([data-parte]),svg [data-accesorio]:not([data-parte]) *',
+      ),
+    ];
+  }, soloPelo.toString());
+  // una captura por vez: el <style> de cada SVG vale para toda la página
+  const pngs = [];
+  for (const s of svgs) pngs.push(...(await fotos(page, [s])));
+  const rayas = await enPixeles(page, pngs, ([claro, oscuro, delante]) => {
+    const W = claro.width,
+      dif = (x, y) => {
+        const i = (y * W + x) * 4;
+        return Math.max(...[0, 1, 2].map((k) => Math.abs(claro.data[i + k] - oscuro.data[i + k])));
+      },
+      blanco = (x, y) => delante.data[(y * W + x) * 4 + 1] > 225,
+      malas = [];
+    for (let x = 2 * 74; x <= 2 * 172; x++) {
+      let y = 2 * 30;
+      while (y < 2 * 90 && blanco(x, y)) y++; // primera fila de la imagen de delante
+      if (y >= 2 * 90 || dif(x, y - 4) > 24 || dif(x, y + 4) > 24) continue; // sin pelo opaco encima o debajo
+      if (Math.max(dif(x, y - 1), dif(x, y), dif(x, y + 1)) > 40) malas.push(x / 2);
+    }
+    return malas;
+  });
+  expect(rayas).toEqual([]);
+});
+
+// En la referencia de la melena, arriba a la izquierda, un mechón suelto hace un arco con fondo blanco adentro. Ese
+// fondo no se rellena de pelo (quedaba un bulto café con el borde gris punteado): se ve el fondo, claro u oscuro.
+test('el mechón suelto de la melena tiene el fondo adentro, como en la referencia', async ({ app, page }) => {
+  await app.abrir();
+  const svgs = await page.evaluate(
+    (soloPelo) => ['#fff', '#13201f'].map((f) => new Function('return ' + soloPelo)()('melenaAlViento', f)),
+    soloPelo.toString(),
+  );
+  const pngs = [];
+  for (const s of svgs) pngs.push(...(await fotos(page, [s])));
+  const [claro, oscuro] = await enPixeles(page, pngs, (datos) =>
+    datos.map((d) => {
+      const i = (2 * 29 * d.width + 2 * 88) * 4;
+      return [d.data[i], d.data[i + 1], d.data[i + 2]];
+    }),
+  );
+  expect(Math.min(...claro), 'sobre blanco').toBeGreaterThan(200);
+  expect(Math.max(...oscuro), 'sobre oscuro').toBeLessThan(60);
+});
+
+test('el servidor de desarrollo manda las imágenes de los peinados como image/webp', async ({ page }) => {
+  test.skip(test.info().project.name !== 'http', 'solo por http');
+  for (const archivo of DE_IMAGEN.flatMap(([, a]) => a)) {
+    const r = await page.request.get(`img/peinados/${archivo}.webp`);
+    expect(r.headers()['content-type'], archivo).toBe('image/webp');
+  }
+});
+
 test('los peinados usan el dibujo de su referencia y la imagen carga', async ({ app, page }) => {
   await app.abrir();
   for (const [id, archivos] of DE_IMAGEN) {
