@@ -14,9 +14,11 @@ HEMI = (118, 106, 70, 66)  # elipse del cuerpo de Hemi: cx, cy, rx, ry
 # Por peinado:
 #   elipse: cuerpo de Hemi en la referencia (cx, cy, rx, ry en píxeles), para pasar a unidades de Hemi
 #   arriba: el pelo empieza por encima de esta fila de la referencia (deja fuera piernas y brazos)
-#   ancla:  y de Hemi que casi no se mueve al ajustar (lo más alto del pelo)
+#   ancla:  y de Hemi que casi no se mueve al ajustar (lo más alto del pelo; en la melena, lo de delante)
+#   partes: el pelo va en dos imágenes, <peinado> delante (lo que pisa la cabeza) y <peinado>-atras
 CONFIG = {
     'copete': dict(elipse=(718.4, 312.3, 205.9, 220.3), arriba=330, ancla=21.0),
+    'melena': dict(elipse=(718.4, 312.3, 205.9, 220.3), arriba=736, ancla=40.0, partes=True),
 }
 TOPE = 52.5  # sobre las cejas (x 78-160) el borde de abajo del pelo no baja de aquí
 
@@ -26,7 +28,9 @@ def cortar(nombre, cfg):
     im = cv2.imread(os.path.join(RAIZ, 'docs/hemi/referencias', nombre + '.webp'))
     b, g, r = [im[..., i].astype(int) for i in range(3)]
     lum = (r + g + b) / 3
-    pelo = ((r - b < 42) & (r - g < 30) & (r - b > -6) & (lum > 30) & (lum < 175) & (g < 170)).astype(np.uint8) * 255
+    # café: verde >= azul (los zapatos granates tienen más azul que verde)
+    pelo = (r - b < 42) & (r - g < 30) & (r - b > -6) & (g - b > -3) & (lum > 30) & (lum < 175) & (g < 170)
+    pelo = pelo.astype(np.uint8) * 255
     rojo = (r > 150) & (g < 110) & (b < 110)  # el cuerpo no es pelo
     pelo[rojo] = 0
     pelo = cv2.morphologyEx(pelo, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
@@ -88,29 +92,97 @@ def ajustar(im, c, m, ancla):
     return res, c
 
 
-def limpiar(im, c, m):
+def rellenar(im, c):
+    """Huecos del pelo de atrás donde en la referencia algo lo tapaba (brazo, piernas, mochila, burbujas): se
+    cierra el alfa solo sobre lo que no es fondo blanco ni el cuerpo, y el color se inventa desde el pelo vecino."""
+    H, W = im.shape[:2]
+    X = c['x'] + (np.arange(W)[None, :] + 0.5) * c['w'] / W
+    Y = c['y'] + (np.arange(H)[:, None] + 0.5) * c['h'] / H
+    fuera = ((X - HEMI[0]) / (HEMI[2] + 1)) ** 2 + ((Y - HEMI[1]) / (HEMI[3] + 1)) ** 2 > 1
+    b, g, r = [im[..., i] for i in range(3)]
+    lum = im[..., :3].mean(2)
+    # fuera las líneas negras del brazo y las piernas de la referencia que cruzan el pelo (oscuro pegado a lo rojo)
+    rojo = ((r > 150) & (g < 110) & (b < 110)).astype(np.uint8)
+    im[fuera & (lum < 80) & (cv2.dilate(rojo, np.ones((9, 9), np.uint8)) > 0), 3] = 0
+    a = (im[..., 3] > 128).astype(np.uint8)
+    cerrado = cv2.morphologyEx(a, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45)))
+    tapado = (cerrado > 0) & (a == 0) & fuera & (lum < 200)
+    # agujeritos encerrados por el pelo (reflejos blancos de la referencia): chicos y sin tocar el borde
+    n, lab, st, _ = cv2.connectedComponentsWithStats((a == 0).astype(np.uint8))
+    H, W = a.shape
+    encerrado = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] < 400 and st[i, 0] > 0 and st[i, 1] > 0
+                 and st[i, 0] + st[i, 2] < W and st[i, 1] + st[i, 3] < H]
+    chicos = np.isin(lab, encerrado) & fuera
+    hueco = (tapado | chicos).astype(np.uint8)
+    # el color sale solo del pelo de tono medio: el fondo, la línea negra del brazo y las piernas tapados y el
+    # borde gris (pelo mezclado con el blanco de la referencia) no cuentan; si no, el relleno sale blanco o negro
+    junto = cv2.dilate(hueco, np.ones((15, 15), np.uint8)) > 0
+    cerca = (a == 0) | (((lum < 70) | (lum > 95)) & junto)
+    bgr = np.clip(im[..., :3], 0, 255).astype(np.uint8)
+    im[..., :3] = cv2.inpaint(bgr, (hueco | cerca).astype(np.uint8), 7, cv2.INPAINT_TELEA)
+    im[hueco > 0, 3] = 255
+    # el borde del relleno lleva la línea del dibujo
+    fuera_pelo = cv2.dilate((im[..., 3] == 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    im[(hueco > 0) & fuera_pelo, :3] = LINEA[:3]
+    return im
+
+
+def dividir(im, c, m):
+    """Delante: lo que pisa la cabeza (desde 2 encima del contorno, que así queda tapado; x 70-176, y < 85).
+    Atrás: lo demás."""
+    H, W = im.shape[:2]
+    X = c['x'] + (np.arange(W)[None, :] + 0.5) * c['w'] / W
+    Y = c['y'] + (np.arange(H)[:, None] + 0.5) * c['h'] / H
+    bx = np.array(sorted(int(k) for k in m['borde']))
+    borde = np.interp(X, bx, [m['borde'][str(k)] for k in bx])
+    delante = (Y >= borde - 2) & (Y < 85) & (X >= 70) & (X <= 176)
+    frente, atras = im.copy(), im.copy()
+    frente[~delante, 3] = 0
+    atras[delante, 3] = 0
+    return frente, atras
+
+
+def ajustar_caja(im, c):
+    """Recorta la imagen a lo que tiene alfa y corrige su caja."""
+    H, W = im.shape[:2]
+    ys, xs = np.nonzero(im[..., 3] > 0)
+    y0, y1, x0, x1 = max(0, ys.min() - 2), min(H, ys.max() + 3), max(0, xs.min() - 2), min(W, xs.max() + 3)
+    uy, ux = c['h'] / H, c['w'] / W
+    return im[y0:y1, x0:x1], dict(x=c['x'] + x0 * ux, y=c['y'] + y0 * uy, w=(x1 - x0) * ux, h=(y1 - y0) * uy)
+
+
+def limpiar(im, c, m, burbujas=True):
     """Alfa a 0 en las burbujas (+2) y lo rojizo que deja el recorte (el cuerpo de la referencia), al color de la
     línea: el pelo es café (rojo - verde < 25), nunca rojo."""
     H, W = im.shape[:2]
     X = c['x'] + (np.arange(W)[None, :] + 0.5) * c['w'] / W
     Y = c['y'] + (np.arange(H)[:, None] + 0.5) * c['h'] / H
-    for bx, by, r in m['burbujas']:
+    for bx, by, r in m['burbujas'] if burbujas else []:
         im[(X - bx) ** 2 + (Y - by) ** 2 < (r + 2) ** 2, 3] = 0
     rojizo = (im[..., 3] > 0) & (im[..., 2] - im[..., 1] > 40)
     im[rojizo, :3] = LINEA[:3]
     return im
 
 
+def guardar(archivo, im, c):
+    out = os.path.join(RAIZ, 'img/peinados', archivo + '.webp')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    cv2.imwrite(out, np.clip(im, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 90])
+    clave = f"'{archivo}'" if '-' in archivo else archivo
+    print(f"{clave}: [{c['x']:.2f}, {c['y']:.2f}, {c['w']:.2f}, {c['h']:.2f}],  // {os.path.getsize(out) // 1024} KB")
+
+
 def main(nombre):
     cfg = CONFIG[nombre]
     m = json.load(open(os.path.join(AQUI, 'medidas.json')))
     im, c = cortar(nombre, cfg)
+    if cfg.get('partes'):
+        frente, atras = dividir(im, c, m)
+        atras = limpiar(rellenar(atras, c), c, m, burbujas=False)
+        guardar(nombre + '-atras', *ajustar_caja(atras, c))
+        im, c = ajustar_caja(frente, c)
     im, c = ajustar(im, c, m, cfg['ancla'])
-    im = limpiar(im, c, m)
-    out = os.path.join(RAIZ, 'img/peinados', nombre + '.webp')
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    cv2.imwrite(out, np.clip(im, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 90])
-    print(f"{nombre}: [{c['x']:.2f}, {c['y']:.2f}, {c['w']:.2f}, {c['h']:.2f}],  // {os.path.getsize(out) // 1024} KB")
+    guardar(nombre, limpiar(im, c, m), c)
 
 
 if __name__ == '__main__':

@@ -22,6 +22,8 @@ const PELO = { base: '#47362F', sombra: '#2F211E', claro: '#7B675E', brillo: '#8
 // unidades de Hemi. Van en archivos aparte para que el navegador los cargue una vez aunque haya muchos Hemis.
 const PEINADOS_IMG = {
   copete: [59.05, 20.53, 131.91, 56.32],
+  melena: [69.25, 37.3, 107.43, 48.83],
+  'melena-atras': [21.31, 19.93, 208.74, 170.17],
 };
 const peloImg = (archivo) => {
   const [x, y, w, h] = PEINADOS_IMG[archivo];
@@ -1502,108 +1504,12 @@ const DIBUJO_ACC = {
   },
   melenaAlViento: {
     capa: 'cabeza',
-    // Melena larga y desgreñada calcada de melena.webp: detrás, mechones de puntas finas alrededor de todo el
-    // cuerpo (bajo la mochila y las piernas); delante, el pelo de arriba con raya al medio, que no baja de las
-    // cejas, deja libres las burbujas y no tapa la correa.
-    atras: (c) => {
-      // Mechones de 3 puntas finas alrededor del cuerpo (más largos a los costados de arriba, cortos en la
-      // coronilla, donde los tapa el pelo de arriba), inclinados hacia abajo; bulto: el lado de arriba de cada punta se abomba, el otro se hunde.
-      const L = [18, 24, 12, 14, 20, 9, 22, 16, 10, 15, 26, 11, 13, 19, 8];
-      const pts = [],
-        bulto = [],
-        hebras = [];
-      for (let i = 0; i < 33; i++) {
-        const a = -90 + i * (360 / 33),
-          co = Math.cos((a * Math.PI) / 180),
-          si = Math.sin((a * Math.PI) / 180),
-          largo = L[i % 15] * (si < -0.75 ? 0.45 : si > 0.8 ? 0.65 : si < 0.3 ? 1.25 : 1),
-          punta = enCuerpo(a + 6 + 16 * co, 6 + largo);
-        pts.push(enCuerpo(a, i % 3 ? 8 : 2), punta);
-        bulto.push(co >= 0 ? 0.2 : -0.1, co >= 0 ? -0.1 : 0.2);
-        if (i % 3 === 1)
-          hebras.push(
-            trazo(
-              `M${pxy(enCuerpo(a - 2, 0))} Q${pxy(enCuerpo(a + 2 * co, 8))} ${pxy(punta)}`,
-              PELO.claro,
-              1.6,
-            ),
-          );
-        if (i % 3 === 0)
-          hebras.push(trazo(`M${pxy(enCuerpo(a, -2))} L${pxy(enCuerpo(a + 3 * co, 9))}`, PELO.sombra, 1.6));
-      }
-      return conVolumen(
-        `ma${c.k}`,
-        nubeRizada(pts, (i) => bulto[i]),
-        PELO.base,
-        PELO.sombra,
-        {
-          dx: -2,
-          dy: -2,
-          dentro: hebras.join(''),
-        },
-      );
-    },
-    svg: (c) =>
-      conVolumen(
-        `mf${c.k}`,
-        curvaSuave([
-          [46, 60],
-          [52, 56],
-          [56, 47],
-          [61, 41],
-          [70, 35],
-          [78, 37],
-          [85, 27],
-          [96, 25],
-          [106, 19],
-          [114, 19],
-          [121, 25],
-          [128, 21],
-          [138, 20],
-          [147, 29],
-          [157, 29],
-          [166, 36],
-          [172, 46],
-          [185, 61],
-          [174, 54],
-          [163, 51],
-          [155, 49],
-          [147, 52],
-          [140, 47],
-          [126, 49],
-          [112, 52],
-          [101, 46],
-          [88, 47],
-          [78, 51],
-          [68, 57],
-          [58, 62],
-        ]),
-        PELO.base,
-        PELO.sombra,
-        {
-          dx: -2.5,
-          dy: -2.5,
-          dentro:
-            // raya al medio y mechones que bajan hacia los dos lados
-            trazo('M113 21 C111 27 109 33 108 40', PELO.sombra, 1.8) +
-            [
-              ['M106 25 C88 29 72 40 62 58', PELO.sombra],
-              ['M104 34 C90 36 78 44 70 56', PELO.claro],
-              ['M98 24 C84 28 70 36 60 50', PELO.claro],
-              ['M110 40 C100 40 92 42 86 46', PELO.claro],
-              ['M120 26 C142 28 162 38 176 54', PELO.sombra],
-              ['M118 36 C136 36 152 42 164 50', PELO.claro],
-              ['M128 24 C146 26 158 32 166 40', PELO.claro],
-              ['M118 44 C128 42 138 44 146 48', PELO.claro],
-            ]
-              .map(([d, col]) => trazo(d, col, 1.6))
-              .join('') +
-            zigzagPelo(68, 44, 4, 4, 1.5, -56, PELO.brillo, 1.8) +
-            zigzagPelo(88, 32, 4, 4, 1.5, -24, PELO.brillo, 1.8) +
-            zigzagPelo(124, 31, 6, 4, 1.5, 6, PELO.brillo, 1.8) +
-            zigzagPelo(152, 38, 4, 4, 1.5, 40, PELO.brillo, 1.8),
-        },
-      ),
+    pelo: true,
+    // La melena de docs/hemi/referencias/melena.webp, recortada en dos (docs/hemi/recorte/): atrás, todo el pelo que
+    // rodea al cuerpo (detrás del cuerpo y de la mochila; lo que en la referencia tapaban el brazo, las piernas y la
+    // mochila está rellenado); delante, lo que pisa la cabeza, sin bajar de las cejas.
+    atras: () => peloImg('melena-atras'),
+    svg: () => peloImg('melena'),
   },
   rulosEsponjosos: {
     capa: 'cabeza',

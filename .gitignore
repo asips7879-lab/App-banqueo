@@ -12,3 +12,6 @@ Thumbs.db
 desktop.ini
 
 *.log
+
+# Herramientas de recorte (docs/hemi/recorte)
+__pycache__/

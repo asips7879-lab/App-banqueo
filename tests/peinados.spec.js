@@ -251,7 +251,10 @@ test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
 });
 
 // Peinados que usan el dibujo de su referencia: imágenes que deben estar y cargar. Las Tareas 3 y 4 agregan filas.
-const DE_IMAGEN = [['copeteJefeGuardia', ['copete']]];
+const DE_IMAGEN = [
+  ['copeteJefeGuardia', ['copete']],
+  ['melenaAlViento', ['melena', 'melena-atras']],
+];
 
 test('los peinados usan el dibujo de su referencia y la imagen carga', async ({ app, page }) => {
   await app.abrir();
