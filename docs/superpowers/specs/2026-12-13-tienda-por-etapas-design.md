@@ -70,15 +70,16 @@ etapa.
 
 - **Con precio:** se llena por precio con estos tramos (Jorge puede mover cualquiera después):
 
-  | Etapa          | Precio    | Accesorios | Ya dibujados |
-  | -------------- | --------- | ---------- | ------------ |
-  | 0 Cachimbo     | hasta 102 | 27         | 22           |
-  | 1 Externo      | 103 a 238 | 17         | 5            |
-  | 2 Interno      | 239 a 298 | 9          | 6            |
-  | 3 Residente    | 299 a 680 | 17         | 9            |
-  | 4 Especialista | 681 o más | 9          | 3            |
+  | Etapa          | Precio    | Accesorios | Ya dibujados | De los 30 que hoy se venden |
+  | -------------- | --------- | ---------- | ------------ | --------------------------- |
+  | 0 Cachimbo     | hasta 102 | 14         | 9            | 9                           |
+  | 1 Externo      | 103 a 238 | 17         | 5            | 5                           |
+  | 2 Interno      | 239 a 298 | 9          | 6            | 5 (+ la melena)             |
+  | 3 Residente    | 299 a 680 | 17         | 9            | 8 (+ el afro)               |
+  | 4 Especialista | 681 o más | 9          | 3            | 3                           |
 
-  La melena (255) queda en Interno; el afro (553), en Residente.
+  La melena (255) queda en Interno; el afro (553), en Residente. Consecuencia: un estudiante nuevo empieza con 9
+  accesorios para comprar (hoy, 30); los otros 21 de hoy pasan a etapas más altas.
 
 - **Prendas de etapa:** su etapa de `PRENDAS_ETAPA` (fotocheck y libreta 1, bata de interno 2, estetoscopio 3,
   bata larga y birrete 4). `PRENDAS_ETAPA` sigue siendo quien las da.
@@ -157,8 +158,26 @@ Si no, está **bloqueado**, con un motivo que se muestra en la tarjeta:
 ### 7.4 Aviso al evolucionar
 
 En Resultados, la línea de evolución ("¡Hemi evolucionó a Interno! Estrena: …") suma cuántos accesorios con precio
-y dibujo se abrieron en esa etapa, p. ej. "Se abrieron 6 accesorios en la tienda." Si son 0 (porque los de esa
-etapa aún no tienen dibujo), no se dice nada.
+y dibujo se abrieron, p. ej. "Se abrieron 6 accesorios en la tienda." Si son 0 (porque los de esa etapa aún no
+tienen dibujo), no se dice nada.
+
+_Decisión mía:_
+
+- Hemi también evoluciona fuera de Resultados (XP de misiones y del cofre en el Inicio). El aviso va también en el
+  toast de evolución de `gain()` (`js/logica.js`), que sale en todos esos casos.
+- Si un examen salta dos etapas, se cuentan los accesorios de todas las etapas pasadas.
+- Si la evolución llega por la sincronización con otro dispositivo, no hay aviso: las tarjetas se rompen igual al
+  entrar a la tienda.
+
+### 7.5 Poses de la tienda
+
+Todo accesorio con dibujo tiene su pose en `POSE_TIENDA` (la prueba "cada accesorio de la tienda tiene su propia
+pose" pasa a pedirlo para los dibujados; los 34 sin dibujo no tienen pose porque no se muestran).
+
+- La melena recibe la suya en el plan de la melena (`2026-12-11-melena-vanidosa-y-espacio-arriba`), que se ejecuta
+  antes que este.
+- _Decisión mía:_ el afro recibe una pose nueva según su texto del catálogo: Hemi mete la mano en el afro y saca algo
+  (un lapicero, un caramelo o una ficha de repaso). Jorge la revisa en las capturas.
 
 ## 8. Lo que decide quien lo construya
 
