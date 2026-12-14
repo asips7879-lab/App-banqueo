@@ -32,8 +32,8 @@ etapa.
 
 - Dibujar los 34 accesorios que no tienen dibujo (trabajo aparte, etapa por etapa).
 - Cambiar precios, rarezas, textos del catálogo o la economía (monedas, XP, recompensas).
-- Los objetos del plan de logros legendarios (legendarios, secretos, 6.ª etapa): todavía no existen; ver la
-  pregunta abierta en la sección 9.
+- Los objetos del plan de logros legendarios (legendarios, secretos, 6.ª etapa): todavía no existen. Cuando se
+  construyan, los legendarios quedan fuera de esta regla (sección 9).
 
 **Sería un fracaso si…**
 
@@ -188,7 +188,9 @@ pose" pasa a pedirlo para los dibujados; los 34 sin dibujo no tienen pose porque
 - Actualizar `SPEC.md` (tienda, datos del estado) y la guía (`js/vistas/ayuda.js`, sección "Monedas, tienda y
   botiquín").
 
-## 9. Abierto (para Jorge)
+## 9. Respuestas de Jorge (14 de diciembre)
 
-- **Legendarios del plan de logros:** su diseño dice que se ven "desde el primer día" con la barra "Te faltan X
-  monedas". Con esta regla, ¿también salen como "?" hasta una etapa, o son la excepción?
+- **Etapas por precio:** de acuerdo con la tabla de la sección 5.1; un estudiante nuevo empieza con 9 accesorios
+  para comprar y cada etapa abre los suyos.
+- **Legendarios del plan de logros:** son la excepción. Se ven desde el primer día con la barra "Te faltan X
+  monedas", sin el "?" gris, como dice su diseño (`2026-12-10-logros-legendarios-design.md`, sección 7).
