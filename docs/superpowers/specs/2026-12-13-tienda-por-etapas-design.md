@@ -214,8 +214,13 @@ estudiante se acerca al nivel que abre el objeto, en 4 fases, hasta romperse.
 - **El "?":** "de vidrio": relleno blanco translúcido y borde oscuro (#1d2a31), para que la herida del centro se vea
   a través (uno macizo la tapaba en la fase 1) y se lea sobre cualquier fase.
 - **Modo oscuro:** el disco un poco más apagado (brillo ≈ 0,78) para que no deslumbre en horas de estudio.
-- **Rotura (7.2):** con la textura de la fase 4. Primero sale luz por las grietas, luego los pedazos caen y se
-  desvanecen y aparece el accesorio.
+- **Rotura (7.2): el tejido se despega** (lámina de 6 cuadros de Jorge, 14 de diciembre): la pared tiembla, el "?"
+  se va, el tejido se despega desde el centro hacia el borde (cuadros 1 a 6: el agujero crece hasta dejar solo el
+  anillo con sus vasos), el anillo se desvanece y aparece la tarjeta abierta (nombre, rareza, precio). Unos 1,3 s, una
+  sola vez. Los cuadros van en `img/grietas/despegue-1.webp` … `despegue-6.webp`, con el fondo y el agujero
+  transparentes; entre cuadro y cuadro, el siguiente va debajo y el anterior se desvanece encima (así nunca se
+  transparenta de más). Mientras está cerrada, la tarjeta no dibuja el accesorio; aparece cuando empieza el despegue.
+  Durante el despegue el texto dice "¡Se abre!"; luego se cambia por el de la tarjeta abierta, sin encimarse.
 - Maquetas: `grietas-un-objeto.png`, `grietas-tienda-nivel10.png`, `grietas-celular-oscuro.png` (14 de diciembre,
   rehechas con la pared de tejido).
 
