@@ -184,10 +184,11 @@ pose" pasa a pedirlo para los dibujados; los 34 sin dibujo no tienen pose porque
 La tarjeta gris no es un gris liso: es un disco de pared con textura que se va agrietando a medida que el
 estudiante se acerca al nivel que abre el objeto, en 4 fases, hasta romperse.
 
-- **Textura:** la pone Jorge. Primero mandó un modelo (disco celeste grisáceo, 4 fases: una grieta fina, varias
-  grandes, muchas, grietas hondas con pedazos saltados); luego avisó que manda **otro modelo de pared**, con las
-  mismas reglas. Se usan sus imágenes recortadas en círculo con fondo transparente, más una **fase 0** (la fase 1
-  sin la grieta) para los objetos lejanos. Van en `img/grietas/grieta-0.webp` … `grieta-4.webp` (≈ 336 px, unos
+- **Textura:** la pone Jorge. La definitiva es una **pared de tejido** (disco rosado con arterias y venas, 4 fases:
+  una herida pequeña en el centro, cuatro desgarros, muchos colgajos, la pared abierta con su trama y vasos que
+  salen del borde); reemplazó a un primer modelo de pared agrietada. Se usan sus imágenes con el fondo quitado (sin
+  cortar los vasos que sobresalen; el disco se dibuja 7 % más allá de la vitrina por lado), más una **fase 0** (la
+  fase 1 sin la herida) para los objetos lejanos. Van en `img/grietas/grieta-0.webp` … `grieta-4.webp` (≈ 336 px, unos
   120 KB en total, guardadas para usar sin conexión). El programa que las recorta va en `docs/hemi/recorte/`, como
   el de los peinados; la app y las pruebas no usan Python.
 - **Cuándo (por etapa, no por objeto suelto; Jorge: "que sigan abriéndose por etapa"):** la tarjeta está entera
@@ -210,12 +211,13 @@ estudiante se acerca al nivel que abre el objeto, en 4 fases, hasta romperse.
   de un solo paso (20/20, primer día en Modo Hierro) quedan enteros y se rompen al ganarlos.
 - **Texto:** debajo de "Se abre en / Residente · nivel 13" va "Faltan 3 niveles" ("Falta 1 nivel"); en logros, el
   avance ("Vas 2 de 4 semanas"). También en el `aria-label`.
-- **El "?":** oscuro (#22323b) con un halo blanco, para leerse sobre cualquier fase.
+- **El "?":** "de vidrio": relleno blanco translúcido y borde oscuro (#1d2a31), para que la herida del centro se vea
+  a través (uno macizo la tapaba en la fase 1) y se lea sobre cualquier fase.
 - **Modo oscuro:** el disco un poco más apagado (brillo ≈ 0,78) para que no deslumbre en horas de estudio.
 - **Rotura (7.2):** con la textura de la fase 4. Primero sale luz por las grietas, luego los pedazos caen y se
   desvanecen y aparece el accesorio.
-- Maquetas aprobadas: `grietas-un-objeto.png`, `grietas-tienda-nivel10.png`, `grietas-celular-oscuro.png`
-  (14 de diciembre; se rehacen con la textura nueva).
+- Maquetas: `grietas-un-objeto.png`, `grietas-tienda-nivel10.png`, `grietas-celular-oscuro.png` (14 de diciembre,
+  rehechas con la pared de tejido).
 
 ## 8. Lo que decide quien lo construya
 
@@ -233,4 +235,4 @@ estudiante se acerca al nivel que abre el objeto, en 4 fases, hasta romperse.
 - **Legendarios del plan de logros:** son la excepción. Se ven desde el primer día con la barra "Te faltan X
   monedas", sin el "?" gris, como dice su diseño (`2026-12-10-logros-legendarios-design.md`, sección 7).
 - **Agrietado progresivo:** aprobado tal como la sección 7.6; los objetos siguen abriéndose por etapa. La textura
-  final será otro modelo de pared que manda Jorge, con las mismas reglas.
+  final es la pared de tejido que mandó Jorge, con las mismas reglas.
