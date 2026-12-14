@@ -222,7 +222,7 @@ estudiante se acerca al nivel que abre el objeto, en 4 fases, hasta romperse.
   transparenta de más). Mientras está cerrada, la tarjeta no dibuja el accesorio; aparece cuando empieza el despegue.
   Durante el despegue el texto dice "¡Se abre!"; luego se cambia por el de la tarjeta abierta, sin encimarse.
 - Maquetas: `grietas-un-objeto.png`, `grietas-tienda-nivel10.png`, `grietas-celular-oscuro.png` (14 de diciembre,
-  rehechas con la pared de tejido).
+  rehechas con la pared de tejido); `despegue-tarjeta.gif` y `despegue-tarjeta.png` (el despegue).
 
 ## 8. Lo que decide quien lo construya
 
