@@ -97,6 +97,16 @@ test('filtrar la tienda por espacio', async ({ app, page }) => {
   await expect(page.locator('[data-acc]')).toHaveCount(9);
 });
 
+test('en el celular, los filtros de la tienda miden 44 px o más de alto', async ({ app, page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await app.abrir({ vista: 'tienda' });
+  const altos = await page
+    .locator('.chip')
+    .evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect().height));
+  expect(altos.length).toBe(9);
+  for (const h of altos) expect(h).toBeGreaterThanOrEqual(44);
+});
+
 test('tocar el dibujo de un accesorio no lo compra', async ({ app, page }) => {
   await app.abrir({ vista: 'tienda', estado: { coins: 500 } });
   await page.locator('[data-item="pelitoSuerte"] svg').click();

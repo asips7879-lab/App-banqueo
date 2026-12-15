@@ -783,7 +783,7 @@ svg.mascot {
   background: var(--card);
   border-radius: 99px;
   padding: 6px 14px;
-  min-height: 38px;
+  min-height: 44px; /* se toca mucho: tamaño de toque cómodo */
   font-weight: 800;
 }
 .chip[aria-pressed='true'] {

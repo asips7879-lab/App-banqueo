@@ -83,6 +83,32 @@ for (const [ancho, alto] of [
   });
 }
 
+// Tienda por etapas: un estudiante en nivel 10 (Interno), en celular. Sin movimiento, para que todo lo que ya le
+// toca salga abierto y los "?" no estén a medio flotar.
+for (const tema of ['light', 'dark']) {
+  test(`tienda por etapas en nivel 10 (${tema})`, async ({ app, page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' });
+    await app.abrir({ estado: { ...ESTADO, xp: 19450 }, vista: 'tienda' });
+    await page.evaluate(() => document.fonts.ready);
+    // los discos de tejido son fondos CSS: espera a que carguen
+    await page.evaluate(() =>
+      Promise.all(
+        [...document.querySelectorAll('.disco')].map(
+          (d) =>
+            new Promise((listo) => {
+              const im = new Image();
+              im.onload = im.onerror = listo;
+              im.src = getComputedStyle(d).backgroundImage.slice(5, -2);
+            }),
+        ),
+      ),
+    );
+    await expect(page.locator('.item.bloqueado').first()).toBeVisible();
+    await foto(page, `390-tienda-nivel10-${tema}`);
+  });
+}
+
 for (const ancho of [360, 1280]) {
   test(`alarma de repaso a ${ancho} px`, async ({ app, page }) => {
     await page.setViewportSize({ width: ancho, height: 800 });
