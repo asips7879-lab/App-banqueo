@@ -277,3 +277,26 @@ test('con la melena, las pupilas de las dos caras siguen al cursor', async ({ ap
   expect(mirar).toHaveLength(2);
   for (const t of mirar) expect(t).toMatch(/^translate\(-[\d.]+px/);
 });
+
+// Contraste WCAG del chip "Salud: …" del Inicio (su fondo es semitransparente sobre el recuadro de Hemi).
+for (const tema of ['light', 'dark'])
+  test(`el chip de salud del Inicio se lee en modo ${tema === 'dark' ? 'oscuro' : 'claro'}`, async ({
+    app,
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: tema });
+    await app.abrir();
+    const ratio = await page.locator('.hero .salud').evaluate((el) => {
+      const rgba = (c) => c.match(/[\d.]+/g).map(Number);
+      const [r, g, b, a = 1] = rgba(getComputedStyle(el).backgroundColor),
+        [R, G, B] = rgba(getComputedStyle(el.closest('.hero')).backgroundColor),
+        fondo = [r * a + R * (1 - a), g * a + G * (1 - a), b * a + B * (1 - a)];
+      const lum = (c) =>
+        c
+          .map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+          .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const [l1, l2] = [lum(rgba(getComputedStyle(el).color).slice(0, 3)), lum(fondo)].sort((x, y) => y - x);
+      return (l1 + 0.05) / (l2 + 0.05);
+    });
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
