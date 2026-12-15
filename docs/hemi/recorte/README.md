@@ -32,3 +32,19 @@ Python 3 con numpy y OpenCV (una excepción aprobada a "Node solo para desarroll
   cuerpo). Atrás sigue debajo de delante hasta 1 dentro del contorno: si se cortaran en la misma línea quedaría
   una raya. Lo que la referencia tapaba (brazo, piernas, mochila) se rellena copiando la franja de pelo de al lado;
   el blanco encerrado por el pelo (dentro del mechón suelto en arco) es fondo y no se rellena.
+
+## Pared de la tienda (`pared.py`)
+
+Fabrica `img/grietas/`: el disco de tejido que tapa los accesorios que aún no se abren y su despegue.
+
+- **Entra:** `docs/hemi/referencias/pared-1..4.webp` (las 4 fases de grieta que dibujó Jorge) y `despegue.webp`
+  (su lámina de 6 cuadros, 3 × 2).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/pared.py` (mismo entorno que los peinados).
+- **Sale:** `grieta-1..4.webp` (las fases), `grieta-0.webp` (la fase 1 sin la herida del centro, borrada con
+  `inpaint`) y `despegue-1..6.webp`, todas de 383 × 383 px (vitrina de 168 px × 1,14 de margen, a 2x) con fondo
+  transparente; en el despegue también el agujero.
+- **Recorte:** el tejido es lo más claro que el fondo o rojizo (la sombra de abajo queda fuera); el disco se mide
+  con el círculo mínimo de su núcleo. Al achicar se premultiplica el color por la transparencia, para que no quede
+  un halo del fondo en modo oscuro.
+- **Comprobar:** `npx playwright test tests/etapas-tienda.spec.js --project=http --project=file -g "imágenes de la pared"`
+  (existen, miden 383 px y pesan menos de 60 KB cada una).

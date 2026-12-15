@@ -1,5 +1,7 @@
 'use strict';
 const { test, expect } = require('./ayudantes');
+const fs = require('fs');
+const path = require('path');
 
 test('cada accesorio trae su etapa: por precio, las prendas de su etapa y los de logro sin etapa', async ({
   app,
@@ -122,4 +124,28 @@ test('porAbrir: lo de Cachimbo nunca; lo abierto y no visto sí; lo ya visto no'
     );
   });
   expect(r).toEqual([false, true, false, false]);
+});
+
+test('las imágenes de la pared existen, miden 383 px y son livianas', async ({ app, page }) => {
+  const nombres = [0, 1, 2, 3, 4]
+    .map((i) => `grieta-${i}`)
+    .concat([1, 2, 3, 4, 5, 6].map((i) => `despegue-${i}`));
+  for (const n of nombres)
+    expect(fs.statSync(path.join(__dirname, '..', 'img', 'grietas', n + '.webp')).size, n).toBeLessThan(
+      60_000,
+    );
+  await app.abrir();
+  const anchos = await page.evaluate(
+    (nombres) =>
+      Promise.all(
+        nombres.map(async (n) => {
+          const im = new Image();
+          im.src = `img/grietas/${n}.webp`;
+          await im.decode();
+          return [im.naturalWidth, im.naturalHeight];
+        }),
+      ),
+    nombres,
+  );
+  expect(anchos).toEqual(nombres.map(() => [383, 383]));
 });
