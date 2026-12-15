@@ -53,7 +53,7 @@
 
 ---
 
-### Tarea 1: etapas en el catálogo y progreso `abiertos`
+### Task 1: etapas en el catálogo y progreso `abiertos`
 
 **Archivos:**
 
@@ -161,7 +161,7 @@ git commit -m "Tienda por etapas: etapa en el catálogo y progreso abiertos"
 
 ---
 
-### Tarea 2: la regla del bloqueo y la compra segura
+### Task 2: la regla del bloqueo y la compra segura
 
 **Archivos:**
 
@@ -298,7 +298,7 @@ git commit -m "Tienda por etapas: regla del bloqueo y compra que se niega"
 
 ---
 
-### Tarea 3: imágenes de la pared de tejido y del despegue
+### Task 3: imágenes de la pared de tejido y del despegue
 
 **Archivos:**
 
@@ -379,7 +379,7 @@ git commit -m "Tienda por etapas: imágenes de la pared de tejido y del despegue
 
 ---
 
-### Tarea 4: la tarjeta bloqueada y el orden de la tienda
+### Task 4: la tarjeta bloqueada y el orden de la tienda
 
 **Archivos:**
 
@@ -529,7 +529,7 @@ git commit -m "Tienda por etapas: tarjeta bloqueada con grietas y orden por etap
 
 ---
 
-### Tarea 5: el despegue
+### Task 5: el despegue
 
 **Archivos:**
 
@@ -650,7 +650,7 @@ git commit -m "Tienda por etapas: el tejido se despega al llegar a la etapa"
 
 ---
 
-### Tarea 6: aviso al evolucionar
+### Task 6: aviso al evolucionar
 
 **Archivos:**
 
@@ -720,7 +720,7 @@ git commit -m "Tienda por etapas: aviso de accesorios abiertos al evolucionar"
 
 ---
 
-### Tarea 7: pose del afro y pose para todo lo dibujado
+### Task 7: pose del afro y pose para todo lo dibujado
 
 **Archivos:**
 
@@ -772,7 +772,7 @@ git commit -m "Tienda por etapas: pose del afro (saca un lapicero, un caramelo o
 
 ---
 
-### Tarea 8: documentación, revisión de diseño y verificación
+### Task 8: documentación, revisión de diseño y verificación
 
 **Archivos:**
 

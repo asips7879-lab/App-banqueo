@@ -33,7 +33,7 @@
 
 ---
 
-### Tarea 1: espacio arriba al saltar
+### Task 1: espacio arriba al saltar
 
 **Archivos:**
 
@@ -137,7 +137,7 @@ git commit -m "Hemi: aire arriba para que lo que lleva en la cabeza no se salga 
 
 ---
 
-### Tarea 2: la pose de la melena (tienda)
+### Task 2: la pose de la melena (tienda)
 
 **Archivos:**
 
@@ -317,7 +317,7 @@ git commit -m "Melena: Hemi se arregla el pelo, entrecerrado y con guiño al fin
 
 ---
 
-### Tarea 3: la melena como estado de reposo en el Inicio
+### Task 3: la melena como estado de reposo en el Inicio
 
 **Archivos:**
 
@@ -420,7 +420,7 @@ git commit -m "Inicio: con la melena y de buen ánimo, Hemi se arregla el pelo"
 
 ---
 
-### Tarea 4: revisión de diseño, verificación, revisión de código y push
+### Task 4: revisión de diseño, verificación, revisión de código y push
 
 **Archivos:** los que salgan de la revisión (normalmente ninguno nuevo).
 
