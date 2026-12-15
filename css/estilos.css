@@ -1937,7 +1937,7 @@ body.sin-sesion header .pill {
   }
 }
 /* "?" de vidrio: relleno translúcido y borde oscuro, para que la herida del centro se vea a través */
-.item.bloqueado .pregunta {
+:is(.item.bloqueado, .despegue) .pregunta {
   position: relative;
   font:
     900 70px/1 system-ui,
@@ -1959,22 +1959,71 @@ body.sin-sesion header .pill {
     animation: none;
   }
 }
-.item.bloqueado .cuando {
+:is(.item.bloqueado, .rotulo) .cuando {
   margin: 4px 0 0;
   font-size: 13px;
   color: var(--mute);
 }
-.item.bloqueado .meta {
+:is(.item.bloqueado, .rotulo) .meta {
   margin: 2px 0 0;
   font-size: 16px;
   font-weight: 800;
   color: var(--ink);
 }
-.item.bloqueado .falta {
+:is(.item.bloqueado, .rotulo) .falta {
   margin: 4px 0 4px;
   font-size: 13px;
   font-weight: 700;
   color: var(--mute);
+}
+/* Tarjeta recién abierta, antes de despegarse (despegar en js/vistas/tienda.js): su contenido está, oculto,
+   para que no cambie de alto; encima, los cuadros del despegue y el rótulo donde va el nombre. */
+.item.por-abrir .vitrina {
+  position: relative;
+}
+.item.por-abrir > :not(.vitrina) {
+  visibility: hidden;
+}
+/* el accesorio no se dibuja hasta que empieza el despegue */
+.item.por-abrir:not(.despegando) .vitrina {
+  background: none;
+}
+.item.por-abrir:not(.despegando) .vitrina > svg {
+  visibility: hidden;
+}
+.despegue {
+  position: absolute;
+  inset: -7%;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.28));
+}
+.despegue img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.despegue img:last-of-type {
+  opacity: 1; /* grieta-4: la pared tal como estaba */
+}
+.despegue .pregunta {
+  animation: none;
+}
+.vitrina .rotulo {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -24px;
+  right: -24px;
+}
+:root[data-theme='dark'] .despegue {
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5)) brightness(0.78);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .despegue {
+    filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5)) brightness(0.78);
+  }
 }
 /* Texto solo para lectores de pantalla */
 .solo-lector {

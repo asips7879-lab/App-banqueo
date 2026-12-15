@@ -208,3 +208,69 @@ test('orden por etapa y precio; lo tuyo de una etapa más alta sigue abierto y p
   await expect(page.locator('[data-item="afroBolsillos"]')).not.toHaveClass(/bloqueado/);
   await expect(page.locator('[data-eq="afroBolsillos"]')).toHaveText('Puesto');
 });
+
+test('al llegar a la etapa, la tarjeta se despega una sola vez', async ({ app, page }) => {
+  await app.abrir({ vista: 'tienda', estado: { xp: XP[4] } });
+  const rulos = page.locator('[data-item="rulosEsponjosos"]');
+  await expect(rulos).toHaveClass(/por-abrir/);
+  await rulos.scrollIntoViewIfNeeded();
+  await expect(rulos).not.toHaveClass(/por-abrir/);
+  await expect(rulos.locator('[data-acc="rulosEsponjosos"]')).toBeVisible();
+  expect((await app.estado()).abiertos).toContain('rulosEsponjosos');
+  await app.ir('inicio');
+  await app.ir('tienda');
+  expect(await page.locator('.por-abrir[data-item="rulosEsponjosos"]').count()).toBe(0); // sin esperar
+});
+
+test('lo que no está en pantalla no se despega hasta que aparece', async ({ app, page }) => {
+  await app.abrir({ vista: 'tienda', estado: { xp: XP[20] } });
+  const arriba = page.locator('[data-item="rulosEsponjosos"]'),
+    abajo = page.locator('[data-item="desfibriladorRachas"]');
+  await arriba.scrollIntoViewIfNeeded();
+  await expect(arriba).not.toHaveClass(/por-abrir/);
+  await expect(abajo).toHaveClass(/por-abrir/);
+  expect((await app.estado()).abiertos).not.toContain('desfibriladorRachas');
+  await abajo.scrollIntoViewIfNeeded();
+  await expect(abajo).not.toHaveClass(/por-abrir/);
+});
+
+test('un cachimbo no ve despegues: lo de su etapa ya está abierto', async ({ app, page }) => {
+  await app.abrir({ vista: 'tienda' });
+  expect(await page.locator('.por-abrir').count()).toBe(0);
+  expect((await app.estado())?.abiertos ?? []).toEqual([]); // sin nada guardado, app.estado() es null
+});
+
+test('sin animaciones: nada se despega y todo queda marcado', async ({ app, page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await app.abrir({ vista: 'tienda', estado: { xp: XP[4] } });
+  expect(await page.locator('.por-abrir').count()).toBe(0);
+  expect((await app.estado()).abiertos.sort()).toEqual([
+    'amboInterno',
+    'corbataCasoClinico',
+    'fotocheck',
+    'libreta',
+    'libro3Kilos',
+    'rulosEsponjosos',
+    'zuecosQuirofano',
+  ]);
+});
+
+// Rota: llega vacía y decode() falla. Colgada: la red nunca responde (red muy lenta). Ninguna deja la tarjeta tapada.
+for (const caso of ['rota', 'colgada'])
+  test(`si las imágenes del despegue no cargan (${caso}), la tarjeta igual termina abierta`, async ({
+    app,
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'file', 'page.route solo intercepta http');
+    await page.route('**/img/grietas/despegue-*.webp', (r) =>
+      caso === 'rota'
+        ? r.fulfill({ status: 200, contentType: 'image/webp', body: '' })
+        : new Promise(() => {}),
+    );
+    await app.abrir({ vista: 'tienda', estado: { xp: XP[4] } });
+    const rulos = page.locator('[data-item="rulosEsponjosos"]');
+    await expect(rulos).toHaveClass(/por-abrir/);
+    await rulos.scrollIntoViewIfNeeded();
+    await expect(rulos).not.toHaveClass(/por-abrir/);
+    await expect(rulos.locator('[data-acc="rulosEsponjosos"]')).toBeVisible();
+  });
