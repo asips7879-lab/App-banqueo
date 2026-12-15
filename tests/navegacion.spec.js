@@ -1,7 +1,7 @@
 // Vistas, navegación, encabezado, mascota y diseño responsive.
 'use strict';
 
-const { test, expect, HOY, dia } = require('./ayudantes');
+const { test, expect, HOY, dia, neutro } = require('./ayudantes');
 
 const VISTAS = [
   ['inicio', 'Hemi'],
@@ -176,3 +176,56 @@ test('en el Inicio, Hemi sigue el cursor con la mirada y se inclina hacia él', 
   const inclina = await hero.locator('.hemi-inclina').evaluate((g) => g.style.transform);
   expect(inclina).toMatch(/^rotate\(-[\d.]+deg\)$/);
 });
+
+// Holgura (px) entre lo más alto del sombrero de mago y el borde de arriba de su tarjeta, en el peor momento:
+// cada instante de las animaciones de 0,85 s (salto, rebote del gorro) con el hop de entrada en su punto alto (30 %).
+const holguraArriba = (page, svgSel, cajaSel) =>
+  page.evaluate(
+    ([svgSel, cajaSel]) => {
+      const svg = document.querySelector(svgSel),
+        caja = svg.closest(cajaSel).getBoundingClientRect().top,
+        gorro = svg.querySelector('[data-accesorio="sombreroMagoNota"]'),
+        anims = document.getAnimations();
+      let min = Infinity;
+      for (let t = 0; t <= 850; t += 10) {
+        anims.forEach((a) => {
+          a.pause();
+          a.currentTime = a.animationName === 'hop' ? 180 : t;
+        });
+        min = Math.min(min, gorro.getBoundingClientRect().top - caja);
+      }
+      return min;
+    },
+    [svgSel, cajaSel],
+  );
+
+// El sombrero de mago es lo más alto que puede llevar Hemi (más que el afro, la corona o el aura). Hemi no se achica.
+for (const ancho of [390, 800, 1280])
+  test(`al saltar, lo que lleva en la cabeza no se sale de la tarjeta (${ancho} px)`, async ({
+    app,
+    page,
+  }) => {
+    await page.setViewportSize({ width: ancho, height: 900 });
+    await app.abrir({ estado: neutro({ owned: ['sombreroMagoNota'], equip: ['sombreroMagoNota'] }) });
+    await page.addStyleTag({ content: '*{animation-play-state:paused!important}' });
+    // Inicio: eufórico (salta)
+    await page.evaluate(() => {
+      document.querySelector('.hero .mascot').outerHTML = hemi({
+        animo: 'euforico',
+        equip: ['sombreroMagoNota'],
+        cls: 'vivo',
+      });
+    });
+    expect(await holguraArriba(page, '.hero .mascot', '.hero'), 'Inicio').toBeGreaterThanOrEqual(4);
+    // Al responder bien: Hemi chico con hop
+    await app.empezar({ cantidad: 1 });
+    await app.responder();
+    expect((await page.locator('.fb-hemi svg').boundingBox()).width).toBeCloseTo(64, 0);
+    expect(await holguraArriba(page, '.fb-hemi svg', '.fb'), 'respuesta').toBeGreaterThanOrEqual(4);
+    // Resultados con 20/20: celebrando (salta) y hop
+    await app.siguiente();
+    await expect(page.locator('.nota')).toBeVisible();
+    const res = '#view .card .row svg.mascot';
+    expect((await page.locator(res).boundingBox()).width).toBeCloseTo(150, 0);
+    expect(await holguraArriba(page, res, '.card'), 'resultados').toBeGreaterThanOrEqual(4);
+  });

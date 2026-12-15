@@ -152,6 +152,8 @@ test.describe('Hemi indignado', () => {
       await expect(hemi.locator('.hemi-ceja-indignada')).toHaveCount(1);
       await expect(page.locator('#mensaje')).toHaveText(mensaje);
       await expect(page.locator('.nube-hemi')).toHaveText('Ey ¿Por qué no estás repasando???');
+      // El aire de arriba es para cuando salta: el indignado no salta y su nube va pegada a él.
+      await expect(page.locator('.hero .hemi-zona .mascot')).toHaveCSS('margin-top', '0px');
     });
 
   test('la cara: los ánimos alegres pasan a enojo; los de cansancio, tristeza y enojo se quedan', async ({

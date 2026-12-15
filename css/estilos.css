@@ -178,6 +178,11 @@ main {
   width: 100%;
   justify-self: center;
 }
+/* aire arriba para que lo que lleva en la cabeza (hasta el sombrero de mago) no se salga al saltar;
+   el indignado (.hemi-zona) no salta y no lo lleva */
+.hero > .mascot {
+  margin-top: 30px;
+}
 .hero p {
   margin: 0.2em 0 0.8em;
   opacity: 0.92;
@@ -540,6 +545,9 @@ svg.mascot {
     max-width: 230px;
     order: -1;
   }
+  .hero > .mascot {
+    margin-top: 20px;
+  }
   .hide-s {
     display: none;
   }
@@ -645,7 +653,11 @@ svg.mascot {
 .fb-hemi {
   float: right;
   width: 64px;
-  margin: -6px -4px 6px 10px;
+  margin: 8px -4px 6px 10px; /* arriba: aire para el salto */
+}
+/* Hemi de Resultados: salta con hop al aparecer y celebrando */
+.res-hemi {
+  padding-top: 26px;
 }
 .fb::after {
   content: '';
