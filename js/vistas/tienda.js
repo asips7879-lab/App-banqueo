@@ -149,7 +149,7 @@ function vTienda() {
 }
 
 // En la tienda, cada Hemi se mueve solo mientras su tarjeta se ve en pantalla (así no pesa en el celular), y
-// cada tarjeta recién abierta se despega la primera vez que se ve casi entera.
+// cada tarjeta recién abierta se despega la primera vez que su vitrina se ve casi entera.
 let vitrinas = null,
   despegues = null;
 function animarVitrinas() {
@@ -166,16 +166,17 @@ function animarVitrinas() {
     { rootMargin: '60px' },
   );
   hemis.forEach((s) => vitrinas.observe(s));
+  // Se mira la vitrina y no la tarjeta: en una pantalla baja (celular acostado) la tarjeta nunca cabe al 60 %
   despegues = new IntersectionObserver(
     (entradas) =>
       entradas.forEach((e) => {
         if (!e.isIntersecting) return;
         despegues.unobserve(e.target);
-        despegar(e.target);
+        despegar(e.target.closest('.item'));
       }),
     { threshold: 0.6 },
   );
-  porAbrirse.forEach((t) => despegues.observe(t));
+  porAbrirse.forEach((t) => despegues.observe(t.querySelector('.vitrina')));
 }
 
 // El tejido de una tarjeta recién abierta se despega (≈ 1,3 s) con los cuadros de img/grietas/. Se marca como

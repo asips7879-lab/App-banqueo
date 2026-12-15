@@ -234,6 +234,20 @@ test('lo que no está en pantalla no se despega hasta que aparece', async ({ app
   await expect(abajo).not.toHaveClass(/por-abrir/);
 });
 
+// Celular acostado o pantalla partida: la tarjeta entera no cabe al 60 %, pero la vitrina sí.
+test('en una pantalla baja (celular acostado) la tarjeta igual se despega al verse', async ({
+  app,
+  page,
+}) => {
+  await page.setViewportSize({ width: 780, height: 260 });
+  await app.abrir({ vista: 'tienda', estado: { xp: XP[4] } });
+  const rulos = page.locator('[data-item="rulosEsponjosos"]');
+  await expect(rulos).toHaveClass(/por-abrir/);
+  await rulos.locator('.vitrina').scrollIntoViewIfNeeded();
+  await expect(rulos).not.toHaveClass(/por-abrir/);
+  await expect(rulos.locator('[data-acc="rulosEsponjosos"]')).toBeVisible();
+});
+
 test('un cachimbo no ve despegues: lo de su etapa ya está abierto', async ({ app, page }) => {
   await app.abrir({ vista: 'tienda' });
   expect(await page.locator('.por-abrir').count()).toBe(0);
