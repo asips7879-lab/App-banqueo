@@ -229,3 +229,51 @@ for (const ancho of [390, 800, 1280])
     expect((await page.locator(res).boundingBox()).width).toBeCloseTo(150, 0);
     expect(await holguraArriba(page, res, '.card'), 'resultados').toBeGreaterThanOrEqual(4);
   });
+
+test('poseInicio: con la melena, solo sonriente y feliz se arreglan el pelo', async ({ app, page }) => {
+  await app.abrir();
+  const r = await page.evaluate(() =>
+    Object.keys(ANIMOS).map((a) => [
+      a,
+      !!poseInicio(a, ['melenaAlViento', 'capa']),
+      !!poseInicio(a, ['capa']),
+    ]),
+  );
+  for (const [a, con, sin] of r) {
+    expect(con, a).toBe(a === 'sonriente' || a === 'feliz');
+    expect(sin, a).toBe(false);
+  }
+});
+
+const MELENA = neutro({ owned: ['melenaAlViento'], equip: ['melenaAlViento'] });
+
+test('en el Inicio, con la melena puesta Hemi se arregla el pelo con la mano en la cadera', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: MELENA });
+  const hero = page.locator('.hero svg.mascot');
+  await expect(hero).toHaveAttribute('data-animo', 'sonriente');
+  await expect(hero).toHaveClass(/\banim-melena\b/);
+  expect(await hero.locator('.hemi-brazo-i').evaluate((g) => g.getAnimations()[0]?.animationName)).toBe(
+    'tienda-melena',
+  );
+  expect(await hero.locator('.hemi-brazo-d').evaluate((g) => g.getAnimations().length)).toBe(0);
+});
+
+test('en el Inicio, sin la melena Hemi saluda como siempre', async ({ app, page }) => {
+  await app.abrir();
+  await expect(page.locator('.hero svg.mascot')).not.toHaveClass(/\banim-melena\b/);
+});
+
+test('con la melena, las pupilas de las dos caras siguen al cursor', async ({ app, page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await app.abrir({ estado: MELENA });
+  const hero = page.locator('.hero svg.mascot');
+  const caja = await hero.boundingBox();
+  await page.mouse.move(caja.x - 300, caja.y + caja.height / 2);
+  await expect(hero).toHaveClass(/\bsiguiendo\b/);
+  const mirar = await hero.locator('.hemi-mirar').evaluateAll((gs) => gs.map((g) => g.style.transform));
+  expect(mirar).toHaveLength(2);
+  for (const t of mirar) expect(t).toMatch(/^translate\(-[\d.]+px/);
+});

@@ -142,6 +142,14 @@ const CASOS = [
 ];
 
 test.describe('Hemi indignado', () => {
+  test('con la melena, el indignado no se arregla el pelo', async ({ app, page }) => {
+    await app.abrir({
+      estado: { ...atrasado(dia(-1)), owned: ['melenaAlViento'], equip: ['melenaAlViento'] },
+    });
+    const hemi = page.locator('.hero svg.mascot');
+    await expect(hemi).toHaveAttribute('data-indignado', '1');
+    await expect(hemi).not.toHaveClass(/\banim-melena\b/);
+  });
   for (const [caso, ultima, salud, animo, mensaje] of CASOS)
     test(`${caso}: ${salud}, ${animo} e indignado`, async ({ app, page }) => {
       await app.abrir({ estado: atrasado(ultima) });

@@ -52,7 +52,7 @@ function vInicio() {
    <p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p>
    <div class="row"><a class="btn gold" href="#banquear" style="text-decoration:none">Banquear ahora</a>
    <a class="btn alt" href="#repaso" style="text-decoration:none">Repaso (${due})</a></div></div>
-  ${enojo ? `<div class="hemi-zona"><p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>${hemiAhora({ cls: 'vivo mira', indignado: true })}</div>` : hemiAhora({ cls: 'vivo mira' })}
+  ${enojo ? `<div class="hemi-zona"><p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>${hemiAhora({ cls: 'vivo mira', indignado: true })}</div>` : hemiAhora({ cls: 'vivo mira', pose: poseInicio(an, S.equip) })}
  </section>
  <div class="grid">
   <div class="card" id="meta"><h2>Meta de hoy</h2>

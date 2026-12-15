@@ -2513,6 +2513,12 @@ const POSE_TIENDA = {
   aura: { animo: 'euforico', brazos: 'rock', piernas: 'abiertas', extra: '', anim: 'anim-poder' },
 };
 
+// Pose de reposo del Inicio: con la melena puesta y de buen ánimo, Hemi se arregla el pelo (si no, la de siempre).
+const poseInicio = (animo, equip) =>
+  equip.includes('melenaAlViento') && (animo === 'sonriente' || animo === 'feliz')
+    ? POSE_TIENDA.melenaAlViento
+    : null;
+
 // ---------- Efectos del ánimo ----------
 const nube = (x, y, s) =>
   `<path d="M${x - 10 * s} ${y + 4 * s} C${x - 16 * s} ${y + 4 * s} ${x - 16 * s} ${y - 6 * s} ${x - 9 * s} ${y - 6 * s} C${x - 8 * s} ${y - 13 * s} ${x + 2 * s} ${y - 14 * s} ${x + 4 * s} ${y - 8 * s} C${x + 11 * s} ${y - 10 * s} ${x + 15 * s} ${y - 2 * s} ${x + 10 * s} ${y + 3 * s} C${x + 8 * s} ${y + 8 * s} ${x - 6 * s} ${y + 9 * s} ${x - 10 * s} ${y + 4 * s} Z" fill="#fff" stroke="${LINEA}" stroke-width="2.2" stroke-linejoin="round"/>`;
@@ -2741,10 +2747,14 @@ function hemi({
         dy = y - (r.top + 90 * e),
         dist = Math.hypot(dx, dy) || 1,
         f = Math.min(1, dist / (110 * e));
-      const ojos = svg.querySelector('.hemi-mirar'),
-        cuerpo = svg.querySelector('.hemi-inclina');
-      if (ojos)
-        ojos.style.transform = `translate(${red1((dx / dist) * 5 * f)}px, ${red1((dy / dist) * 4 * f)}px)`;
+      const cuerpo = svg.querySelector('.hemi-inclina');
+      // todas: con la melena hay dos juegos de ojos (el guiño) y deben mirar juntos
+      svg
+        .querySelectorAll('.hemi-mirar')
+        .forEach(
+          (ojos) =>
+            (ojos.style.transform = `translate(${red1((dx / dist) * 5 * f)}px, ${red1((dy / dist) * 4 * f)}px)`),
+        );
       if (cuerpo)
         cuerpo.style.transform = `rotate(${red1(Math.max(-5, Math.min(5, (dx / r.width) * 7)))}deg)`;
       svg.classList.add('siguiendo');
