@@ -308,6 +308,23 @@ const BRAZOS = {
     gd: 'puno',
     delante: true, // la mano que saluda pasa por delante del pelo en lo alto del saludo
   },
+  // Melena: la mano izquierda sobre el pelo (la pasada la anima el CSS), la derecha en la cadera
+  melena: {
+    i: [
+      [55, 122],
+      [22, 92],
+      [50, 54],
+    ],
+    d: [
+      [181, 124],
+      [212, 136],
+      [188, 160],
+    ],
+    gi: 'abierta',
+    gd: 'puno',
+    ai: 25,
+    delante: true,
+  },
   arriba: {
     i: [
       [55, 120],
@@ -2422,6 +2439,14 @@ const POSE_TIENDA = {
   gorraTurnoManana: { animo: 'sonriente', brazos: 'gorra', anim: 'anim-gorra' },
   gorroQuirofanoPrimerDia: { animo: 'sonriente', brazos: 'ajusta', anim: 'anim-ajusta' },
   rulosEsponjosos: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-baile' },
+  melenaAlViento: {
+    animo: 'sonriente',
+    ojos: 'entrecerrados',
+    ojosFin: 'guino',
+    boca: 'ladeada',
+    brazos: 'melena',
+    anim: 'anim-melena',
+  },
   gorroEquipoHemi: { animo: 'celebrando', ojos: 'sonrientes', anim: 'anim-porra' },
   chulloAndino: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-baile' },
   mohicanoElectrico: { animo: 'euforico', brazos: 'rock', piernas: 'abiertas', anim: 'anim-rock' },
@@ -2672,7 +2697,11 @@ function hemi({
       ),
     ).join('');
   // Cara
-  s += ojosHemi(a.ojos, p, k, indignado ? 'indignada' : undefined);
+  const cejas = indignado ? 'indignada' : undefined;
+  // ojosFin: un segundo juego de ojos (con sus propios ids) que el CSS alterna con el primero (el guiño de la melena)
+  s += a.ojosFin
+    ? `<g class="hemi-ojos">${ojosHemi(a.ojos, p, k, cejas)}</g><g class="hemi-ojos-fin" opacity="0">${ojosHemi(a.ojosFin, p, k + 'f', cejas)}</g>`
+    : ojosHemi(a.ojos, p, k, cejas);
   s += puesto.some((id) => DIBUJO_ACC[id].tapaBoca) ? '' : `<g class="hemi-boca">${bocaHemi(a.boca, k)}</g>`;
   s += capa('cara') + capa('cuello');
   // Correa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)

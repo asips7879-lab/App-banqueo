@@ -1928,6 +1928,23 @@ body.sin-sesion header .pill {
 .mascot.vivo.anim-peina .hemi-brazo-d {
   animation: tienda-vaiven 1.3s var(--suave) infinite;
 }
+/* Melena: se pasa la mano por el pelo (gira desde el hombro), posa y guiña al final de cada pasada.
+   Los ojos cambian de golpe (steps) para que nunca se vean dos caras a la vez. */
+.mascot.vivo.anim-melena .hemi-brazo-i {
+  animation: tienda-melena 2.6s var(--suave) infinite;
+}
+.mascot.vivo.anim-melena .hemi-brazo-d {
+  animation: none;
+}
+.mascot.vivo.anim-melena .hemi-todo {
+  animation: tienda-posa 2.6s var(--suave) infinite;
+}
+.mascot.vivo.anim-melena .hemi-ojos {
+  animation: melena-abiertos 2.6s steps(1) infinite;
+}
+.mascot.vivo.anim-melena .hemi-ojos-fin {
+  animation: melena-guino 2.6s steps(1) infinite;
+}
 .mascot.vivo.anim-gorra .hemi-brazo-d,
 .mascot.vivo.anim-magia .hemi-brazo-d {
   animation: tienda-gorra 2.6s var(--rebote) infinite;
@@ -2083,6 +2100,57 @@ body.sin-sesion header .pill {
   }
   55% {
     transform: rotate(4deg);
+  }
+}
+@keyframes tienda-melena {
+  0%,
+  10% {
+    transform: rotate(0deg);
+  }
+  55%,
+  80% {
+    transform: rotate(-20deg) scale(0.84); /* baja pegada a la melena: la mano se acerca a la cabeza */
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes tienda-posa {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  55%,
+  80% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes melena-abiertos {
+  0%,
+  57% {
+    opacity: 1;
+  }
+  58%,
+  77% {
+    opacity: 0;
+  }
+  78%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes melena-guino {
+  0%,
+  57% {
+    opacity: 0;
+  }
+  58%,
+  77% {
+    opacity: 1;
+  }
+  78%,
+  100% {
+    opacity: 0;
   }
 }
 @keyframes tienda-vaiven {

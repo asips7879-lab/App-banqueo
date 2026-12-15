@@ -648,3 +648,127 @@ test('el estetoscopio no tapa el nombre bordado de las batas', async ({ app, pag
         expect(tapadas, `${bata} + ${esteto} (${animo})`).toEqual([]);
       }
 });
+
+const POSE_MELENA = {
+  animo: 'sonriente',
+  ojos: 'entrecerrados',
+  ojosFin: 'guino',
+  boca: 'ladeada',
+  brazos: 'melena',
+  anim: 'anim-melena',
+};
+
+test('la melena tiene pose propia: ojos entrecerrados, guiño escondido y sin ids repetidos', async ({
+  app,
+  page,
+}) => {
+  await app.abrir();
+  expect(await page.evaluate(() => POSE_TIENDA.melenaAlViento)).toEqual(POSE_MELENA);
+  const r = await page.evaluate(() => {
+    const d = document.createElement('div');
+    const una = () =>
+      hemi({ animo: 'sonriente', equip: ['melenaAlViento'], pose: POSE_TIENDA.melenaAlViento });
+    d.innerHTML = una() + una();
+    const ids = [...d.querySelectorAll('[id]')].map((e) => e.id);
+    const s = d.querySelector('svg');
+    return {
+      repetidos: ids.length - new Set(ids).size,
+      ojos: s.querySelectorAll(':scope .hemi-ojos').length,
+      fin: s.querySelector('.hemi-ojos-fin')?.getAttribute('opacity'),
+      clase: s.getAttribute('class'),
+      sinPose: hemi({ animo: 'sonriente' }).includes('hemi-ojos'),
+    };
+  });
+  expect(r).toEqual({
+    repetidos: 0,
+    ojos: 1,
+    fin: '0',
+    clase: expect.stringContaining('anim-melena'),
+    sinPose: false,
+  });
+});
+
+// Con los estilos de la app: la mano baja por el pelo y, al llegar abajo, guiña. Nunca se ven dos caras a la vez.
+test('la melena guiña al final de cada pasada de la mano', async ({ app, page }) => {
+  await app.abrir();
+  const filas = await page.evaluate(() => {
+    document.querySelector('#view').innerHTML = `<div style="width:240px">${hemi({
+      animo: 'sonriente',
+      equip: ['melenaAlViento'],
+      pose: POSE_TIENDA.melenaAlViento,
+      cls: 'tienda vivo',
+    })}</div>`;
+    const svg = document.querySelector('#view svg'),
+      brazo = svg.querySelector('.hemi-brazo-i'),
+      guante = brazo.querySelector(':scope > g:last-child'),
+      dur = brazo.getAnimations()[0].effect.getComputedTiming().duration,
+      anims = svg.getAnimations({ subtree: true }),
+      op = (sel) => +getComputedStyle(svg.querySelector(sel)).opacity;
+    const out = [];
+    for (let i = 0; i < 100; i++) {
+      anims.forEach((a) => {
+        a.pause();
+        a.currentTime = (dur * i) / 100;
+      });
+      const g = guante.getBoundingClientRect();
+      out.push({ y: g.top + g.height / 2, abiertos: op('.hemi-ojos'), guino: op('.hemi-ojos-fin') });
+    }
+    return out;
+  });
+  const ys = filas.map((f) => f.y);
+  expect(Math.max(...ys) - Math.min(...ys), 'la mano baja por el pelo').toBeGreaterThanOrEqual(12);
+  expect(
+    filas.every((f) => f.abiertos >= 0.5 !== f.guino >= 0.5),
+    'una sola cara a la vez',
+  ).toBe(true);
+  const guinos = filas.filter((f) => f.guino >= 0.5),
+    abiertos = filas.filter((f) => f.guino < 0.5),
+    media = (l) => l.reduce((s, f) => s + f.y, 0) / l.length;
+  expect(guinos.length, 'el guiño es corto').toBeGreaterThanOrEqual(5);
+  expect(guinos.length, 'el guiño es corto').toBeLessThanOrEqual(35);
+  expect(media(guinos), 'guiña con la mano abajo').toBeGreaterThan(media(abiertos) + 4);
+});
+
+// Cada estado de la pasada (css/estilos.css, @keyframes tienda-melena): el pelo no tapa la mano.
+test('el pelo no tapa la mano que se arregla la melena', async ({ app, page }) => {
+  await app.abrir();
+  const pasos = [
+    ...require('fs')
+      .readFileSync(require('path').join(__dirname, '..', 'css', 'estilos.css'), 'utf8')
+      .match(/@keyframes tienda-melena \{[\s\S]*?\n\}/)[0]
+      .matchAll(/transform: ([^;]+);/g),
+  ].map((m) => m[1]);
+  expect(pasos.length).toBeGreaterThanOrEqual(2);
+  for (const t of pasos) {
+    const [con, sin] = await page.evaluate(
+      (t) =>
+        [['melenaAlViento'], []].map((e) =>
+          hemi({ animo: 'sonriente', equip: e, pose: POSE_TIENDA.melenaAlViento }).replace(
+            '<g class="hemi-brazo-i">',
+            `<g class="hemi-brazo-i" style="transform-origin:55px 123px;transform:${t}">`,
+          ),
+        ),
+      t,
+    );
+    const [cambian, total] = await cambianDentro(page, con, sin, '.hemi-brazo-i > g:last-child');
+    expect(total, t).toBeGreaterThan(100);
+    expect(cambian, t).toBe(0);
+  }
+});
+
+test('con "reducir movimiento", la melena queda quieta: entrecerrado y sin guiño', async ({ app, page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await app.abrir();
+  const r = await page.evaluate(() => {
+    document.querySelector('#view').innerHTML = hemi({
+      animo: 'sonriente',
+      equip: ['melenaAlViento'],
+      pose: POSE_TIENDA.melenaAlViento,
+      cls: 'tienda vivo',
+    });
+    const s = document.querySelector('#view svg'),
+      op = (sel) => getComputedStyle(s.querySelector(sel)).opacity;
+    return [s.getAnimations({ subtree: true }).length, op('.hemi-ojos'), op('.hemi-ojos-fin')];
+  });
+  expect(r).toEqual([0, '1', '0']);
+});
