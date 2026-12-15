@@ -115,6 +115,8 @@ const PRENDAS_ETAPA = {
   3: ['estetoscopio'],
   4: ['bataLarga', 'birrete'],
 };
+// Nivel en que aparece cada fase de grieta (1–4) del "?" en la tienda, según la etapa que abre el objeto.
+const GRIETAS = { 1: [1, 1, 2, 3], 2: [4, 5, 6, 7], 3: [8, 10, 11, 12], 4: [13, 15, 17, 19] };
 const CONSUMIBLES = [
   {
     id: 'guardia',
@@ -216,6 +218,7 @@ const LOG = [
     n: 'Sin hemólisis',
     d: '5 exámenes seguidos (de 20+ preguntas) con 14 o más',
     f: () => S.seguidos14 >= 5,
+    progreso: () => [S.seguidos14, 5, 'exámenes'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
     item: 'lentesEsp',
     monedas: 50,
   },
@@ -231,6 +234,7 @@ const LOG = [
     n: 'Hematopoyesis',
     d: '5 000 preguntas respondidas',
     f: () => S.total >= 5000,
+    progreso: () => [S.total, 5000, 'preguntas'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
     item: 'medallaPlata',
   },
   {
@@ -238,6 +242,7 @@ const LOG = [
     n: 'Diez mil glóbulos',
     d: '10 000 preguntas respondidas',
     f: () => S.total >= 10000,
+    progreso: () => [S.total, 10000, 'preguntas'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
     item: 'medallaOro',
     monedas: 200,
   },
@@ -253,6 +258,7 @@ const LOG = [
     n: 'Oxigenado',
     d: '4 semanas seguidas de racha semanal',
     f: () => S.rachaSem.semanas >= 4,
+    progreso: () => [S.rachaSem.semanas, 4, 'semanas'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
     item: 'bandana',
   },
   {
@@ -267,6 +273,7 @@ const LOG = [
     n: 'Vida media: 120 días',
     d: '120 días seguidos cumpliendo tu mínimo',
     f: () => S.streak >= 120,
+    progreso: () => [S.streak, 120, 'días'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
     item: 'capa',
   },
   {

@@ -105,12 +105,8 @@ function vTienda() {
   document.querySelectorAll('[data-acc]').forEach(
     (b) =>
       (b.onclick = () => {
-        const a = ACC.find((x) => x.id === b.dataset.acc);
-        if (S.coins < a.c) return;
-        S.coins -= a.c;
-        S.owned.push(a.id);
-        alternarAccesorio(a.id);
-        toast(S.name + ' estrena ' + a.n.toLowerCase());
+        if (!comprarAccesorio(b.dataset.acc)) return;
+        toast(S.name + ' estrena ' + accesorio(b.dataset.acc).n.toLowerCase());
         route();
       }),
   );

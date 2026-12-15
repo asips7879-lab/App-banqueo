@@ -377,6 +377,45 @@ function alternarAccesorio(id) {
   }
   save();
 }
+// Por qué un accesorio aún no se puede comprar (null si se puede o ya es tuyo) y en qué fase de grieta va su "?".
+function bloqueo(a) {
+  if (S.owned.includes(a.id)) return null;
+  const nivel = levelInfo(S.xp).l;
+  const porEtapa = (motivo, etapa) =>
+    nivel >= STAGES[etapa].min
+      ? null
+      : {
+          motivo,
+          etapa,
+          faltan: STAGES[etapa].min - nivel,
+          fase: GRIETAS[etapa].filter((n) => n <= nivel).length,
+        };
+  if (a.c) return DIBUJO_ACC[a.id] ? porEtapa('etapa', a.etapa) : { motivo: 'taller', fase: 0 };
+  if (a.etapa) return porEtapa('prenda', a.etapa);
+  const l = LOG.find((x) => x.item === a.id);
+  if (!l) return null;
+  const p = l.progreso && l.progreso();
+  if (!p) return { motivo: 'logro', logro: l.id, fase: 0 };
+  return {
+    motivo: 'logro',
+    logro: l.id,
+    fase: Math.min(4, Math.floor((5 * p[0]) / p[1])),
+    va: p[0],
+    meta: p[1],
+    unidad: p[2],
+  };
+}
+// Abierto pero su "?" aún no se despegó en la tienda (lo de Cachimbo nunca fue "?").
+const porAbrir = (a) => !bloqueo(a) && !S.abiertos.includes(a.id) && !(a.c && a.etapa === 0);
+// Compra y se pone un accesorio; se niega sin cambiar nada si está bloqueado, ya es tuyo o no alcanza.
+function comprarAccesorio(id) {
+  const a = accesorio(id);
+  if (!a || !a.c || bloqueo(a) || S.owned.includes(id) || S.coins < a.c) return false;
+  S.coins -= a.c;
+  S.owned.push(id);
+  alternarAccesorio(id); // guarda
+  return true;
+}
 function comprarConsumible(id) {
   const c = CONSUMIBLES.find((x) => x.id === id);
   if (!c || S.coins < c.c) return false;

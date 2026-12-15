@@ -47,3 +47,79 @@ test('abiertos se unen entre dispositivos, también con una partida vieja', asyn
   ]);
   expect(r).toEqual([['a', 'b', 'c'], ['b']]);
 });
+
+// [id, nivel, estado extra, bloqueo esperado]
+const CASOS = [
+  ['gorroEquipoHemi', 3, {}, { motivo: 'etapa', etapa: 2, faltan: 5, fase: 0 }],
+  ['gorroEquipoHemi', 4, {}, { motivo: 'etapa', etapa: 2, faltan: 4, fase: 1 }],
+  ['gorroEquipoHemi', 7, {}, { motivo: 'etapa', etapa: 2, faltan: 1, fase: 4 }],
+  ['gorroEquipoHemi', 8, {}, null],
+  ['rulosEsponjosos', 1, {}, { motivo: 'etapa', etapa: 1, faltan: 3, fase: 2 }],
+  ['afroBolsillos', 9, {}, { motivo: 'etapa', etapa: 3, faltan: 4, fase: 1 }],
+  ['afroBolsillos', 12, {}, { motivo: 'etapa', etapa: 3, faltan: 1, fase: 4 }],
+  ['capaSuperOxigenado', 16, {}, { motivo: 'etapa', etapa: 4, faltan: 4, fase: 2 }],
+  ['gorroAprobe', 1, {}, { motivo: 'taller', fase: 0 }],
+  ['aureolaSantoGuardia', 20, {}, { motivo: 'taller', fase: 0 }],
+  ['bataInterno', 5, {}, { motivo: 'prenda', etapa: 2, faltan: 3, fase: 2 }],
+  ['afroBolsillos', 1, { owned: ['afroBolsillos'] }, null],
+  [
+    'bandana',
+    1,
+    { rachaSem: { semanas: 2 } },
+    { motivo: 'logro', logro: 'oxigenado', fase: 2, va: 2, meta: 4, unidad: 'semanas' },
+  ],
+  [
+    'capa',
+    1,
+    { streak: 30 },
+    { motivo: 'logro', logro: 'vidaMedia', fase: 1, va: 30, meta: 120, unidad: 'días' },
+  ],
+  ['corona', 1, { mejorNota20: 19 }, { motivo: 'logro', logro: 'sato2', fase: 0 }],
+];
+
+test('bloqueo: etapa, taller, prenda y logro, con su fase de grieta', async ({ app, page }) => {
+  await app.abrir();
+  for (const [id, nivel, extra, esperado] of CASOS) {
+    const r = await page.evaluate(
+      ([id, nivel, extra]) => {
+        Object.assign(S, { owned: [], xp: xpDelNivel(nivel) }, extra);
+        return bloqueo(accesorio(id));
+      },
+      [id, nivel, extra],
+    );
+    expect(r, `${id} en nivel ${nivel}`).toEqual(esperado);
+  }
+});
+
+test('comprar: lo bloqueado no se compra y nada cambia; un doble toque cobra una vez', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: { coins: 1000 } }); // nivel 1
+  const r = await page.evaluate(() => {
+    const foto = () => JSON.stringify([S.coins, S.owned, S.equip]);
+    const antes = foto();
+    const negados = ['rulosEsponjosos', 'gorroAprobe', 'corona', 'noExiste'].map(comprarAccesorio);
+    const igual = foto() === antes;
+    const toques = [comprarAccesorio('pelitoSuerte'), comprarAccesorio('pelitoSuerte')];
+    return { negados, igual, toques, coins: S.coins, owned: S.owned };
+  });
+  expect(r).toEqual({
+    negados: [false, false, false, false],
+    igual: true,
+    toques: [true, false],
+    coins: 932,
+    owned: ['pelitoSuerte'],
+  });
+});
+
+test('porAbrir: lo de Cachimbo nunca; lo abierto y no visto sí; lo ya visto no', async ({ app, page }) => {
+  await app.abrir();
+  const r = await page.evaluate(() => {
+    Object.assign(S, { xp: xpDelNivel(4), owned: [], abiertos: ['zuecosQuirofano'] });
+    return ['pelitoSuerte', 'rulosEsponjosos', 'zuecosQuirofano', 'gorroEquipoHemi'].map((id) =>
+      porAbrir(accesorio(id)),
+    );
+  });
+  expect(r).toEqual([false, true, false, false]);
+});
