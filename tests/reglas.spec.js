@@ -130,6 +130,32 @@ test.describe('XP y monedas de un examen', () => {
 });
 
 test.describe('niveles, etapas y celebración', () => {
+  test('al evolucionar, Resultados y el aviso dicen cuántos accesorios se abrieron en la tienda', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(8) - 10 }) });
+    await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
+    await app.responder();
+    await app.siguiente();
+    await expect(app.toasts()).toContainText(
+      '¡Hemi evolucionó a Interno! Se abrieron 6 accesorios en la tienda.',
+    );
+    await expect(page.locator('#view .evo')).toContainText('Se abrieron 6 accesorios en la tienda.');
+  });
+
+  test('si se saltan dos etapas, se cuentan las dos; el aviso dice singular y nada con 0', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir();
+    const r = await page.evaluate(() => {
+      S.xp = xpDelNivel(4) - 10;
+      return [gain(0, xpDelNivel(8) - S.xp).abrieron, avisoTienda(0), avisoTienda(1)];
+    });
+    expect(r).toEqual([11, '', 'Se abrió 1 accesorio en la tienda.']);
+  });
+
   test('subir de nivel: aviso y Hemi celebra en los resultados', async ({ app, page }) => {
     await app.abrir({ estado: neutro({ xp: 190 }) });
     await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' }); // +30 → 220 XP: nivel 2

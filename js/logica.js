@@ -312,6 +312,11 @@ const cofreDelDia = () => MISIONES[S.daily.etapa ?? stageOf(levelInfo(S.xp).l)].
 
 // ---------- Recompensas y logros ----------
 // Suma monedas y XP. Avisa si sube de nivel o evoluciona, y lo devuelve.
+// Accesorios con precio y dibujo que se abren en la tienda al pasar de la etapa `desde` a la `hasta`.
+const nuevosEnTienda = (desde, hasta) =>
+  CATALOGO.filter((a) => a.c && DIBUJO_ACC[a.id] && a.etapa > desde && a.etapa <= hasta).length;
+const avisoTienda = (n) =>
+  !n ? '' : n === 1 ? 'Se abrió 1 accesorio en la tienda.' : `Se abrieron ${n} accesorios en la tienda.`;
 function gain(c, x) {
   const antes = levelInfo(S.xp).l;
   S.coins += c;
@@ -321,11 +326,13 @@ function gain(c, x) {
     subio: despues > antes,
     nivel: despues,
     evoluciono: stageOf(despues) > stageOf(antes) ? stageOf(despues) : -1,
+    abrieron: nuevosEnTienda(stageOf(antes), stageOf(despues)),
   };
   if (r.subio) {
     toast('¡Subiste a nivel ' + despues + '!');
     if (r.evoluciono >= 0) {
-      toast('¡' + S.name + ' evolucionó a ' + STAGES[r.evoluciono].n + '!');
+      const aviso = avisoTienda(r.abrieron);
+      toast('¡' + S.name + ' evolucionó a ' + STAGES[r.evoluciono].n + '!' + (aviso && ' ' + aviso));
       otorgarPrendas();
     }
   }

@@ -285,7 +285,7 @@ function renderResults() {
   const extra = r.evoluciono === 4 ? ['birrete'] : [];
   const evo =
     r.evoluciono >= 0
-      ? `<p class="evo">¡${esc(S.name)} evolucionó a <b>${STAGES[r.evoluciono].n}</b>! Estrena: ${STAGES[r.evoluciono].prendas}.</p>`
+      ? `<p class="evo">¡${esc(S.name)} evolucionó a <b>${STAGES[r.evoluciono].n}</b>! Estrena: ${STAGES[r.evoluciono].prendas}.${avisoTienda(r.abrieron) && ' ' + avisoTienda(r.abrieron)}</p>`
       : r.subio
         ? `<p class="evo">¡Subiste a nivel ${r.nivel}!</p>`
         : '';
