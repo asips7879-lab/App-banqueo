@@ -15,6 +15,7 @@ const def = () => ({
   lastDay: '',
   lastAct: '',
   owned: [],
+  abiertos: [], // accesorios cuyo "?" ya se despegó en la tienda (js/vistas/tienda.js)
   equip: [],
   premios: [
     { id: 'p1', nombre: 'Un episodio de mi serie', costo: 150 },
@@ -74,7 +75,10 @@ const allQ = () => [...(window.PREGUNTAS || [])];
 // Devuelve true si hubo que adaptarlo desde una versión anterior.
 function cargarEstado(guardado) {
   S = Object.assign(def(), guardado);
-  return migrar();
+  const cambio = migrar();
+  if (Array.isArray(guardado.abiertos)) return cambio;
+  S.abiertos = [...S.owned]; // partida vieja: lo que ya era tuyo entra abierto, sin despegue
+  return true;
 }
 
 // Adapta progresos guardados con versiones anteriores de la app.

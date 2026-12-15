@@ -126,6 +126,7 @@ const FUSIONES = {
   premios: lista3,
   canjes: (b, l, r) => lista3(b, l, r, firma),
   owned: conjunto3,
+  abiertos: conjunto3,
   logros: conjunto3,
   guardias: conjunto3,
   dosis: conjunto3,
