@@ -78,30 +78,23 @@ test('comprar un accesorio lo equipa, y se puede quitar y volver a poner', async
   expect(await app.estado()).toMatchObject({ owned: ['lentesRatonBiblioteca'], equip: [] });
 });
 
-test('el catálogo de lanzamiento: 30 a la venta, con rareza, texto y días estimados', async ({
-  app,
-  page,
-}) => {
+test('el pelito: rareza, texto y días estimados', async ({ app, page }) => {
   await app.abrir({ vista: 'tienda', estado: { coins: 0 } });
-  await expect(page.locator('[data-acc]')).toHaveCount(30);
   const pelito = page.locator('[data-item="pelitoSuerte"]');
   await expect(pelito.locator('h3')).toHaveText('El pelito de la suerte');
   await expect(pelito.locator('.rareza')).toHaveText('Básico');
   await expect(pelito).toContainText('Dicen que da suerte en los exámenes.');
   await expect(pelito).toContainText('≈ 5 días de banqueo');
-  await expect(page.locator('[data-item="capaSuperOxigenado"] .rareza')).toHaveText('Épico');
-  await expect(page.locator('details', { hasText: 'accesorios más llegarán más adelante' })).toContainText(
-    '36 accesorios',
-  );
 });
 
 test('filtrar la tienda por espacio', async ({ app, page }) => {
   await app.abrir({ vista: 'tienda' });
   await page.locator('.chip', { hasText: 'Pies' }).click();
-  await expect(page.locator('[data-acc]')).toHaveCount(3);
+  await expect(page.locator('[data-acc]')).toHaveCount(1);
+  await expect(page.locator('.shop [data-item]')).toHaveCount(6);
   await expect(page.locator('.chip', { hasText: 'Pies' })).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.chip', { hasText: 'Todos' }).click();
-  await expect(page.locator('[data-acc]')).toHaveCount(30);
+  await expect(page.locator('[data-acc]')).toHaveCount(9);
 });
 
 test('tocar el dibujo de un accesorio no lo compra', async ({ app, page }) => {
@@ -133,9 +126,9 @@ test('un accesorio por espacio: ponerse otro de la cabeza quita el anterior', as
 test('los exclusivos no se venden: se ganan con logros o etapas', async ({ app, page }) => {
   await app.abrir({ vista: 'tienda', estado: { coins: 9999 } });
   await expect(page.locator('[data-acc="corona"]')).toHaveCount(0);
-  await expect(page.locator('[data-item="corona"]')).toContainText('Logro «SatO₂ 100 %»');
-  await expect(page.locator('[data-item="bataInterno"]')).toContainText('Etapa 3: Interno');
-  await expect(page.locator('.item.bloqueado')).toHaveCount(13);
+  await expect(page.locator('[data-item="corona"] .meta')).toHaveText('«SatO₂ 100 %»');
+  await expect(page.locator('[data-item="bataInterno"] .meta')).toHaveText('Interno · nivel 8');
+  await expect(page.locator('h2.sec:has-text("Exclusivos") ~ .shop .item.bloqueado')).toHaveCount(13);
 });
 
 test('las prendas de etapa se ganan al evolucionar y se pueden quitar para lucir otra cosa', async ({

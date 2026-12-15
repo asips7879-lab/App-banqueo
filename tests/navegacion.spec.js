@@ -116,7 +116,7 @@ test('Hemi se mueve en Inicio; en la tienda, cada uno se mueve solo mientras se 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await app.abrir();
+  await app.abrir({ estado: { owned: ['aura'] } }); // el aura es de logro: si no es tuya, no tiene dibujo
   const hero = page.locator('.hero svg.mascot');
   await expect(hero).toHaveClass(/\bvivo\b/);
   const enMovimiento = await hero.evaluate((svg) => svg.getAnimations({ subtree: true }).length);
@@ -133,8 +133,13 @@ test('Hemi se mueve en Inicio; en la tienda, cada uno se mueve solo mientras se 
 });
 
 test('cada accesorio de la tienda tiene su propia pose', async ({ app, page }) => {
-  await app.abrir({ vista: 'tienda' });
-  const poses = await page.evaluate(() => [...ACC, ...EXCLUSIVOS].map((a) => [a.id, POSE_TIENDA[a.id]]));
+  await app.abrir({ vista: 'tienda', estado: { owned: ['capaSuperOxigenado'] } });
+  const poses = await page.evaluate(() =>
+    CATALOGO.filter((a) => DIBUJO_ACC[a.id] && a.id !== 'afroBolsillos').map((a) => [
+      a.id,
+      POSE_TIENDA[a.id],
+    ]),
+  );
   for (const [id, pose] of poses) expect(pose, id).toBeTruthy();
   await expect(page.locator('[data-item="cafeGuardia"] svg')).toHaveClass(/anim-sorbo/);
   await expect(page.locator('[data-item="capaSuperOxigenado"] svg')).toHaveClass(/anim-vuela/);

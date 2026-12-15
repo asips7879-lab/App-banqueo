@@ -102,11 +102,8 @@ const ESPACIOS = {
   efecto: 'Efecto',
 };
 const RAREZAS = ['Básico', 'Común', 'Raro', 'Épico', 'Exclusivo'];
-// Del catálogo de Jorge (js/catalogo.js): a la venta, los de la fase "lanzamiento" que tienen dibujo.
-const ACC = CATALOGO.filter((a) => a.c && a.fase === 'lanzamiento');
 // Exclusivos: no se venden; se ganan con logros o al llegar a una etapa.
 const EXCLUSIVOS = CATALOGO.filter((a) => a.rareza === 'Exclusivo');
-const PROXIMAMENTE = CATALOGO.filter((a) => a.fase === 'mas-adelante');
 const accesorio = (id) => CATALOGO.find((a) => a.id === id);
 // Prendas que se ganan al llegar a cada etapa (se ponen solas; el birrete, solo si la cabeza está libre).
 const PRENDAS_ETAPA = {

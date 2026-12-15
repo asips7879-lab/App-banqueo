@@ -26,9 +26,9 @@ function vTienda() {
      : ''
  }
  <h2 class="sec">Accesorios para ${esc(S.name)}</h2>
- <p class="small mute">Catálogo de lanzamiento. Se lleva un accesorio por espacio; los días son lo que tarda en juntar las monedas un estudiante regular (60 preguntas al día).</p>
+ <p class="small mute">Cada etapa de Hemi abre accesorios nuevos. Hemi lleva uno por espacio; los días son lo que tarda un estudiante regular (60 preguntas al día) en juntar las monedas.</p>
  <div class="chips" role="group" aria-label="Espacio">${['', ...Object.keys(ESPACIOS)]
-   .filter((e) => !e || CATALOGO.some((a) => a.espacio === e && (a.c ? a.fase === 'lanzamiento' : true)))
+   .filter((e) => !e || CATALOGO.some((a) => a.espacio === e))
    .map(
      (e) =>
        `<button class="chip" data-espacio="${e}" aria-pressed="${tiendaEspacio === e}">${e ? ESPACIOS[e] : 'Todos'}</button>`,
@@ -37,7 +37,7 @@ function vTienda() {
  ${Object.keys(ESPACIOS)
    .filter((e) => !tiendaEspacio || e === tiendaEspacio)
    .map((e) => {
-     const venta = ACC.filter((a) => a.espacio === e);
+     const venta = CATALOGO.filter((a) => a.c && a.espacio === e).sort(ordenTienda);
      return venta.length
        ? `<h3 class="sec">${ESPACIOS[e]}</h3><div class="shop">${venta.map(tarjetaAccesorio).join('')}</div>`
        : '';
@@ -46,14 +46,9 @@ function vTienda() {
  <h2 class="sec">Exclusivos</h2>
  <p class="small mute">No se venden: se ganan con logros o al llegar a una etapa.</p>
  <div class="shop">${EXCLUSIVOS.filter((a) => !tiendaEspacio || a.espacio === tiendaEspacio)
+   .sort(ordenTienda)
    .map(tarjetaAccesorio)
    .join('')}</div>
- <details class="card" style="margin-top:14px"><summary><b>${PROXIMAMENTE.length} accesorios más llegarán más adelante</b></summary>
-  <p class="small mute">${Object.keys(ESPACIOS)
-    .map((e) => [e, PROXIMAMENTE.filter((a) => a.espacio === e)])
-    .filter(([, l]) => l.length)
-    .map(([e, l]) => `<b>${ESPACIOS[e]}:</b> ${l.map((a) => esc(a.n)).join(', ')}`)
-    .join('<br>')}</p></details>
  <h2 class="sec">Botiquín</h2>
  <div class="grid">${CONSUMIBLES.map(
    (
@@ -168,8 +163,13 @@ const CLASE_RAREZA = {
   Exclusivo: 'exclusivo',
 };
 
+// En cada sección: por la etapa que lo abre y luego por precio; los premios de logro (sin etapa), al final.
+const ordenTienda = (a, b) => (a.etapa ?? 5) - (b.etapa ?? 5) || (a.c || 0) - (b.c || 0);
+
 // Tarjeta de un accesorio: Hemi con el accesorio, nombre, rareza, textos del catálogo y su botón.
 function tarjetaAccesorio(a) {
+  const b = bloqueo(a);
+  if (b) return tarjetaBloqueada(a, b);
   const own = S.owned.includes(a.id),
     on = S.equip.includes(a.id),
     exclusivo = !a.c;
@@ -183,9 +183,30 @@ function tarjetaAccesorio(a) {
       ? `<p class="small mute" style="margin:0">${esc(a.obtiene)}</p>`
       : `<button class="btn gold" data-acc="${a.id}" ${S.coins < a.c ? 'disabled' : ''}><i class="coin"></i> ${a.c}</button>`;
   const pose = POSE_TIENDA[a.id] || {};
-  return `<div class="card item ${exclusivo && !own ? 'bloqueado' : ''}" data-item="${a.id}"><div class="vitrina vitrina-${CLASE_RAREZA[a.rareza]}">${hemiAhora({ animo: pose.animo || 'sonriente', salud: 'normal', equip: [a.id], pose, cls: 'tienda' })}</div>
+  return `<div class="card item" data-item="${a.id}"><div class="vitrina vitrina-${CLASE_RAREZA[a.rareza]}">${hemiAhora({ animo: pose.animo || 'sonriente', salud: 'normal', equip: [a.id], pose, cls: 'tienda' })}</div>
   <h3>${esc(a.n)}</h3><span class="rareza rareza-${CLASE_RAREZA[a.rareza]}">${a.rareza}</span>
   <p class="small item-texto">${esc(a.texto)}</p>${boton}
   ${a.dias && !own ? `<p class="small mute" style="margin:6px 0 0">≈ ${a.dias.regular} días de banqueo</p>` : ''}
   <details class="small hace"><summary>Qué hace</summary>${esc(a.hace)}</details></div>`;
+}
+
+// Tarjeta de un accesorio que aún no se abre: disco de tejido con "?", agrietado según su fase, y cuándo se abre.
+// Sin nombre, precio ni Hemi: es sorpresa hasta que se despega.
+function tarjetaBloqueada(a, b) {
+  const nivel = (e) => `${STAGES[e].n} · nivel ${STAGES[e].min}`,
+    faltan = (n) => (n === 1 ? 'Falta 1 nivel' : `Faltan ${n} niveles`);
+  const [cuando, meta, falta] =
+    b.motivo === 'etapa'
+      ? ['Se abre en', nivel(b.etapa), faltan(b.faltan)]
+      : b.motivo === 'prenda'
+        ? ['Llega gratis en', nivel(b.etapa), faltan(b.faltan)]
+        : b.motivo === 'taller'
+          ? ['Todavía en el taller', 'Llega pronto', '']
+          : [
+              'Se gana con el logro',
+              `«${LOG.find((l) => l.id === b.logro).n}»`,
+              b.meta ? `Vas ${b.va} de ${b.meta} ${b.unidad}` : '',
+            ];
+  return `<div class="card item bloqueado" data-item="${a.id}"><div class="vitrina"><span class="disco" style="background-image:url(img/grietas/grieta-${b.fase}.webp)"></span><span class="pregunta" aria-hidden="true">?</span></div>
+  <span class="solo-lector">Accesorio bloqueado.</span><p class="cuando">${cuando}</p><p class="meta">${esc(meta)}</p>${falta ? `<p class="falta">${falta}</p>` : ''}</div>`;
 }

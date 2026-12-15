@@ -20,6 +20,7 @@ test('cada accesorio trae su etapa: por precio, las prendas de su etapa y los de
           .map((id) => [id, accesorio(id).etapa]),
       ),
       deLogroConEtapa: LOG.filter((l) => l.item && 'etapa' in accesorio(l.item)).length,
+      conFase: CATALOGO.filter((a) => 'fase' in a).length,
     };
   });
   // Si Jorge mueve un accesorio de etapa, se anota aquí como excepción en fueraDeTramo.
@@ -28,6 +29,7 @@ test('cada accesorio trae su etapa: por precio, las prendas de su etapa y los de
     porEtapa: [14, 17, 9, 17, 9],
     prendas: { fotocheck: 1, libreta: 1, bataInterno: 2, estetoscopio: 3, bataLarga: 4, birrete: 4 },
     deLogroConEtapa: 0,
+    conFase: 0,
   });
 });
 
@@ -148,4 +150,61 @@ test('las imágenes de la pared existen, miden 383 px y son livianas', async ({ 
     nombres,
   );
   expect(anchos).toEqual(nombres.map(() => [383, 383]));
+});
+
+// XP para llegar a cada nivel (xpDelNivel)
+const XP = { 4: 1600, 7: 7500, 8: 10750, 13: 38650, 20: 117450 };
+
+test('tienda de un cachimbo: los 79 accesorios, 9 a la venta y 70 bloqueados sin nombre ni dibujo', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ vista: 'tienda', estado: { coins: 0 } });
+  await expect(page.locator('#view [data-item]')).toHaveCount(79);
+  await expect(page.locator('[data-acc]')).toHaveCount(9);
+  const bloqueados = page.locator('.item.bloqueado');
+  await expect(bloqueados).toHaveCount(70);
+  await expect(bloqueados.locator('svg, h3, .rareza, button')).toHaveCount(0);
+  await expect(page.locator('#view details', { hasText: 'más adelante' })).toHaveCount(0);
+});
+
+test('la tarjeta bloqueada dice cuándo se abre y cuánto falta, con la grieta de su fase', async ({
+  app,
+  page,
+}) => {
+  // total 1200 y no la racha semanal: la racha se recalcula al abrir la app
+  await app.abrir({ vista: 'tienda', estado: { xp: XP[7], total: 1200 } });
+  const ver = async (id, cuando, meta, falta, fase) => {
+    const t = page.locator(`[data-item="${id}"]`);
+    await expect(t.locator('.solo-lector')).toHaveText('Accesorio bloqueado.');
+    await expect(t.locator('.cuando')).toHaveText(cuando);
+    await expect(t.locator('.meta')).toHaveText(meta);
+    if (falta) await expect(t.locator('.falta')).toHaveText(falta);
+    else await expect(t.locator('.falta')).toHaveCount(0);
+    await expect(t.locator('.vitrina .disco')).toHaveAttribute('style', new RegExp(`grieta-${fase}\\.webp`));
+  };
+  await ver('gorroEquipoHemi', 'Se abre en', 'Interno · nivel 8', 'Falta 1 nivel', 4);
+  await ver('afroBolsillos', 'Se abre en', 'Residente · nivel 13', 'Faltan 6 niveles', 0);
+  await ver('gorroAprobe', 'Todavía en el taller', 'Llega pronto', '', 0);
+  await ver('bataInterno', 'Llega gratis en', 'Interno · nivel 8', 'Falta 1 nivel', 4);
+  await ver('medallaPlata', 'Se gana con el logro', '«Hematopoyesis»', 'Vas 1200 de 5000 preguntas', 1);
+});
+
+test('orden por etapa y precio; lo tuyo de una etapa más alta sigue abierto y puesto', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ vista: 'tienda', estado: { owned: ['afroBolsillos'], equip: ['afroBolsillos'] } });
+  const cabeza = await page
+    .locator('h3.sec:has-text("Cabeza") + .shop [data-item]')
+    .evaluateAll((l) => l.slice(0, 5).map((e) => e.dataset.item));
+  expect(cabeza).toEqual([
+    'pelitoSuerte',
+    'gorroAprobe',
+    'copeteJefeGuardia',
+    'gorraTurnoManana',
+    'gorroQuirofanoPrimerDia',
+  ]);
+  await expect(page.locator('[data-item="afroBolsillos"]')).not.toHaveClass(/bloqueado/);
+  await expect(page.locator('[data-eq="afroBolsillos"]')).toHaveText('Puesto');
 });

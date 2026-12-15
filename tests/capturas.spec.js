@@ -206,7 +206,7 @@ for (const [ancho, alto] of [
 test('lámina del catálogo: cada accesorio dibujado', async ({ app, page }) => {
   await app.abrir();
   const dibujos = await page.evaluate(() =>
-    [...ACC, ...EXCLUSIVOS].map((a) => [`${a.n} · ${a.rareza}`, hemi({ equip: [a.id] })]),
+    CATALOGO.filter((a) => DIBUJO_ACC[a.id]).map((a) => [`${a.n} · ${a.rareza}`, hemi({ equip: [a.id] })]),
   );
   await page.setViewportSize({ width: 1240, height: 800 });
   await page.setContent(`<body style="margin:0;font:700 12px system-ui;background:#f3f7f7;color:#10232a">
