@@ -772,3 +772,54 @@ test('con "reducir movimiento", la melena queda quieta: entrecerrado y sin guiñ
   });
   expect(r).toEqual([0, '1', '0']);
 });
+
+// Pose del afro (tienda): el puño entra al afro y sale con un objeto; uno distinto en cada vuelta de 2 s.
+const hemiAfro = () => {
+  document.querySelector('#view').innerHTML = hemi({
+    animo: 'sonriente',
+    equip: ['afroBolsillos'],
+    pose: POSE_TIENDA.afroBolsillos,
+    cls: 'tienda vivo',
+  });
+  return document.querySelector('#view svg');
+};
+
+test('el afro saca un objeto por vuelta y lo lleva en la mano', async ({ app, page }) => {
+  await app.abrir();
+  const r = await page.evaluate((f) => {
+    const s = eval(f)(),
+      nombre = (sel) =>
+        s
+          .querySelector(sel)
+          .getAnimations()
+          .map((a) => a.animationName)
+          .join(),
+      anims = s.getAnimations({ subtree: true });
+    anims.forEach((a) => a.pause());
+    const visibles = [500, 2500, 4500].map((ms) => {
+      anims.forEach((a) => (a.currentTime = ms));
+      return [1, 2, 3].filter((n) => getComputedStyle(s.querySelector('.saca-' + n)).opacity === '1');
+    });
+    return [nombre('.hemi-brazo-i'), nombre('.hemi-efecto'), visibles];
+  }, `(${hemiAfro})`);
+  expect(r).toEqual(['tienda-afro', 'tienda-afro', [[1], [2], [3]]]);
+});
+
+test('con "reducir movimiento", el afro queda quieto: mano abajo mostrando el lapicero', async ({
+  app,
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await app.abrir();
+  const r = await page.evaluate((f) => {
+    const s = eval(f)(),
+      css = (sel) => getComputedStyle(s.querySelector(sel));
+    return [
+      s.getAnimations({ subtree: true }).length,
+      [1, 2, 3].map((n) => css('.saca-' + n).opacity),
+      css('.hemi-brazo-i').transform !== 'none',
+      css('.hemi-brazo-i').transform === css('.hemi-efecto').transform,
+    ];
+  }, `(${hemiAfro})`);
+  expect(r).toEqual([0, ['1', '0', '0'], true, true]);
+});

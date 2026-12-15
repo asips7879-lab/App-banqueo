@@ -133,16 +133,15 @@ test('Hemi se mueve en Inicio; en la tienda, cada uno se mueve solo mientras se 
 });
 
 test('cada accesorio de la tienda tiene su propia pose', async ({ app, page }) => {
-  await app.abrir({ vista: 'tienda', estado: { owned: ['capaSuperOxigenado'] } });
+  await app.abrir({ vista: 'tienda', estado: { owned: ['capaSuperOxigenado', 'afroBolsillos'] } });
   const poses = await page.evaluate(() =>
-    CATALOGO.filter((a) => DIBUJO_ACC[a.id] && a.id !== 'afroBolsillos').map((a) => [
-      a.id,
-      POSE_TIENDA[a.id],
-    ]),
+    CATALOGO.filter((a) => DIBUJO_ACC[a.id]).map((a) => [a.id, POSE_TIENDA[a.id]]),
   );
   for (const [id, pose] of poses) expect(pose, id).toBeTruthy();
   await expect(page.locator('[data-item="cafeGuardia"] svg')).toHaveClass(/anim-sorbo/);
   await expect(page.locator('[data-item="capaSuperOxigenado"] svg')).toHaveClass(/anim-vuela/);
+  await expect(page.locator('[data-item="afroBolsillos"] svg')).toHaveClass(/anim-afro/);
+  await expect(page.locator('[data-item="afroBolsillos"] svg .saca-1')).toHaveCount(1);
 });
 
 test('la guía (botón ?) explica la app y se cierra', async ({ app, page }) => {

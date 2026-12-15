@@ -2065,6 +2065,31 @@ body.sin-sesion header .pill {
 .mascot.vivo.anim-melena :is(.hemi-piernas, .hemi-sombra) {
   animation: none;
 }
+/* Afro: el puño entra al afro, sale con algo (lapicero, caramelo o ficha: uno por vuelta), lo muestra y vuelve.
+   Lo que saca (.hemi-efecto) gira desde el mismo hombro que el brazo. */
+.mascot.anim-afro .hemi-efecto {
+  transform-origin: 55px 123px;
+}
+.mascot.vivo.anim-afro :is(.hemi-brazo-i, .hemi-efecto) {
+  animation: tienda-afro 2s var(--suave) infinite;
+}
+.mascot.vivo.anim-afro .hemi-brazo-d {
+  animation: none;
+}
+.mascot.vivo.anim-afro :is(.saca-1, .saca-2, .saca-3) {
+  animation: afro-saca 6s steps(1) infinite;
+}
+.mascot.vivo.anim-afro .saca-2 {
+  animation-delay: -4s;
+}
+.mascot.vivo.anim-afro .saca-3 {
+  animation-delay: -2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot.anim-afro :is(.hemi-brazo-i, .hemi-efecto) {
+    transform: rotate(-34deg) scale(0.85); /* quieto: la mano abajo, mostrando el lapicero */
+  }
+}
 .mascot.vivo.anim-gorra .hemi-brazo-d,
 .mascot.vivo.anim-magia .hemi-brazo-d {
   animation: tienda-gorra 2.6s var(--rebote) infinite;
@@ -2233,6 +2258,31 @@ body.sin-sesion header .pill {
   }
   100% {
     transform: rotate(0deg);
+  }
+}
+@keyframes tienda-afro {
+  0%,
+  100% {
+    transform: rotate(0deg); /* el puño dentro del afro */
+  }
+  8% {
+    transform: rotate(3deg); /* busca */
+  }
+  16% {
+    transform: rotate(-1deg);
+  }
+  42%,
+  78% {
+    transform: rotate(-34deg) scale(0.85); /* lo muestra */
+  }
+}
+@keyframes afro-saca {
+  0% {
+    opacity: 1;
+  }
+  33.33%,
+  100% {
+    opacity: 0;
   }
 }
 @keyframes tienda-posa {

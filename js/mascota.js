@@ -325,6 +325,23 @@ const BRAZOS = {
     ai: 25,
     delante: true,
   },
+  // Afro: el puño izquierdo metido en el borde del afro (saca algo: EFECTOS.saca y anim-afro), la derecha en la cadera
+  afro: {
+    i: [
+      [55, 122],
+      [14, 100],
+      [32, 66],
+    ],
+    d: [
+      [181, 124],
+      [212, 136],
+      [188, 160],
+    ],
+    gi: 'puno',
+    gd: 'puno',
+    ai: 15,
+    delante: true,
+  },
   arriba: {
     i: [
       [55, 120],
@@ -2447,6 +2464,14 @@ const POSE_TIENDA = {
     brazos: 'melena',
     anim: 'anim-melena',
   },
+  afroBolsillos: {
+    animo: 'sonriente',
+    ojos: 'brillantes',
+    boca: 'sonrisa',
+    brazos: 'afro',
+    extra: 'saca',
+    anim: 'anim-afro',
+  },
   gorroEquipoHemi: { animo: 'celebrando', ojos: 'sonrientes', anim: 'anim-porra' },
   chulloAndino: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-baile' },
   mohicanoElectrico: { animo: 'euforico', brazos: 'rock', piernas: 'abiertas', anim: 'anim-rock' },
@@ -2536,6 +2561,29 @@ const EFECTOS = {
           `<g class="hemi-chispa" style="animation-delay:${-i * 0.35}s">${destello(x, y, r, c, '')}</g>`,
       )
       .join(''),
+  // Lo que Hemi saca del afro (pose del afro, css: anim-afro): un lapicero, un caramelo y una ficha de repaso,
+  // asomando del puño izquierdo (mismo giro que el guante); el CSS muestra uno por vez.
+  saca: () => {
+    const [wx, wy] = BRAZOS.afro.i.at(-1),
+      { ang } = datosBrazo(BRAZOS.afro.i, 'puno', false, BRAZOS.afro.ai),
+      borde = `stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"`;
+    return (
+      `<g transform="translate(${wx} ${wy}) rotate(${red1(ang)}) scale(1.1)">` +
+      `<g class="saca-1"><rect x="-3.2" y="-42" width="6.4" height="21" rx="1.6" fill="#E0F2FE" ${borde}/>` +
+      `<rect x="-3.6" y="-50" width="7.2" height="10" rx="2.6" fill="#2563EB" ${borde}/>` +
+      trazo('M4.6 -48 V-38.5', LINEA, 1.8) +
+      trazo('M0 -40 V-23', '#2563EB', 1.6) +
+      `</g><g class="saca-2" opacity="0">` +
+      `<path d="M-6 -31 L-13 -36.5 L-13 -25.5 Z M6 -31 L13 -36.5 L13 -25.5 Z" fill="#FB7185" ${borde}/>` +
+      `<ellipse cx="0" cy="-31" rx="7.4" ry="6" fill="#F5C542" ${borde}/>` +
+      trazo('M-4 -27 L1.6 -36.4 M1.6 -26 L5.6 -32.6', '#E11D48', 1.8) +
+      `</g><g class="saca-3" opacity="0">` +
+      `<rect x="-10" y="-45" width="20" height="24" rx="2.4" fill="#FFFFFF" ${borde}/>` +
+      `<path d="M-9.1 -38.6 H9.1 V-42.6 Q9.1 -44.1 7.6 -44.1 H-7.6 Q-9.1 -44.1 -9.1 -42.6 Z" fill="#38BDF8"/>` +
+      trazo('M-6 -33 H6 M-6 -28.6 H3', '#94A3B8', 1.8) +
+      `</g></g>`
+    );
+  },
   vapor: () =>
     `<g class="hemi-vapor">${nube(50, 36, 1)}</g><g class="hemi-vapor" style="animation-delay:-.6s">${nube(32, 56, 0.7)}</g>` +
     `<g transform="translate(70 58)">` +
