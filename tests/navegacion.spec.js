@@ -261,6 +261,23 @@ test('en el Inicio, con la melena puesta Hemi se arregla el pelo con la mano en 
   expect(await hero.locator('.hemi-brazo-d').evaluate((g) => g.getAnimations().length)).toBe(0);
 });
 
+test('en el Inicio, con la melena las piernas y la sombra no hacen el saltito que el cuerpo ya no hace', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: MELENA });
+  const hero = page.locator('.hero svg.mascot');
+  await expect(hero).toHaveClass(/\banim-melena\b/);
+  for (const parte of ['.hemi-piernas', '.hemi-sombra'])
+    expect(
+      await hero
+        .locator(parte)
+        .first()
+        .evaluate((g) => g.getAnimations().length),
+      parte,
+    ).toBe(0);
+});
+
 test('en el Inicio, sin la melena Hemi saluda como siempre', async ({ app, page }) => {
   await app.abrir();
   await expect(page.locator('.hero svg.mascot')).not.toHaveClass(/\banim-melena\b/);

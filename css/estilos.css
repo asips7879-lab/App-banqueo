@@ -1945,6 +1945,10 @@ body.sin-sesion header .pill {
 .mascot.vivo.anim-melena .hemi-ojos-fin {
   animation: melena-guino 2.6s steps(1) infinite;
 }
+/* El cuerpo ya no hace el saltito de hemi-vida: piernas y sombra quietas */
+.mascot.vivo.anim-melena :is(.hemi-piernas, .hemi-sombra) {
+  animation: none;
+}
 .mascot.vivo.anim-gorra .hemi-brazo-d,
 .mascot.vivo.anim-magia .hemi-brazo-d {
   animation: tienda-gorra 2.6s var(--rebote) infinite;
