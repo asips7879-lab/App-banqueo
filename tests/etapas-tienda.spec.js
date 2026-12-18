@@ -54,17 +54,19 @@ test('abiertos se unen entre dispositivos, también con una partida vieja', asyn
 
 // [id, nivel, estado extra, bloqueo esperado]
 const CASOS = [
-  ['gorroEquipoHemi', 3, {}, { motivo: 'etapa', etapa: 2, faltan: 5, fase: 0 }],
-  ['gorroEquipoHemi', 4, {}, { motivo: 'etapa', etapa: 2, faltan: 4, fase: 1 }],
-  ['gorroEquipoHemi', 7, {}, { motivo: 'etapa', etapa: 2, faltan: 1, fase: 4 }],
-  ['gorroEquipoHemi', 8, {}, null],
-  ['rulosEsponjosos', 1, {}, { motivo: 'etapa', etapa: 1, faltan: 3, fase: 2 }],
-  ['afroBolsillos', 9, {}, { motivo: 'etapa', etapa: 3, faltan: 4, fase: 1 }],
-  ['afroBolsillos', 12, {}, { motivo: 'etapa', etapa: 3, faltan: 1, fase: 4 }],
-  ['capaSuperOxigenado', 16, {}, { motivo: 'etapa', etapa: 4, faltan: 4, fase: 2 }],
+  ['gorroEquipoHemi', 7, {}, { motivo: 'etapa', etapa: 2, faltan: 13, fase: 0 }],
+  ['gorroEquipoHemi', 8, {}, { motivo: 'etapa', etapa: 2, faltan: 12, fase: 1 }],
+  ['gorroEquipoHemi', 19, {}, { motivo: 'etapa', etapa: 2, faltan: 1, fase: 4 }],
+  ['gorroEquipoHemi', 20, {}, null],
+  ['rulosEsponjosos', 1, {}, { motivo: 'etapa', etapa: 1, faltan: 7, fase: 1 }],
+  ['rulosEsponjosos', 7, {}, { motivo: 'etapa', etapa: 1, faltan: 1, fase: 4 }],
+  ['afroBolsillos', 20, {}, { motivo: 'etapa', etapa: 3, faltan: 8, fase: 1 }],
+  ['afroBolsillos', 27, {}, { motivo: 'etapa', etapa: 3, faltan: 1, fase: 4 }],
+  ['capaSuperOxigenado', 31, {}, { motivo: 'etapa', etapa: 4, faltan: 5, fase: 2 }],
+  ['capaSuperOxigenado', 35, {}, { motivo: 'etapa', etapa: 4, faltan: 1, fase: 4 }],
   ['gorroAprobe', 1, {}, { motivo: 'taller', fase: 0 }],
-  ['aureolaSantoGuardia', 20, {}, { motivo: 'taller', fase: 0 }],
-  ['bataInterno', 5, {}, { motivo: 'prenda', etapa: 2, faltan: 3, fase: 2 }],
+  ['aureolaSantoGuardia', 36, {}, { motivo: 'taller', fase: 0 }],
+  ['bataInterno', 12, {}, { motivo: 'prenda', etapa: 2, faltan: 8, fase: 2 }],
   ['afroBolsillos', 1, { owned: ['afroBolsillos'] }, null],
   [
     'bandana',
@@ -120,7 +122,7 @@ test('comprar: lo bloqueado no se compra y nada cambia; un doble toque cobra una
 test('porAbrir: lo de Cachimbo nunca; lo abierto y no visto sí; lo ya visto no', async ({ app, page }) => {
   await app.abrir();
   const r = await page.evaluate(() => {
-    Object.assign(S, { xp: xpDelNivel(4), owned: [], abiertos: ['zuecosQuirofano'] });
+    Object.assign(S, { xp: xpDelNivel(8), owned: [], abiertos: ['zuecosQuirofano'] });
     return ['pelitoSuerte', 'rulosEsponjosos', 'zuecosQuirofano', 'gorroEquipoHemi'].map((id) =>
       porAbrir(accesorio(id)),
     );
@@ -153,7 +155,7 @@ test('las imágenes de la pared existen, miden 383 px y son livianas', async ({ 
 });
 
 // XP para llegar a cada nivel (xpDelNivel)
-const XP = { 4: 1600, 7: 7500, 8: 10750, 13: 38650, 20: 117450 };
+const XP = { 8: 10750, 19: 102950, 36: 525600 };
 
 test('tienda de un cachimbo: los 79 accesorios, 9 a la venta y 70 bloqueados sin nombre ni dibujo', async ({
   app,
@@ -173,7 +175,7 @@ test('la tarjeta bloqueada dice cuándo se abre y cuánto falta, con la grieta d
   page,
 }) => {
   // total 1200 y no la racha semanal: la racha se recalcula al abrir la app
-  await app.abrir({ vista: 'tienda', estado: { xp: XP[7], total: 1200 } });
+  await app.abrir({ vista: 'tienda', estado: { xp: XP[19], total: 1200 } });
   const ver = async (id, cuando, meta, falta, fase) => {
     const t = page.locator(`[data-item="${id}"]`);
     await expect(t.locator('.solo-lector')).toHaveText('Accesorio bloqueado.');
@@ -183,10 +185,10 @@ test('la tarjeta bloqueada dice cuándo se abre y cuánto falta, con la grieta d
     else await expect(t.locator('.falta')).toHaveCount(0);
     await expect(t.locator('.vitrina .disco')).toHaveAttribute('style', new RegExp(`grieta-${fase}\\.webp`));
   };
-  await ver('gorroEquipoHemi', 'Se abre en', 'Interno · nivel 8', 'Falta 1 nivel', 4);
-  await ver('afroBolsillos', 'Se abre en', 'Residente · nivel 13', 'Faltan 6 niveles', 0);
+  await ver('gorroEquipoHemi', 'Se abre en', 'Interno · nivel 20', 'Falta 1 nivel', 4);
+  await ver('afroBolsillos', 'Se abre en', 'Residente · nivel 28', 'Faltan 9 niveles', 0);
   await ver('gorroAprobe', 'Todavía en el taller', 'Llega pronto', '', 0);
-  await ver('bataInterno', 'Llega gratis en', 'Interno · nivel 8', 'Falta 1 nivel', 4);
+  await ver('bataInterno', 'Llega gratis en', 'Interno · nivel 20', 'Falta 1 nivel', 4);
   await ver('medallaPlata', 'Se gana con el logro', '«Hematopoyesis»', 'Vas 1200 de 5000 preguntas', 1);
 });
 
@@ -210,7 +212,7 @@ test('orden por etapa y precio; lo tuyo de una etapa más alta sigue abierto y p
 });
 
 test('al llegar a la etapa, la tarjeta se despega una sola vez', async ({ app, page }) => {
-  await app.abrir({ vista: 'tienda', estado: { xp: XP[4] } });
+  await app.abrir({ vista: 'tienda', estado: { xp: XP[8] } });
   const rulos = page.locator('[data-item="rulosEsponjosos"]');
   await expect(rulos).toHaveClass(/por-abrir/);
   await rulos.scrollIntoViewIfNeeded();
@@ -223,7 +225,7 @@ test('al llegar a la etapa, la tarjeta se despega una sola vez', async ({ app, p
 });
 
 test('lo que no está en pantalla no se despega hasta que aparece', async ({ app, page }) => {
-  await app.abrir({ vista: 'tienda', estado: { xp: XP[20] } });
+  await app.abrir({ vista: 'tienda', estado: { xp: XP[36] } });
   const arriba = page.locator('[data-item="rulosEsponjosos"]'),
     abajo = page.locator('[data-item="desfibriladorRachas"]');
   await arriba.scrollIntoViewIfNeeded();
@@ -240,7 +242,7 @@ test('en una pantalla baja (celular acostado) la tarjeta igual se despega al ver
   page,
 }) => {
   await page.setViewportSize({ width: 780, height: 260 });
-  await app.abrir({ vista: 'tienda', estado: { xp: XP[4] } });
+  await app.abrir({ vista: 'tienda', estado: { xp: XP[8] } });
   const rulos = page.locator('[data-item="rulosEsponjosos"]');
   await expect(rulos).toHaveClass(/por-abrir/);
   await rulos.locator('.vitrina').scrollIntoViewIfNeeded();
@@ -256,7 +258,7 @@ test('un cachimbo no ve despegues: lo de su etapa ya está abierto', async ({ ap
 
 test('sin animaciones: nada se despega y todo queda marcado', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await app.abrir({ vista: 'tienda', estado: { xp: XP[4] } });
+  await app.abrir({ vista: 'tienda', estado: { xp: XP[8] } });
   expect(await page.locator('.por-abrir').count()).toBe(0);
   expect((await app.estado()).abiertos.sort()).toEqual([
     'amboInterno',
@@ -281,7 +283,7 @@ for (const caso of ['rota', 'colgada'])
         ? r.fulfill({ status: 200, contentType: 'image/webp', body: '' })
         : new Promise(() => {}),
     );
-    await app.abrir({ vista: 'tienda', estado: { xp: XP[4] } });
+    await app.abrir({ vista: 'tienda', estado: { xp: XP[8] } });
     const rulos = page.locator('[data-item="rulosEsponjosos"]');
     await expect(rulos).toHaveClass(/por-abrir/);
     await rulos.scrollIntoViewIfNeeded();

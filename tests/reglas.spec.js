@@ -134,7 +134,7 @@ test.describe('niveles, etapas y celebración', () => {
     app,
     page,
   }) => {
-    await app.abrir({ estado: neutro({ xp: xpDelNivel(8) - 10 }) });
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(20) - 10 }) });
     await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
     await app.responder();
     await app.siguiente();
@@ -150,8 +150,8 @@ test.describe('niveles, etapas y celebración', () => {
   }) => {
     await app.abrir();
     const r = await page.evaluate(() => {
-      S.xp = xpDelNivel(4) - 10;
-      return [gain(0, xpDelNivel(8) - S.xp).abrieron, avisoTienda(0), avisoTienda(1)];
+      S.xp = xpDelNivel(8) - 10;
+      return [gain(0, xpDelNivel(20) - S.xp).abrieron, avisoTienda(0), avisoTienda(1)];
     });
     expect(r).toEqual([11, '', 'Se abrió 1 accesorio en la tienda.']);
   });
@@ -167,8 +167,8 @@ test.describe('niveles, etapas y celebración', () => {
     await expect(page.locator('#h-lvl')).toHaveText('Nv 2');
   });
 
-  test('evolucionar a Externo en el nivel 4', async ({ app, page }) => {
-    await app.abrir({ estado: neutro({ xp: xpDelNivel(4) - 10 }) });
+  test('evolucionar a Externo en el nivel 8', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(8) - 10 }) });
     await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
     await app.responder();
     await app.siguiente();
@@ -181,7 +181,7 @@ test.describe('niveles, etapas y celebración', () => {
     app,
     page,
   }) => {
-    await app.abrir({ estado: neutro({ xp: xpDelNivel(20) - 10 }) });
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(36) - 10 }) });
     await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
     await app.responder();
     await app.siguiente();
@@ -212,7 +212,7 @@ test.describe('niveles, etapas y celebración', () => {
 
 test.describe('misiones y racha de días', () => {
   test('la misión de la meta usa el mínimo de tu etapa', async ({ app, page }) => {
-    await app.abrir({ estado: neutro({ xp: xpDelNivel(4) }) }); // Externo: mínimo 20
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(8) }) }); // Externo: mínimo 40
     await expect(page.locator('.mission', { hasText: 'Cumple tu meta: 40 preguntas' })).toContainText(
       '0/40 · +45 XP',
     );
@@ -407,7 +407,7 @@ test.describe('salud (color) y ánimo', () => {
   });
 
   test('la meta del día sube con la etapa', async ({ app, page }) => {
-    await app.abrir({ estado: neutro({ xp: xpDelNivel(8) }) }); // Interno
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(20) }) }); // Interno
     await expect(page.locator('#meta .stat')).toHaveText(['0', '60', '90', '0', '0/7']);
   });
 });
@@ -608,10 +608,10 @@ test.describe('logros', () => {
 test.describe('metas diarias por etapa', () => {
   for (const [nivel, etapa, min, max] of [
     [1, 'Cachimbo', 20, 50],
-    [4, 'Externo', 40, 70],
-    [8, 'Interno', 60, 90],
-    [13, 'Residente', 80, 120],
-    [20, 'Especialista', 100, 150],
+    [8, 'Externo', 40, 70],
+    [20, 'Interno', 60, 90],
+    [28, 'Residente', 80, 120],
+    [36, 'Especialista', 100, 150],
   ]) {
     test(`${etapa}: mínimo ${min} y máximo ${max}`, async ({ app, page }) => {
       await app.abrir({ estado: neutro({ xp: xpDelNivel(nivel) }) });

@@ -40,28 +40,28 @@ const ETAPAS = [
   },
   {
     n: 'Externo',
-    nivel: 4,
+    nivel: 8,
     xp: { meta: 45, aciertos: 35, racha: 35, esp: 25, repaso: 35 },
     cofre: 70,
     total: 245,
   },
   {
     n: 'Interno',
-    nivel: 8,
+    nivel: 20,
     xp: { meta: 50, aciertos: 40, racha: 40, esp: 30, repaso: 40, dificiles: 40 },
     cofre: 80,
     total: 320,
   },
   {
     n: 'Residente',
-    nivel: 13,
+    nivel: 28,
     xp: { meta: 55, nota: 45, racha: 45, esp: 35, repaso: 45, dificiles: 45 },
     cofre: 90,
     total: 360,
   },
   {
     n: 'Especialista',
-    nivel: 20,
+    nivel: 36,
     xp: { meta: 60, nota: 50, racha: 50, esp: 40, repaso: 50, dificiles: 50 },
     cofre: 100,
     total: 400,
@@ -103,7 +103,7 @@ test('repaso con pocas pendientes: Externo pide 5 y acertar 3; con 3 pendientes,
   const hoy = { box: 0, due: HOY, danger: false };
   await app.abrir({
     estado: neutro({
-      xp: xpDelNivel(4),
+      xp: xpDelNivel(8),
       daily: diaCompleto(1, { rev: 0, revOk: 0 }),
       srs: { f01: hoy, f02: hoy, f03: hoy },
       repasoHoy: { fecha: HOY, ids: ['f01', 'f02', 'f03'], hechas: [], atrasado: false },
@@ -131,7 +131,7 @@ test('con una pendiente, una especialidad y una difícil en el banco, todo va en
   await app.abrir({
     banco: bancoGrande(3).map((q, i) => ({ ...q, curso: 'Pediatría', dificultad: i ? 'Fácil' : 'Difícil' })),
     estado: neutro({
-      xp: xpDelNivel(8),
+      xp: xpDelNivel(20),
       daily: diaCompleto(2, { courses: [], hardOk: 0, rev: 0, revOk: 0 }),
       srs: { g02: { box: 0, due: HOY, danger: false } },
       repasoHoy: { fecha: HOY, ids: ['g02'], hechas: [], atrasado: false },
@@ -155,7 +155,7 @@ test('si el banco tiene menos especialidades o difíciles que la meta, la meta b
 }) => {
   await app.abrir({
     estado: neutro({
-      xp: xpDelNivel(8),
+      xp: xpDelNivel(20),
       daily: diaCompleto(2, { courses: [], hardOk: 0 }),
       repasoHoy: SIN_REPASO,
     }),
@@ -171,7 +171,7 @@ test('Especialista: incluye tu especialidad más débil (menor % entre las de 20
 }) => {
   await app.abrir({
     estado: neutro({
-      xp: xpDelNivel(20),
+      xp: xpDelNivel(36),
       course: {
         Pediatría: { n: 30, ok: 25 },
         Cardiología: { n: 25, ok: 10 },
@@ -185,7 +185,7 @@ test('Especialista: incluye tu especialidad más débil (menor % entre las de 20
 });
 
 test('sin especialidades con 20+ respondidas, no pide la más débil', async ({ app, page }) => {
-  await app.abrir({ estado: neutro({ xp: xpDelNivel(20), course: { Pediatría: { n: 19, ok: 1 } } }) });
+  await app.abrir({ estado: neutro({ xp: xpDelNivel(36), course: { Pediatría: { n: 19, ok: 1 } } }) });
   expect((await app.estado()).daily.debil).toBeNull();
   await expect(mision(page, 'esp').locator('b')).toHaveText('Banquea 3 especialidades distintas');
 });
@@ -193,7 +193,7 @@ test('sin especialidades con 20+ respondidas, no pide la más débil', async ({ 
 test('la especialidad más débil se fija al empezar el día', async ({ app, page }) => {
   await app.abrir({
     estado: neutro({
-      xp: xpDelNivel(20),
+      xp: xpDelNivel(36),
       daily: diaCompleto(4, { courses: [], debil: 'Pediatría' }),
       repasoHoy: SIN_REPASO,
       course: { Pediatría: { n: 30, ok: 25 }, Cardiología: { n: 25, ok: 10 } },
@@ -207,7 +207,7 @@ test('si Hemi evoluciona a mitad del día, siguen las misiones de la etapa con l
   page,
 }) => {
   await app.abrir({
-    estado: neutro({ xp: xpDelNivel(4), daily: diaCompleto(0, { n: 0 }), repasoHoy: SIN_REPASO }),
+    estado: neutro({ xp: xpDelNivel(8), daily: diaCompleto(0, { n: 0 }), repasoHoy: SIN_REPASO }),
   });
   await expect(mision(page, 'meta')).toContainText('Cumple tu meta: 20 preguntas');
   await expect(mision(page, 'meta')).toContainText('0/20 · +40 XP');
@@ -216,7 +216,7 @@ test('si Hemi evoluciona a mitad del día, siguen las misiones de la etapa con l
 
 test('la nota usa la nota exacta: 12,95 no llega a 13', async ({ app, page }) => {
   await app.abrir({
-    estado: neutro({ xp: xpDelNivel(13), daily: diaCompleto(3, { nota30: 12.95 }), repasoHoy: SIN_REPASO }),
+    estado: neutro({ xp: xpDelNivel(28), daily: diaCompleto(3, { nota30: 12.95 }), repasoHoy: SIN_REPASO }),
   });
   await expect(mision(page, 'nota')).toContainText('Saca 13 o más en un examen de 30+ preguntas');
   await expect(mision(page, 'nota')).toContainText('Mejor nota de hoy: 12.9');

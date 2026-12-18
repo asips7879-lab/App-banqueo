@@ -40,15 +40,18 @@ const PRENDAS = [
   'libreta bataInterno estetoscopio',
   'libreta estetoscopio bataLarga birrete',
 ];
-// Curva: 175 × L^1,5 XP por nivel, redondeado a 50. Etapas: Cachimbo 1, Externo 4, Interno 8, Residente 13, Especialista 20.
+// Curva: 175 × L^1,5 XP por nivel, redondeado a 50. Etapas (Jorge, 18 de diciembre de 2026): Cachimbo 1,
+// Externo 8, Interno 20, Residente 28, Especialista 36.
 for (const [xp, nivel, etapa, i] of [
   [0, 1, 'Cachimbo', 0],
   [199, 1, 'Cachimbo', 0],
   [200, 2, 'Cachimbo', 0],
-  [1600, 4, 'Externo', 1],
-  [10750, 8, 'Interno', 2],
-  [38650, 13, 'Residente', 3],
-  [117450, 20, 'Especialista', 4],
+  [10749, 7, 'Cachimbo', 0],
+  [10750, 8, 'Externo', 1],
+  [117449, 19, 'Externo', 1],
+  [117450, 20, 'Interno', 2],
+  [277550, 28, 'Residente', 3],
+  [525600, 36, 'Especialista', 4],
 ]) {
   test(`${xp} XP → nivel ${nivel}, etapa ${etapa}`, async ({ app, page }) => {
     await app.abrir({ estado: { xp } });
@@ -61,7 +64,7 @@ for (const [xp, nivel, etapa, i] of [
 }
 
 test('las etapas cambian la ropa, nunca el color: el color es la salud', async ({ app, page }) => {
-  await app.abrir({ estado: { xp: 117450 } });
+  await app.abrir({ estado: { xp: 525600 } });
   await expect(page.locator('.hero svg')).toHaveAttribute('data-salud', 'normal');
 });
 

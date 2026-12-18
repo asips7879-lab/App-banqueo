@@ -159,15 +159,15 @@ Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno
 
 **Caras de Inicio por color.** En rojo normal, Hemi está **sonriente** (ojos abiertos con brillo, cejas altas, mejillas rosadas y sonrisa con hoyuelos, saludando); en **Modo Hierro**, **eufórico** (ojos brillantes, boca abierta, brazos arriba y chispas).
 
-**Etapas** (solo por nivel; cambian la ropa, **nunca el color**):
+**Etapas** (solo por nivel; cambian la ropa, **nunca el color**; niveles fijados por Jorge el 18 de diciembre de 2026):
 
 | # | Etapa | Nivel | Prendas que se ganan (exclusivos del catálogo) |
 |---|---|---|---|
 | 0 | Cachimbo | 1 | Hemi base: solo la mochila de O₂ |
-| 1 | Externo | 4 | Fotocheck de externo (cuello) y libreta de externo (mano) |
-| 2 | Interno | 8 | Bata de interno (cuerpo) |
-| 3 | Residente | 13 | Estetoscopio de residente (cuello) y ojeras leves (rasgo de la etapa) |
-| 4 | Especialista | 20 | Bata larga «Dr. Hemi» (cuerpo) y birrete (cabeza; aparece en la animación de graduación y queda para siempre) |
+| 1 | Externo | 8 | Fotocheck de externo (cuello) y libreta de externo (mano) |
+| 2 | Interno | 20 | Bata de interno (cuerpo) |
+| 3 | Residente | 28 | Estetoscopio de residente (cuello) y ojeras leves (rasgo de la etapa) |
+| 4 | Especialista | 36 | Bata larga «Dr. Hemi» (cuerpo) y birrete (cabeza; aparece en la animación de graduación y queda para siempre) |
 
 Las prendas se ganan al llegar a la etapa (`otorgarPrendas()`) y se ponen solas, reemplazando lo que haya en su espacio; el birrete solo se pone si la cabeza está libre. Como son accesorios, se pueden quitar desde la Tienda para lucir otra cosa. La etapa cambia la ropa, **nunca el color**.
 
@@ -200,7 +200,8 @@ En blanco por días bajos (`agotado`): "Estoy en anemia severa… y tus repasos 
 
 ### 3.4 Niveles, XP y meta diaria
 
-- Para pasar del nivel L al L+1 se necesitan **175 × L^1,5 XP**, redondeado a múltiplos de 50 (`xpParaSubir`). XP acumulada: nivel 2 = 200, nivel 4 = 1 600, nivel 8 = 10 750, nivel 13 = 38 650, nivel 20 = 117 450. Después del 20 sigue la misma fórmula.
+- Para pasar del nivel L al L+1 se necesitan **175 × L^1,5 XP**, redondeado a múltiplos de 50 (`xpParaSubir`). XP acumulada: nivel 2 = 200, nivel 8 = 10 750, nivel 20 = 117 450, nivel 28 = 277 550, nivel 36 = 525 600. Después del 36 sigue la misma fórmula.
+- **Cuánto dura cada etapa** (estimado, estudiando cada día a medio camino entre el mínimo y el máximo de la meta, con 70 % de aciertos y todas las misiones): Externo a las ~2 semanas, Interno a los ~3 meses, Residente a los ~6 meses y medio y Especialista a los ~10 meses. Con los niveles anteriores (4, 8, 13 y 20) eran 2 días, 10 días, 1 mes y 2 meses.
 - **Meta diaria por etapa** (`META` en `js/reglas.js`): *mínimo* (Hemi sano, feliz, suma a la racha de días) y *máximo* (por encima: Modo Hierro, eufórico y el día cuenta para la racha semanal).
 
 | Etapa | Mínimo | Máximo |
@@ -358,8 +359,8 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 **Catálogo de Jorge** (Excel «Tienda de Hemi · catálogo y precios», que conserva Jorge; convertido a `js/catalogo.js`): 79 accesorios con espacio, rareza (Básico, Común, Raro, Épico, Exclusivo), precio, días estimados para comprarlos (casual, regular, intenso), cómo se obtienen, etapa en que se abren (`etapa`, de 0 = Cachimbo a 4 = Especialista; reemplazó a la "fase" del Excel), texto de la tienda y qué hacen en Hemi.
 - **Con precio: 66, todos en la tienda desde el primer día.** Por etapa: Cachimbo 14, Externo 17, Interno 9, Residente 17 y Especialista 9. Tienen dibujo 32 (entre ellos la melena al viento, en Interno, y el afro de bolsillos, en Residente); los otros 34 salen como "Todavía en el taller · Llega pronto", sin grietas, en cualquier nivel.
 - **Exclusivos: 13.** Por logros: corona SatO₂ 100 %, lentes de especialista, bandana de O₂ (cuello), medallas de plata y oro, aura de hierro (efecto) y capa «Hemi veterano» (cuerpo). Por etapas, gratis: fotocheck, libreta, bata de interno, estetoscopio de residente, bata larga y birrete. Hasta ganarlos se ven cerrados, como los de abajo.
-- **Tienda por etapas** (15 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-13-tienda-por-etapas-design.md`). Lo que aún no te toca sale como un disco de tejido (`img/grietas/`) con un "?" de vidrio que flota, sin nombre ni precio, y tres líneas: "Se abre en / Interno · nivel 8 / Faltan 3 niveles" (las prendas: "Llega gratis en"; los premios de logro: "Se gana con el logro / «Oxigenado» / Vas 2 de 4 semanas"). Un lector de pantalla oye antes "Accesorio bloqueado.".
-  - **Se agrieta de a pocos**, en 4 fases, a medida que te acercas (`GRIETAS` en `js/reglas.js`; niveles en que aparece cada fase: Externo 1-1-2-3, Interno 4-5-6-7, Residente 8-10-11-12, Especialista 13-15-17-19). Los premios de logro se agrietan con tu avance real en el logro (20, 40, 60 y 80 %); si la racha se corta, las grietas se cierran.
+- **Tienda por etapas** (15 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-13-tienda-por-etapas-design.md`). Lo que aún no te toca sale como un disco de tejido (`img/grietas/`) con un "?" de vidrio que flota, sin nombre ni precio, y tres líneas: "Se abre en / Interno · nivel 20 / Faltan 3 niveles" (las prendas: "Llega gratis en"; los premios de logro: "Se gana con el logro / «Oxigenado» / Vas 2 de 4 semanas"). Un lector de pantalla oye antes "Accesorio bloqueado.".
+  - **Se agrieta de a pocos**, en 4 fases, a medida que te acercas (`GRIETAS` en `js/reglas.js`; niveles en que aparece cada fase: Externo 1-3-5-7, Interno 8-12-16-19, Residente 20-23-25-27, Especialista 28-31-33-35; empieza en la etapa anterior y llega a la fase 4 un nivel antes de abrirse). Los premios de logro se agrietan con tu avance real en el logro (20, 40, 60 y 80 %); si la racha se corta, las grietas se cierran.
   - **Una sola regla:** `bloqueo(a)` en `js/logica.js` dice si está abierto o, si no, por qué y en qué fase. Lo que ya es tuyo nunca se bloquea. `comprarAccesorio(id)` se niega (sin tocar monedas, comprados ni puestos) si está cerrado, si ya es tuyo (un doble toque no cobra dos veces) o si no alcanzan las monedas.
   - **El despegue:** la primera vez que ves en pantalla algo recién abierto, la pared tiembla, el "?" se va y el tejido se despega desde el centro (6 cuadros de Jorge, `despegue-1…6.webp`, unos 1,3 s, una sola vez); Hemi con el accesorio aparece cuando empieza. Queda anotado en `abiertos`. Lo de Cachimbo nunca fue "?" y sale abierto. Si una imagen no carga, a los 2 s la tarjeta se abre igual. Con `prefers-reduced-motion` no flota ni se despega: sale abierta y se anota igual.
   - **Al evolucionar,** el aviso y Resultados suman "Se abrió 1 accesorio en la tienda." o "Se abrieron N accesorios en la tienda.".
@@ -596,6 +597,10 @@ app-banqueo/
 - **Banqueo:** "Pruébate" en vez de "Arma tu banqueo", "Especialidad" en vez de "Curso" en toda la app, dificultad "Muy difícil", cantidad de preguntas libre y simulacro de 70 s por pregunta (sección 3.6).
 - **Confirmado por Jorge (4 de diciembre de 2026, segunda parte):** simulacro de **70 s por pregunta**, con el cronómetro total según la cantidad que elija el estudiante (reemplaza la propuesta de 1,3 minutos); **"Muy difícil" da +35 XP por acierto** y el **bonus por nota doble** (factor 2).
 
+### Confirmado por Jorge (18 de diciembre de 2026)
+
+Los precios de los accesorios, tal como los propuso Claude, y las etapas en los niveles **8 (Externo), 20 (Interno), 28 (Residente) y 36 (Especialista)**, en lugar de 4, 8, 13 y 20. Las grietas de la tienda se repartieron de nuevo para esos niveles (sección 3.10). En una partida que ya pasó de etapa, lo comprado y las prendas ganadas se quedan; Hemi muestra la etapa de su nivel y lo abierto sin comprar vuelve a agrietarse hasta el nuevo nivel.
+
 ### Decisiones abiertas
 
 - **Qué va en el espacio de "Cómo ganas"** (Inicio): queda vacío por pedido de Jorge.
@@ -604,7 +609,7 @@ app-banqueo/
 - **Detalles del Cuaderno de errores.** Hay que confirmar la propuesta de la sección 3.14 (en especial, las anotaciones manuales y dónde va en la navegación).
 - **Comportamientos animados del catálogo** (sonidos y animaciones de "Qué hace") y dibujar los 34 accesorios que siguen "en el taller".
 - **Aviso de privacidad.** Al guardar correos y progreso de personas en Perú aplica la Ley 29733 de Protección de Datos Personales. Hay un borrador en la pantalla de crear cuenta (`AVISO_PRIVACIDAD` en `js/vistas/cuenta.js`); falta el correo de contacto del responsable, los términos de uso y revisarlo antes de publicar (fase 7).
-- **Valores numéricos.** Los precios de accesorios, los umbrales de etapas y los logros los propuso Claude; **Jorge no los ha confirmado**.
+- **Valores numéricos.** Los logros los propuso Claude; **Jorge no los ha confirmado**. (Los precios de los accesorios y los niveles de las etapas ya están confirmados: ver 18 de diciembre de 2026.)
 - **Duración real de los exámenes.** No se verificó contra ENAM, RM ni EsSalud para calibrar el simulacro.
 
 ---
@@ -1145,6 +1150,7 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Fase 5: cuentas y sincronización.** Supabase por su API HTTP, sin librería ni CDN (sección 3.15). Crear cuenta (usuario, correo, contraseña y aviso de privacidad), entrar, recuperar contraseña, confirmar el correo, cerrar sesión y borrar la cuenta. Progreso, premios y cuaderno por usuario en la nube, con reglas que impiden ver o cambiar datos ajenos (`supabase/esquema.sql`). Funciona sin conexión y sincroniza al volver; si dos dispositivos cambiaron, se combinan. El progreso local existente pasa a la cuenta. Sin configuración, la app sigue en modo local (el artifact de claude.ai queda como vista previa sin cuentas). Probado con un Supabase falso: varios dispositivos, sin conexión, correos y sesión vencida. Proyecto **banqueo-jorg** creado en São Paulo y conectado; las reglas de la base de datos se comprobaron dentro de Supabase. Falta configurar la URL de la app y el correo propio en el panel (`supabase/LEEME.md`).
 - [x] **Correcciones del 4 de diciembre de 2026.** Inicio con fondo `#CCE2E4`, más ancho y con la guía "?"; Hemi más animado, con caras sonriente y eufórica y mirada que sigue al cursor; pose y animación propias para los 43 accesorios de la tienda; "Pruébate" con "Muy difícil", cantidad libre, 70 s por pregunta en simulacro (con su duración a la vista) y "Especialidad" (ver la sección 5).
 - [x] **Tienda por etapas (15 de diciembre de 2026).** Los 79 accesorios en la tienda desde el primer día; lo que aún no te toca sale como un disco de tejido con "?" que se agrieta nivel a nivel y se despega al llegar a la etapa (sección 3.10). Pose del afro (saca un lapicero, un caramelo o una ficha) y, en Inicio, reposo con la melena (sección 3.3).
+- [x] **Etapas en los niveles 8, 20, 28 y 36 y precios confirmados (18 de diciembre de 2026).** Grietas de la tienda repartidas de nuevo para esos niveles (secciones 3.3, 3.4 y 3.10).
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
   - **Aviso del repaso con la app cerrada:** notificación en el celular o la PC cuando toca repasar (días 1, 3, 7 y 15). Necesita la app instalable y un envío programado desde Supabase. Dentro de la app ya existe el cartel "Hora de repasar" (sección 3.7).

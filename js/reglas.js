@@ -20,13 +20,14 @@ const xpDelNivel = (n) => {
   for (let l = 1; l < n; l++) t += xpParaSubir(l);
   return t;
 };
-// Las etapas se alcanzan solo por nivel. Sus prendas (PRENDAS_ETAPA) son exclusivos gratis y permanentes.
+// Las etapas se alcanzan solo por nivel (Jorge, 18 de diciembre de 2026). Sus prendas (PRENDAS_ETAPA) son
+// exclusivos gratis y permanentes.
 const STAGES = [
   { min: 1, n: 'Cachimbo', prendas: 'solo la mochila de O₂' },
-  { min: 4, n: 'Externo', prendas: 'fotocheck y libreta' },
-  { min: 8, n: 'Interno', prendas: 'bata blanca corta' },
-  { min: 13, n: 'Residente', prendas: 'estetoscopio de residente' },
-  { min: 20, n: 'Especialista', prendas: 'bata larga "Dr. Hemi" y birrete' },
+  { min: 8, n: 'Externo', prendas: 'fotocheck y libreta' },
+  { min: 20, n: 'Interno', prendas: 'bata blanca corta' },
+  { min: 28, n: 'Residente', prendas: 'estetoscopio de residente' },
+  { min: 36, n: 'Especialista', prendas: 'bata larga "Dr. Hemi" y birrete' },
 ];
 const stageOf = (l) => {
   let i = 0;
@@ -112,8 +113,9 @@ const PRENDAS_ETAPA = {
   3: ['estetoscopio'],
   4: ['bataLarga', 'birrete'],
 };
-// Nivel en que aparece cada fase de grieta (1–4) del "?" en la tienda, según la etapa que abre el objeto.
-const GRIETAS = { 1: [1, 1, 2, 3], 2: [4, 5, 6, 7], 3: [8, 10, 11, 12], 4: [13, 15, 17, 19] };
+// Nivel en que aparece cada fase de grieta (1–4) del "?" en la tienda, según la etapa que abre el objeto:
+// empieza en la etapa anterior y llega a la fase 4 un nivel antes de abrirse.
+const GRIETAS = { 1: [1, 3, 5, 7], 2: [8, 12, 16, 19], 3: [20, 23, 25, 27], 4: [28, 31, 33, 35] };
 const CONSUMIBLES = [
   {
     id: 'guardia',

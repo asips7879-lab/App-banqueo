@@ -499,6 +499,7 @@ test('los peinados usan el dibujo de su referencia y la imagen carga', async ({ 
 });
 
 test('el pelo está pegado a la cabeza: sin blanco entre pelo y cabeza', async ({ app, page }) => {
+  test.slow(); // mira cada peinado en 3 ánimos: ~28 s, al borde del límite de 30 s con la máquina ocupada
   await app.abrir();
   for (const [id] of DE_IMAGEN)
     for (const animo of ['sonriente', 'cansado', 'saltando'])

@@ -137,7 +137,7 @@ test('los exclusivos no se venden: se ganan con logros o etapas', async ({ app, 
   await app.abrir({ vista: 'tienda', estado: { coins: 9999 } });
   await expect(page.locator('[data-acc="corona"]')).toHaveCount(0);
   await expect(page.locator('[data-item="corona"] .meta')).toHaveText('«SatO₂ 100 %»');
-  await expect(page.locator('[data-item="bataInterno"] .meta')).toHaveText('Interno · nivel 8');
+  await expect(page.locator('[data-item="bataInterno"] .meta')).toHaveText('Interno · nivel 20');
   await expect(page.locator('h2.sec:has-text("Exclusivos") ~ .shop .item.bloqueado')).toHaveCount(13);
 });
 
@@ -145,7 +145,7 @@ test('las prendas de etapa se ganan al evolucionar y se pueden quitar para lucir
   app,
   page,
 }) => {
-  await app.abrir({ vista: 'tienda', estado: { xp: 10750, owned: ['amboInterno'] } }); // Interno
+  await app.abrir({ vista: 'tienda', estado: { xp: 117450, owned: ['amboInterno'] } }); // Interno: nivel 20
   expect((await app.estado()).equip).toEqual(['fotocheck', 'libreta', 'bataInterno']);
   await page.locator('[data-eq="amboInterno"]').click(); // mismo espacio que la bata
   expect((await app.estado()).equip).toEqual(['fotocheck', 'libreta', 'amboInterno']);
