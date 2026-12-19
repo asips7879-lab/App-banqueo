@@ -1,5 +1,5 @@
 'use strict';
-const { test, expect } = require('./ayudantes');
+const { test, expect, HOY } = require('./ayudantes');
 const fs = require('fs');
 const path = require('path');
 
@@ -77,7 +77,7 @@ const CASOS = [
   [
     'capa',
     1,
-    { streak: 30 },
+    { streak: 30, lastDay: HOY },
     { motivo: 'logro', logro: 'vidaMedia', fase: 1, va: 30, meta: 120, unidad: 'días' },
   ],
   ['corona', 1, { mejorNota20: 19 }, { motivo: 'logro', logro: 'sato2', fase: 0 }],
@@ -90,8 +90,21 @@ const CASOS = [
   [
     'escudoFerritina',
     1,
-    { streak: 120 },
+    { streak: 120, lastDay: HOY },
     { motivo: 'logro', logro: 'ferritina', fase: 2, va: 120, meta: 240, unidad: 'días' },
+  ],
+  // Racha cortada (el último día fue hace semanas): la grieta se cierra y cuenta 0
+  [
+    'escudoFerritina',
+    1,
+    { streak: 200, lastDay: '2026-11-01' },
+    { motivo: 'logro', logro: 'ferritina', fase: 0, va: 0, meta: 240, unidad: 'días' },
+  ],
+  [
+    'haloCelulaMadre',
+    1,
+    { streak: 200, lastDay: '2026-11-01' },
+    { motivo: 'logro', logro: 'celulaMadre', fase: 0, va: 0, meta: 300, unidad: 'días' },
   ],
 ];
 

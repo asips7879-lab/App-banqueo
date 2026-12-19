@@ -610,7 +610,7 @@ Los 12 logros quedan como están. Se suman 3 para estudiantes de 8 a 10 meses: *
 
 ### Decisiones abiertas
 
-- **Dibujos de los 3 accesorios de los logros largos:** esperan la aprobación de Jorge (láminas en `docs/hemi/logros-largos/`).
+- **Ilustraciones de los 3 accesorios de los logros largos:** las hará Jorge (19 de diciembre de 2026): una imagen por accesorio en PNG con fondo transparente, de unos 800 px, y el halo en 4 piezas si las células deben girar. Hasta que lleguen se usa el dibujo provisional de `docs/hemi/logros-largos/`.
 
 - **Qué va en el espacio de "Cómo ganas"** (Inicio): queda vacío por pedido de Jorge.
 

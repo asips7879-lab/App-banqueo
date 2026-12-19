@@ -245,6 +245,22 @@ for (const ancho of [390, 800, 1280])
     expect(await holguraArriba(page, res, '.card'), 'resultados').toBeGreaterThanOrEqual(4);
   });
 
+test('el halo de célula madre se dibuja encima del afro, el birrete y el sombrero de mago', async ({
+  app,
+  page,
+}) => {
+  await app.abrir();
+  const tapado = await page.evaluate(() =>
+    ['afroBolsillos', 'birrete', 'sombreroMagoNota'].filter((id) => {
+      const d = document.createElement('div');
+      d.innerHTML = hemi({ animo: 'euforico', equip: [id, 'haloCelulaMadre'] });
+      const [halo, otro] = ['haloCelulaMadre', id].map((x) => d.querySelector(`[data-accesorio="${x}"]`));
+      return !(otro.compareDocumentPosition(halo) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }),
+  );
+  expect(tapado).toEqual([]);
+});
+
 test('el halo de célula madre no sube más que el sombrero de mago', async ({ app, page }) => {
   await app.abrir();
   const tope = (id) =>

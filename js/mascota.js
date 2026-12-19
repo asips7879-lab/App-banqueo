@@ -1207,7 +1207,8 @@ const correaHemi = () =>
 
 // ---------- Accesorios (catálogo de Jorge, js/catalogo.js) ----------
 // Cada dibujo se pone en una capa: 'efecto' y 'capa' (detrás del cuerpo), 'cuerpo' (sobre el cuerpo),
-// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha) y 'cabeza'.
+// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha), 'cabeza' y 'halo'
+// (encima de lo de la cabeza, para que el pelo o un gorro alto no lo tapen).
 // svg(c, v) recibe el contexto { animo, salud, etapa, mano: [x, y], zapatos, racha, hora, color, k }
 // y la variante. `variante(c)` (opcional) dice qué versión se dibuja; queda en data-variante.
 // Las prendas del cuerpo con `manga` visten también la primera parte de los brazos.
@@ -2483,7 +2484,7 @@ const DIBUJO_ACC = {
   // Célula madre: un glóbulo rojo, un glóbulo blanco y una plaqueta giran en un anillo sobre la cabeza.
   // La posición de cada célula está en su style: si no hay animación (reducir movimiento), queda ahí.
   haloCelulaMadre: {
-    capa: 'efecto',
+    capa: 'halo',
     svg: () =>
       `<g transform="translate(118 22)">` +
       `<ellipse rx="40" ry="8" fill="none" stroke="${LINEA}" stroke-width="4.4" opacity=".6"/>` +
@@ -2863,7 +2864,8 @@ function hemi({
   // Lentes y gorros (en algunas posturas la mano va por encima: se toca la gorra, se sube los lentes)
   if (!brazos.delante && !pelo) s += brazosSvg;
   // Los peinados de imagen no rebotan aparte (css: .hemi-pelo): se despegarían de la cabeza
-  s += capa('ojos') + `<g class="hemi-cabeza${pelo ? ' hemi-pelo' : ''}">${capa('cabeza')}</g>`;
+  s +=
+    capa('ojos') + `<g class="hemi-cabeza${pelo ? ' hemi-pelo' : ''}">${capa('cabeza')}</g>` + capa('halo');
   if (pelo) s += burbujas;
   if (brazos.delante || pelo) s += brazosSvg;
   if (a.extra) s += `<g class="hemi-efecto">${EFECTOS[a.extra]()}</g>`;

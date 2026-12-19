@@ -281,7 +281,7 @@ const LOG = [
     n: 'Vida media: 120 días',
     d: '120 días seguidos cumpliendo tu mínimo',
     f: () => S.streak >= 120,
-    progreso: () => [S.streak, 120, 'días'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
+    progreso: () => [streakNow(), 120, 'días'], // racha viva: si se cortó, la grieta se cierra
     item: 'capa',
   },
   {
@@ -289,7 +289,7 @@ const LOG = [
     n: 'Ferritina (Hierro de reserva)',
     d: '240 días seguidos cumpliendo tu mínimo',
     f: () => S.streak >= 240,
-    progreso: () => [S.streak, 240, 'días'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
+    progreso: () => [streakNow(), 240, 'días'], // racha viva: si se cortó, la grieta se cierra
     item: 'escudoFerritina',
   },
   {
@@ -297,7 +297,7 @@ const LOG = [
     n: 'Célula madre',
     d: '300 días seguidos cumpliendo tu mínimo',
     f: () => S.streak >= 300,
-    progreso: () => [S.streak, 300, 'días'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
+    progreso: () => [streakNow(), 300, 'días'], // racha viva: si se cortó, la grieta se cierra
     item: 'haloCelulaMadre',
   },
   {
