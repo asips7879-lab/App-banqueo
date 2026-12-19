@@ -272,8 +272,24 @@ test.describe('racha semanal', () => {
     expect(await app.estado()).toMatchObject({
       coins: 20,
       rachaSem: { dias: 7, semanas: 1 },
-      pagos: { ['semana:' + dia(-1)]: 20 },
+      pagos: { ['semana:' + dia(-1)]: { monedas: 20 } },
     });
+  });
+
+  test('una semana que otro dispositivo ya cobró no se vuelve a pagar al rehacer la racha', async ({
+    app,
+  }) => {
+    const dias = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((k) => [dia(-k), 55]));
+    await app.abrir({
+      estado: base({
+        dias,
+        coins: 20,
+        rachaSem: { dias: 0, semanas: 0, revisado: dia(-8), rota: '' },
+        pagos: { ['semana:' + dia(-1)]: { monedas: 20 } },
+      }),
+    });
+    expect(await app.estado()).toMatchObject({ coins: 20, rachaSem: { dias: 7, semanas: 1 } });
+    await expect(app.toasts()).not.toContainText('Racha semanal');
   });
 
   test('cada semana paga 5 más, sin tope', async ({ app }) => {
@@ -550,7 +566,7 @@ test.describe('logros', () => {
     expect(s.logros).toEqual(expect.arrayContaining(largos));
     expect(s.owned).toEqual(expect.arrayContaining(['medallaPlatino', 'escudoFerritina', 'haloCelulaMadre']));
     expect(s.coins).toBe(300);
-    expect(s.pagos).toEqual({ 'logro:bancoSangre': 300 });
+    expect(s.pagos).toEqual({ 'logro:bancoSangre': { monedas: 300 } });
     await page.reload();
     s = await app.estado();
     expect(s.coins).toBe(300);

@@ -133,7 +133,7 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
   rachaSem: { dias, semanas, revisado, rota },        // racha semanal
   inventario: { guardia, sulfato }, regaloBienvenida, guardias: [], dosis: [], alta,  // consumibles
   transfusiones, saludPrev, ocultarPrendas,
-  pagos: { 'logro:id' | 'semana:fecha': monedas },  // premios únicos ya pagados (sección 3.15)
+  pagos: { 'logro:id' | 'semana:fecha': { monedas }, 'mision:fecha:id': { xp } },  // premios únicos ya pagados (sección 3.15)
   repasoHoy: { fecha, ids: [], hechas: [], atrasado }  // lista de repaso del día (sección 3.7)
 }
 ```
@@ -455,7 +455,8 @@ Espacio **personal** de cada estudiante, distinto de lo que hace el moderador: e
 - Después de cada cambio (1,5 s después), al abrir la app, al volver a ella, al volver la conexión y cada 30 s si quedó algo pendiente, se sincroniza.
 - Cada subida dice "cambia la fila solo si sigue en la revisión `rev` que conozco". Si otro dispositivo subió algo antes, se **combinan** los dos con `fusionar(base, local, remoto)` (`js/fusion.js`), donde la base es la última versión sincronizada que el dispositivo recuerda:
   - contadores (XP, monedas, preguntas, aciertos, botiquín…): se suman los avances de los dos;
-  - premios únicos (las monedas de un logro, el pago de una semana de racha): cada pago queda anotado en `pagos`; si los dos dispositivos pagaron el mismo antes de sincronizar, se cobra una sola vez;
+  - premios únicos (las monedas de un logro, el pago de una semana de racha, el XP de una misión): cada pago queda anotado en `pagos`; si los dos dispositivos pagaron el mismo antes de sincronizar, se cobra una sola vez;
+  - racha semanal: cada dispositivo cierra los días al abrir, antes de sincronizar. Si uno cerró días sin las preguntas que respondió el otro, la racha vuelve a la última que ambos conocían y esos días se cierran de nuevo con la historia combinada (una semana ya cobrada no se paga otra vez);
   - respuestas, repaso, cursos y días: pregunta por pregunta y día por día (en el repaso queda la fecha más próxima y la marca de "peligroso");
   - accesorios, logros, cuaderno, bancos, premios y canjes: se unen, respetando lo que cada lado quitó;
   - el día de hoy (misiones): se suman los avances si es el mismo día;

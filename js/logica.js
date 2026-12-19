@@ -60,9 +60,12 @@ function cerrarDias() {
       if (r.dias % 7 === 0) {
         r.semanas++;
         const pago = RACHA_SEMANA_BASE + RACHA_SEMANA_PASO * (r.semanas - 1);
-        gain(pago, 0);
-        S.pagos['semana:' + f] = pago;
-        toast(`Racha semanal: semana ${r.semanas} · +${pago} monedas`);
+        // Al rehacer la racha tras sincronizar, una semana que otro dispositivo ya cobró no se paga otra vez
+        if (!S.pagos['semana:' + f]) {
+          gain(pago, 0);
+          S.pagos['semana:' + f] = { monedas: pago };
+          toast(`Racha semanal: semana ${r.semanas} · +${pago} monedas`);
+        }
       }
     } else {
       if (r.dias > 0) r.rota = addDays(f, 1); // ese día Hemi está enojado
@@ -349,7 +352,7 @@ function checkLog() {
     const premio = [];
     if (l.monedas) {
       gain(l.monedas, 0);
-      S.pagos['logro:' + l.id] = l.monedas;
+      S.pagos['logro:' + l.id] = { monedas: l.monedas };
       premio.push('+' + l.monedas + ' monedas');
     }
     if (l.item && !S.owned.includes(l.item)) {

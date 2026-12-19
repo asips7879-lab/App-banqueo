@@ -6,7 +6,9 @@
 // - respuestas, repaso, cursos y días: pregunta por pregunta, curso por curso, día por día;
 // - listas (accesorios, logros, cuaderno, bancos, premios, canjes…): se unen, respetando lo que cada
 //   lado quitó;
-// - premios únicos (`pagos`: un logro, una semana de racha) que pagaron los dos lados: se cobran una vez;
+// - premios únicos (`pagos`: un logro, una semana de racha, una misión) que pagaron los dos lados: se
+//   cobran una vez;
+// - racha semanal: si un lado cerró días sin las preguntas que respondió el otro, se rehace;
 // - lo demás (racha de hoy, nombre, accesorios puestos…): queda lo del dispositivo que sincroniza.
 //
 // fusionar(base, local, remoto) no cambia sus argumentos y devuelve el progreso combinado.
@@ -154,13 +156,33 @@ function fusionar(base, local, remoto) {
     else out[k] = FUSIONES[k] ? FUSIONES[k](b, l, r) : l;
     if (out[k] === undefined) delete out[k];
   }
-  // Un premio único (logro, semana de racha) que pagaron los dos dispositivos se cobra una sola vez
+  // Un premio único (logro, semana de racha, misión) que pagaron los dos dispositivos se cobra una sola vez
   const bp = base.pagos || {},
     lp = local.pagos || {},
     rp = remoto.pagos || {};
-  const doble = Object.keys(lp)
-    .filter((k) => k in rp && !(k in bp))
-    .reduce((t, k) => t + num(lp[k]), 0);
-  if (doble) out.coins = Math.max(0, suma3(base.coins, local.coins, remoto.coins) - doble);
+  const dobles = Object.keys(lp).filter((k) => k in rp && !(k in bp));
+  for (const [k, c] of [
+    ['coins', 'monedas'],
+    ['xp', 'xp'],
+  ]) {
+    const doble = dobles.reduce((t, p) => t + num(lp[p][c]), 0);
+    if (doble) out[k] = Math.max(0, suma3(base[k], local[k], remoto[k]) - doble);
+  }
+  // La racha semanal sale de los días ya cerrados. Si la que queda cerró días cuyas preguntas cambiaron al
+  // fusionar (un dispositivo los cerró sin lo que respondió el otro), vuelve a la que ambos conocían y
+  // cerrarDias() rehace esos días con la historia combinada.
+  const rb = base.rachaSem,
+    rs = out.rachaSem;
+  if (rb && rb.revisado && rs && rs.revisado > rb.revisado) {
+    const suya = rs === local.rachaSem ? local : remoto;
+    const cambio = (f) =>
+      num((suya.dias || {})[f]) !== num((out.dias || {})[f]) ||
+      (suya.dosis || []).includes(f) !== (out.dosis || []).includes(f);
+    for (let f = addDays(rb.revisado, 1); f <= rs.revisado; f = addDays(f, 1))
+      if (cambio(f)) {
+        out.rachaSem = rb;
+        break;
+      }
+  }
   return out;
 }
