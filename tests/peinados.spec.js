@@ -206,6 +206,9 @@ const VISIBLES = [
   'melenaAlViento',
   'afroBolsillos',
   'mascarillaTurno',
+  'medallaPlatino',
+  'escudoFerritina',
+  'haloCelulaMadre',
 ];
 for (const id of VISIBLES) {
   test(`${id}: se dibuja y deja ver ojos, cejas, mochila y burbujas`, async ({ app, page }) => {

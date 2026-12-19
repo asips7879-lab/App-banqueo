@@ -2109,6 +2109,14 @@ const DIBUJO_ACC = {
   },
   medallaPlata: { capa: 'cuello', svg: (c) => medallaSVG(c, '#E2E8F0', '#8B97A6', '#3B82F6', '#2563EB') },
   medallaOro: { capa: 'cuello', svg: (c) => medallaSVG(c, ORO.base, ORO.sombra, '#E11D48', '#B3153A') },
+  // Platino con cinta morada y una gota de sangre al centro (logro «Banco de sangre»)
+  medallaPlatino: {
+    capa: 'cuello',
+    svg: (c) =>
+      medallaSVG(c, '#F1F5F9', '#94A3B8', '#8B5CF6', '#6D28D9') +
+      `<path d="M123 169.6 C125.8 173.4 128 175.6 128 178.2 A5 5 0 0 1 118 178.2 C118 175.6 120.2 173.4 123 169.6 Z" fill="#DC2626" stroke="${LINEA}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      `<ellipse cx="121.2" cy="177" rx="1.1" ry="1.8" fill="#fff" opacity=".7"/>`,
+  },
   // ----- Cuerpo -----
   bataInterno: {
     capa: 'cuerpo',
@@ -2404,6 +2412,41 @@ const DIBUJO_ACC = {
           `<path d="M8 6 L7 10 L9.6 7 Z" fill="${LINEA}"/>`,
       ),
   },
+  // Ferritina: cáscara de subunidades con el hierro de reserva adentro; Hemi la agarra por el borde de arriba
+  escudoFerritina: {
+    capa: 'mano',
+    svg: (c) =>
+      enMano(
+        c,
+        `<g transform="translate(-11 15) scale(1.25)">` +
+          conVolumen(`ef${c.k}`, 'M-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z', '#2DD4BF', '#0F9488', {
+            dx: -2,
+            dy: -2,
+            borde: 2.2,
+          }) +
+          Array.from({ length: 12 }, (_, i) => {
+            const a = (i * Math.PI) / 6,
+              x = Math.cos(a),
+              y = Math.sin(a);
+            return `<path d="M${red1(10.4 * x)} ${red1(10.4 * y)} L${red1(15 * x)} ${red1(15 * y)}" stroke="${LINEA}" stroke-width="1" stroke-opacity=".45"/>`;
+          }).join('') +
+          `<circle r="9.6" fill="#C2410C" stroke="${LINEA}" stroke-width="1.6"/>` +
+          [
+            [-3.4, -2.6, 2.4],
+            [2.8, -3.4, 2],
+            [3.6, 2.6, 2.3],
+            [-2.6, 3.4, 2],
+            [0.2, -0.2, 1.7],
+          ]
+            .map(
+              ([x, y, r]) =>
+                `<circle cx="${x}" cy="${y}" r="${r}" fill="#7C2D12"/><circle cx="${red1(x - r * 0.35)}" cy="${red1(y - r * 0.35)}" r="${red1(r * 0.32)}" fill="#FDBA74" opacity=".8"/>`,
+            )
+            .join('') +
+          brilloD('M-11.6 -6.4 A13 13 0 0 1 -4 -12.6', 1.8, 0.8) +
+          `</g>`,
+      ),
+  },
   // ----- Efecto -----
   aura: {
     capa: 'efecto',
@@ -2436,6 +2479,41 @@ const DIBUJO_ACC = {
             `</g>`,
         )
         .join(''),
+  },
+  // Célula madre: un glóbulo rojo, un glóbulo blanco y una plaqueta giran en un anillo sobre la cabeza.
+  // La posición de cada célula está en su style: si no hay animación (reducir movimiento), queda ahí.
+  haloCelulaMadre: {
+    capa: 'efecto',
+    svg: () =>
+      `<g transform="translate(118 22)">` +
+      `<ellipse rx="40" ry="8" fill="none" stroke="${LINEA}" stroke-width="4.4" opacity=".3"/>` +
+      `<ellipse rx="40" ry="8" fill="none" stroke="#F0ABFC" stroke-width="2.4"/>` +
+      [
+        [
+          0,
+          8,
+          -2.25,
+          `<ellipse rx="6.4" ry="4.6" fill="#E11D48" stroke="${LINEA}" stroke-width="1.2"/><ellipse rx="3" ry="1.8" fill="#9F1239" opacity=".6"/><ellipse cx="-2.6" cy="-2" rx="1.4" ry=".8" fill="#fff" opacity=".7"/>`,
+        ],
+        [
+          -34.64,
+          -4,
+          -5.25,
+          `<circle r="5.6" fill="#EDE9FE" stroke="${LINEA}" stroke-width="1.2"/><circle cx="-1.8" cy=".6" r="1.6" fill="#7C3AED"/><circle cx="1.6" cy="-.8" r="1.6" fill="#7C3AED"/><circle cx=".6" cy="2" r="1.3" fill="#7C3AED"/>`,
+        ],
+        [
+          34.64,
+          -4,
+          -8.25,
+          `<path d="M-3.8 -.6 C-3.4 -3.4 1 -4 3 -2.2 C4.8 -.6 3.6 2.8 .6 3.2 C-2 3.6 -4.2 1.8 -3.8 -.6 Z" fill="#FBBF24" stroke="${LINEA}" stroke-width="1.1"/><circle cx="-.8" cy="-.4" r=".8" fill="#B45309"/><circle cx="1.4" cy=".8" r=".7" fill="#B45309"/>`,
+        ],
+      ]
+        .map(
+          ([x, y, d, celula]) =>
+            `<g class="halo-celula" style="transform:translate(${x}px,${y}px);animation-delay:${d}s">${celula}</g>`,
+        )
+        .join('') +
+      `</g>`,
   },
 };
 
@@ -2494,6 +2572,27 @@ const POSE_TIENDA = {
   bandana: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-baile' },
   medallaPlata: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
   medallaOro: { animo: 'euforico', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
+  medallaPlatino: {
+    animo: 'euforico',
+    ojos: 'brillantes',
+    brazos: 'cintura',
+    piernas: 'abiertas',
+    anim: 'anim-presume',
+  },
+  escudoFerritina: {
+    animo: 'sonriente',
+    ojos: 'brillantes',
+    brazos: 'cintura',
+    piernas: 'abiertas',
+    anim: 'anim-presume',
+  },
+  haloCelulaMadre: {
+    animo: 'sonriente',
+    ojos: 'sonrientes',
+    boca: 'sonrisa',
+    brazos: 'pecho',
+    anim: 'anim-pecho',
+  },
   bataInterno: { animo: 'sonriente', brazos: 'cintura', anim: 'anim-presume' },
   bataLarga: { animo: 'sonriente', piernas: 'paso', anim: 'anim-camina' },
   amboInterno: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },

@@ -916,6 +916,10 @@ svg.mascot {
 .mascot.vivo.siguiendo .hemi-pupilas {
   animation: none;
 }
+/* Halo de célula madre: las 3 células dan la vuelta al anillo (adelante, más grandes; atrás, más chicas) */
+.mascot.vivo .halo-celula {
+  animation: halo-orbita 9s linear infinite;
+}
 .mascot.vivo .hemi-burbuja {
   animation: hemi-burbuja 3s var(--suave) infinite;
 }
@@ -1487,6 +1491,33 @@ svg.mascot {
   60%,
   80% {
     transform: translate(-2px, 0.6px);
+  }
+}
+@keyframes halo-orbita {
+  0%,
+  100% {
+    transform: translate(40px, 0) scale(1);
+  }
+  12.5% {
+    transform: translate(28.3px, 5.7px) scale(1.06);
+  }
+  25% {
+    transform: translate(0, 8px) scale(1.1);
+  }
+  37.5% {
+    transform: translate(-28.3px, 5.7px) scale(1.06);
+  }
+  50% {
+    transform: translate(-40px, 0) scale(1);
+  }
+  62.5% {
+    transform: translate(-28.3px, -5.7px) scale(0.92);
+  }
+  75% {
+    transform: translate(0, -8px) scale(0.86);
+  }
+  87.5% {
+    transform: translate(28.3px, -5.7px) scale(0.92);
   }
 }
 @keyframes hemi-burbuja {

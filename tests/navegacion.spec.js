@@ -237,6 +237,16 @@ for (const ancho of [390, 800, 1280])
     expect(await holguraArriba(page, res, '.card'), 'resultados').toBeGreaterThanOrEqual(4);
   });
 
+test('el halo de célula madre no sube más que el sombrero de mago', async ({ app, page }) => {
+  await app.abrir();
+  const tope = (id) =>
+    page.evaluate((id) => {
+      document.querySelector('.hero .mascot').outerHTML = hemi({ animo: 'euforico', equip: [id] });
+      return document.querySelector(`.hero [data-accesorio="${id}"]`).getBoundingClientRect().top;
+    }, id);
+  expect(await tope('haloCelulaMadre')).toBeGreaterThanOrEqual(await tope('sombreroMagoNota'));
+});
+
 test('poseInicio: con la melena, solo sonriente y feliz se arreglan el pelo', async ({ app, page }) => {
   await app.abrir();
   const r = await page.evaluate(() =>
