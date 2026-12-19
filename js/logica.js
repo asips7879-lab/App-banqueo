@@ -43,6 +43,7 @@ function ensureDaily() {
   if (cerrarDias()) cambio = true;
   if (vigilarSalud()) cambio = true;
   if (otorgarPrendas().length) cambio = true;
+  if (checkLog()) cambio = true; // una partida vieja que ya cumple un logro lo gana al abrir
   if (cambio) save();
 }
 
@@ -60,6 +61,7 @@ function cerrarDias() {
         r.semanas++;
         const pago = RACHA_SEMANA_BASE + RACHA_SEMANA_PASO * (r.semanas - 1);
         gain(pago, 0);
+        S.pagos['semana:' + f] = pago;
         toast(`Racha semanal: semana ${r.semanas} · +${pago} monedas`);
       }
     } else {
@@ -338,13 +340,16 @@ function gain(c, x) {
   }
   return r;
 }
+// Da los logros cumplidos que faltan. Devuelve si ganó alguno.
 function checkLog() {
+  const antes = S.logros.length;
   LOG.forEach((l) => {
     if (S.logros.includes(l.id) || !l.f()) return;
     S.logros.push(l.id);
     const premio = [];
     if (l.monedas) {
       gain(l.monedas, 0);
+      S.pagos['logro:' + l.id] = l.monedas;
       premio.push('+' + l.monedas + ' monedas');
     }
     if (l.item && !S.owned.includes(l.item)) {
@@ -353,6 +358,7 @@ function checkLog() {
     }
     toast('Logro: ' + l.n + (premio.length ? ' (' + premio.join(' y ') + ')' : ''));
   });
+  return S.logros.length > antes;
 }
 
 // ---------- Accesorios y consumibles ----------

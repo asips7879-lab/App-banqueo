@@ -38,6 +38,9 @@ const def = () => ({
   seguidos14: 0, // exámenes seguidos (de 20+ preguntas) con 14 o más
   diasHierro: 0, // días en que se superó el máximo (Modo Hierro)
   rachaSem: { dias: 0, semanas: 0, revisado: '', rota: '' }, // racha semanal
+  // Premios únicos ya pagados ('logro:id', 'semana:fecha' → monedas): si dos dispositivos pagan el mismo
+  // antes de sincronizar, fusionar() lo cobra una sola vez
+  pagos: {},
   inventario: { guardia: 0, sulfato: 0 }, // consumibles comprados (o regalados) y sin usar
   regaloBienvenida: false, // ya recibió las pastillas de regalo (REGALO_BIENVENIDA)
   guardias: [], // días con Certificado de guardia

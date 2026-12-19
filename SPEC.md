@@ -133,6 +133,7 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
   rachaSem: { dias, semanas, revisado, rota },        // racha semanal
   inventario: { guardia, sulfato }, regaloBienvenida, guardias: [], dosis: [], alta,  // consumibles
   transfusiones, saludPrev, ocultarPrendas,
+  pagos: { 'logro:id' | 'semana:fecha': monedas },  // premios únicos ya pagados (sección 3.15)
   repasoHoy: { fecha, ids: [], hechas: [], atrasado }  // lista de repaso del día (sección 3.7)
 }
 ```
@@ -348,7 +349,7 @@ Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `
 | Célula madre | 300 días seguidos cumpliendo el mínimo (unos 10 meses) | Halo de célula madre |
 | Transfusión exitosa | Llevar a Hemi de blanco a rojo normal | 50 monedas |
 
-Se revisan después de cada respuesta, examen, cierre de día y cambio de salud. Los logros de la v1 (l1…l8) se descartan al migrar. Banco de sangre, Ferritina (Hierro de reserva) y Célula madre se sumaron el 19 de diciembre de 2026 para que haya metas después de los 6 meses; una vez ganados se quedan aunque la racha se corte (diseño en `docs/superpowers/specs/2026-12-19-logros-de-largo-aliento-design.md`).
+Se revisan después de cada respuesta, examen, cierre de día y cambio de salud. Los logros de la v1 (l1…l8) se descartan al migrar. Banco de sangre, Ferritina (Hierro de reserva) y Célula madre se sumaron el 19 de diciembre de 2026 para que haya metas después de los 6 meses; una vez ganados se quedan aunque la racha se corte (diseño en `docs/superpowers/specs/2026-12-19-logros-de-largo-aliento-design.md`). También se revisan al abrir la app: una partida vieja que ya cumple un logro lo gana aunque ese día ya estuviera cerrado.
 
 ### 3.10 Tienda (vista `#tienda`)
 
@@ -454,6 +455,7 @@ Espacio **personal** de cada estudiante, distinto de lo que hace el moderador: e
 - Después de cada cambio (1,5 s después), al abrir la app, al volver a ella, al volver la conexión y cada 30 s si quedó algo pendiente, se sincroniza.
 - Cada subida dice "cambia la fila solo si sigue en la revisión `rev` que conozco". Si otro dispositivo subió algo antes, se **combinan** los dos con `fusionar(base, local, remoto)` (`js/fusion.js`), donde la base es la última versión sincronizada que el dispositivo recuerda:
   - contadores (XP, monedas, preguntas, aciertos, botiquín…): se suman los avances de los dos;
+  - premios únicos (las monedas de un logro, el pago de una semana de racha): cada pago queda anotado en `pagos`; si los dos dispositivos pagaron el mismo antes de sincronizar, se cobra una sola vez;
   - respuestas, repaso, cursos y días: pregunta por pregunta y día por día (en el repaso queda la fecha más próxima y la marca de "peligroso");
   - accesorios, logros, cuaderno, bancos, premios y canjes: se unen, respetando lo que cada lado quitó;
   - el día de hoy (misiones): se suman los avances si es el mismo día;

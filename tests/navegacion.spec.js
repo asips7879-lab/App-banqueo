@@ -263,12 +263,28 @@ test('el halo de célula madre se dibuja encima del afro, el birrete y el sombre
 
 test('el halo de célula madre no sube más que el sombrero de mago', async ({ app, page }) => {
   await app.abrir();
-  const tope = (id) =>
+  // En movimiento: recorre la órbita completa del halo (9 s) y compara con el sombrero en el mismo
+  // instante del salto
+  const topes = (id) =>
     page.evaluate((id) => {
-      document.querySelector('.hero .mascot').outerHTML = hemi({ animo: 'euforico', equip: [id] });
-      return document.querySelector(`.hero [data-accesorio="${id}"]`).getBoundingClientRect().top;
+      document.querySelector('.hero .mascot').outerHTML = hemi({
+        animo: 'euforico',
+        equip: [id],
+        cls: 'vivo',
+      });
+      const svg = document.querySelector('.hero .mascot');
+      const anims = svg.getAnimations({ subtree: true });
+      anims.forEach((a) => a.pause());
+      const tops = [];
+      for (let t = 0; t <= 9000; t += 250) {
+        anims.forEach((a) => (a.currentTime = t));
+        tops.push(svg.querySelector(`[data-accesorio="${id}"]`).getBoundingClientRect().top);
+      }
+      return tops;
     }, id);
-  expect(await tope('haloCelulaMadre')).toBeGreaterThanOrEqual(await tope('sombreroMagoNota'));
+  const halo = await topes('haloCelulaMadre');
+  const sombrero = await topes('sombreroMagoNota');
+  expect(Math.min(...halo.map((y, i) => y - sombrero[i]))).toBeGreaterThanOrEqual(0);
 });
 
 test('poseInicio: con la melena, solo sonriente y feliz se arreglan el pelo', async ({ app, page }) => {

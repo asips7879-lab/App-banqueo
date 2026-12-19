@@ -269,7 +269,11 @@ test.describe('racha semanal', () => {
       estado: base({ dias, rachaSem: { dias: 0, semanas: 0, revisado: dia(-8), rota: '' } }),
     });
     await expect(app.toasts()).toContainText('Racha semanal: semana 1 · +20 monedas');
-    expect(await app.estado()).toMatchObject({ coins: 20, rachaSem: { dias: 7, semanas: 1 } });
+    expect(await app.estado()).toMatchObject({
+      coins: 20,
+      rachaSem: { dias: 7, semanas: 1 },
+      pagos: { ['semana:' + dia(-1)]: 20 },
+    });
   });
 
   test('cada semana paga 5 más, sin tope', async ({ app }) => {
@@ -546,6 +550,7 @@ test.describe('logros', () => {
     expect(s.logros).toEqual(expect.arrayContaining(largos));
     expect(s.owned).toEqual(expect.arrayContaining(['medallaPlatino', 'escudoFerritina', 'haloCelulaMadre']));
     expect(s.coins).toBe(300);
+    expect(s.pagos).toEqual({ 'logro:bancoSangre': 300 });
     await page.reload();
     s = await app.estado();
     expect(s.coins).toBe(300);
@@ -558,6 +563,20 @@ test.describe('logros', () => {
     s = await app.estado();
     expect(s.logros).toEqual(expect.arrayContaining(largos));
     expect(s.owned).toEqual(expect.arrayContaining(['escudoFerritina', 'haloCelulaMadre']));
+  });
+
+  test('partida vieja: con el día ya cerrado y la salud igual, gana el logro al abrir', async ({ app }) => {
+    await app.abrir({
+      estado: sin('bancoSangre', {
+        total: 18500,
+        coins: 0,
+        inicio: dia(-20),
+        rachaSem: { dias: 0, semanas: 0, revisado: dia(-1), rota: '' },
+        saludPrev: 'blanco',
+      }),
+    });
+    await expect(app.toasts()).toContainText('Logro: Banco de sangre');
+    expect(await app.estado()).toMatchObject({ coins: 300, logros: expect.arrayContaining(['bancoSangre']) });
   });
 
   test('Sin hemólisis: 5 exámenes seguidos con 14 o más', async ({ app }) => {

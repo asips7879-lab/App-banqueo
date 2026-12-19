@@ -6,6 +6,7 @@
 // - respuestas, repaso, cursos y días: pregunta por pregunta, curso por curso, día por día;
 // - listas (accesorios, logros, cuaderno, bancos, premios, canjes…): se unen, respetando lo que cada
 //   lado quitó;
+// - premios únicos (`pagos`: un logro, una semana de racha) que pagaron los dos lados: se cobran una vez;
 // - lo demás (racha de hoy, nombre, accesorios puestos…): queda lo del dispositivo que sincroniza.
 //
 // fusionar(base, local, remoto) no cambia sus argumentos y devuelve el progreso combinado.
@@ -128,6 +129,7 @@ const FUSIONES = {
   owned: conjunto3,
   abiertos: conjunto3,
   logros: conjunto3,
+  pagos: (b, l, r) => mapa3(b, l, r, (eb, el) => el),
   guardias: conjunto3,
   dosis: conjunto3,
   bestRun: (b, l, r) => Math.max(num(l), num(r)),
@@ -152,5 +154,13 @@ function fusionar(base, local, remoto) {
     else out[k] = FUSIONES[k] ? FUSIONES[k](b, l, r) : l;
     if (out[k] === undefined) delete out[k];
   }
+  // Un premio único (logro, semana de racha) que pagaron los dos dispositivos se cobra una sola vez
+  const bp = base.pagos || {},
+    lp = local.pagos || {},
+    rp = remoto.pagos || {};
+  const doble = Object.keys(lp)
+    .filter((k) => k in rp && !(k in bp))
+    .reduce((t, k) => t + num(lp[k]), 0);
+  if (doble) out.coins = Math.max(0, suma3(base.coins, local.coins, remoto.coins) - doble);
   return out;
 }

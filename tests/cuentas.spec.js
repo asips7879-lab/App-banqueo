@@ -1,7 +1,7 @@
 // Fase 5: cuentas y sincronización con un Supabase falso (tests/nube-falsa.js).
 'use strict';
 
-const { test, expect, App, HOY, dia, neutro, CLAVE } = require('./ayudantes');
+const { test, expect, App, HOY, dia, neutro, CLAVE, LOGROS } = require('./ayudantes');
 const { NubeFalsa } = require('./nube-falsa');
 
 const CORREO = 'ana@ejemplo.pe';
@@ -240,6 +240,43 @@ test.describe('cuentas', () => {
     await pc.contexto.close();
   });
 
+  test('un logro ganado en los dos dispositivos sin conexión paga sus monedas una sola vez', async ({
+    app,
+    page,
+    browser,
+  }, testInfo) => {
+    const logros = LOGROS.filter((l) => l !== 'bancoSangre');
+    nube.crearUsuario(CORREO, CLAVE_OK, {
+      datos: neutro({ coins: 300, total: 17990, logros, regaloBienvenida: true }),
+    });
+    await app.abrir({ nube: true });
+    await entrar(page);
+    const pc = await otroDispositivo(browser, nube, testInfo);
+    await pc.app.abrir({ nube: true });
+    await entrar(pc.page);
+    await sincronizar(page);
+    await sincronizar(pc.page);
+
+    nube.caida = true;
+    // Los dos llegan a 18 000 preguntas sin conexión y ganan «Banco de sangre» (+300)
+    for (const p of [page, pc.page])
+      await p.evaluate(() => {
+        S.total = 18000;
+        checkLog();
+        save();
+      });
+    nube.caida = false;
+
+    await sincronizar(page);
+    await sincronizar(pc.page);
+    await sincronizar(page);
+    const datos = nube.fila(CORREO).datos;
+    expect(datos.coins).toBe(600);
+    expect(datos.logros.filter((l) => l === 'bancoSangre')).toHaveLength(1);
+    for (const p of [page, pc.page]) expect((await progreso(p)).coins).toBe(600);
+    await pc.contexto.close();
+  });
+
   test('el progreso que ya había en el dispositivo pasa a la cuenta nueva', async ({ app, page }) => {
     await app.abrir({ nube: true, estado: neutro({ xp: 700, coins: 42, total: 30, ok: 20 }) });
     await page.getByRole('link', { name: 'Crea tu cuenta' }).click();
@@ -377,6 +414,30 @@ test.describe('fusión de progreso entre dispositivos', () => {
       { xp: 130, coins: 70, total: 12, inventario: { sulfato: 5, guardia: 0 } },
     );
     expect(r).toEqual({ xp: 190, coins: 40, total: 15, inventario: { sulfato: 4, guardia: 1 } });
+  });
+
+  test('un premio que ganaron los dos dispositivos antes de sincronizar se paga una sola vez', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir();
+    // Los dos ganaron «Banco de sangre» (+300); el remoto además ganó 50 en un examen
+    const pagos = { 'logro:medula': 100, 'logro:bancoSangre': 300 };
+    const r = await fusionar(
+      page,
+      { coins: 100, logros: ['medula'], pagos: { 'logro:medula': 100 } },
+      { coins: 400, logros: ['medula', 'bancoSangre'], pagos },
+      { coins: 450, logros: ['medula', 'bancoSangre'], pagos },
+    );
+    expect(r).toEqual({ coins: 450, logros: ['medula', 'bancoSangre'], pagos });
+    // La misma semana de racha semanal pagada en los dos se cuenta una vez; otra semana, aparte
+    const s = await fusionar(
+      page,
+      { coins: 0, pagos: {} },
+      { coins: 45, pagos: { 'semana:2026-11-16': 20, 'semana:2026-11-23': 25 } },
+      { coins: 20, pagos: { 'semana:2026-11-16': 20 } },
+    );
+    expect(s.coins).toBe(45);
   });
 
   test('respuestas, repaso y días: pregunta por pregunta', async ({ app, page }) => {
