@@ -328,7 +328,7 @@ Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `
 - **Racha de días:** al llegar al **mínimo** del día; si `lastDay` fue ayer, `streak++`, si no, `streak = 1`. La racha mostrada es 0 si `lastDay` no es hoy ni ayer.
 - **Racha semanal:** cada día por encima del **máximo** (o con una dosis de sulfato ferroso) suma un día. Cada 7 días seguidos paga **20 monedas** la primera semana y **5 más cada semana seguida, sin tope** (semana 10: 65). Un día por debajo la rompe: ese día siguiente Hemi está enojado. Se calcula al cerrar los días (`cerrarDias()`).
 
-### 3.9 Logros (12)
+### 3.9 Logros (15)
 
 | Logro | Condición | Premio |
 |---|---|---|
@@ -339,13 +339,16 @@ Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `
 | Médula activa | 1 000 preguntas | 100 monedas |
 | Hematopoyesis | 5 000 preguntas | Medalla de plata |
 | Diez mil glóbulos | 10 000 preguntas | Medalla de oro y 200 monedas |
+| Banco de sangre | 18 000 preguntas (unos 8 meses) | Medalla de platino y 300 monedas |
 | Sideroblasto | Primer día en Modo Hierro (por encima del máximo) | Aura de hierro |
 | Oxigenado | 4 semanas seguidas de racha semanal | Bandana de O₂ |
 | Eritropoyetina | 30 días seguidos cumpliendo el mínimo | 150 monedas |
 | Vida media: 120 días | 120 días seguidos cumpliendo el mínimo | Capa "Hemi veterano" |
+| Ferritina (Hierro de reserva) | 240 días seguidos cumpliendo el mínimo (unos 8 meses) | Escudo de ferritina |
+| Célula madre | 300 días seguidos cumpliendo el mínimo (unos 10 meses) | Halo de célula madre |
 | Transfusión exitosa | Llevar a Hemi de blanco a rojo normal | 50 monedas |
 
-Se revisan después de cada respuesta, examen, cierre de día y cambio de salud. Los logros de la v1 (l1…l8) se descartan al migrar.
+Se revisan después de cada respuesta, examen, cierre de día y cambio de salud. Los logros de la v1 (l1…l8) se descartan al migrar. Banco de sangre, Ferritina (Hierro de reserva) y Célula madre se sumaron el 19 de diciembre de 2026 para que haya metas después de los 6 meses; una vez ganados se quedan aunque la racha se corte (diseño en `docs/superpowers/specs/2026-12-19-logros-de-largo-aliento-design.md`).
 
 ### 3.10 Tienda (vista `#tienda`)
 
@@ -356,9 +359,9 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 - Historial: últimos 10 canjes.
 - Premios de ejemplo por defecto: "Un episodio de mi serie" (150) y "Mi postre favorito" (300).
 
-**Catálogo de Jorge** (Excel «Tienda de Hemi · catálogo y precios», que conserva Jorge; convertido a `js/catalogo.js`): 79 accesorios con espacio, rareza (Básico, Común, Raro, Épico, Exclusivo), precio, días estimados para comprarlos (casual, regular, intenso), cómo se obtienen, etapa en que se abren (`etapa`, de 0 = Cachimbo a 4 = Especialista; reemplazó a la "fase" del Excel), texto de la tienda y qué hacen en Hemi.
+**Catálogo de Jorge** (Excel «Tienda de Hemi · catálogo y precios», que conserva Jorge; convertido a `js/catalogo.js`): 79 accesorios, más 3 premios de los logros largos (82 en total), con espacio, rareza (Básico, Común, Raro, Épico, Exclusivo), precio, días estimados para comprarlos (casual, regular, intenso), cómo se obtienen, etapa en que se abren (`etapa`, de 0 = Cachimbo a 4 = Especialista; reemplazó a la "fase" del Excel), texto de la tienda y qué hacen en Hemi.
 - **Con precio: 66, todos en la tienda desde el primer día.** Por etapa: Cachimbo 14, Externo 17, Interno 9, Residente 17 y Especialista 9. Tienen dibujo 32 (entre ellos la melena al viento, en Interno, y el afro de bolsillos, en Residente); los otros 34 salen como "Todavía en el taller · Llega pronto", sin grietas, en cualquier nivel.
-- **Exclusivos: 13.** Por logros: corona SatO₂ 100 %, lentes de especialista, bandana de O₂ (cuello), medallas de plata y oro, aura de hierro (efecto) y capa «Hemi veterano» (cuerpo). Por etapas, gratis: fotocheck, libreta, bata de interno, estetoscopio de residente, bata larga y birrete. Hasta ganarlos se ven cerrados, como los de abajo.
+- **Exclusivos: 16.** Por logros: corona SatO₂ 100 %, lentes de especialista, bandana de O₂ (cuello), medallas de plata, oro y platino, aura de hierro (efecto), capa «Hemi veterano» (cuerpo), escudo de ferritina (mano) y halo de célula madre (efecto: un anillo con un glóbulo rojo, un glóbulo blanco y una plaqueta que giran; quieto si el dispositivo pide menos movimiento). Por etapas, gratis: fotocheck, libreta, bata de interno, estetoscopio de residente, bata larga y birrete. Hasta ganarlos se ven cerrados, como los de abajo.
 - **Tienda por etapas** (15 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-13-tienda-por-etapas-design.md`). Lo que aún no te toca sale como un disco de tejido (`img/grietas/`) con un "?" de vidrio que flota, sin nombre ni precio, y tres líneas: "Se abre en / Interno · nivel 20 / Faltan 3 niveles" (las prendas: "Llega gratis en"; los premios de logro: "Se gana con el logro / «Oxigenado» / Vas 2 de 4 semanas"). Un lector de pantalla oye antes "Accesorio bloqueado.".
   - **Se agrieta de a pocos**, en 4 fases, a medida que te acercas (`GRIETAS` en `js/reglas.js`; niveles en que aparece cada fase: Externo 1-3-5-7, Interno 8-12-16-19, Residente 20-23-25-27, Especialista 28-31-33-35; empieza en la etapa anterior y llega a la fase 4 un nivel antes de abrirse). Los premios de logro se agrietan con tu avance real en el logro (20, 40, 60 y 80 %); si la racha se corta, las grietas se cierran.
   - **Una sola regla:** `bloqueo(a)` en `js/logica.js` dice si está abierto o, si no, por qué y en qué fase. Lo que ya es tuyo nunca se bloquea. `comprarAccesorio(id)` se niega (sin tocar monedas, comprados ni puestos) si está cerrado, si ya es tuyo (un doble toque no cobra dos veces) o si no alcanzan las monedas.
@@ -389,7 +392,7 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 
 - Ocho tarjetas: respondidas, % de aciertos totales, mejor racha de aciertos, días de racha, exámenes terminados, mejor nota (20+ preguntas), preguntas distintas en la memoria y premios canjeados.
 - **Aciertos por curso:** barras horizontales ordenadas por número de respuestas. Verde si es ≥70 %, dorado si es ≥50 % y rojo si es menos. Si no hay datos, muestra un mensaje.
-- **Logros:** los 12, con estrella si está obtenido y su premio si falta.
+- **Logros:** los 15, con estrella si está obtenido y su premio si falta.
 
 ### 3.12 Ajustes (vista `#ajustes`)
 
@@ -472,7 +475,7 @@ app-banqueo/
 ├── css/estilos.css       ← todos los estilos (empieza con la dirección de diseño: VOICE / IDEA / …)
 ├── js/
 │   ├── utilidades.js     ← $, esc, fechas (today, addDays, fmt), shuffle, LET, clock, toast, nuevoId
-│   ├── catalogo.js       ← CATALOGO: los 79 accesorios del Excel de Jorge (datos)
+│   ├── catalogo.js       ← CATALOGO: los 79 accesorios del Excel de Jorge y los 3 de los logros largos (datos)
 │   ├── reglas.js         ← curva de niveles, STAGES, META, XP y bonus de examen, racha semanal, EXCLUSIVOS, GRIETAS (fases del "?" de la tienda), CONSUMIBLES, MIS, LOG
 │   ├── config.js         ← NUBE_CONFIG: dirección y clave pública de Supabase (vacío = modo local)
 │   ├── estado.js         ← KEY, def(), cargarEstado() + migrar(), guardarLocal(), save(), progresoNuevo(), allQ(), Q
@@ -574,7 +577,7 @@ app-banqueo/
 
 ### Decisiones de la fase 4 (30 de noviembre de 2026)
 
-- Diseño de Hemi, etapas, curva de XP, bonus por nota, monedas, racha semanal sin tope, Modo Hierro, consumibles y 12 logros según Jorge (secciones 3.3 a 3.10).
+- Diseño de Hemi, etapas, curva de XP, bonus por nota, monedas, racha semanal sin tope, Modo Hierro, consumibles y 12 logros según Jorge (secciones 3.3 a 3.10); el 19 de diciembre de 2026 sumó 3 logros largos (sección 3.9).
 - **"No repetir preguntas" y Memoria** en Banquear (sección 3.6).
 - La dificultad cambia la XP del acierto y el bonus (factor 0,75 / 1 / 1,5; desde el 4 de diciembre de 2026, "Muy difícil" da 35 XP por acierto y factor 2 en el bonus).
 
@@ -601,7 +604,13 @@ app-banqueo/
 
 Los precios de los accesorios, tal como los propuso Claude, y las etapas en los niveles **8 (Externo), 20 (Interno), 28 (Residente) y 36 (Especialista)**, en lugar de 4, 8, 13 y 20. Las grietas de la tienda se repartieron de nuevo para esos niveles (sección 3.10). En una partida que ya pasó de etapa, lo comprado y las prendas ganadas se quedan; Hemi muestra la etapa de su nivel y lo abierto sin comprar vuelve a agrietarse hasta el nuevo nivel.
 
+### Confirmado por Jorge (19 de diciembre de 2026)
+
+Los 12 logros quedan como están. Se suman 3 para estudiantes de 8 a 10 meses: **Banco de sangre** (18 000 preguntas, en lugar de las 20 000 propuestas; medalla de platino y 300 monedas), **Ferritina (Hierro de reserva)** (240 días seguidos; escudo de ferritina) y **Célula madre** (300 días seguidos; halo de célula madre). Cada uno con un accesorio exclusivo nuevo (opción A). Los nombres no se repiten con otros logros ni accesorios.
+
 ### Decisiones abiertas
+
+- **Dibujos de los 3 accesorios de los logros largos:** esperan la aprobación de Jorge (láminas en `docs/hemi/logros-largos/`).
 
 - **Qué va en el espacio de "Cómo ganas"** (Inicio): queda vacío por pedido de Jorge.
 
@@ -1151,6 +1160,7 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Correcciones del 4 de diciembre de 2026.** Inicio con fondo `#CCE2E4`, más ancho y con la guía "?"; Hemi más animado, con caras sonriente y eufórica y mirada que sigue al cursor; pose y animación propias para los 43 accesorios de la tienda; "Pruébate" con "Muy difícil", cantidad libre, 70 s por pregunta en simulacro (con su duración a la vista) y "Especialidad" (ver la sección 5).
 - [x] **Tienda por etapas (15 de diciembre de 2026).** Los 79 accesorios en la tienda desde el primer día; lo que aún no te toca sale como un disco de tejido con "?" que se agrieta nivel a nivel y se despega al llegar a la etapa (sección 3.10). Pose del afro (saca un lapicero, un caramelo o una ficha) y, en Inicio, reposo con la melena (sección 3.3).
 - [x] **Etapas en los niveles 8, 20, 28 y 36 y precios confirmados (18 de diciembre de 2026).** Grietas de la tienda repartidas de nuevo para esos niveles (secciones 3.3, 3.4 y 3.10).
+- [x] **Logros de largo aliento (19 de diciembre de 2026).** Banco de sangre, Ferritina (Hierro de reserva) y Célula madre, con la medalla de platino, el escudo de ferritina y el halo de célula madre (secciones 3.9 y 3.10).
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
   - **Aviso del repaso con la app cerrada:** notificación en el celular o la PC cuando toca repasar (días 1, 3, 7 y 15). Necesita la app instalable y un envío programado desde Supabase. Dentro de la app ya existe el cartel "Hora de repasar" (sección 3.7).

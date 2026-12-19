@@ -2486,7 +2486,7 @@ const DIBUJO_ACC = {
     capa: 'efecto',
     svg: () =>
       `<g transform="translate(118 22)">` +
-      `<ellipse rx="40" ry="8" fill="none" stroke="${LINEA}" stroke-width="4.4" opacity=".3"/>` +
+      `<ellipse rx="40" ry="8" fill="none" stroke="${LINEA}" stroke-width="4.4" opacity=".6"/>` +
       `<ellipse rx="40" ry="8" fill="none" stroke="#F0ABFC" stroke-width="2.4"/>` +
       [
         [
