@@ -81,6 +81,18 @@ const CASOS = [
     { motivo: 'logro', logro: 'vidaMedia', fase: 1, va: 30, meta: 120, unidad: 'días' },
   ],
   ['corona', 1, { mejorNota20: 19 }, { motivo: 'logro', logro: 'sato2', fase: 0 }],
+  [
+    'medallaPlatino',
+    1,
+    { total: 9000 },
+    { motivo: 'logro', logro: 'bancoSangre', fase: 2, va: 9000, meta: 18000, unidad: 'preguntas' },
+  ],
+  [
+    'escudoFerritina',
+    1,
+    { streak: 120 },
+    { motivo: 'logro', logro: 'ferritina', fase: 2, va: 120, meta: 240, unidad: 'días' },
+  ],
 ];
 
 test('bloqueo: etapa, taller, prenda y logro, con su fase de grieta', async ({ app, page }) => {
@@ -157,15 +169,15 @@ test('las imágenes de la pared existen, miden 383 px y son livianas', async ({ 
 // XP para llegar a cada nivel (xpDelNivel)
 const XP = { 8: 10750, 19: 102950, 36: 525600 };
 
-test('tienda de un cachimbo: los 79 accesorios, 9 a la venta y 70 bloqueados sin nombre ni dibujo', async ({
+test('tienda de un cachimbo: los 82 accesorios, 9 a la venta y 73 bloqueados sin nombre ni dibujo', async ({
   app,
   page,
 }) => {
   await app.abrir({ vista: 'tienda', estado: { coins: 0 } });
-  await expect(page.locator('#view [data-item]')).toHaveCount(79);
+  await expect(page.locator('#view [data-item]')).toHaveCount(82);
   await expect(page.locator('[data-acc]')).toHaveCount(9);
   const bloqueados = page.locator('.item.bloqueado');
-  await expect(bloqueados).toHaveCount(70);
+  await expect(bloqueados).toHaveCount(73);
   await expect(bloqueados.locator('svg, h3, .rareza, button')).toHaveCount(0);
   await expect(page.locator('#view details', { hasText: 'más adelante' })).toHaveCount(0);
 });

@@ -136,7 +136,12 @@ test('Hemi se mueve en Inicio; en la tienda, cada uno se mueve solo mientras se 
 });
 
 test('cada accesorio de la tienda tiene su propia pose', async ({ app, page }) => {
-  await app.abrir({ vista: 'tienda', estado: { owned: ['capaSuperOxigenado', 'afroBolsillos'] } });
+  await app.abrir({
+    vista: 'tienda',
+    estado: {
+      owned: ['capaSuperOxigenado', 'afroBolsillos', 'medallaPlatino', 'escudoFerritina', 'haloCelulaMadre'],
+    },
+  });
   const poses = await page.evaluate(() =>
     CATALOGO.filter((a) => DIBUJO_ACC[a.id]).map((a) => [a.id, POSE_TIENDA[a.id]]),
   );
@@ -145,6 +150,9 @@ test('cada accesorio de la tienda tiene su propia pose', async ({ app, page }) =
   await expect(page.locator('[data-item="capaSuperOxigenado"] svg')).toHaveClass(/anim-vuela/);
   await expect(page.locator('[data-item="afroBolsillos"] svg')).toHaveClass(/anim-afro/);
   await expect(page.locator('[data-item="afroBolsillos"] svg .saca-1')).toHaveCount(1);
+  await expect(page.locator('[data-item="medallaPlatino"] svg')).toHaveClass(/anim-presume/);
+  await expect(page.locator('[data-item="escudoFerritina"] svg')).toHaveClass(/anim-presume/);
+  await expect(page.locator('[data-item="haloCelulaMadre"] svg')).toHaveClass(/anim-pecho/);
 });
 
 test('la guía (botón ?) explica la app y se cierra', async ({ app, page }) => {

@@ -246,6 +246,15 @@ const LOG = [
     monedas: 200,
   },
   {
+    id: 'bancoSangre',
+    n: 'Banco de sangre',
+    d: '18 000 preguntas respondidas',
+    f: () => S.total >= 18000,
+    progreso: () => [S.total, 18000, 'preguntas'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
+    item: 'medallaPlatino',
+    monedas: 300,
+  },
+  {
     id: 'sideroblasto',
     n: 'Sideroblasto',
     d: 'Tu primer día en Modo Hierro (por encima de tu máximo)',
@@ -274,6 +283,22 @@ const LOG = [
     f: () => S.streak >= 120,
     progreso: () => [S.streak, 120, 'días'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
     item: 'capa',
+  },
+  {
+    id: 'ferritina',
+    n: 'Ferritina (Hierro de reserva)',
+    d: '240 días seguidos cumpliendo tu mínimo',
+    f: () => S.streak >= 240,
+    progreso: () => [S.streak, 240, 'días'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
+    item: 'escudoFerritina',
+  },
+  {
+    id: 'celulaMadre',
+    n: 'Célula madre',
+    d: '300 días seguidos cumpliendo tu mínimo',
+    f: () => S.streak >= 300,
+    progreso: () => [S.streak, 300, 'días'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
+    item: 'haloCelulaMadre',
   },
   {
     id: 'transfusion',

@@ -527,6 +527,39 @@ test.describe('logros', () => {
     expect(s.owned).toContain('corona');
   });
 
+  test('logros largos: con 18 000 preguntas y 300 días seguidos se ganan los tres, una sola vez', async ({
+    app,
+    page,
+  }) => {
+    const largos = ['bancoSangre', 'ferritina', 'celulaMadre'];
+    await app.abrir({
+      estado: {
+        logros: LOGROS.filter((l) => !largos.includes(l)),
+        total: 18000,
+        streak: 300,
+        lastDay: dia(-1),
+        coins: 0,
+      },
+    });
+    await expect(app.toasts()).toContainText('Logro: Banco de sangre (+300 monedas y Medalla de platino)');
+    let s = await app.estado();
+    expect(s.logros).toEqual(expect.arrayContaining(largos));
+    expect(s.owned).toEqual(expect.arrayContaining(['medallaPlatino', 'escudoFerritina', 'haloCelulaMadre']));
+    expect(s.coins).toBe(300);
+    await page.reload();
+    s = await app.estado();
+    expect(s.coins).toBe(300);
+    expect(s.logros.filter((l) => largos.includes(l))).toHaveLength(3);
+    await page.evaluate(() => {
+      S.streak = 0;
+      checkLog();
+      save();
+    });
+    s = await app.estado();
+    expect(s.logros).toEqual(expect.arrayContaining(largos));
+    expect(s.owned).toEqual(expect.arrayContaining(['escudoFerritina', 'haloCelulaMadre']));
+  });
+
   test('Sin hemólisis: 5 exámenes seguidos con 14 o más', async ({ app }) => {
     await app.abrir({ banco: bancoGrande(20), estado: sin('sinHemolisis', { seguidos14: 4 }) });
     await app.empezar({ cantidad: 'todas' });
@@ -568,7 +601,7 @@ test.describe('logros', () => {
     await expect(app.toasts()).toContainText('Logro: Oxigenado (Bandana de O₂)');
   });
 
-  test('Progreso: tarjetas, aciertos por curso y los 12 logros', async ({ app, page }) => {
+  test('Progreso: tarjetas, aciertos por curso y los 15 logros', async ({ app, page }) => {
     await app.abrir({
       vista: 'progreso',
       estado: {
@@ -593,7 +626,7 @@ test.describe('logros', () => {
     const barras = page.locator('.hbar');
     await expect(barras.locator('b')).toHaveText(['Pediatría', 'Salud Pública', 'Cardiología']);
     await expect(page.locator('.logro.got')).toHaveCount(2);
-    await expect(page.locator('.logro')).toHaveCount(12);
+    await expect(page.locator('.logro')).toHaveCount(15);
     await expect(page.locator('.logro', { hasText: 'SatO₂ 100 %' })).toContainText(
       'Corona SatO₂ 100 % (exclusivo)',
     );

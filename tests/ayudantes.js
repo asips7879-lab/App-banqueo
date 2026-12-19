@@ -26,6 +26,9 @@ const LOGROS = [
   'epo',
   'vidaMedia',
   'transfusion',
+  'bancoSangre',
+  'ferritina',
+  'celulaMadre',
 ];
 // XP por acierto según la dificultad (20 × factor) y por error.
 const XP_DIF = { Fácil: 15, Media: 20, Difícil: 30, 'Muy difícil': 35 };
