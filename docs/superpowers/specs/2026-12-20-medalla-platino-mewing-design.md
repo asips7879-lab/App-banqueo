@@ -155,11 +155,16 @@ Las imágenes usadas se guardan en `docs/hemi/referencias/medalla-platino/` en `
 
 ### El video del logro (la pausa)
 
-- **Archivo:** `video/banco-sangre.mp4`, recortado a 4:3 (entra todo, incluido el «¡BYE BYE!»), unos
-  960 × 720, H.264 con sonido AAC, de 1,2 MB como máximo. Imagen fija `img/logros/banco-sangre.webp` (último
-  cuadro). Se descargan solo al ganar el logro.
+- **Archivo:** `video/banco-sangre.mp4`, en vertical para celular (Jorge lo pidió así): 4:5, 720 × 900,
+  H.264 con sonido AAC, de 1,2 MB como máximo. Imagen fija `img/logros/banco-sangre.webp` (último cuadro).
+  Se descargan solo al ganar el logro.
+- **Encuadre:** una «cámara» sigue a Hemi cuadro por cuadro (siempre entero de ancho: mano que saluda,
+  mochila y burbujas de O2); donde el video original no llega, el fondo beige se extiende arriba. El globo
+  «¡BYE BYE!» se mueve a ese espacio de arriba a la derecha, con su misma animación, y donde estaba queda el
+  fondo limpio. Así Hemi no se achica al final. Lo hace `docs/hemi/recorte/video.py`.
 - **Cuándo:** en el momento en que se gana el logro, en cualquier pantalla. Es una ventana modal por encima de
-  todo, con fondo oscuro; el video ocupa el ancho en celular y hasta unos 720 px en computadora.
+  todo, con fondo oscuro; el video ocupa el ancho en celular (y deja lugar a «Saltar») y en computadora
+  se limita por el alto de la pantalla.
 - **Sonido:** arranca solo y con sonido. Si el navegador no lo permite (por ejemplo, al abrir la app sin
   haber tocado nada), arranca sin sonido y aparece «Activar sonido».
 - **Saltar:** botón «Saltar» y tecla Esc todo el tiempo.
@@ -230,8 +235,9 @@ Las imágenes usadas se guardan en `docs/hemi/referencias/medalla-platino/` en `
 3. Al ganar el logro se ponen la medalla y la cara aunque eso quite un bigote, una mascarilla u otra medalla.
 4. El video sale al instante aunque sea a mitad de un examen, y el reloj del simulacro se detiene mientras
    tanto.
-5. El video se recorta a 4:3 y se comprime a 1,2 MB como máximo; si Jorge lo saca en vertical (9:16), se
-   cambia por ese.
+5. Video vertical en 4:5 y no 9:16: al final Hemi con la mano que saluda ocupa casi todo el ancho, así que
+   en 9:16 queda del mismo tamaño pero con 40 % de fondo vacío arriba, y no deja lugar a los botones.
+   Probé los dos; si Jorge prefiere 9:16, solo cambia un número al generar el video.
 6. Se guardan en el repositorio solo las imágenes que se usan (35–39, 53, 54, el cuadro del guiño y las dos
    caras cansada y agotada, 55 y 56).
 7. El globo «¡Bye bye!» va en la animación del Inicio y la tienda, como en el video.
