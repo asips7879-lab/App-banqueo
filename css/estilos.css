@@ -2728,6 +2728,89 @@ body.sin-sesion header .pill {
   }
 }
 
+/* ---------- Logro con video («Banco de sangre»): pausa de la app, video 9:16 ---------- */
+.celebra[open] {
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+.celebra::backdrop {
+  background: rgba(5, 10, 20, 0.92);
+}
+/* Ancho completo en celular; en pantallas anchas lo limita el alto */
+.celebra-marco {
+  position: relative;
+  width: min(100vw, calc(100dvh * 9 / 16));
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #000;
+}
+.celebra-marco video,
+.celebra-marco img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.celebra-btn {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.celebra-saltar {
+  right: 12px;
+}
+.celebra-sonido {
+  left: 12px;
+}
+.celebra-btn:focus-visible,
+.celebra-ok:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+/* Arriba, sobre el confeti, para no tapar a Hemi ni la medalla */
+.celebra-fin {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: max(24px, env(safe-area-inset-top)) 20px 64px;
+  text-align: center;
+  text-wrap: balance;
+  background: linear-gradient(rgba(0, 0, 0, 0.88) 65%, transparent);
+}
+.celebra-fin h2 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+  color: #fff;
+}
+.celebra-fin p {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+.celebra-premio {
+  font-weight: 800;
+  color: #ffd86b;
+}
+.celebra-ok {
+  min-width: 180px;
+  margin-top: 10px;
+}
+
 /* ---------- Hemi indignado (repaso atrasado, en Inicio) ---------- */
 .hero .hemi-zona {
   display: flex;

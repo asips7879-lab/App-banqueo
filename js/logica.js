@@ -363,7 +363,8 @@ function checkLog() {
         premio.push(accesorio(id).n);
       }
     if (l.equipa) itemsDe(l).forEach(equipar);
-    toast('Logro: ' + l.n + (premio.length ? ' (' + premio.join(' y ') + ')' : ''));
+    if (l.video) celebrar(l, premio);
+    else toast('Logro: ' + l.n + (premio.length ? ' (' + premio.join(' y ') + ')' : ''));
   });
   return S.logros.length > antes;
 }

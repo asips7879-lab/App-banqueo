@@ -253,6 +253,7 @@ const LOG = [
     progreso: () => [S.total, 18000, 'preguntas'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
     item: ['medallaPlatino', 'caraMewing'],
     equipa: true, // el único logro que se pone sus premios
+    video: 'banco-sangre', // se celebra con video (js/vistas/celebracion.js) en vez del aviso chico
     monedas: 300,
   },
   {

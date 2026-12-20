@@ -1,0 +1,70 @@
+// Ventana del logro con video («Banco de sangre»): sale al instante, encima de todo, como una pausa de la app.
+// «Saltar» o Esc pasan al cierre (foto fija, premio y «Continuar»). Con movimiento reducido o si el video no
+// carga, va directo al cierre. Mientras está abierta, el reloj del simulacro no corre.
+
+let celebraDesde = 0;
+function celebrar(l, premio) {
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const d = document.createElement('dialog');
+  d.id = 'celebra';
+  d.className = 'celebra';
+  d.setAttribute('aria-labelledby', 'celebra-titulo');
+  d.innerHTML = `<div class="celebra-marco">${
+    quieto
+      ? ''
+      : `<video src="video/${l.video}.mp4" playsinline preload="auto" aria-label="Hemi celebra con cara de mewing"></video>
+  <button type="button" class="celebra-btn celebra-saltar">Saltar</button>
+  <button type="button" class="celebra-btn celebra-sonido" hidden>Activar sonido</button>`
+  }
+  <div class="celebra-fin" hidden><h2 id="celebra-titulo">¡Logro: ${esc(l.n)}!</h2>
+   <p class="celebra-premio">${esc(premio.join(' · '))}</p><p>Hemi ya los lleva puestos.</p>
+   <button type="button" class="btn celebra-ok">Continuar</button></div></div>`;
+  const v = d.querySelector('video'),
+    fin = d.querySelector('.celebra-fin');
+  const alCierre = () => {
+    if (!fin.hidden) return;
+    if (v) v.pause();
+    d.querySelectorAll('video, .celebra-btn').forEach((e) => e.remove());
+    fin.insertAdjacentHTML(
+      'beforebegin',
+      `<img src="img/logros/${l.video}.webp" alt="Hemi con la medalla de platino y cara de mewing">`,
+    );
+    fin.hidden = false;
+    d.querySelector('.celebra-ok').focus();
+  };
+  const atras = () => (fin.hidden ? alCierre() : d.close());
+  d.querySelector('.celebra-ok').onclick = () => d.close();
+  // Esc (y el gesto «Atrás» de Android) no cierra de golpe: primero lleva al cierre.
+  d.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    atras();
+  });
+  d.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    atras();
+  });
+  d.addEventListener('close', () => {
+    if (Q && Q.end) Q.end += Date.now() - celebraDesde;
+    d.remove();
+    if (!document.body.classList.contains('sin-sesion')) actualizarAlarma(vistaActual());
+  });
+  document.body.appendChild(d);
+  celebraDesde = Date.now();
+  d.showModal();
+  if (!v) return alCierre();
+  const sonido = d.querySelector('.celebra-sonido');
+  d.querySelector('.celebra-saltar').onclick = alCierre;
+  sonido.onclick = () => {
+    v.muted = false;
+    sonido.hidden = true;
+  };
+  v.addEventListener('ended', alCierre);
+  v.addEventListener('error', alCierre);
+  // Si el navegador no deja empezar con sonido, sigue sin sonido y ofrece activarlo.
+  v.play().catch(() => {
+    v.muted = true;
+    sonido.hidden = false;
+    v.play().catch(alCierre);
+  });
+}

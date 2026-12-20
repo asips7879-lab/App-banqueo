@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { test, expect, dia, LOGROS } = require('./ayudantes');
+const { test, expect, dia, HOY, LOGROS } = require('./ayudantes');
 
 const RAIZ = path.join(__dirname, '..');
 const CARAS = ['normal', 'guino', 'cansado', 'agotado'];
@@ -279,4 +279,175 @@ test('Progreso nombra los dos premios', async ({ app, page }) => {
   await expect(page.locator('.logro', { hasText: 'Banco de sangre' })).toContainText(
     '+300 monedas y Medalla de platino (exclusivo) y Cara de mewing (exclusivo)',
   );
+});
+
+// ---------- La ventana con el video del logro ----------
+const SIN_BANCO = LOGROS.filter((l) => l !== 'bancoSangre');
+const PREMIO = '+300 monedas · Medalla de platino · Cara de mewing';
+const celebra = (page) => page.locator('#celebra');
+const ganar = (page) =>
+  page.evaluate(() => {
+    S.total = 18000;
+    checkLog();
+    save();
+  });
+const arriba = (page) =>
+  page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('dialog')?.id);
+
+test('al ganar Banco de sangre sale el video al instante, sin toast (también con doble clic)', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: { logros: SIN_BANCO, total: 17999 } });
+  await app.empezar();
+  await app.responder();
+  const v = celebra(page).locator('video');
+  await expect(celebra(page)).toBeVisible();
+  await expect(v).toHaveAttribute('src', 'video/banco-sangre.mp4');
+  expect(await v.evaluate((x) => x.playsInline)).toBe(true);
+  await expect.poll(() => v.evaluate((x) => x.currentTime)).toBeGreaterThan(0);
+  await expect(celebra(page).getByRole('button', { name: 'Saltar' })).toBeVisible();
+  await expect(app.toasts()).not.toContainText('Banco de sangre');
+});
+
+for (const forma of ['Saltar', 'Escape'])
+  test(`${forma === 'Saltar' ? 'Saltar' : 'Esc'} lleva al cierre; Continuar cierra`, async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({ estado: { logros: SIN_BANCO, total: 18000 } });
+    const c = celebra(page);
+    await expect(c.locator('video')).toBeVisible();
+    if (forma === 'Saltar') await c.getByRole('button', { name: 'Saltar' }).click();
+    else await page.keyboard.press('Escape');
+    await expect(c.getByRole('heading', { name: '¡Logro: Banco de sangre!' })).toBeVisible();
+    await expect(c).toContainText(PREMIO);
+    await expect(c).toContainText('Hemi ya los lleva puestos.');
+    await expect(c.locator('video')).toHaveCount(0);
+    await expect(c.locator('img[src="img/logros/banco-sangre.webp"]')).toBeVisible();
+    await expect(c.getByRole('button', { name: 'Continuar' })).toBeFocused();
+    if (forma === 'Saltar') await c.getByRole('button', { name: 'Continuar' }).click();
+    else await page.keyboard.press('Escape');
+    await expect(c).toHaveCount(0);
+  });
+
+test('al cerrar, el foco vuelve a donde estaba', async ({ app, page }) => {
+  await app.abrir({ estado: { logros: SIN_BANCO, total: 17999 } });
+  await page.locator('#nav a[href="#tienda"]').focus();
+  await ganar(page);
+  await celebra(page).getByRole('button', { name: 'Saltar' }).click();
+  await celebra(page).getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.locator('#nav a[href="#tienda"]')).toBeFocused();
+});
+
+test('si el navegador no deja sonido, pasa sin sonido con «Activar sonido»', async ({ app, page }) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (!this.muted) return Promise.reject(new DOMException('sin gesto', 'NotAllowedError'));
+      return play.call(this);
+    };
+  });
+  await app.abrir({ estado: { logros: SIN_BANCO, total: 18000 } });
+  const v = celebra(page).locator('video');
+  await expect.poll(() => v.evaluate((x) => x.muted && !x.paused)).toBe(true);
+  const sonido = celebra(page).getByRole('button', { name: 'Activar sonido' });
+  await sonido.click();
+  expect(await v.evaluate((x) => x.muted)).toBe(false);
+  await expect(sonido).toBeHidden();
+});
+
+test('con reducir movimiento se ve la foto fija y el texto, sin video', async ({ app, page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await app.abrir({ estado: { logros: SIN_BANCO, total: 18000 } });
+  await expect(celebra(page).locator('img[src="img/logros/banco-sangre.webp"]')).toBeVisible();
+  await expect(celebra(page)).toContainText(PREMIO);
+  await expect(celebra(page).locator('video')).toHaveCount(0);
+  await expect(celebra(page).getByRole('button', { name: 'Continuar' })).toBeFocused();
+});
+
+test('si el video no carga, se ve la foto fija y el texto', async ({ app, page }) => {
+  test.skip(test.info().project.name !== 'http', 'el fallo del video se simula por http');
+  await page.route('**/video/**', (r) =>
+    r.fulfill({ status: 200, contentType: 'video/mp4', body: 'no es un video' }),
+  );
+  await app.abrir({ estado: { logros: SIN_BANCO, total: 18000 } });
+  await expect(celebra(page).locator('img[src="img/logros/banco-sangre.webp"]')).toBeVisible();
+  await expect(celebra(page)).toContainText(PREMIO);
+});
+
+test('el reloj del simulacro se detiene mientras el video está abierto', async ({ app, page }) => {
+  await app.abrir({ reloj: true, estado: { logros: SIN_BANCO, total: 17999 } });
+  await app.empezar({ modo: 'simulacro' });
+  const queda = () => page.evaluate(() => Q.end - Date.now());
+  const antes = await queda();
+  await app.responder();
+  await expect(celebra(page)).toBeVisible();
+  await page.clock.fastForward(antes + 60000); // más de lo que quedaba: el examen no se cierra detrás
+  await expect(page.locator('#timer')).toBeAttached();
+  await celebra(page).getByRole('button', { name: 'Saltar' }).click();
+  await celebra(page).getByRole('button', { name: 'Continuar' }).click();
+  await expect(celebra(page)).toHaveCount(0);
+  expect(antes - (await queda())).toBeLessThan(2000);
+  await expect(page.locator('#timer')).toBeAttached();
+});
+
+test('el teclado del banqueo no responde detrás del video', async ({ app, page }) => {
+  await app.abrir({ estado: { logros: SIN_BANCO, total: 17000 } });
+  await app.empezar();
+  await app.responder();
+  await app.siguiente();
+  const antes = await page.evaluate(() => [Q.i, Q.sel]);
+  await ganar(page);
+  await expect(celebra(page).getByRole('button', { name: 'Saltar' })).toBeFocused();
+  await page.keyboard.press('b');
+  await page.keyboard.press('Enter'); // activa «Saltar»
+  await expect(celebra(page).getByRole('button', { name: 'Continuar' })).toBeVisible();
+  expect(await page.evaluate(() => [Q.i, Q.sel])).toEqual(antes);
+});
+
+test('con la alarma abierta, el video queda encima y la alarma sigue al cerrarlo', async ({ app, page }) => {
+  await app.abrir({
+    estado: { logros: SIN_BANCO, total: 17999, srs: { f01: { box: 0, due: HOY, danger: false } } },
+  });
+  const alarma = page.locator('#alarma');
+  await expect(alarma).toBeVisible();
+  await ganar(page);
+  await expect(celebra(page)).toBeVisible();
+  expect(await arriba(page)).toBe('celebra');
+  await celebra(page).getByRole('button', { name: 'Saltar' }).click();
+  await celebra(page).getByRole('button', { name: 'Continuar' }).click();
+  await expect(alarma).toBeVisible();
+  expect(await arriba(page)).toBe('alarma');
+});
+
+test('si el logro sale al abrir con repaso pendiente, la alarma espera a que se cierre el video', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({
+    estado: { logros: SIN_BANCO, total: 18000, srs: { f01: { box: 0, due: HOY, danger: false } } },
+  });
+  await expect(celebra(page)).toBeVisible();
+  await expect(page.locator('#alarma')).toBeHidden();
+  await celebra(page).getByRole('button', { name: 'Saltar' }).click();
+  await celebra(page).getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.locator('#alarma')).toBeVisible();
+});
+
+test('otro logro ganado a la vez sigue con su toast', async ({ app, page }) => {
+  await app.abrir({ estado: { logros: SIN_BANCO.filter((l) => l !== 'medula'), total: 900 } });
+  await ganar(page);
+  await expect(celebra(page)).toBeVisible();
+  await expect(app.toasts()).toContainText('Logro: Médula activa');
+  await expect(app.toasts()).not.toContainText('Banco de sangre');
+});
+
+test('el video y la foto no se piden hasta ganar el logro', async ({ app, page }) => {
+  const pedidos = [];
+  page.on('request', (r) => pedidos.push(r.url()));
+  await app.abrir({ estado: { logros: SIN_BANCO, total: 100 } });
+  await app.ir('tienda');
+  await app.ir('progreso');
+  expect(pedidos.filter((u) => /video\/|banco-sangre/.test(u))).toEqual([]);
 });

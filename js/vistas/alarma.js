@@ -31,6 +31,7 @@ function cartelAlarma() {
   return d;
 }
 function abrirAlarma() {
+  if ($('#celebra')) return; // espera a que se cierre el video del logro
   const d = cartelAlarma();
   if (!d.open) d.showModal();
   d.querySelector('button').focus();

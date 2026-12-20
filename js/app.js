@@ -65,7 +65,14 @@ const VIEWS = {
 const PESTANA_DE = { cuaderno: 'ajustes' };
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', (e) => {
-  if (!Q || Q.finished || !$('#opts') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (
+    !Q ||
+    Q.finished ||
+    !$('#opts') ||
+    /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) ||
+    e.target.closest('dialog')
+  )
+    return;
   const k = e.key.toUpperCase();
   if (LET.includes(k)) pick(k);
   else if ('12345'.includes(k) && k) pick(LET[+k - 1]);

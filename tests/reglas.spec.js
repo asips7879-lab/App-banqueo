@@ -561,9 +561,12 @@ test.describe('logros', () => {
         coins: 0,
       },
     });
-    await expect(app.toasts()).toContainText(
-      'Logro: Banco de sangre (+300 monedas y Medalla de platino y Cara de mewing)',
-    );
+    // Banco de sangre se celebra con su video, no con el aviso chico
+    const c = page.locator('#celebra');
+    await c.getByRole('button', { name: 'Saltar' }).click();
+    await expect(c).toContainText('+300 monedas · Medalla de platino · Cara de mewing');
+    await c.getByRole('button', { name: 'Continuar' }).click();
+    await expect(app.toasts()).not.toContainText('Banco de sangre');
     let s = await app.estado();
     expect(s.logros).toEqual(expect.arrayContaining(largos));
     expect(s.owned).toEqual(expect.arrayContaining(['medallaPlatino', 'escudoFerritina', 'haloCelulaMadre']));
@@ -583,7 +586,10 @@ test.describe('logros', () => {
     expect(s.owned).toEqual(expect.arrayContaining(['escudoFerritina', 'haloCelulaMadre']));
   });
 
-  test('partida vieja: con el día ya cerrado y la salud igual, gana el logro al abrir', async ({ app }) => {
+  test('partida vieja: con el día ya cerrado y la salud igual, gana el logro al abrir', async ({
+    app,
+    page,
+  }) => {
     await app.abrir({
       estado: sin('bancoSangre', {
         total: 18500,
@@ -593,7 +599,7 @@ test.describe('logros', () => {
         saludPrev: 'blanco',
       }),
     });
-    await expect(app.toasts()).toContainText('Logro: Banco de sangre');
+    await expect(page.locator('#celebra')).toContainText('¡Logro: Banco de sangre!');
     expect(await app.estado()).toMatchObject({ coins: 300, logros: expect.arrayContaining(['bancoSangre']) });
   });
 

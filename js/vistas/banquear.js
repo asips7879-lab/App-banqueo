@@ -157,7 +157,7 @@ function startQuiz(list, mode, opciones = {}) {
     Q.end = Date.now() + list.length * SIM_SEGUNDOS * 1000;
     Q.tick = setInterval(() => {
       const t = $('#timer');
-      if (!t) return;
+      if (!t || $('#celebra')) return; // pausa mientras se ve el video de un logro
       const left = Q.end - Date.now();
       if (left <= 0) {
         finishQuiz();
