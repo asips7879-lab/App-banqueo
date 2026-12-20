@@ -25,11 +25,14 @@ de la app.
 5. **Video:** aparece al instante al ganar el logro, como una pausa de la app.
 6. **Animación en el Inicio y en la tienda:** el Hemi de la app imita el video (opción A), en el Inicio solo
    si tiene la cara puesta.
+7. **Pálido y blanco (cambio del 20 de diciembre):** con la cara puesta, Hemi pálido o blanco también lleva
+   la cara de mewing, pero cansada (pálido) o agotada (blanco), en su color.
 
 ## Metas
 
 - Que la medalla y la cara se vean como en las ilustraciones de Jorge, sobre el Hemi de la app.
-- Que la cara se funda con el cuerpo: sin parche ni borde visible, en rojo normal y en Modo Hierro.
+- Que la cara se funda con el cuerpo: sin parche ni borde visible, en los cuatro colores de salud (rojo
+  normal, Modo Hierro, pálido y blanco).
 - Que el video celebre el logro en el momento exacto, en celular y computadora, con sonido cuando se pueda.
 - Que poner y quitar la cara funcione como cualquier accesorio y se sincronice entre dispositivos.
 
@@ -48,8 +51,9 @@ de la app.
 
 - Que se note dónde empieza la imagen de la cara (parche de otro rojo, borde duro).
 - Que la medalla o la cara tapen la mochila o las burbujas, o cambien el color del cuerpo fuera de la cara.
-- Que la cara de mewing esconda un aviso: Hemi triste, cansado, agotado, dormido, enojado, indignado (repaso
-  atrasado) u obnubilado (nota muy baja).
+- Que la cara de mewing esconda un aviso: Hemi triste, dormido, enojado, indignado (repaso atrasado) u
+  obnubilado (nota muy baja) muestra su cara de siempre; cansado y agotado se notan en la cara de mewing
+  cansada o agotada, en su color y con su sudor.
 - Que el video corra el reloj del simulacro o deje al estudiante atrapado sin poder saltarlo.
 - Que la app cargue más lento: el video solo se descarga cuando se gana el logro.
 
@@ -101,6 +105,7 @@ de la app.
 | 39 | Medalla de frente con gota roja | Fuente de la medalla |
 | 53, 54 | Hemi normal con la medalla, celebrando | Dónde va la cinta y pose de la tarjeta de la medalla |
 | Video (último cuadro) | Hemi con mewing guiñando el ojo | Fuente de la cara con guiño |
+| Por llegar | Cara de mewing cansada y cara de mewing agotada, de frente como la 35 | Fuente de las caras de pálido y blanco |
 | 40–52 | Otras vistas de la medalla, planos y ángulos | Solo referencia (no se guardan en el repositorio) |
 
 Las imágenes usadas se guardan en `docs/hemi/referencias/medalla-platino/` en `.webp`.
@@ -119,19 +124,21 @@ Las imágenes usadas se guardan en `docs/hemi/referencias/medalla-platino/` en `
 - **Catálogo:** espacio `cara`, rareza «Exclusivo», se obtiene con el logro «Banco de sangre», sin precio.
   Nombre «Cara de mewing». Los textos de la tarjeta («texto» y «Qué hace») se escriben con ux-copy; el «Qué
   hace» debe decir que vuelve a su cara cuando está triste, cansado o dormido.
-- **Imágenes:** `img/caras/mewing.webp` (de frente, de la imagen 35) y `img/caras/mewing-guino.webp` (con
-  guiño, del último cuadro del video).
+- **Imágenes:** `img/caras/mewing.webp` (de frente, de la imagen 35), `img/caras/mewing-guino.webp` (con
+  guiño, del último cuadro del video), `img/caras/mewing-cansado.webp` y `img/caras/mewing-agotado.webp` (de
+  las dos caras que mandará Jorge).
 - **Posición:** sobre la depresión de la cara, con los ojos de la imagen donde están los ojos de Hemi
   (`OJOS`), para que los lentes sigan quedando bien. La piel de la imagen se recolorea al rojo de Hemi
   (`PIEL.normal`) y el borde se difumina, para que no se note la unión.
-- **Modo Hierro:** una versión más oscura que coincide con `PIEL.hierro`. Puede ser otro archivo o un filtro
-  SVG; lo decide quien lo construya, pero lo comprueba una prueba de color.
-- **Cuándo se ve (opción B):** con la cara puesta, cuando se cumplen las tres cosas:
-  - el ánimo es sonriente, feliz, saltando, eufórico, celebrando, serio o pensando;
-  - la salud es rojo normal o Modo Hierro (en pálido y blanco Hemi siempre muestra su cara);
-  - no está indignado.
-  En los demás casos (triste, muy triste, cansado, agotado, enojado, dormido, obnubilado, indignado) Hemi
-  muestra su cara de siempre y la imagen no se dibuja.
+- **Color:** la piel de la cara toma el color de la salud de Hemi (`PIEL.normal`, `PIEL.hierro`,
+  `PIEL.palido` o `PIEL.blanco`), y las líneas oscuras siguen oscuras. Pueden ser archivos ya recoloreados o
+  un filtro SVG; lo decide quien lo construya, pero lo comprueba una prueba de color en los cuatro.
+- **Cuándo se ve (opción B, con el cambio de pálido y blanco):** con la cara puesta y sin estar indignado:
+  - ánimo sonriente, feliz, saltando, eufórico, celebrando, serio o pensando: la cara de mewing de siempre;
+  - ánimo cansado: la cara de mewing cansada; ánimo agotado: la agotada (con el sudor de siempre encima).
+  En los demás casos (triste, muy triste, enojado, dormido, obnubilado, indignado) Hemi muestra su cara de
+  siempre y la imagen no se dibuja. En la app, cansado va con pálido y agotado con blanco, así que en pálido y
+  blanco casi siempre se ve la cara cansada o agotada.
 - **Mientras se ve:** no se dibujan los ojos ni la boca de Hemi ni las ojeras del Residente. Lentes, gorros y
   peinados siguen encima. El parpadeo y la mirada que sigue al puntero no se aplican.
 
@@ -174,8 +181,9 @@ Las imágenes usadas se guardan en `docs/hemi/referencias/medalla-platino/` en `
   3. Saluda con la mano abierta, guiña un ojo (cambia a `mewing-guino`) y aparece un globo «¡Bye bye!».
 - Se hace con los brazos SVG de Hemi (con guantes): dos posturas de brazos nuevas («shh» y «mandíbula») y el
   saludo que ya existe.
-- **Inicio:** es la pose de reposo cuando tiene la cara puesta y la cara se ve (reglas de la opción B). Si
-  además lleva la melena, gana la cara de mewing.
+- **Inicio:** es la pose de reposo cuando tiene la cara puesta y Hemi está sonriente o feliz (como la
+  melena). Cansado o agotado no la hace: se queda quieto con su cara de mewing cansada o agotada. Si además
+  lleva la melena, gana la cara de mewing.
 - **Tienda:** la tarjeta de «Cara de mewing» muestra siempre esta secuencia, solo con la cara. La tarjeta de
   la medalla muestra a Hemi con su cara normal celebrando como en las imágenes 53 y 54: primero el puño arriba
   con ojos brillantes, luego los dos brazos arriba con lágrimas de alegría.
@@ -186,10 +194,11 @@ Las imágenes usadas se guardan en `docs/hemi/referencias/medalla-platino/` en `
 - **Reglas:** a las 18 000 preguntas se dan 300 monedas, la medalla y la cara, y quedan puestas (reemplazan
   el bigote o la medalla que hubiera). Las monedas se pagan una vez.
 - **Migración:** una partida con el logro y sin la cara la recibe sin ponérsela.
-- **Mascota:** con la cara puesta y ánimo de buen ánimo se dibuja la cara y no los ojos ni la boca; con cada
-  ánimo de la lista de aviso, indignado, o salud pálida o blanca, se ven los ojos y la boca de siempre.
+- **Mascota:** con la cara puesta y buen ánimo se dibuja la cara de mewing y no los ojos ni la boca; cansado
+  y agotado dibujan la cara cansada o la agotada; con triste, muy triste, enojado, dormido, obnubilado o
+  indignado se ven los ojos y la boca de siempre.
 - **Píxeles:** la cara y la medalla no tapan la mochila ni las burbujas; la piel junto al borde de la cara
-  tiene el color del cuerpo (rojo normal y Modo Hierro); la medalla se ve entera y no tapa la cara.
+  tiene el color del cuerpo en los cuatro colores de salud; la medalla se ve entera y no tapa la cara.
 - **Video:** al ganar el logro aparece la ventana con el video; «Saltar» y Esc llevan al premio; «Continuar»
   cierra; con movimiento reducido no hay video; el reloj del simulacro no avanza con la ventana abierta; los
   demás logros siguen con su aviso.
@@ -205,22 +214,27 @@ Las imágenes usadas se guardan en `docs/hemi/referencias/medalla-platino/` en `
 ## Lo que queda a quien lo construya
 
 - Recorte exacto, escala y posición de la medalla y la cara (se aprueban con una lámina antes de subir).
-- Archivo o filtro para el Modo Hierro.
+- Archivos o filtro para los colores de salud.
 - Nombres de archivos internos, funciones y clases.
 - Tiempos exactos de la secuencia y forma de las manos en «shh» y «mandíbula».
 - Textos finales con ux-copy (tarjeta, ventana del video y botones).
 
 ## Decisiones de Claude para que Jorge las revise
 
-1. Ánimos con cara de mewing: sonriente, feliz, saltando, eufórico, celebrando, serio y pensando. Obnubilado
-   (nota muy baja) e indignado (repaso atrasado) también vuelven a la cara de siempre, porque son avisos.
-2. En pálido y blanco nunca se ve la cara de mewing.
+1. Ánimos con la cara de mewing de siempre: sonriente, feliz, saltando, eufórico, celebrando, serio y
+   pensando. Obnubilado (nota muy baja) e indignado (repaso atrasado) vuelven a la cara de siempre, porque son
+   avisos.
+2. Pálido y blanco (pedido de Jorge): cara de mewing cansada o agotada, en su color. Si Hemi está pálido pero
+   celebra una buena nota, lleva la cara de mewing de siempre en color pálido.
 3. Al ganar el logro se ponen la medalla y la cara aunque eso quite un bigote, una mascarilla u otra medalla.
 4. El video sale al instante aunque sea a mitad de un examen, y el reloj del simulacro se detiene mientras
    tanto.
 5. El video se recorta a 4:3 y se comprime a 1,2 MB como máximo; si Jorge lo saca en vertical (9:16), se
    cambia por ese.
-6. Se guardan en el repositorio solo las imágenes que se usan (35–39, 53, 54 y el cuadro del guiño).
+6. Se guardan en el repositorio solo las imágenes que se usan (35–39, 53, 54, el cuadro del guiño y las dos
+   caras cansada y agotada).
 7. El globo «¡Bye bye!» va en la animación del Inicio y la tienda, como en el video.
 8. Con la cara y la melena puestas, la pose de reposo del Inicio es la de mewing.
 9. Hemi conserva sus guantes blancos en todas las poses.
+10. Mientras lleguen las caras cansada y agotada, se construye todo lo demás; esas dos caras se integran al
+    final, con su propia lámina.
