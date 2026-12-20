@@ -27,10 +27,27 @@ const PEINADOS_IMG = {
   rulos: [47.49, 17.53, 145.17, 65.31],
   afro: [31.51, 6.03, 177.12, 93.47],
 };
-const peloImg = (archivo) => {
-  const [x, y, w, h] = PEINADOS_IMG[archivo];
-  return `<image href="img/peinados/${archivo}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+const imagen = (href, [x, y, w, h]) =>
+  `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
+// Medalla de platino y cara de mewing, recortadas de los dibujos de Jorge (docs/hemi/recorte/medalla.py).
+const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
+const CARA_IMG = [70, 50, 98, 124];
+const BOCA_MEWING = [115.2, 123.6]; // centro de la boca de la cara de mewing
+// Cara de mewing (opción B): con buen ánimo la de siempre; cansado y agotado, la suya; con pena, enojo, sueño,
+// nota muy baja o indignado, la cara propia de Hemi (no esconde esos avisos).
+const CARA_MEWING = {
+  sonriente: 'normal',
+  feliz: 'normal',
+  saltando: 'normal',
+  euforico: 'normal',
+  celebrando: 'normal',
+  serio: 'normal',
+  pensando: 'normal',
+  cansado: 'cansado',
+  agotado: 'agotado',
 };
+const caraVisible = (animo, indignado) => (indignado ? null : CARA_MEWING[animo] || null);
 // cuerpo: color base · sombra: media luna de sombra · hondo: fondo de la depresión · oscuro: bordes · brillo: luz
 const PIEL = {
   normal: { cuerpo: '#E3271F', sombra: '#B5171A', hondo: '#D42119', oscuro: '#8A0F13', brillo: '#FF9C8F' },
@@ -2110,14 +2127,14 @@ const DIBUJO_ACC = {
   },
   medallaPlata: { capa: 'cuello', svg: (c) => medallaSVG(c, '#E2E8F0', '#8B97A6', '#3B82F6', '#2563EB') },
   medallaOro: { capa: 'cuello', svg: (c) => medallaSVG(c, ORO.base, ORO.sombra, '#E11D48', '#B3153A') },
-  // Platino con cinta morada y una gota de sangre al centro (logro «Banco de sangre»)
+  // Platino: la medalla y la cinta de Jorge (logro «Banco de sangre»); la cinta enmarca la mandíbula del mewing
   medallaPlatino: {
     capa: 'cuello',
-    svg: (c) =>
-      medallaSVG(c, '#F1F5F9', '#94A3B8', '#8B5CF6', '#6D28D9') +
-      `<path d="M123 169.6 C125.8 173.4 128 175.6 128 178.2 A5 5 0 0 1 118 178.2 C118 175.6 120.2 173.4 123 169.6 Z" fill="#DC2626" stroke="${LINEA}" stroke-width="1.2" stroke-linejoin="round"/>` +
-      `<ellipse cx="121.2" cy="177" rx="1.1" ry="1.8" fill="#fff" opacity=".7"/>`,
+    corrido: [0, 0],
+    svg: () => imagen('img/logros/medalla-platino.webp', MEDALLA_IMG),
   },
+  // La imagen la pone hemi() en el lugar de los ojos y la boca (ver caraVisible)
+  caraMewing: { capa: 'cara', svg: () => '' },
   // ----- Cuerpo -----
   bataInterno: {
     capa: 'cuerpo',
@@ -2841,7 +2858,8 @@ function hemi({
   // Cuerpo bicóncavo, ropa y ojeras del residente
   s += cuerpoHemi(p, k, salud);
   s += capa('cuerpo');
-  if (etapa === 3)
+  const mewing = puesto.includes('caraMewing') && caraVisible(animo, indignado);
+  if (etapa === 3 && !mewing)
     s += OJOS.map((o) =>
       trazo(
         `M${o.x - 12} ${o.y + o.r + 3} Q${o.x} ${o.y + o.r + 8} ${o.x + 12} ${o.y + o.r + 3}`,
@@ -2853,10 +2871,19 @@ function hemi({
   // Cara
   const cejas = indignado ? 'indignada' : undefined;
   // ojosFin: un segundo juego de ojos (con sus propios ids) que el CSS alterna con el primero (el guiño de la melena)
-  s += a.ojosFin
-    ? `<g class="hemi-ojos">${ojosHemi(a.ojos, p, k, cejas)}</g><g class="hemi-ojos-fin" opacity="0">${ojosHemi(a.ojosFin, p, k + 'f', cejas)}</g>`
-    : ojosHemi(a.ojos, p, k, cejas);
-  s += puesto.some((id) => DIBUJO_ACC[id].tapaBoca) ? '' : `<g class="hemi-boca">${bocaHemi(a.boca, k)}</g>`;
+  const cara = (c) => imagen(`img/caras/mewing-${c}-${salud}.webp`, CARA_IMG);
+  if (mewing)
+    s +=
+      `<g data-accesorio="caraMewing" class="hemi-ojos">${cara(mewing)}</g>` +
+      (a.ojosFin
+        ? `<g data-accesorio="caraMewing" class="hemi-ojos-fin" opacity="0">${cara(mewing === 'normal' ? 'guino' : mewing)}</g>`
+        : '');
+  else
+    s += a.ojosFin
+      ? `<g class="hemi-ojos">${ojosHemi(a.ojos, p, k, cejas)}</g><g class="hemi-ojos-fin" opacity="0">${ojosHemi(a.ojosFin, p, k + 'f', cejas)}</g>`
+      : ojosHemi(a.ojos, p, k, cejas);
+  if (!mewing && !puesto.some((id) => DIBUJO_ACC[id].tapaBoca))
+    s += `<g class="hemi-boca">${bocaHemi(a.boca, k)}</g>`;
   s += capa('cara') + capa('cuello');
   // Correa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   s += correaHemi();
