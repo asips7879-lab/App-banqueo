@@ -156,6 +156,8 @@ Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno
 
 **Reposo con la melena** (15 de diciembre de 2026): en Inicio, con la melena al viento puesta y ánimo sonriente o feliz, Hemi usa la pose de la melena de la tienda (`poseInicio()` en `js/mascota.js`): se pasa la mano por el pelo, entrecierra los ojos y guiña al final de cada pasada (cada 2,6 s). El guiño es un segundo juego de ojos (`ojosFin`) que el CSS alterna de golpe, para que nunca se vean dos caras a la vez. Mientras tanto, piernas y sombra quedan quietas. Con `prefers-reduced-motion` queda quieto, entrecerrado y sin guiño.
 
+**Cara de mewing y medalla de platino** (20 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-20-medalla-platino-mewing-design.md`). Son imágenes recortadas de las ilustraciones de Jorge, no dibujos nuevos: la medalla (`img/logros/medalla-platino.webp`) cuelga del cuello y la cara (`img/caras/`) reemplaza los ojos, la boca y las ojeras de Hemi, con el color de su salud (también pálido y blanco) y sin tapar mochila, burbujas ni lentes. La cara se ve solo de buen ánimo (`caraVisible()` en `js/mascota.js`): sonriente, feliz, saltando, eufórico, celebrando, serio y pensando llevan la cara de mewing; cansado y agotado, su propia cara de mewing cansada o agotada; triste, muy triste, enojado, dormido, obnubilado y el Hemi indignado vuelven a la cara de siempre. En Inicio, con la cara puesta y Hemi sonriente o feliz, **imita el video** (`poseInicio()`): hace «shh», se señala la mandíbula con un brillo y se despide guiñando con «¡BYE BYE!» (6 s, en fases que el CSS alterna de golpe); con `prefers-reduced-motion` queda quieto en la mandíbula. La cara manda sobre la melena.
+
 **Mirada que sigue al cursor** (`cls: 'mira'`, en Inicio y en la pantalla de cuenta): las pupilas siguen al puntero del mouse y Hemi inclina un poco el cuerpo hacia él (`js/mascota.js`, al final); a los 4 s sin mover el mouse vuelve a mirar al frente. No se activa con `prefers-reduced-motion`.
 
 **Caras de Inicio por color.** En rojo normal, Hemi está **sonriente** (ojos abiertos con brillo, cejas altas, mejillas rosadas y sonrisa con hoyuelos, saludando); en **Modo Hierro**, **eufórico** (ojos brillantes, boca abierta, brazos arriba y chispas).
@@ -340,7 +342,7 @@ Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `
 | Médula activa | 1 000 preguntas | 100 monedas |
 | Hematopoyesis | 5 000 preguntas | Medalla de plata |
 | Diez mil glóbulos | 10 000 preguntas | Medalla de oro y 200 monedas |
-| Banco de sangre | 18 000 preguntas (unos 8 meses) | Medalla de platino y 300 monedas |
+| Banco de sangre | 18 000 preguntas (unos 8 meses) | Medalla de platino, cara de mewing (se pone las dos) y 300 monedas |
 | Sideroblasto | Primer día en Modo Hierro (por encima del máximo) | Aura de hierro |
 | Oxigenado | 4 semanas seguidas de racha semanal | Bandana de O₂ |
 | Eritropoyetina | 30 días seguidos cumpliendo el mínimo | 150 monedas |
@@ -351,6 +353,8 @@ Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `
 
 Se revisan después de cada respuesta, examen, cierre de día y cambio de salud. Los logros de la v1 (l1…l8) se descartan al migrar. Banco de sangre, Ferritina (Hierro de reserva) y Célula madre se sumaron el 19 de diciembre de 2026 para que haya metas después de los 6 meses; una vez ganados se quedan aunque la racha se corte (diseño en `docs/superpowers/specs/2026-12-19-logros-de-largo-aliento-design.md`). También se revisan al abrir la app: una partida vieja que ya cumple un logro lo gana aunque ese día ya estuviera cerrado.
 
+**Banco de sangre se celebra con video** (20 de diciembre de 2026; `js/vistas/celebracion.js`). En vez del aviso chico, al instante sale una ventana encima de todo, como una pausa de la app: el video vertical 9:16 de Jorge (`video/banco-sangre.mp4`, 4 s, con sonido) con «Saltar». Si el navegador no deja empezar con sonido, sigue sin sonido y ofrece «Activar sonido». Al terminar, con «Saltar» o con Esc (y el gesto «Atrás» de Android) pasa al cierre: la foto fija, «¡Logro: Banco de sangre!», el premio, «Hemi ya los lleva puestos.» y «Continuar», que devuelve el foco a donde estaba. Con `prefers-reduced-motion` o si el video no carga, va directo al cierre. Mientras está abierta, el reloj del simulacro no corre, el teclado del banqueo no responde y el cartel «Hora de repasar» espera. El video no se descarga hasta ganar el logro. Es el único logro que pone sus premios (`equipa: true`); los demás solo los dan. Una partida vieja que ya tenía el logro recibe la cara sin ponérsela.
+
 ### 3.10 Tienda (vista `#tienda`)
 
 **Mis premios** (premios reales que define Jorge):
@@ -360,9 +364,9 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 - Historial: últimos 10 canjes.
 - Premios de ejemplo por defecto: "Un episodio de mi serie" (150) y "Mi postre favorito" (300).
 
-**Catálogo de Jorge** (Excel «Tienda de Hemi · catálogo y precios», que conserva Jorge; convertido a `js/catalogo.js`): 79 accesorios, más 3 premios de los logros largos (82 en total), con espacio, rareza (Básico, Común, Raro, Épico, Exclusivo), precio, días estimados para comprarlos (casual, regular, intenso), cómo se obtienen, etapa en que se abren (`etapa`, de 0 = Cachimbo a 4 = Especialista; reemplazó a la "fase" del Excel), texto de la tienda y qué hacen en Hemi.
+**Catálogo de Jorge** (Excel «Tienda de Hemi · catálogo y precios», que conserva Jorge; convertido a `js/catalogo.js`): 79 accesorios, más 4 premios de los logros largos (83 en total), con espacio, rareza (Básico, Común, Raro, Épico, Exclusivo), precio, días estimados para comprarlos (casual, regular, intenso), cómo se obtienen, etapa en que se abren (`etapa`, de 0 = Cachimbo a 4 = Especialista; reemplazó a la "fase" del Excel), texto de la tienda y qué hacen en Hemi.
 - **Con precio: 66, todos en la tienda desde el primer día.** Por etapa: Cachimbo 14, Externo 17, Interno 9, Residente 17 y Especialista 9. Tienen dibujo 32 (entre ellos la melena al viento, en Interno, y el afro de bolsillos, en Residente); los otros 34 salen como "Todavía en el taller · Llega pronto", sin grietas, en cualquier nivel.
-- **Exclusivos: 16.** Por logros: corona SatO₂ 100 %, lentes de especialista, bandana de O₂ (cuello), medallas de plata, oro y platino, aura de hierro (efecto), capa «Hemi veterano» (cuerpo), escudo de ferritina (mano) y halo de célula madre (efecto: un anillo con un glóbulo rojo, un glóbulo blanco y una plaqueta que giran; quieto si el dispositivo pide menos movimiento). Por etapas, gratis: fotocheck, libreta, bata de interno, estetoscopio de residente, bata larga y birrete. Hasta ganarlos se ven cerrados, como los de abajo.
+- **Exclusivos: 17.** Por logros: corona SatO₂ 100 %, lentes de especialista, bandana de O₂ (cuello), medallas de plata, oro y platino, cara de mewing (cara; se quita como cualquier accesorio y Hemi vuelve a su cara con la medalla), aura de hierro (efecto), capa «Hemi veterano» (cuerpo), escudo de ferritina (mano) y halo de célula madre (efecto: un anillo con un glóbulo rojo, un glóbulo blanco y una plaqueta que giran; quieto si el dispositivo pide menos movimiento). Por etapas, gratis: fotocheck, libreta, bata de interno, estetoscopio de residente, bata larga y birrete. Hasta ganarlos se ven cerrados, como los de abajo.
 - **Tienda por etapas** (15 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-13-tienda-por-etapas-design.md`). Lo que aún no te toca sale como un disco de tejido (`img/grietas/`) con un "?" de vidrio que flota, sin nombre ni precio, y tres líneas: "Se abre en / Interno · nivel 20 / Faltan 3 niveles" (las prendas: "Llega gratis en"; los premios de logro: "Se gana con el logro / «Oxigenado» / Vas 2 de 4 semanas"). Un lector de pantalla oye antes "Accesorio bloqueado.".
   - **Se agrieta de a pocos**, en 4 fases, a medida que te acercas (`GRIETAS` en `js/reglas.js`; niveles en que aparece cada fase: Externo 1-3-5-7, Interno 8-12-16-19, Residente 20-23-25-27, Especialista 28-31-33-35; empieza en la etapa anterior y llega a la fase 4 un nivel antes de abrirse). Los premios de logro se agrietan con tu avance real en el logro (20, 40, 60 y 80 %); si la racha se corta, las grietas se cierran.
   - **Una sola regla:** `bloqueo(a)` en `js/logica.js` dice si está abierto o, si no, por qué y en qué fase. Lo que ya es tuyo nunca se bloquea. `comprarAccesorio(id)` se niega (sin tocar monedas, comprados ni puestos) si está cerrado, si ya es tuyo (un doble toque no cobra dos veces) o si no alcanzan las monedas.
@@ -611,9 +615,13 @@ Los precios de los accesorios, tal como los propuso Claude, y las etapas en los 
 
 Los 12 logros quedan como están. Se suman 3 para estudiantes de 8 a 10 meses: **Banco de sangre** (18 000 preguntas, en lugar de las 20 000 propuestas; medalla de platino y 300 monedas), **Ferritina (Hierro de reserva)** (240 días seguidos; escudo de ferritina) y **Célula madre** (300 días seguidos; halo de célula madre). Cada uno con un accesorio exclusivo nuevo (opción A). Los nombres no se repiten con otros logros ni accesorios.
 
+### Confirmado por Jorge (20 de diciembre de 2026)
+
+Banco de sangre da también la **cara de mewing**, y el logro se pone la medalla y la cara. Opción B: la cara de mewing de buen ánimo y la de siempre cuando está triste, enojado o dormido; cansado y agotado tienen su propia cara de mewing, y la cara toma el color pálido o blanco. La cara es un accesorio que se puede quitar. El video de Jorge sale al instante, como una pausa de la app, recortado a 9:16 para celulares. En la tienda y en Inicio (solo con la cara puesta), Hemi imita el video.
+
 ### Decisiones abiertas
 
-- **Ilustraciones de los 3 accesorios de los logros largos:** las hará Jorge (19 de diciembre de 2026): una imagen por accesorio en PNG con fondo transparente, de unos 800 px, y el halo en 4 piezas si las células deben girar. Hasta que lleguen se usa el dibujo provisional de `docs/hemi/logros-largos/`.
+- **Ilustraciones del escudo de ferritina y del halo de célula madre:** las hará Jorge (19 de diciembre de 2026): una imagen por accesorio en PNG con fondo transparente, de unos 800 px, y el halo en 4 piezas si las células deben girar. Hasta que lleguen se usa el dibujo provisional de `docs/hemi/logros-largos/`. La medalla de platino ya usa la ilustración de Jorge (20 de diciembre de 2026).
 
 - **Qué va en el espacio de "Cómo ganas"** (Inicio): queda vacío por pedido de Jorge.
 
@@ -1164,6 +1172,7 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Tienda por etapas (15 de diciembre de 2026).** Los 79 accesorios en la tienda desde el primer día; lo que aún no te toca sale como un disco de tejido con "?" que se agrieta nivel a nivel y se despega al llegar a la etapa (sección 3.10). Pose del afro (saca un lapicero, un caramelo o una ficha) y, en Inicio, reposo con la melena (sección 3.3).
 - [x] **Etapas en los niveles 8, 20, 28 y 36 y precios confirmados (18 de diciembre de 2026).** Grietas de la tienda repartidas de nuevo para esos niveles (secciones 3.3, 3.4 y 3.10).
 - [x] **Logros de largo aliento (19 de diciembre de 2026).** Banco de sangre, Ferritina (Hierro de reserva) y Célula madre, con la medalla de platino, el escudo de ferritina y el halo de célula madre (secciones 3.9 y 3.10).
+- [x] **Medalla de platino y cara de mewing (20 de diciembre de 2026).** Ilustraciones de Jorge recortadas, la cara según el ánimo, el video de Banco de sangre como pausa de la app y Hemi que imita el video en la tienda y en Inicio (secciones 3.3, 3.9 y 3.10).
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
   - **Aviso del repaso con la app cerrada:** notificación en el celular o la PC cuando toca repasar (días 1, 3, 7 y 15). Necesita la app instalable y un envío programado desde Supabase. Dentro de la app ya existe el cartel "Hora de repasar" (sección 3.7).

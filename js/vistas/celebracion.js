@@ -17,8 +17,8 @@ function celebrar(l, premio) {
   <button type="button" class="celebra-btn celebra-sonido" hidden>Activar sonido</button>`
   }
   <div class="celebra-fin" hidden><h2 id="celebra-titulo">¡Logro: ${esc(l.n)}!</h2>
-   <p class="celebra-premio">${esc(premio.join(' · '))}</p><p>Hemi ya los lleva puestos.</p>
-   <button type="button" class="btn celebra-ok">Continuar</button></div></div>`;
+   <p class="celebra-premio" id="celebra-premio">${esc(premio.join(' · '))}</p><p id="celebra-puestos">Hemi ya los lleva puestos.</p>
+   <button type="button" class="btn celebra-ok" aria-describedby="celebra-premio celebra-puestos">Continuar</button></div></div>`;
   const v = d.querySelector('video'),
     fin = d.querySelector('.celebra-fin');
   const alCierre = () => {

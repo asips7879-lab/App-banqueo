@@ -331,6 +331,14 @@ for (const forma of ['Saltar', 'Escape'])
     await expect(c).toHaveCount(0);
   });
 
+test('el lector de pantalla oye el premio al llegar a Continuar', async ({ app, page }) => {
+  await app.abrir({ estado: { logros: SIN_BANCO, total: 18000 } });
+  await celebra(page).getByRole('button', { name: 'Saltar' }).click();
+  await expect(celebra(page).getByRole('button', { name: 'Continuar' })).toHaveAccessibleDescription(
+    PREMIO + ' Hemi ya los lleva puestos.',
+  );
+});
+
 test('al cerrar, el foco vuelve a donde estaba', async ({ app, page }) => {
   await app.abrir({ estado: { logros: SIN_BANCO, total: 17999 } });
   await page.locator('#nav a[href="#tienda"]').focus();
