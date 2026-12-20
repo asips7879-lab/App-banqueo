@@ -105,7 +105,8 @@ de la app.
 | 39 | Medalla de frente con gota roja | Fuente de la medalla |
 | 53, 54 | Hemi normal con la medalla, celebrando | Dónde va la cinta y pose de la tarjeta de la medalla |
 | Video (último cuadro) | Hemi con mewing guiñando el ojo | Fuente de la cara con guiño |
-| Por llegar | Cara de mewing cansada y cara de mewing agotada, de frente como la 35 | Fuente de las caras de pálido y blanco |
+| 56 | Hemi con mewing cansado (mano en la frente, resopla) | Fuente de la cara cansada (pálido); sin la mano ni la nube |
+| 55 | Hemi con mewing agotado (sentado, lengua afuera) | Fuente de la cara agotada (blanco) |
 | 40–52 | Otras vistas de la medalla, planos y ángulos | Solo referencia (no se guardan en el repositorio) |
 
 Las imágenes usadas se guardan en `docs/hemi/referencias/medalla-platino/` en `.webp`.
@@ -126,7 +127,7 @@ Las imágenes usadas se guardan en `docs/hemi/referencias/medalla-platino/` en `
   hace» debe decir que vuelve a su cara cuando está triste, cansado o dormido.
 - **Imágenes:** `img/caras/mewing.webp` (de frente, de la imagen 35), `img/caras/mewing-guino.webp` (con
   guiño, del último cuadro del video), `img/caras/mewing-cansado.webp` y `img/caras/mewing-agotado.webp` (de
-  las dos caras que mandará Jorge).
+  las imágenes 56 y 55).
 - **Posición:** sobre la depresión de la cara, con los ojos de la imagen donde están los ojos de Hemi
   (`OJOS`), para que los lentes sigan quedando bien. La piel de la imagen se recolorea al rojo de Hemi
   (`PIEL.normal`) y el borde se difumina, para que no se note la unión.
@@ -232,9 +233,9 @@ Las imágenes usadas se guardan en `docs/hemi/referencias/medalla-platino/` en `
 5. El video se recorta a 4:3 y se comprime a 1,2 MB como máximo; si Jorge lo saca en vertical (9:16), se
    cambia por ese.
 6. Se guardan en el repositorio solo las imágenes que se usan (35–39, 53, 54, el cuadro del guiño y las dos
-   caras cansada y agotada).
+   caras cansada y agotada, 55 y 56).
 7. El globo «¡Bye bye!» va en la animación del Inicio y la tienda, como en el video.
 8. Con la cara y la melena puestas, la pose de reposo del Inicio es la de mewing.
 9. Hemi conserva sus guantes blancos en todas las poses.
-10. Mientras lleguen las caras cansada y agotada, se construye todo lo demás; esas dos caras se integran al
-    final, con su propia lámina.
+10. La imagen 56 es la cara cansada (pálido) y la 55 la agotada (blanco). Las gotas de sudor que vienen en
+    la cara se quedan; el sudor de la app sigue encima.
