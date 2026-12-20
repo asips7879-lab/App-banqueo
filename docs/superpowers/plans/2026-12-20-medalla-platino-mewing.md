@@ -27,7 +27,7 @@ preparar archivos (`docs/hemi/recorte/`, venv `~/recorte-venv`, `python -I`).
 - Cara de mewing visible solo con: sonriente, feliz, saltando, euforico, celebrando, serio, pensando (cara normal);
   cansado (cara cansada); agotado (cara agotada). Con triste, muy_triste, enojado, dormido, obnubilado o indignado:
   la cara propia de Hemi.
-- Archivos: video `video/banco-sangre.mp4` vertical 4:5, 720×900, H.264 + AAC, ≤ 1,2 MB; foto fija
+- Archivos: video `video/banco-sangre.mp4` vertical 9:16, 720×1280, H.264 + AAC, ≤ 1,2 MB; foto fija
   `img/logros/banco-sangre.webp`; los dos se piden solo al ganar el logro.
 - Partidas viejas cargan; la que ya tiene el logro recibe la cara (sin ponérsela) y no ve el video.
 - Láminas a Jorge antes de subir. Push solo a `logros-legendarios`; nada a main; sin PR.
@@ -79,12 +79,14 @@ preparar archivos (`docs/hemi/recorte/`, venv `~/recorte-venv`, `python -I`).
   - Color: la piel (píxeles cerca del tono de piel de la referencia) se multiplica canal a canal por
     `PIEL[salud].hondo / piel_ref`; ojos, cejas, boca y líneas quedan iguales. Una salida por color de `PIEL`.
   - Imprime `MEDALLA_IMG` y `CARA_IMG`.
-- [ ] **Step 5: Video.** Pasar a `docs/hemi/recorte/video.py <entrada> <salida> 4:5` el prototipo aprobado
+- [ ] **Step 5: Video.** Pasar a `docs/hemi/recorte/video.py <entrada> <salida> 9:16` el prototipo aprobado
   (`scratchpad/medalla/video/vertical.py`): cámara que sigue la caja de Hemi (sin el globo) suavizada ±6
-  cuadros, piernas pegadas abajo cuando llegan al borde, fondo beige extendido arriba con unión difuminada de
-  60 px, globo «¡BYE BYE!» (zona x 1240–1760, y 30–480 del original, con el emoji) borrado con el fondo liso de
-  alrededor y pegado arriba a la derecha al 42 % del ancho. Salida 720×900, CRF 24, AAC 96k,
-  `-movflags +faststart` (~0,8 MB). Foto fija = último cuadro, 720×900 `.webp`. Anotar el uso en el README.
+  cuadros, encuadre 4:5 abajo y piernas pegadas abajo cuando llegan al borde; arriba, cielo de confeti hecho
+  con los costados del video (x 0–260 y 1780–1920, sin las 100 filas de arriba) de otros cuadros, sin espejo,
+  con la luz pareja (medida solo en el fondo) y uniones de 24 px; unión con el video difuminada en 60 px; globo «¡BYE BYE!» (zona x 1240–1760, y 30–480 del original, con el emoji) borrado con el fondo liso de
+  alrededor (sin tocar las burbujas celestes) y pegado arriba a la derecha de la parte 4:5, al 42 % del ancho.
+  Salida 720×1280, CRF 24, AAC 96k, `-movflags +faststart` (~1,03 MB). Foto fija = último cuadro, 720×1280
+  `.webp`. Anotar el uso en el README.
 - [ ] **Step 6: Correr las pruebas del Step 3.** Expected: PASS.
 - [ ] **Step 7: Commit** («Medalla de platino: recortes, caras por color y video del logro»).
 
@@ -196,8 +198,8 @@ preparar archivos (`docs/hemi/recorte/`, venv `~/recorte-venv`, `python -I`).
 - [ ] **Step 2: Implementar `celebrar`** siguiendo el patrón de `alarma.js`. Video `autoplay playsinline`
   (`preload="auto"`, creado recién al ganar). `play()` rechaza → `muted = true`, `play()` y botón «Activar sonido».
   `ended`, «Saltar» o Esc (`cancel` → `preventDefault` y paso al cierre) muestran el cierre. `matchMedia('(prefers-reduced-motion: reduce)')`
-  o `error` → foto fija + cierre. Textos finales con design:ux-copy. CSS: fondo oscuro; video 4:5 (`aspect-ratio`) de ancho
-  completo en celular, con el alto limitado para que «Saltar» siempre quepa en pantalla; botones ≥ 44 px.
+  o `error` → foto fija + cierre. Textos finales con design:ux-copy. CSS: fondo oscuro; video 9:16 (`aspect-ratio`) de ancho
+  completo en celular y limitado por el alto de la pantalla; «Saltar» encima del video, arriba; botones ≥ 44 px.
 - [ ] **Step 3: Pausa del simulacro.** Al abrir guardar `Date.now()`; al cerrar, si `Q && Q.end`, sumar a `Q.end` lo que
   estuvo abierto. En el `setInterval` de `banquear.js`, salir si `#celebra` está abierto.
 - [ ] **Step 4: Ajustar** las dos pruebas de `reglas.spec.js` que esperan el toast de Banco de sangre: esperan el
