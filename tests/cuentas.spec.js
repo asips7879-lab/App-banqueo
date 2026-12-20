@@ -277,6 +277,36 @@ test.describe('cuentas', () => {
     await pc.contexto.close();
   });
 
+  test('sincronizar con quien ganó Banco de sangre trae los dos objetos sin monedas dobles', async ({
+    app,
+    page,
+    browser,
+  }, testInfo) => {
+    const logros = LOGROS.filter((l) => l !== 'bancoSangre');
+    nube.crearUsuario(CORREO, CLAVE_OK, {
+      datos: neutro({ coins: 100, total: 17990, logros, regaloBienvenida: true }),
+    });
+    await app.abrir({ nube: true });
+    await entrar(page);
+    const pc = await otroDispositivo(browser, nube, testInfo);
+    await pc.app.abrir({ nube: true });
+    await entrar(pc.page);
+    // La PC llega a 18 000 y gana el logro; el celular lo recibe al sincronizar
+    await pc.page.evaluate(() => {
+      S.total = 18000;
+      checkLog();
+      save();
+    });
+    await sincronizar(pc.page);
+    await sincronizar(page);
+    const s = await progreso(page);
+    expect(s.owned).toEqual(expect.arrayContaining(['medallaPlatino', 'caraMewing']));
+    expect(s.coins).toBe(400);
+    expect(nube.fila(CORREO).datos.coins).toBe(400);
+    await expect(page.locator('#celebra')).toHaveCount(0);
+    await pc.contexto.close();
+  });
+
   test('una misión reclamada en los dos dispositivos sin conexión da su XP una sola vez', async ({
     app,
     page,

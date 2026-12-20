@@ -343,6 +343,8 @@ function gain(c, x) {
   }
   return r;
 }
+// Accesorios que da un logro (uno o varios).
+const itemsDe = (l) => [].concat(l.item || []);
 // Da los logros cumplidos que faltan. Devuelve si ganó alguno.
 function checkLog() {
   const antes = S.logros.length;
@@ -355,10 +357,12 @@ function checkLog() {
       S.pagos['logro:' + l.id] = { monedas: l.monedas };
       premio.push('+' + l.monedas + ' monedas');
     }
-    if (l.item && !S.owned.includes(l.item)) {
-      S.owned.push(l.item);
-      premio.push(accesorio(l.item).n);
-    }
+    for (const id of itemsDe(l))
+      if (!S.owned.includes(id)) {
+        S.owned.push(id);
+        premio.push(accesorio(id).n);
+      }
+    if (l.equipa) itemsDe(l).forEach(equipar);
     toast('Logro: ' + l.n + (premio.length ? ' (' + premio.join(' y ') + ')' : ''));
   });
   return S.logros.length > antes;
@@ -385,12 +389,14 @@ function otorgarPrendas() {
   return nuevas;
 }
 // Un accesorio por espacio: ponerse uno quita el que había en ese espacio.
+// Se pone un accesorio y se quita lo que había en su espacio.
+function equipar(id) {
+  const espacio = accesorio(id).espacio;
+  S.equip = S.equip.filter((x) => !accesorio(x) || accesorio(x).espacio !== espacio).concat(id);
+}
 function alternarAccesorio(id) {
   if (S.equip.includes(id)) S.equip = S.equip.filter((x) => x !== id);
-  else {
-    const espacio = accesorio(id).espacio;
-    S.equip = S.equip.filter((x) => !accesorio(x) || accesorio(x).espacio !== espacio).concat(id);
-  }
+  else equipar(id);
   save();
 }
 // Por qué un accesorio aún no se puede comprar (null si se puede o ya es tuyo) y en qué fase de grieta va su "?".
@@ -408,7 +414,7 @@ function bloqueo(a) {
         };
   if (a.c) return DIBUJO_ACC[a.id] ? porEtapa('etapa', a.etapa) : { motivo: 'taller', fase: 0 };
   if (a.etapa) return porEtapa('prenda', a.etapa);
-  const l = LOG.find((x) => x.item === a.id);
+  const l = LOG.find((x) => itemsDe(x).includes(a.id));
   if (!l) return null;
   const p = l.progreso && l.progreso();
   if (!p) return { motivo: 'logro', logro: l.id, fase: 0 };

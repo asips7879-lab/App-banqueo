@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { test, expect } = require('./ayudantes');
+const { test, expect, dia, LOGROS } = require('./ayudantes');
 
 const RAIZ = path.join(__dirname, '..');
 const CARAS = ['normal', 'guino', 'cansado', 'agotado'];
@@ -204,4 +204,79 @@ test('dos Hemis con la cara en la misma página no repiten ids', async ({ app, p
   });
   expect(ids.length).toBeGreaterThan(0);
   expect(new Set(ids).size).toBe(ids.length);
+});
+
+// ---------- El logro da y pone los dos objetos ----------
+test('la cara de mewing está en la tienda como exclusiva', async ({ app, page }) => {
+  await app.abrir();
+  const c = await page.evaluate(() => CATALOGO.find((x) => x.id === 'caraMewing'));
+  expect(c).toMatchObject({
+    n: 'Cara de mewing',
+    espacio: 'cara',
+    rareza: 'Exclusivo',
+    c: null,
+    obtiene: 'Logro «Banco de sangre»',
+  });
+});
+
+test('Banco de sangre da 300 monedas, la medalla y la cara, y se las pone', async ({ app, page }) => {
+  const puestos = ['bigoteDoctorCabecera', 'medallaPlata'];
+  await app.abrir({
+    estado: {
+      logros: LOGROS.filter((l) => l !== 'bancoSangre'),
+      total: 18000,
+      coins: 0,
+      owned: puestos,
+      equip: puestos,
+    },
+  });
+  let s = await app.estado();
+  expect(s.owned).toEqual(expect.arrayContaining(['medallaPlatino', 'caraMewing']));
+  expect(s.equip).toEqual(expect.arrayContaining(['medallaPlatino', 'caraMewing']));
+  expect(s.equip).not.toContain('bigoteDoctorCabecera');
+  expect(s.equip).not.toContain('medallaPlata');
+  expect(s.coins).toBe(300);
+  await page.reload();
+  s = await app.estado();
+  expect(s.coins).toBe(300);
+  expect(s.owned.filter((id) => id === 'caraMewing')).toHaveLength(1);
+});
+
+test('ningún otro logro pone su accesorio', async ({ app }) => {
+  await app.abrir({
+    estado: {
+      logros: LOGROS.filter((l) => l !== 'ferritina'),
+      streak: 240,
+      lastDay: dia(-1),
+      owned: [],
+      equip: [],
+    },
+  });
+  const s = await app.estado();
+  expect(s.owned).toContain('escudoFerritina');
+  expect(s.equip).not.toContain('escudoFerritina');
+});
+
+test('partida vieja con el logro recibe la cara sin ponérsela', async ({ app }) => {
+  await app.abrir({
+    estado: {
+      logros: [...LOGROS],
+      total: 18000,
+      coins: 50,
+      owned: ['medallaPlatino'],
+      equip: ['medallaPlatino'],
+    },
+  });
+  const s = await app.estado();
+  expect(s.owned).toEqual(expect.arrayContaining(['medallaPlatino', 'caraMewing']));
+  expect(s.equip).toEqual(['medallaPlatino']);
+  expect(s.coins).toBe(50);
+});
+
+test('Progreso nombra los dos premios', async ({ app, page }) => {
+  await app.abrir({ estado: { logros: LOGROS.filter((l) => l !== 'bancoSangre') } });
+  await app.ir('progreso');
+  await expect(page.locator('.logro', { hasText: 'Banco de sangre' })).toContainText(
+    '+300 monedas y Medalla de platino (exclusivo) y Cara de mewing (exclusivo)',
+  );
 });

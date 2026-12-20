@@ -733,6 +733,17 @@ const CATALOGO = [
     hace: 'Medalla de platino con cinta morada y una gota de sangre al centro.',
   },
   {
+    id: 'caraMewing',
+    n: 'Cara de mewing',
+    espacio: 'cara',
+    rareza: 'Exclusivo',
+    c: null,
+    dias: null,
+    obtiene: 'Logro «Banco de sangre»',
+    texto: 'La cara de quien llegó a 18 000 preguntas: mandíbula firme y mirada de campeón.',
+    hace: 'Hemi pone cara de mewing cuando está de buen ánimo. Si está triste, enojado o dormido, vuelve a su cara de siempre.',
+  },
+  {
     id: 'poloYoHemoglobina',
     n: 'Polo «Yo ♥ la hemoglobina»',
     espacio: 'cuerpo',

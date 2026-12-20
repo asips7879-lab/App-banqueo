@@ -155,6 +155,11 @@ function migrar() {
     });
     cambio = true;
   }
+  // Cara de mewing (20 de diciembre de 2026): quien ya tenía «Banco de sangre» la recibe, sin ponérsela.
+  if (S.logros.includes('bancoSangre') && !S.owned.includes('caraMewing')) {
+    S.owned.push('caraMewing');
+    cambio = true;
+  }
   // Regalo de bienvenida: una sola vez por usuario (también a quien ya usaba la app antes del regalo).
   if (!S.regaloBienvenida) {
     for (const [k, n] of Object.entries(REGALO_BIENVENIDA)) S.inventario[k] += n;

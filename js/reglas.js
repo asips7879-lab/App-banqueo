@@ -251,7 +251,8 @@ const LOG = [
     d: '18 000 preguntas respondidas',
     f: () => S.total >= 18000,
     progreso: () => [S.total, 18000, 'preguntas'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
-    item: 'medallaPlatino',
+    item: ['medallaPlatino', 'caraMewing'],
+    equipa: true, // el único logro que se pone sus premios
     monedas: 300,
   },
   {

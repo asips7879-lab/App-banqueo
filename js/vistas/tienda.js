@@ -276,7 +276,7 @@ function tarjetaAccesorio(a) {
 // Lo que tapa una tarjeta recién abierta hasta que se despega (despegar): los cuadros, de abajo hacia arriba, el "?"
 // y, donde va el nombre, los textos que tenía cerrada con "¡Se abre!" al final.
 function despegueHtml(a) {
-  const logro = LOG.find((l) => l.item === a.id);
+  const logro = LOG.find((l) => itemsDe(l).includes(a.id));
   const [cuando, meta] = textosCerrada(
     a.etapa == null
       ? { motivo: 'logro', logro: logro.id }

@@ -561,7 +561,9 @@ test.describe('logros', () => {
         coins: 0,
       },
     });
-    await expect(app.toasts()).toContainText('Logro: Banco de sangre (+300 monedas y Medalla de platino)');
+    await expect(app.toasts()).toContainText(
+      'Logro: Banco de sangre (+300 monedas y Medalla de platino y Cara de mewing)',
+    );
     let s = await app.estado();
     expect(s.logros).toEqual(expect.arrayContaining(largos));
     expect(s.owned).toEqual(expect.arrayContaining(['medallaPlatino', 'escudoFerritina', 'haloCelulaMadre']));
