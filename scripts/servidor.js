@@ -23,6 +23,7 @@ const TIPOS = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
   '.ico': 'image/x-icon',
 };
 
@@ -69,7 +70,9 @@ if (require.main === module) {
   iniciar()
     .then((s) => console.log(`Banqueo JorG en http://localhost:${s.address().port}  (Ctrl+C para detener)`))
     .catch((e) => {
-      console.error(e.code === 'EADDRINUSE' ? 'Ese puerto ya está en uso. Prueba con otro (ver arriba).' : e.message);
+      console.error(
+        e.code === 'EADDRINUSE' ? 'Ese puerto ya está en uso. Prueba con otro (ver arriba).' : e.message,
+      );
       process.exit(1);
     });
 }

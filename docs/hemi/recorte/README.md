@@ -48,3 +48,31 @@ Fabrica `img/grietas/`: el disco de tejido que tapa los accesorios que aún no s
   un halo del fondo en modo oscuro.
 - **Comprobar:** `npx playwright test tests/etapas-tienda.spec.js --project=http --project=file -g "imágenes de la pared"`
   (existen, miden 383 px y pesan menos de 60 KB cada una).
+
+## Medalla de platino y cara de mewing (`medalla.py`)
+
+Fabrica `img/logros/medalla-platino.webp` y las 16 caras `img/caras/mewing-<cara>-<salud>.webp` (cara normal,
+guiño, cansado y agotado, cada una en los 4 colores de `PIEL`) desde `docs/hemi/referencias/medalla-platino/`.
+
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/medalla.py medalla` y `... medalla.py caras`. Imprimen
+  `MEDALLA_IMG`, `CARA_IMG` y `BOCA_MEWING` para `js/mascota.js`.
+- **Caras (35, guiño del video, 56, 55):** se escalan como en el dibujo de Jorge (el ancho de su cuerpo pasa a los 140
+  de Hemi) con los ojos a la altura de los de Hemi; la máscara sigue el contorno de la cara (frente a barbilla) y se
+  desvanece en 3 unidades. El guiño es la cara 35 con el ojo y la ceja del último cuadro del video. En la 56 se
+  borran la mano y la nube y se continúa la línea de la mandíbula.
+- **Color:** cada píxel es piel·a + blanco·b + resto; la piel pasa al rojo de la depresión (`hondo`) y, en el borde,
+  al color del cuerpo que queda debajo, así no se nota la unión. Ojos, líneas, sudor y el hueco de la boca no cambian.
+- **Medalla (39):** disco y asa colgando bajo el cuerpo (y 168–201, 30 de diámetro) y las dos tiras de la cinta
+  re-anguladas desde el borde del cuerpo, por fuera de la mandíbula; lo que sale del cuerpo se corta.
+
+## Video del logro (`video.py`)
+
+Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro «Banco de sangre».
+
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/video.py <VIDEO_H.mp4> video/banco-sangre.mp4 9:16
+  img/logros/banco-sangre.webp` (necesita ffmpeg; tarda ~1 min).
+- **Encuadre:** una cámara sigue a Hemi (sin el globo) con el encuadre 4:5 abajo; arriba, un cielo de confeti hecho
+  con los costados del video de otros momentos (sin espejo, con la luz pareja). El globo «¡BYE BYE!» se borra con el
+  fondo de alrededor y se pega arriba a la derecha de Hemi.
+- **Sale:** 720 × 1280, H.264 CRF 24 + AAC 96k, `+faststart` (~1 MB), y la foto fija (último cuadro, `.webp`).
+- **Comprobar:** `npx playwright test tests/medalla-platino.spec.js --project=http --project=file`.
