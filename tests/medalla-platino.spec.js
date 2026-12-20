@@ -451,3 +451,139 @@ test('el video y la foto no se piden hasta ganar el logro', async ({ app, page }
   await app.ir('progreso');
   expect(pedidos.filter((u) => /video\/|banco-sangre/.test(u))).toEqual([]);
 });
+
+// ---------- Hemi imita el video (tienda e Inicio) ----------
+// Pinta a Hemi animado en #view, congela sus animaciones en cada momento (ms) y dice qué fases y caras se ven.
+const momentos = (page, opciones, ms) =>
+  page.evaluate(
+    ([o, ms]) => {
+      document.querySelector('#view').innerHTML =
+        `<div style="width:240px">${hemi({ ...o, pose: POSE_TIENDA[o.pose], cls: 'tienda vivo' })}</div>`;
+      const s = document.querySelector('#view svg'),
+        anims = s.getAnimations({ subtree: true }),
+        op = (e) => +getComputedStyle(e).opacity;
+      return ms.map((t) => {
+        anims.forEach((a) => {
+          a.pause();
+          a.currentTime = t;
+        });
+        const fases = [...new Set([...s.querySelectorAll('.hemi-fase')].map((g) => g.getAttribute('class')))];
+        return {
+          fases: fases
+            .filter((c) => [...s.getElementsByClassName(c)].every((g) => op(g) >= 0.5))
+            .map((c) => +c.match(/hemi-fase-(\d)/)[1]),
+          ojos: op(s.querySelector('.hemi-ojos')) >= 0.5,
+          fin: op(s.querySelector('.hemi-ojos-fin')) >= 0.5,
+        };
+      });
+    },
+    [opciones, ms],
+  );
+
+test('la tarjeta de la cara hace shh, señala la mandíbula y se despide guiñando', async ({ app, page }) => {
+  await app.abrir();
+  const pose = await page.evaluate(() => POSE_TIENDA.caraMewing);
+  expect(pose.fases.map((f) => f.brazos)).toEqual(['shh', 'mandibula', 'saludo']);
+  expect(pose.fases.map((f) => f.extra || '')).toEqual(['', 'brilloMandibula', 'byeBye']);
+  expect(pose.ojosFin).toBe('guino');
+  const r = await momentos(
+    page,
+    { animo: 'sonriente', equip: ['caraMewing'], pose: 'caraMewing' },
+    [200, 2200, 4200, 6200],
+  );
+  expect(r.map((m) => m.fases)).toEqual([[0], [1], [2], [0]]);
+  expect(r.map((m) => m.fin)).toEqual([false, false, true, false]);
+  await expect(page.locator('#view .hemi-ojos-fin image')).toHaveAttribute('href', /mewing-guino-normal/);
+});
+
+test('el globo ¡Bye bye! y el brillo no tapan mochila ni burbujas', async ({ app, page }) => {
+  await app.abrir();
+  for (const extra of ['byeBye', 'brilloMandibula']) {
+    const [con, sin] = await page.evaluate(
+      (extra) => [hemi({ animo: 'sonriente', pose: { extra } }), hemi({ animo: 'sonriente' })],
+      extra,
+    );
+    expect(await tapadosPx(page, con, sin), extra).toEqual([]);
+  }
+});
+
+test('el dedo del shh queda en la boca de la cara', async ({ app, page }) => {
+  await app.abrir();
+  const d = await page.evaluate(() => {
+    document.querySelector('#view').innerHTML = hemi({
+      animo: 'sonriente',
+      equip: ['caraMewing'],
+      pose: { brazos: 'shh' },
+    });
+    const s = document.querySelector('#view svg'),
+      g = s.querySelector('.hemi-brazo-i > g:last-child'),
+      m = s.getScreenCTM().inverse().multiply(g.getScreenCTM()),
+      p = new DOMPoint(-6, -33).matrixTransform(m); // punta del índice del guante
+    return Math.hypot(p.x - BOCA_MEWING[0], p.y - BOCA_MEWING[1]);
+  });
+  expect(d).toBeLessThanOrEqual(4);
+});
+
+test('la tarjeta de la medalla celebra: puño arriba y luego brazos arriba con lágrimas de alegría', async ({
+  app,
+  page,
+}) => {
+  await app.abrir();
+  const pose = await page.evaluate(() => POSE_TIENDA.medallaPlatino);
+  expect(pose).toMatchObject({ ojos: 'brillantes', ojosFin: 'emocionado', anim: 'anim-medalla' });
+  // «festejo» y no «arriba»: ese brazo derecho tapa la burbuja grande de O₂
+  expect(pose.fases.map((f) => f.brazos)).toEqual(['punoArriba', 'festejo']);
+  const r = await momentos(
+    page,
+    { animo: 'euforico', equip: ['medallaPlatino'], pose: 'medallaPlatino' },
+    [200, 2200, 4200],
+  );
+  expect(r).toEqual([
+    { fases: [0], ojos: true, fin: false },
+    { fases: [1], ojos: false, fin: true },
+    { fases: [0], ojos: true, fin: false },
+  ]);
+  await expect(page.locator('#view .hemi-ojos-fin .hemi-lagrima')).toHaveCount(2);
+  await expect(page.locator('#view image[href*="img/caras"]')).toHaveCount(0);
+});
+
+test('en Inicio imita el video solo con la cara puesta y Hemi sonriente o feliz', async ({ app, page }) => {
+  await app.abrir({ estado: { logros: [...LOGROS], owned: ['caraMewing'], equip: ['caraMewing'] } });
+  const r = await page.evaluate(() =>
+    Object.keys(ANIMOS).map((a) => [
+      a,
+      poseInicio(a, ['caraMewing']) === POSE_TIENDA.caraMewing,
+      poseInicio(a, ['melenaAlViento', 'caraMewing']) === POSE_TIENDA.caraMewing,
+    ]),
+  );
+  for (const [a, sola, conMelena] of r) {
+    expect(sola, a).toBe(a === 'sonriente' || a === 'feliz');
+    expect(conMelena, a).toBe(a === 'sonriente' || a === 'feliz');
+  }
+  const svg = page.locator('#view svg.mascot').first();
+  const animo = await svg.getAttribute('data-animo');
+  expect(['sonriente', 'feliz']).toContain(animo);
+  await expect(svg).toHaveClass(/anim-mewing/);
+});
+
+test('con reducir movimiento queda quieto en la fase de la mandíbula', async ({ app, page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await app.abrir();
+  const r = await momentos(page, { animo: 'sonriente', equip: ['caraMewing'], pose: 'caraMewing' }, [0]);
+  expect(r).toEqual([{ fases: [1], ojos: true, fin: false }]);
+  expect(
+    await page.evaluate(() => document.querySelector('#view svg').getAnimations({ subtree: true }).length),
+  ).toBe(0);
+});
+
+test('las poses en fases no repiten ids', async ({ app, page }) => {
+  await app.abrir();
+  const ids = await page.evaluate(() => {
+    const d = document.createElement('div');
+    d.innerHTML =
+      hemi({ animo: 'sonriente', equip: ['caraMewing'], pose: POSE_TIENDA.caraMewing }) +
+      hemi({ animo: 'euforico', equip: ['medallaPlatino'], pose: POSE_TIENDA.medallaPlatino });
+    return [...d.querySelectorAll('[id]')].map((e) => e.id);
+  });
+  expect(new Set(ids).size).toBe(ids.length);
+});

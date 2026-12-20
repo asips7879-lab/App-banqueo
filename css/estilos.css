@@ -2108,7 +2108,7 @@ body.sin-sesion header .pill {
   animation: none;
 }
 .mascot.vivo.anim-afro :is(.saca-1, .saca-2, .saca-3) {
-  animation: afro-saca 6s steps(1) infinite;
+  animation: un-tercio 6s steps(1) infinite;
 }
 .mascot.vivo.anim-afro .saca-2 {
   animation-delay: -4s;
@@ -2307,7 +2307,53 @@ body.sin-sesion header .pill {
     transform: rotate(-34deg) scale(0.85); /* lo muestra */
   }
 }
-@keyframes afro-saca {
+/* Poses en fases (js/mascota.js: pose.fases). Cada fase cambia de golpe (steps): nunca se ven dos a la vez.
+   Cara de mewing (6 s, imita el video): «shh», señala la mandíbula con un brillo que la recorre y saluda
+   guiñando con «¡Bye bye!» (el guiño, .hemi-ojos-fin, va con la última fase). */
+.mascot.vivo:is(.anim-mewing, .anim-medalla) :is(.hemi-brazo-i, .hemi-brazo-d) {
+  animation: none;
+}
+.mascot.vivo.anim-mewing .hemi-fase-0 {
+  animation: un-tercio 6s steps(1) infinite;
+}
+.mascot.vivo.anim-mewing .hemi-fase-1 {
+  animation: un-tercio 6s steps(1) -4s infinite;
+}
+.mascot.vivo.anim-mewing :is(.hemi-fase-2, .hemi-ojos-fin) {
+  animation: un-tercio 6s steps(1) -2s infinite;
+}
+.mascot.vivo.anim-mewing .brillo-barrido {
+  stroke-dasharray: 22 100;
+  animation: barrido 2s ease-in-out infinite;
+}
+@keyframes barrido {
+  from {
+    stroke-dashoffset: 22;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+/* Medalla de platino (4 s): puño arriba con ojos brillantes; luego brazos arriba con lágrimas de alegría */
+.mascot.vivo.anim-medalla :is(.hemi-fase-0, .hemi-ojos) {
+  animation: la-mitad 4s steps(1) infinite;
+}
+.mascot.vivo.anim-medalla :is(.hemi-fase-1, .hemi-ojos-fin) {
+  animation: la-mitad 4s steps(1) -2s infinite;
+}
+.mascot.vivo.anim-medalla .hemi-todo {
+  animation: tienda-posa 2s var(--suave) infinite;
+}
+@keyframes la-mitad {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes un-tercio {
   0% {
     opacity: 1;
   }

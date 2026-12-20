@@ -139,7 +139,14 @@ test('cada accesorio de la tienda tiene su propia pose', async ({ app, page }) =
   await app.abrir({
     vista: 'tienda',
     estado: {
-      owned: ['capaSuperOxigenado', 'afroBolsillos', 'medallaPlatino', 'escudoFerritina', 'haloCelulaMadre'],
+      owned: [
+        'capaSuperOxigenado',
+        'afroBolsillos',
+        'medallaPlatino',
+        'caraMewing',
+        'escudoFerritina',
+        'haloCelulaMadre',
+      ],
     },
   });
   const poses = await page.evaluate(() =>
@@ -150,7 +157,8 @@ test('cada accesorio de la tienda tiene su propia pose', async ({ app, page }) =
   await expect(page.locator('[data-item="capaSuperOxigenado"] svg')).toHaveClass(/anim-vuela/);
   await expect(page.locator('[data-item="afroBolsillos"] svg')).toHaveClass(/anim-afro/);
   await expect(page.locator('[data-item="afroBolsillos"] svg .saca-1')).toHaveCount(1);
-  await expect(page.locator('[data-item="medallaPlatino"] svg')).toHaveClass(/anim-presume/);
+  await expect(page.locator('[data-item="medallaPlatino"] svg')).toHaveClass(/anim-medalla/);
+  await expect(page.locator('[data-item="caraMewing"] svg')).toHaveClass(/anim-mewing/);
   await expect(page.locator('[data-item="escudoFerritina"] svg')).toHaveClass(/anim-presume/);
   await expect(page.locator('[data-item="haloCelulaMadre"] svg')).toHaveClass(/anim-pecho/);
 });
