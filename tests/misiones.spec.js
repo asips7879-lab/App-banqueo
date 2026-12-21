@@ -1,7 +1,7 @@
 // Misiones diarias por etapa (tablas de Jorge, 9 de diciembre de 2026).
 'use strict';
 
-const { test, expect, HOY, neutro, bancoGrande } = require('./ayudantes');
+const { test, expect, HOY, AHORA, dia, neutro, bancoGrande } = require('./ayudantes');
 
 const xpDelNivel = (n) => {
   let t = 0;
@@ -238,6 +238,107 @@ test('un simulacro de 40+ guarda la nota en notaSim40', async ({ app, page }) =>
   for (let i = 0; i < 40; i++) await app.responder(); // en simulacro pasa sola a la siguiente
   await expect(page.locator('#again')).toBeVisible();
   expect((await app.estado()).daily).toMatchObject({ nota30: 20, notaSim40: 20 });
+});
+
+// Tope de la misión de simulacro (Jorge, 21 de diciembre de 2026): 70 s por pregunta o menos.
+// 40 preguntas → hasta 46 min 40 s; las casillas van por minutos: 46 min cuenta, 47 min no.
+const simulacro40 = async (app, minutos) => {
+  await app.abrir({ banco: bancoGrande(40), estado: neutro() });
+  await app.empezar({ cantidad: 40, modo: 'simulacro', minutos });
+  for (let i = 0; i < 40; i++) await app.responder();
+  await expect(app.page.locator('#again')).toBeVisible();
+  return (await app.estado()).daily;
+};
+test('un simulacro de 40 con más de 70 s por pregunta no cuenta para la misión de simulacro', async ({
+  app,
+}) => {
+  // sí cuenta como examen de 30+ (esa misión no tiene tope)
+  expect(await simulacro40(app, 47)).toMatchObject({ nota30: 20, notaSim40: 0 });
+});
+
+test('con 46 min para 40 preguntas (menos de 70 s cada una) sí cuenta', async ({ app }) => {
+  expect(await simulacro40(app, 46)).toMatchObject({ notaSim40: 20 });
+});
+
+test('repetir un simulacro de 40 guardado con 1 h no cuenta para la misión', async ({ app, page }) => {
+  const banco = bancoGrande(40);
+  await app.abrir({
+    vista: 'banquear',
+    banco,
+    estado: neutro({
+      bancos: [
+        {
+          id: 's1',
+          ts: AHORA - 6 * 864e5,
+          fecha: dia(-6),
+          ids: banco.map((q) => q.id),
+          modo: 'simulacro',
+          segundos: 3600,
+          nota: 10,
+          total: 40,
+          cursos: ['Pediatría', 'Cardiología'],
+          veces: 1,
+        },
+      ],
+    }),
+  });
+  await page.getByRole('button', { name: 'Repetir banco' }).click();
+  for (let i = 0; i < 40; i++) await app.responder();
+  await expect(page.locator('#again')).toBeVisible();
+  expect((await app.estado()).daily).toMatchObject({ nota30: 20, notaSim40: 0 });
+});
+
+test('Especialista: la misión de simulacro dice el tope', async ({ app, page }) => {
+  await app.abrir({ estado: neutro({ xp: xpDelNivel(36) }) });
+  await expect(mision(page, 'nota')).toContainText(
+    'Saca 15 o más en un simulacro de 40+ preguntas (máx. 70 s por pregunta)',
+  );
+});
+
+// Aviso en Pruébate antes de empezar: con más de 70 s por pregunta el simulacro no cuenta para la misión.
+// Las casillas van por minutos: el aviso pide minutos enteros (40 × 70 s = 46 min 40 s → 46 min).
+const AVISO_SIM = 'No cuenta para la misión de simulacro: elige 46 min o menos';
+const lineaDeTiempo = async (app, { nivel = 36, banco = 40, cantidad = 40, horas = '', minutos = '' }) => {
+  const { page } = app;
+  await app.abrir({
+    vista: 'banquear',
+    banco: bancoGrande(banco),
+    estado: neutro({ xp: xpDelNivel(nivel) }),
+  });
+  await page.selectOption('#f-mo', 'simulacro');
+  await page.fill('#f-n', String(cantidad));
+  await page.fill('#f-h', String(horas));
+  await page.fill('#f-min', String(minutos));
+  return page.locator('#f-tiempo');
+};
+test('Especialista: con más de 70 s por pregunta, la línea de tiempo avisa que no cuenta para la misión de simulacro', async ({
+  app,
+}) => {
+  await expect(await lineaDeTiempo(app, { horas: 1 })).toContainText(AVISO_SIM);
+});
+
+test('Especialista: con 45 preguntas el aviso de misión de simulacro pide 52 min (52 min 30 s no se puede escribir)', async ({
+  app,
+}) => {
+  await expect(await lineaDeTiempo(app, { banco: 45, cantidad: 45, horas: 1 })).toContainText(
+    'No cuenta para la misión de simulacro: elige 52 min o menos',
+  );
+});
+
+test('Especialista: con 46 min para 40 no hay aviso de misión de simulacro', async ({ app }) => {
+  await expect(await lineaDeTiempo(app, { minutos: 46 })).not.toContainText('No cuenta');
+});
+
+test('Especialista: con 39 preguntas no hay aviso de misión de simulacro (pide 40+)', async ({ app }) => {
+  await expect(await lineaDeTiempo(app, { cantidad: 39, horas: 1 })).not.toContainText('No cuenta');
+});
+
+test('Residente: no hay aviso de misión de simulacro', async ({ app }) => {
+  await expect(await lineaDeTiempo(app, { nivel: 28, horas: 1 })).not.toContainText('No cuenta');
+});
+
+test('pedir 60 con 40 en el banco: el aviso de misión de simulacro usa las 40 que van', async ({ app }) => {
+  await expect(await lineaDeTiempo(app, { cantidad: 60, horas: 1 })).toContainText(AVISO_SIM);
 });
 
 test('acertar en el repaso suma revOk; acertar difíciles suma hardOk del día', async ({ app, page }) => {
