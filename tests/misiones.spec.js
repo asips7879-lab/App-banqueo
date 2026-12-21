@@ -296,10 +296,15 @@ test('Especialista: la misión de simulacro dice el tope', async ({ app, page })
 });
 
 // Aviso en Pruébate antes de empezar: con más de 70 s por pregunta el simulacro no cuenta para la misión.
-const AVISO_SIM = 'No cuenta para la misión de simulacro: elige 46 min 40 s o menos';
-const lineaDeTiempo = async (app, { nivel = 36, cantidad = 40, horas = '', minutos = '' }) => {
+// Las casillas van por minutos: el aviso pide minutos enteros (40 × 70 s = 46 min 40 s → 46 min).
+const AVISO_SIM = 'No cuenta para la misión de simulacro: elige 46 min o menos';
+const lineaDeTiempo = async (app, { nivel = 36, banco = 40, cantidad = 40, horas = '', minutos = '' }) => {
   const { page } = app;
-  await app.abrir({ vista: 'banquear', banco: bancoGrande(40), estado: neutro({ xp: xpDelNivel(nivel) }) });
+  await app.abrir({
+    vista: 'banquear',
+    banco: bancoGrande(banco),
+    estado: neutro({ xp: xpDelNivel(nivel) }),
+  });
   await page.selectOption('#f-mo', 'simulacro');
   await page.fill('#f-n', String(cantidad));
   await page.fill('#f-h', String(horas));
@@ -310,6 +315,14 @@ test('Especialista: con más de 70 s por pregunta, la línea de tiempo avisa que
   app,
 }) => {
   await expect(await lineaDeTiempo(app, { horas: 1 })).toContainText(AVISO_SIM);
+});
+
+test('Especialista: con 45 preguntas el aviso de misión de simulacro pide 52 min (52 min 30 s no se puede escribir)', async ({
+  app,
+}) => {
+  await expect(await lineaDeTiempo(app, { banco: 45, cantidad: 45, horas: 1 })).toContainText(
+    'No cuenta para la misión de simulacro: elige 52 min o menos',
+  );
 });
 
 test('Especialista: con 46 min para 40 no hay aviso de misión de simulacro', async ({ app }) => {

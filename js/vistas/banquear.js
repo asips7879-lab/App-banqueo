@@ -93,7 +93,8 @@ function vBanquear() {
         ? `⏱ <b>${duracion(seg)}</b>` +
           (n >= 1 ? ` para ${preguntas} ≈ ${duracion(Math.max(1, Math.round(seg / n)))} por pregunta` : '') +
           (mision?.sim && n >= mision.min && !cuentaParaMisionSim(n, seg)
-            ? `<br>No cuenta para la misión de simulacro: elige ${duracion(n * SIM_SEGUNDOS)} o menos`
+            ? // en minutos enteros, que es lo que aceptan las casillas (46 min 40 s → 46 min)
+              `<br>No cuenta para la misión de simulacro: elige ${duracion(Math.floor((n * SIM_SEGUNDOS) / 60) * 60)} o menos`
             : '')
         : `⏱ Si no eliges tiempo: ${SIM_SEGUNDOS} s por pregunta` +
           (n >= 1 ? ` → <b>${preguntas} = ${duracion(n * SIM_SEGUNDOS)}</b>` : '');
