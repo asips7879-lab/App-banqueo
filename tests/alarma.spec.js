@@ -314,10 +314,21 @@ test.describe('lista del día después de sincronizar con otro dispositivo', () 
   });
 });
 
-test('con repaso pendiente, "Repasar cuaderno" en Repaso no empieza otra sesión', async ({ app, page }) => {
+test('con repaso pendiente, la tarjeta del cuaderno en Repaso no abre ni empieza nada y dice por qué', async ({
+  app,
+  page,
+}) => {
   await app.abrir({ vista: 'repaso', estado: { ...PENDIENTE, cuaderno: [entradaExterna()] } });
-  await expect(page.locator('#cu-repasar')).toBeDisabled();
-  await expect(page.locator('#cu-aviso')).toContainText('Termina tu repaso de hoy');
+  const tarjeta = page.locator('#cu-card');
+  await expect(tarjeta.getByRole('link')).toHaveCount(0);
+  for (const nombre of ['Abrir mi cuaderno', 'Repasar cuaderno']) {
+    const boton = tarjeta.getByRole('button', { name: nombre });
+    await expect(boton).toBeDisabled();
+    await expect(boton).toHaveAccessibleDescription(
+      'Termina tu repaso de hoy para abrir o repasar el cuaderno.',
+    );
+  }
+  await expect(cartel(page)).toBeHidden();
 });
 
 test('si el sistema cierra el cartel (gesto "Atrás" en Android), vuelve a abrirse', async ({ app, page }) => {

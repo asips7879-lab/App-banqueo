@@ -21,7 +21,7 @@ function vBanquear() {
     cursos = [...new Set(qs.map((q) => q.curso))].sort();
   $('#view').innerHTML = `<div class="card" style="max-width:720px;margin:auto"><h1>Pruébate</h1>
  <p class="mute">Elige qué quieres practicar. ${qs.length} preguntas en el banco.</p>
- <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">
   <div><label for="f-ex">Examen</label><select id="f-ex"><option value="">Todos</option><option>ENAM</option><option>RM</option><option>EsSalud</option></select></div>
   <div><label for="f-cu">Especialidad</label><select id="f-cu"><option value="">Todas</option>${cursos.map((c) => `<option>${esc(c)}</option>`).join('')}</select></div>
   <div><label for="f-di">Dificultad</label><select id="f-di"><option value="">Todas</option>${DIFICULTADES.map((d) => `<option>${d}</option>`).join('')}</select></div>
@@ -143,10 +143,12 @@ function vBanquear() {
 
 // "Mis bancos": los exámenes resueltos; el botón "Repetir banco" aparece 5 días después de resolver cada uno.
 function misBancosHtml(cuantos = 10) {
-  const qs = allQ(),
+  const existe = new Set(allQ().map((q) => q.id)),
     ahora = Date.now();
-  const todos = S.bancos.filter((b) => b.ids.some((id) => qs.some((q) => q.id === id))),
+  const todos = S.bancos.filter((b) => b.ids.some((id) => existe.has(id))),
     lista = todos.slice(0, cuantos);
+  // Preguntas borradas del banco: no se repiten, así que tampoco cuentan para el tiempo al repetir.
+  const faltan = (b) => b.ids.filter((id) => !existe.has(id)).length;
   const cuando = (ms) => {
     const d = new Date(ms);
     return `${fmt(d)} a las ${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -159,7 +161,7 @@ function misBancosHtml(cuantos = 10) {
          .map(
            (
              b,
-           ) => `<div class="mission banco" data-banco="${b.id}"><div class="t"><b>${b.total} pregunta${b.total === 1 ? '' : 's'}</b> · ${esc(b.cursos.join(', '))}<br><span class="small mute">${b.modo === 'simulacro' ? `Simulacro · ${duracion(b.segundos || b.total * SIM_SEGUNDOS)}` : 'Práctica'} · nota ${b.nota} · resuelto el ${b.fecha}${b.veces > 1 ? ` · ${b.veces} veces` : ''}</span></div>
+           ) => `<div class="mission banco" data-banco="${b.id}"><div class="t"><b>${b.total} pregunta${b.total === 1 ? '' : 's'}</b>${faltan(b) ? ` (${faltan(b)} ya no ${faltan(b) === 1 ? 'está' : 'están'} en el banco)` : ''} · ${esc(b.cursos.join(', '))}<br><span class="small mute">${b.modo === 'simulacro' ? `Simulacro · ${duracion(b.segundos || (b.ids.length - faltan(b)) * SIM_SEGUNDOS)}` : 'Práctica'} · nota ${b.nota} · resuelto el ${b.fecha}${b.veces > 1 ? ` · ${b.veces} veces` : ''}</span></div>
   ${ahora >= repetibleDesde(b) ? `<button class="btn mini" data-repetir="${b.id}">Repetir banco</button>` : `<span class="small mute espera">Podrás repetirlo el ${cuando(repetibleDesde(b))}</span>`}</div>`,
          )
          .join('')

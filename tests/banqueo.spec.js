@@ -25,6 +25,23 @@ test('los filtros cuentan las coincidencias y desactivan Empezar si no hay', asy
   await expect(page.locator('#go')).toBeDisabled();
 });
 
+// El texto de cada opción entra entero en su casilla (se reservan 24 px para la flecha del menú).
+for (const ancho of [390, 600, 768, 1280])
+  test(`a ${ancho} px ninguna opción de los filtros queda cortada`, async ({ app, page }) => {
+    await page.setViewportSize({ width: ancho, height: 900 });
+    await app.abrir({ vista: 'banquear' });
+    const cortadas = await page.evaluate(() => {
+      const c = document.createElement('canvas').getContext('2d');
+      return [...document.querySelectorAll('#view select')].flatMap((s) => {
+        const st = getComputedStyle(s);
+        c.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+        const cabe = s.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) - 24;
+        return [...s.options].filter((o) => c.measureText(o.text).width > cabe).map((o) => o.text);
+      });
+    });
+    expect(cortadas).toEqual([]);
+  });
+
 test('filtro de estado: ya respondidas (memoria) y falladas alguna vez', async ({ app, page }) => {
   await app.abrir({
     vista: 'banquear',
@@ -352,6 +369,9 @@ test.describe('Mis bancos', () => {
         ],
       },
     });
+    await expect(page.locator('[data-banco="s1"]')).toContainText(
+      '3 preguntas (1 ya no está en el banco) · Pediatría',
+    );
     await expect(page.locator('[data-banco="s1"]')).toContainText('Simulacro · 45 min · nota 10');
     await page.getByRole('button', { name: 'Repetir banco' }).click();
     await expect(page.locator('#timer')).toHaveText('45:00');
@@ -368,7 +388,8 @@ test.describe('Mis bancos', () => {
         bancos: [banco('v1', AHORA - 6 * 864e5, { modo: 'simulacro', ids: ['f01', 'f02', 'f99'], total: 3 })],
       },
     });
-    await expect(page.locator('[data-banco="v1"]')).toContainText('Simulacro · 3 min 30 s · nota 10');
+    // lo que dice Mis bancos coincide con el reloj al repetir
+    await expect(page.locator('[data-banco="v1"]')).toContainText('Simulacro · 2 min 20 s · nota 10');
     await page.getByRole('button', { name: 'Repetir banco' }).click();
     await expect(page.locator('#timer')).toHaveText('2:20');
   });
@@ -567,6 +588,32 @@ test('tiempo no válido: la ayuda junto a las casillas lo dice mientras no se co
   await expect(ayuda).toHaveText('⏱ 30 min para 10 preguntas ≈ 3 min por pregunta');
   await expect(minutos).not.toHaveAttribute('aria-invalid', 'true');
 });
+
+// El error no se ve igual que la ayuda: borde rojo en la casilla mal escrita y caja de aviso en rojo.
+for (const tema of ['light', 'dark'])
+  test(`tiempo no válido se ve como error en modo ${tema === 'dark' ? 'oscuro' : 'claro'}`, async ({
+    app,
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: tema });
+    await app.abrir({ vista: 'banquear' });
+    await page.selectOption('#f-mo', 'simulacro');
+    const color = (sel, prop) => page.locator(sel).evaluate((el, p) => getComputedStyle(el)[p], prop);
+    const rojo = await page.evaluate(() => {
+      const d = document.body.appendChild(document.createElement('i'));
+      d.style.cssText = 'color:var(--bad);background:var(--badbg)';
+      const s = getComputedStyle(d);
+      return { borde: s.color, fondo: s.backgroundColor };
+    });
+    await page.getByLabel('Minutos').fill('75');
+    expect(await color('#f-min', 'borderTopColor')).toBe(rojo.borde);
+    expect(await color('#f-h', 'borderTopColor')).not.toBe(rojo.borde);
+    expect(await color('#f-tiempo', 'backgroundColor')).toBe(rojo.fondo);
+    expect(await color('#f-tiempo', 'color')).toBe(rojo.borde);
+    await page.getByLabel('Minutos').fill('30');
+    expect(await color('#f-min', 'borderTopColor')).not.toBe(rojo.borde);
+    expect(await color('#f-tiempo', 'backgroundColor')).not.toBe(rojo.fondo);
+  });
 
 test('en Práctica no hay casillas de tiempo ni cronómetro, aunque se haya escrito un tiempo', async ({
   app,

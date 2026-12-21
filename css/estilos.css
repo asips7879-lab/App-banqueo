@@ -1774,6 +1774,15 @@ body.sin-sesion header .pill {
   background: color-mix(in srgb, var(--teal) 10%, transparent);
   color: var(--ink);
 }
+/* Tiempo mal escrito: la casilla y su aviso en rojo, para que no se confunda con la ayuda */
+input[aria-invalid='true'] {
+  border-color: var(--bad);
+  box-shadow: inset 0 0 0 1px var(--bad);
+}
+.f-reloj:has([aria-invalid='true']) .sim-tiempo {
+  background: var(--badbg);
+  color: var(--bad);
+}
 
 /* ---------- Guía de la app (botón "?") ---------- */
 .ayuda {
