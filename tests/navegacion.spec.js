@@ -383,3 +383,65 @@ for (const tema of ['light', 'dark'])
     });
     expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
+
+// Contraste WCAG (≥ 4.5) del texto sobre los rellenos de color: encabezado, botones, chips y letras de las alternativas.
+// El fondo es el del propio elemento o, si es transparente, el del primero de sus ancestros (o de `fondo`) que tenga color.
+async function contraste(loc, fondo) {
+  return loc.first().evaluate((el, fondo) => {
+    const rgba = (c) => c.match(/[\d.]+/g).map(Number);
+    const mezcla = ([r, g, b], a, f) => [
+      r * a + f[0] * (1 - a),
+      g * a + f[1] * (1 - a),
+      b * a + f[2] * (1 - a),
+    ];
+    // Fondo visible: las capas semitransparentes se mezclan con la de abajo.
+    const relleno = (e) => {
+      if (!e) return [255, 255, 255];
+      const [r, g, b, a = 1] = rgba(getComputedStyle(e).backgroundColor);
+      return a === 1 ? [r, g, b] : mezcla([r, g, b], a, relleno(e.parentElement));
+    };
+    const s = getComputedStyle(el),
+      [r, g, b, a = 1] = rgba(s.color),
+      f = relleno(fondo ? document.querySelector(fondo) : el),
+      tinta = mezcla([r, g, b], a * s.opacity, f);
+    const lum = (c) =>
+      c
+        .map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+        .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const [l1, l2] = [lum(tinta), lum(f)].sort((x, y) => y - x);
+    return Math.round(((l1 + 0.05) / (l2 + 0.05)) * 100) / 100;
+  }, fondo);
+}
+for (const tema of ['light', 'dark'])
+  test(`texto sobre rellenos de color se lee en modo ${tema === 'dark' ? 'oscuro' : 'claro'}`, async ({
+    app,
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: tema });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await app.abrir();
+    const medidas = {
+      logo: await contraste(page.locator('header .logo')),
+      nivel: await contraste(page.locator('#h-lvl')),
+      'pestaña sin marcar': await contraste(page.locator('nav a:not(.on)'), 'header'),
+      ayuda: await contraste(page.locator('#ayuda-btn')),
+    };
+    await page.click('#ayuda-btn');
+    medidas['número de la guía'] = await contraste(page.locator('.gu-num'));
+    for (const d of ['F', 'M', 'D', 'MD'])
+      medidas['etiqueta ' + d] = await contraste(page.locator(`.gu-chips .tag.${d}`));
+    await page.keyboard.press('Escape');
+    await app.ir('tienda');
+    medidas['chip marcado'] = await contraste(page.locator('.chip[aria-pressed="true"]'));
+    await app.ir('banquear');
+    medidas.empezar = await contraste(page.locator('#go'));
+    await page.click('#go');
+    const clave = await page.evaluate(() => Q.list[Q.i].correcta);
+    await page.click(`#opts button:not([data-l="${clave}"])`);
+    medidas['letra elegida'] = await contraste(page.locator('.opt.sel b'));
+    medidas['seguro/dudo'] = await contraste(page.locator('.conf button.on'));
+    await page.click('#ok');
+    medidas['letra correcta'] = await contraste(page.locator('.opt.ok b'));
+    medidas['letra incorrecta'] = await contraste(page.locator('.opt.bad b'));
+    for (const [que, ratio] of Object.entries(medidas)) expect.soft(ratio, que).toBeGreaterThanOrEqual(4.5);
+  });

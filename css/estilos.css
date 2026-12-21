@@ -14,11 +14,12 @@
   --teal2: light-dark(#0e8a95, #1d8790);
   --red: #e11d48;
   --gold: #e9a400;
-  --ok: light-dark(#0f8a4a, #38c47c);
+  --ok: light-dark(#0b7a41, #38c47c);
   --okbg: light-dark(#e3f6ec, #123224);
   --bad: light-dark(#c62828, #ff6b6b);
   --badbg: light-dark(#fde8e8, #3a1717);
   --hero: light-dark(#cce2e4, #1f3a3d);
+  --sobre: light-dark(#fff, #0b1416); /* texto sobre rellenos teal, ok y bad: en oscuro son claros */
   --ancho: 1680px; /* ancho máximo del contenido */
 }
 :root[data-theme='light'] {
@@ -82,7 +83,7 @@ header {
   gap: 12px;
   padding: 10px max(4vw, 14px);
   background: var(--teal);
-  color: #fff;
+  color: var(--sobre);
   position: sticky;
   top: 0;
   z-index: 5;
@@ -99,7 +100,7 @@ header {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 99px;
   padding: 5px 12px;
   font-weight: 800;
@@ -213,7 +214,7 @@ main {
   min-height: 46px;
   font-weight: 900;
   background: var(--teal);
-  color: #fff;
+  color: var(--sobre);
 }
 .btn.alt {
   background: transparent;
@@ -226,6 +227,7 @@ main {
 }
 .btn.red {
   background: var(--red);
+  color: #fff;
 }
 .btn:disabled {
   opacity: 0.45;
@@ -334,7 +336,7 @@ textarea {
 }
 .opt.sel b {
   background: var(--teal);
-  color: #fff;
+  color: var(--sobre);
 }
 .opt.ok {
   border-color: var(--ok);
@@ -342,7 +344,7 @@ textarea {
 }
 .opt.ok b {
   background: var(--ok);
-  color: #fff;
+  color: var(--sobre);
 }
 .opt.bad {
   border-color: var(--bad);
@@ -350,7 +352,7 @@ textarea {
 }
 .opt.bad b {
   background: var(--bad);
-  color: #fff;
+  color: var(--sobre);
 }
 .conf {
   display: flex;
@@ -367,7 +369,7 @@ textarea {
 }
 .conf button.on {
   background: var(--teal);
-  color: #fff;
+  color: var(--sobre);
 }
 .fb {
   border-radius: 16px;
@@ -507,8 +509,8 @@ svg.mascot {
     height: 54px;
   }
   nav a {
-    color: #fff;
-    opacity: 0.75;
+    color: var(--sobre);
+    opacity: 0.85;
     flex-direction: row;
     align-items: center;
     font-size: 15px;
@@ -517,7 +519,7 @@ svg.mascot {
     flex: none;
   }
   nav a.on {
-    color: #fff;
+    color: var(--sobre);
     opacity: 1;
     text-decoration: underline;
     text-underline-offset: 6px;
@@ -678,7 +680,7 @@ svg.mascot {
 /* ---------- Fase 4: progreso de Hemi ---------- */
 .toggle[aria-pressed='true'] {
   background: var(--teal);
-  color: #fff;
+  color: var(--sobre);
   border-color: var(--teal);
 }
 .toggle[aria-pressed='true']::before {
@@ -789,7 +791,7 @@ svg.mascot {
 .chip[aria-pressed='true'] {
   background: var(--teal);
   border-color: var(--teal);
-  color: #fff;
+  color: var(--sobre);
 }
 .rareza {
   display: inline-block;
@@ -1736,7 +1738,7 @@ body.sin-sesion header .pill {
   border-radius: 50%;
   border: 0;
   background: var(--teal);
-  color: #fff;
+  color: var(--sobre);
   font:
     900 26px/1 Nunito,
     system-ui,
@@ -1860,7 +1862,7 @@ body.sin-sesion header .pill {
   height: 30px;
   border-radius: 50%;
   background: var(--teal);
-  color: #fff;
+  color: var(--sobre);
   font-size: 16px;
   flex: none;
 }
