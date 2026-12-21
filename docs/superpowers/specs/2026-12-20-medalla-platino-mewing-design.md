@@ -124,7 +124,8 @@ Las imágenes usadas se guardan en `docs/hemi/referencias/medalla-platino/` en `
 
 - **Catálogo:** espacio `cara`, rareza «Exclusivo», se obtiene con el logro «Banco de sangre», sin precio.
   Nombre «Cara de mewing». Los textos de la tarjeta («texto» y «Qué hace») se escriben con ux-copy; el «Qué
-  hace» debe decir que vuelve a su cara cuando está triste, cansado o dormido.
+  hace» debe decir que vuelve a su cara cuando está triste, enojado o dormido (cansado y agotado tienen su
+  propia cara de mewing, decisión 7).
 - **Imágenes:** `img/caras/mewing.webp` (de frente, de la imagen 35), `img/caras/mewing-guino.webp` (con
   guiño, del último cuadro del video), `img/caras/mewing-cansado.webp` y `img/caras/mewing-agotado.webp` (de
   las imágenes 56 y 55).

@@ -9,7 +9,8 @@ function celebrar(l, premio) {
   d.id = 'celebra';
   d.className = 'celebra';
   d.setAttribute('aria-labelledby', 'celebra-titulo');
-  d.innerHTML = `<div class="celebra-marco">${
+  // El foco empieza en el cuadro y no en «Saltar»: un Enter por costumbre no se salta el video (sale una vez)
+  d.innerHTML = `<div class="celebra-marco" tabindex="-1" autofocus>${
     quieto
       ? ''
       : `<video src="video/${l.video}.mp4" playsinline preload="auto" aria-label="Hemi celebra con cara de mewing"></video>
@@ -49,9 +50,12 @@ function celebrar(l, premio) {
     d.remove();
     if (!document.body.classList.contains('sin-sesion')) actualizarAlarma(vistaActual());
   });
+  // Los avisos que ya estaban quedarían detrás del cartel: salen de nuevo al cerrarlo (ver toast)
+  const avisos = [...$('#toasts').children].map((t) => (t.remove(), t.textContent));
   document.body.appendChild(d);
   celebraDesde = Date.now();
   d.showModal();
+  avisos.forEach(toast);
   if (!v) return alCierre();
   const sonido = d.querySelector('.celebra-sonido');
   d.querySelector('.celebra-saltar').onclick = alCierre;

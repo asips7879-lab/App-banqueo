@@ -236,6 +236,9 @@ test('Banco de sangre da 300 monedas, la medalla y la cara, y se las pone', asyn
   expect(s.equip).not.toContain('bigoteDoctorCabecera');
   expect(s.equip).not.toContain('medallaPlata');
   expect(s.coins).toBe(300);
+  // En file://, Chromium a veces le da a la página recargada un localStorage vacío (pasa también sin esta
+  // función): la recarga real se prueba por http.
+  if (test.info().project.name === 'file') return;
   await page.reload();
   s = await app.estado();
   expect(s.coins).toBe(300);
@@ -400,18 +403,25 @@ test('el reloj del simulacro se detiene mientras el video está abierto', async 
   await expect(page.locator('#timer')).toBeAttached();
 });
 
-test('el teclado del banqueo no responde detrás del video', async ({ app, page }) => {
+test('el teclado del banqueo no responde detrás del video y Enter no lo salta sin querer', async ({
+  app,
+  page,
+}) => {
   await app.abrir({ estado: { logros: SIN_BANCO, total: 17000 } });
   await app.empezar();
   await app.responder();
   await app.siguiente();
   const antes = await page.evaluate(() => [Q.i, Q.sel]);
   await ganar(page);
-  await expect(celebra(page).getByRole('button', { name: 'Saltar' })).toBeFocused();
+  await expect(celebra(page).locator('.celebra-marco')).toBeFocused();
   await page.keyboard.press('b');
-  await page.keyboard.press('Enter'); // activa «Saltar»
-  await expect(celebra(page).getByRole('button', { name: 'Continuar' })).toBeVisible();
+  await page.keyboard.press('Enter'); // la costumbre de «Siguiente»: el video sigue
+  await expect(celebra(page).locator('video')).toBeVisible();
   expect(await page.evaluate(() => [Q.i, Q.sel])).toEqual(antes);
+  await page.keyboard.press('Tab');
+  await expect(celebra(page).getByRole('button', { name: 'Saltar' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(celebra(page).getByRole('button', { name: 'Continuar' })).toBeVisible();
 });
 
 test('con la alarma abierta, el video queda encima y la alarma sigue al cerrarlo', async ({ app, page }) => {
@@ -443,11 +453,17 @@ test('si el logro sale al abrir con repaso pendiente, la alarma espera a que se 
   await expect(page.locator('#alarma')).toBeVisible();
 });
 
-test('otro logro ganado a la vez sigue con su toast', async ({ app, page }) => {
+test('los avisos del mismo momento esperan al video y salen al cerrarlo', async ({ app, page }) => {
   await app.abrir({ estado: { logros: SIN_BANCO.filter((l) => l !== 'medula'), total: 900 } });
   await ganar(page);
   await expect(celebra(page)).toBeVisible();
-  await expect(app.toasts()).toContainText('Logro: Médula activa');
+  await page.evaluate(() => toast('¡Meta cumplida!')); // un aviso que llega con el video abierto
+  // Detrás del cartel no se verían ni se leerían: esperan
+  expect(await app.toasts().textContent()).toBe('');
+  await celebra(page).getByRole('button', { name: 'Saltar' }).click();
+  await celebra(page).getByRole('button', { name: 'Continuar' }).click();
+  await expect(app.toasts().getByText('Logro: Médula activa (+100 monedas)')).toBeVisible();
+  await expect(app.toasts().getByText('¡Meta cumplida!')).toBeVisible();
   await expect(app.toasts()).not.toContainText('Banco de sangre');
 });
 

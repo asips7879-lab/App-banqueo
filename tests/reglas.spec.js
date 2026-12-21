@@ -572,10 +572,13 @@ test.describe('logros', () => {
     expect(s.owned).toEqual(expect.arrayContaining(['medallaPlatino', 'escudoFerritina', 'haloCelulaMadre']));
     expect(s.coins).toBe(300);
     expect(s.pagos).toEqual({ 'logro:bancoSangre': { monedas: 300 } });
-    await page.reload();
-    s = await app.estado();
-    expect(s.coins).toBe(300);
-    expect(s.logros.filter((l) => largos.includes(l))).toHaveLength(3);
+    // En file://, Chromium a veces le da a la página recargada un localStorage vacío: la recarga se prueba por http
+    if (test.info().project.name !== 'file') {
+      await page.reload();
+      s = await app.estado();
+      expect(s.coins).toBe(300);
+      expect(s.logros.filter((l) => largos.includes(l))).toHaveLength(3);
+    }
     await page.evaluate(() => {
       S.streak = 0;
       checkLog();

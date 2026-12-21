@@ -39,6 +39,9 @@ const duracion = (seg) =>
     .map(([n, u]) => `${n} ${u}`)
     .join(' ') || '0 s';
 function toast(m) {
+  // Con el video de un logro abierto, el aviso espera a que se cierre (detrás no se ve ni se lee)
+  const celebra = $('#celebra');
+  if (celebra) return celebra.addEventListener('close', () => toast(m), { once: true });
   const d = document.createElement('div');
   d.className = 'toast';
   d.textContent = m;

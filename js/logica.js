@@ -385,12 +385,11 @@ function otorgarPrendas() {
     const espacio = accesorio(id).espacio,
       ocupado = S.equip.some((x) => accesorio(x) && accesorio(x).espacio === espacio);
     if (id === 'birrete' && ocupado) continue;
-    S.equip = S.equip.filter((x) => !accesorio(x) || accesorio(x).espacio !== espacio).concat(id);
+    equipar(id);
   }
   return nuevas;
 }
 // Un accesorio por espacio: ponerse uno quita el que había en ese espacio.
-// Se pone un accesorio y se quita lo que había en su espacio.
 function equipar(id) {
   const espacio = accesorio(id).espacio;
   S.equip = S.equip.filter((x) => !accesorio(x) || accesorio(x).espacio !== espacio).concat(id);
