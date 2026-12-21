@@ -1,4 +1,4 @@
-// Vista Ajustes (#ajustes): nombre de la mascota, copia de seguridad, Cuaderno de errores y reinicio.
+// Vista Ajustes (#ajustes): cuenta, nombre de la mascota, copia de seguridad y reinicio.
 
 function vAjustes() {
   $('#view').innerHTML = `<h1>Ajustes</h1>${tarjetaCuenta()}<div class="grid">
@@ -6,7 +6,6 @@ function vAjustes() {
  <div class="card"><h2>Copia de seguridad</h2><p class="small mute">${Nube.sesion() ? 'Tu progreso se guarda en tu cuenta y en este dispositivo. Esta copia es un respaldo extra: guárdala donde quieras y pégala abajo para restaurarla.' : 'Tu progreso vive en este navegador. Copia este texto para guardarlo o pasarlo a otro dispositivo, y pégalo abajo para restaurarlo.'}</p>
   <textarea id="bk" readonly>${esc(JSON.stringify(S))}</textarea><button class="btn alt" id="cp" style="margin-top:8px">Copiar</button>
   <label for="imp" style="margin-top:12px">Restaurar</label><textarea id="imp" placeholder="Pega aquí tu copia"></textarea><button class="btn" id="doimp" style="margin-top:8px">Restaurar progreso</button></div></div>
- ${tarjetaCuaderno()}
  <div class="card" style="margin-top:14px"><h2>Zona peligrosa</h2><button class="btn red" id="rst">Borrar todo mi progreso</button><div id="rstc"></div></div>`;
   $('#fname').onsubmit = (e) => {
     e.preventDefault();
@@ -38,9 +37,6 @@ function vAjustes() {
     }
   };
   enlazarCuenta();
-  const repasoAjustes = listaRepasoCuaderno();
-  $('#cu-repasar').disabled = !repasoAjustes.length;
-  $('#cu-repasar').onclick = () => empezarConAviso(shuffle(repasoAjustes), 'cuaderno', $('#cu-aviso'));
   $('#rst').onclick = () => {
     $('#rstc').innerHTML =
       '<p>Se perderán nivel, monedas, misiones, repaso y lo que tengas en el botiquín (el regalo de bienvenida no se repite). Tu cuaderno de errores se conserva. ¿Seguro?</p><button class="btn red" id="rsy">Sí, borrar</button>';
@@ -55,16 +51,6 @@ function vAjustes() {
       route();
     };
   };
-}
-
-// Tarjeta del Cuaderno de errores en Ajustes (antes "Agregar pregunta propia").
-function tarjetaCuaderno() {
-  const n = S.cuaderno.length,
-    deBanco = S.cuaderno.filter((e) => e.origen === 'banco').length;
-  return `<div class="card" id="cu-card" style="margin-top:14px"><h2>Cuaderno de errores</h2>
- <p class="small mute">Guarda preguntas del banco o de otras fuentes, con tu propia explicación, y repásalas junto con las que fallaste. Solo tú las ves.</p>
- <p><b>${n}</b> pregunta${n === 1 ? '' : 's'} guardada${n === 1 ? '' : 's'}${n ? ` (${deBanco} del banco · ${n - deBanco} externa${n - deBanco === 1 ? '' : 's'})` : ''}</p>
- <div class="row"><a class="btn" href="#cuaderno" style="text-decoration:none">Abrir mi cuaderno</a><button class="btn alt" id="cu-repasar">Repasar cuaderno</button></div><div id="cu-aviso"></div></div>`;
 }
 
 // Tarjeta "Tu cuenta" (fase 5): estado de la sincronización, cerrar sesión y borrar la cuenta.

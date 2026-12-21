@@ -1,4 +1,4 @@
-// Cuaderno de errores: agregar desde los resultados, premisa extra, vista en Ajustes,
+// Cuaderno de errores: agregar desde los resultados, premisa extra, vista desde Repaso,
 // preguntas externas, repaso del cuaderno y migración de las antiguas "preguntas propias".
 'use strict';
 
@@ -117,10 +117,10 @@ test.describe('desde los resultados del banqueo', () => {
   });
 });
 
-test.describe('vista del cuaderno (desde Ajustes)', () => {
-  test('se abre desde Ajustes y muestra cada pregunta con las dos explicaciones', async ({ app, page }) => {
+test.describe('vista del cuaderno (desde Repaso)', () => {
+  test('se abre desde Repaso y muestra cada pregunta con las dos explicaciones', async ({ app, page }) => {
     await app.abrir({
-      vista: 'ajustes',
+      vista: 'repaso',
       estado: {
         cuaderno: [
           entradaBanco('f01', { nota: 'Nota uno', miRespuesta: 'B', acerto: false }),
@@ -132,7 +132,7 @@ test.describe('vista del cuaderno (desde Ajustes)', () => {
     await page.getByRole('link', { name: 'Abrir mi cuaderno' }).click();
     await expect(page).toHaveURL(/#cuaderno$/);
     await expect(page.locator('#view h1')).toHaveText('Cuaderno de errores');
-    await expect(page.locator('#nav a.on')).toHaveText('Ajustes');
+    await expect(page.locator('#nav a.on')).toHaveText('Repaso');
     await expect(page.locator('#view .stat')).toHaveText(['2', '1', '1']);
 
     const entradas = page.locator('.entrada');
@@ -291,7 +291,7 @@ test.describe('repasar el cuaderno', () => {
     app,
     page,
   }) => {
-    await app.abrir({ vista: 'ajustes', estado: neutro({ cuaderno: [entradaExterna()] }) });
+    await app.abrir({ vista: 'repaso', estado: neutro({ cuaderno: [entradaExterna()] }) });
     await page.locator('#cu-repasar').click();
     await expect(page.getByText('Cuaderno · 1/1')).toBeVisible();
     await app.responder({ acertar: false, seguro: true });
@@ -304,7 +304,7 @@ test.describe('repasar el cuaderno', () => {
   });
 
   test('sin nada guardado ni fallado, el botón de repasar queda desactivado', async ({ app, page }) => {
-    await app.abrir({ vista: 'ajustes' });
+    await app.abrir({ vista: 'repaso' });
     await expect(page.locator('#cu-repasar')).toBeDisabled();
     await page.getByRole('link', { name: 'Abrir mi cuaderno' }).click();
     await expect(page.locator('#cu-go')).toBeDisabled();
@@ -357,6 +357,7 @@ test.describe('migración desde la versión anterior', () => {
     await page.fill('#imp', JSON.stringify({ xp: 10, coins: 3, custom: [antigua] }));
     await page.locator('#doimp').click();
     await expect(app.toasts()).toContainText('Progreso restaurado');
+    await app.ir('repaso');
     await expect(page.locator('#cu-card')).toContainText('1 pregunta guardada (0 del banco · 1 externa)');
     expect((await app.estado()).cuaderno).toMatchObject([esperada]);
   });
@@ -365,7 +366,7 @@ test.describe('migración desde la versión anterior', () => {
 test('repasar el cuaderno con un banqueo a medias pide confirmación', async ({ app, page }) => {
   await app.abrir({ estado: neutro({ cuaderno: [entradaExterna()] }) });
   await app.empezar({ cantidad: 10 });
-  await app.ir('ajustes');
+  await app.ir('repaso');
   await page.locator('#cu-repasar').click();
   await expect(page.locator('#cu-aviso')).toContainText('Tienes un banqueo a medias (0 de 10 respondidas)');
   await page.getByRole('button', { name: 'Cerrarlo y empezar' }).click();

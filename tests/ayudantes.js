@@ -26,6 +26,9 @@ const LOGROS = [
   'epo',
   'vidaMedia',
   'transfusion',
+  'bancoSangre',
+  'ferritina',
+  'celulaMadre',
 ];
 // XP por acierto según la dificultad (20 × factor) y por error.
 const XP_DIF = { Fácil: 15, Media: 20, Difícil: 30, 'Muy difícil': 35 };
@@ -76,26 +79,26 @@ class App {
     if (reloj) await page.clock.install({ time: momento });
     else await page.clock.setFixedTime(momento);
     await page.addInitScript(
-      ({ clave, estado, banco, nube }) => {
+      ({ banco, nube }) => {
         // Sin nube: true, la app corre en modo local (no toca el Supabase real de js/config.js)
         window.NUBE_CONFIG = nube || { url: '', clave: '' };
         if (banco)
           Object.defineProperty(window, 'PREGUNTAS', { configurable: true, get: () => banco, set: () => {} });
-        // Siembra el progreso solo la primera vez: al recargar se conserva lo que guardó la app.
-        // Un progreso sembrado es el de alguien que ya recibió el regalo de bienvenida, salvo que la
-        // prueba diga regaloBienvenida: false.
-        if (estado && !sessionStorage.getItem('__sembrado')) {
-          localStorage.setItem(clave, JSON.stringify({ regaloBienvenida: true, ...estado }));
-          sessionStorage.setItem('__sembrado', '1');
-        }
       },
-      {
-        clave: CLAVE,
-        estado: estado || null,
-        banco,
-        nube: nube ? { url: URL_NUBE, clave: CLAVE_NUBE } : null,
-      },
+      { banco, nube: nube ? { url: URL_NUBE, clave: CLAVE_NUBE } : null },
     );
+    // El progreso se siembra desde otra página del mismo origen (cualquier archivo estático sirve), antes de
+    // abrir la app. No desde addInitScript: en file://, si ese script toca localStorage, Chromium a veces le
+    // da a la página recargada un almacenamiento vacío y la prueba pierde lo que acababa de guardar.
+    // Un progreso sembrado es el de alguien que ya recibió el regalo de bienvenida, salvo que la prueba diga
+    // regaloBienvenida: false.
+    if (estado) {
+      await page.goto('css/estilos.css');
+      await page.evaluate(
+        ([k, v]) => localStorage.setItem(k, v),
+        [CLAVE, JSON.stringify({ regaloBienvenida: true, ...estado })],
+      );
+    }
     await page.goto(`index.html#${vista}`);
     await base.expect(page.locator('#view')).not.toBeEmpty();
   }

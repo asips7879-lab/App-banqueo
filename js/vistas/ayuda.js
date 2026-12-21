@@ -34,7 +34,7 @@ function guiaHtml() {
     `<p>Cada banqueo es un <b>examen con nota de 0 a 20</b>. No importa si eliges 10, 20 o 50 preguntas: la nota siempre es sobre 20.</p>
      <p>Cada acierto te da experiencia (XP) según qué tan difícil es la pregunta:</p>
      <div class="gu-chips">${DIFICULTADES.map((d) => `<span class="tag ${CLASE_DIF[d]}">${d} +${XP_DIF[d]} XP</span>`).join('')}</div>
-     <p class="small">Cada error resta ${XP_ERROR} XP, pero tranquilo: <b>un examen nunca te quita XP</b>. En el simulacro el cronómetro te da <b>${SIM_SEGUNDOS} segundos por cada pregunta</b> que elijas: con 45 preguntas tienes ${duracion(45 * SIM_SEGUNDOS)}.</p>`,
+     <p class="small">Cada error resta ${XP_ERROR} XP, pero tranquilo: <b>un examen nunca te quita XP</b>. En el simulacro eliges cuánto tiempo tienes; si no lo eliges, el cronómetro te da <b>${SIM_SEGUNDOS} segundos por cada pregunta</b>: con 45 preguntas tienes ${duracion(45 * SIM_SEGUNDOS)}.</p>`,
     dibujo({ animo: 'pensando' }, 'Pensando la respuesta…'),
   )}
   ${seccion(
@@ -68,7 +68,7 @@ function guiaHtml() {
     'Rachas y misiones',
     `<p><b>Racha de días:</b> suma uno cada día que llegas a tu mínimo.</p>
      <p><b>Racha semanal:</b> 7 días seguidos por encima de tu máximo te dan <b>${RACHA_SEMANA_BASE} monedas</b>, y cada semana seguida paga ${RACHA_SEMANA_PASO} más, sin tope.</p>
-     <p><b>Misiones del día:</b> son retos cortos que dan XP; complétalas todas y abre el cofre (+${COFRE_XP} XP).</p>`,
+     <p><b>Misiones del día:</b> son retos que dan XP y crecen con tu etapa. Complétalas todas y abre el cofre: +${MISIONES[0].cofre} XP en ${STAGES[0].n}, hasta +${MISIONES[4].cofre} XP en ${STAGES[4].n}.</p>`,
     dibujo({ animo: 'euforico', salud: 'hierro' }, '¡Racha encendida!'),
   )}
   ${seccion(
@@ -81,6 +81,7 @@ function guiaHtml() {
     6,
     'Monedas, tienda y botiquín',
     `<p>Con tus monedas compras <b>accesorios</b> para mí (gorros, lentes, batas…) y también <b>premios para ti</b>, que tú mismo eliges en la Tienda.</p>
+     <p>Cada vez que evoluciono se abren accesorios nuevos. Los que aún no te tocan salen como un <b>“?”</b> que se agrieta mientras subes de nivel; cuando llegas, se abre y ya lo puedes comprar.</p>
      <p>En el <b>botiquín</b> guardas:</p>
      <ul class="gu-lista">
       <li><b>Sulfato ferroso</b> (<i class="coin"></i> ${sulfato.c} cada pastilla): una al día por ${SULFATO_DIAS} días me devuelve el color, y cada día que la tomas salva tu racha semanal. ¡Empiezas con ${REGALO_BIENVENIDA.sulfato} de regalo!</li>
@@ -91,14 +92,14 @@ function guiaHtml() {
   ${seccion(
     7,
     'Repaso y errores peligrosos',
-    `<p>Las preguntas que fallas vuelven en el <b>Repaso</b> en los días justos para que no se te olviden.</p>
+    `<p>Las preguntas que fallas vuelven en el <b>Repaso</b> al día siguiente, y después en los días justos para que no se te olviden. Cada día repasas hasta ${REPASO_TOPE}, las más importantes primero.</p>
      <p>Si marcaste <b>“Seguro”</b> y fallaste, es un <b>error peligroso</b>: esos van primero, porque son los que más cuestan en el examen real.</p>`,
     dibujo({ animo: 'serio' }, 'Ojo con esa…'),
   )}
   ${seccion(
     8,
     'Tu cuaderno de errores',
-    `<p>En <b>Ajustes → Cuaderno de errores</b> guardas las preguntas que quieres recordar, con <b>tu propia explicación</b>. También puedes anotar preguntas de otros simulacros y repasarlas junto con tus falladas.</p>`,
+    `<p>En <b>Repaso → Cuaderno de errores</b> guardas las preguntas que quieres recordar, con <b>tu propia explicación</b>. También puedes anotar preguntas de otros simulacros y repasarlas junto con tus falladas.</p>`,
     dibujo({ animo: 'pensando', equip: ['libreta'] }, 'Anotando…'),
   )}
   </div>

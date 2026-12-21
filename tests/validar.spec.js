@@ -77,6 +77,16 @@ test('examen mal escrito', () => {
   expect(validar([buena({ examen: [] })]).errores[0]).toContain('al menos uno');
 });
 
+test('Preinternado ahora se llama EsSalud', () => {
+  expect(validar([buena({ examen: ['Preinternado'] })]).errores).toEqual([
+    expect.stringContaining('"Preinternado" no es válido'),
+  ]);
+  expect(validar([buena({ examen: ['Essalud'] })]).errores).toEqual([
+    expect.stringContaining('¿quisiste decir "EsSalud"?'),
+  ]);
+  expect(validar([buena({ examen: ['EsSalud'] })]).errores).toEqual([]);
+});
+
 test('avisos: sin explicación, campo mal escrito, enunciado repetido y curso escrito de dos formas', () => {
   const { errores, avisos } = validar([
     buena({ explicacion: '' }),
@@ -88,6 +98,18 @@ test('avisos: sin explicación, campo mal escrito, enunciado repetido y curso es
     expect.stringContaining('"dificultdad" no se usa (¿quisiste decir "dificultad"?)'),
     expect.stringContaining('el enunciado es igual al de la pregunta 1'),
     expect.stringContaining('"Pediatría" (1), "Pediatria" (1)'),
+  ]);
+});
+
+test('aviso: el mismo tema escrito de varias formas dentro de una especialidad', () => {
+  const { errores, avisos } = validar([
+    buena({ tema: 'Asma' }),
+    buena({ id: 'p2', enunciado: '¿Otra?', tema: 'asma' }),
+    buena({ id: 'p3', enunciado: '¿Tercera?', curso: 'Cardiología', tema: 'ASMA' }),
+  ]);
+  expect(errores).toEqual([]);
+  expect(avisos).toEqual([
+    'En Pediatría, el mismo tema está escrito de varias formas: "Asma" (1), "asma" (1). Usa siempre la misma para que el repaso reconozca las preguntas parecidas.',
   ]);
 });
 

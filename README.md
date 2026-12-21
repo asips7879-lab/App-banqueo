@@ -1,6 +1,6 @@
 # Banqueo JorG
 
-App web para banquear preguntas médicas tipo examen (**ENAM**, **Residentado Médico** y **Preinternado EsSalud**), con mecánicas de juego para mantener el estudio diario: Hemi, una mascota glóbulo rojo que crece contigo, monedas, misiones diarias, logros, racha de días, repaso espaciado y una tienda de premios.
+App web para banquear preguntas médicas tipo examen (**ENAM**, **Residentado Médico** y **EsSalud**), con mecánicas de juego para mantener el estudio diario: Hemi, una mascota glóbulo rojo que crece contigo, monedas, misiones diarias, logros, racha de días, repaso espaciado y una tienda de premios.
 
 La especificación completa (reglas, formato de preguntas, decisiones y plan de trabajo) está en [`SPEC.md`](SPEC.md).
 
@@ -47,6 +47,7 @@ index.html            estructura de la página y lista de scripts
 css/estilos.css       estilos
 js/                   código de la app (reglas, estado, mascota, vistas…)
 preguntas.js          banco de preguntas (window.PREGUNTAS = [...]), con plantilla al inicio
+img/peinados/         peinados de Hemi recortados de docs/hemi/referencias/ (se rehacen con docs/hemi/recorte/)
 SPEC.md               especificación y plan de trabajo
 supabase/             esquema de la base de datos y guía para conectar las cuentas
 scripts/servidor.js   servidor local para `npm run dev`
@@ -74,7 +75,7 @@ npm run validar
 
 El validador muestra cuántas preguntas hay por curso y dificultad. También avisa de los errores típicos y dice dónde están: una tilde faltante, una coma olvidada, una clave que no existe, un id repetido o un curso escrito de dos formas.
 
-Solo el moderador agrega preguntas al banco. Los estudiantes tienen su **Cuaderno de errores** (en **Ajustes**). Ahí guardan preguntas del banco, desde la revisión al terminar un banqueo, o preguntas externas, siempre con su propia explicación, y las repasan junto con las que fallaron. Esas preguntas nunca entran al banco oficial.
+Solo el moderador agrega preguntas al banco. Los estudiantes tienen su **Cuaderno de errores** (en **Repaso**). Ahí guardan preguntas del banco, desde la revisión al terminar un banqueo, o preguntas externas, siempre con su propia explicación, y las repasan junto con las que fallaron. Esas preguntas nunca entran al banco oficial.
 
 ## Pruebas
 

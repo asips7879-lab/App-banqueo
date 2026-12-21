@@ -1,7 +1,7 @@
 {
   "name": "banqueo-jorg",
   "version": "1.0.0",
-  "description": "App web para banquear preguntas médicas (ENAM, Residentado, Preinternado EsSalud) con mascota, misiones y repaso espaciado.",
+  "description": "App web para banquear preguntas médicas (ENAM, Residentado, EsSalud) con mascota, misiones y repaso espaciado.",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {

@@ -1,4 +1,4 @@
-// Vista Cuaderno de errores (#cuaderno). Se entra desde Ajustes.
+// Vista Cuaderno de errores (#cuaderno). Se entra desde Repaso.
 // Lista lo guardado (filtrar, buscar, editar la explicación, archivar, quitar),
 // permite repasarlo junto con las falladas del banco y anotar preguntas externas.
 
@@ -56,7 +56,7 @@ function vCuaderno() {
   if (cuFiltro.curso && !cursosCuaderno.includes(cuFiltro.curso)) cuFiltro.curso = '';
 
   $('#view').innerHTML =
-    `<p style="margin:0 0 8px"><a href="#ajustes" class="small" style="color:var(--teal);font-weight:800">← Ajustes</a></p>
+    `<p style="margin:0 0 8px"><a href="#repaso" class="small" style="color:var(--teal);font-weight:800">← Repaso</a></p>
  <h1>Cuaderno de errores</h1>
  <p class="mute">Preguntas que guardaste del banco o de otras fuentes, con tu propia explicación. Solo tú las ves.</p>
  <div class="card">

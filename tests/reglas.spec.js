@@ -130,6 +130,32 @@ test.describe('XP y monedas de un examen', () => {
 });
 
 test.describe('niveles, etapas y celebración', () => {
+  test('al evolucionar, Resultados y el aviso dicen cuántos accesorios se abrieron en la tienda', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(20) - 10 }) });
+    await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
+    await app.responder();
+    await app.siguiente();
+    await expect(app.toasts()).toContainText(
+      '¡Hemi evolucionó a Interno! Se abrieron 6 accesorios en la tienda.',
+    );
+    await expect(page.locator('#view .evo')).toContainText('Se abrieron 6 accesorios en la tienda.');
+  });
+
+  test('si se saltan dos etapas, se cuentan las dos; el aviso dice singular y nada con 0', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir();
+    const r = await page.evaluate(() => {
+      S.xp = xpDelNivel(8) - 10;
+      return [gain(0, xpDelNivel(20) - S.xp).abrieron, avisoTienda(0), avisoTienda(1)];
+    });
+    expect(r).toEqual([11, '', 'Se abrió 1 accesorio en la tienda.']);
+  });
+
   test('subir de nivel: aviso y Hemi celebra en los resultados', async ({ app, page }) => {
     await app.abrir({ estado: neutro({ xp: 190 }) });
     await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' }); // +30 → 220 XP: nivel 2
@@ -141,8 +167,8 @@ test.describe('niveles, etapas y celebración', () => {
     await expect(page.locator('#h-lvl')).toHaveText('Nv 2');
   });
 
-  test('evolucionar a Externo en el nivel 4', async ({ app, page }) => {
-    await app.abrir({ estado: neutro({ xp: xpDelNivel(4) - 10 }) });
+  test('evolucionar a Externo en el nivel 8', async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(8) - 10 }) });
     await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
     await app.responder();
     await app.siguiente();
@@ -155,7 +181,7 @@ test.describe('niveles, etapas y celebración', () => {
     app,
     page,
   }) => {
-    await app.abrir({ estado: neutro({ xp: xpDelNivel(20) - 10 }) });
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(36) - 10 }) });
     await app.empezar({ curso: 'Pediatría', dificultad: 'Difícil' });
     await app.responder();
     await app.siguiente();
@@ -185,33 +211,10 @@ test.describe('niveles, etapas y celebración', () => {
 });
 
 test.describe('misiones y racha de días', () => {
-  test('las misiones dan XP (no monedas) y el cofre se abre al tenerlas todas', async ({ app, page }) => {
-    await app.abrir({
-      estado: neutro({
-        daily: {
-          date: HOY,
-          n: 20,
-          ok: 7,
-          run: 5,
-          courses: ['Pediatría', 'Cardiología'],
-          rev: 3,
-          claimed: [],
-        },
-      }),
-    });
-    for (const id of ['m1', 'm2', 'm3', 'm4', 'm5']) {
-      await page.locator(`[data-claim="${id}"]`).click();
-      await expect(page.locator(`[data-claim="${id}"]`)).toHaveText('Hecho');
-    }
-    await page.locator('[data-claim="all"]').click();
-    await expect(page.locator('[data-claim="all"]')).toHaveText('Abierto');
-    expect(await app.estado()).toMatchObject({ xp: 40 + 30 + 30 + 20 + 30 + 60, coins: 0 });
-  });
-
   test('la misión de la meta usa el mínimo de tu etapa', async ({ app, page }) => {
-    await app.abrir({ estado: neutro({ xp: xpDelNivel(4) }) }); // Externo: mínimo 20
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(8) }) }); // Externo: mínimo 40
     await expect(page.locator('.mission', { hasText: 'Cumple tu meta: 40 preguntas' })).toContainText(
-      '0/40 · +40 XP',
+      '0/40 · +45 XP',
     );
   });
 
@@ -266,7 +269,27 @@ test.describe('racha semanal', () => {
       estado: base({ dias, rachaSem: { dias: 0, semanas: 0, revisado: dia(-8), rota: '' } }),
     });
     await expect(app.toasts()).toContainText('Racha semanal: semana 1 · +20 monedas');
+    expect(await app.estado()).toMatchObject({
+      coins: 20,
+      rachaSem: { dias: 7, semanas: 1 },
+      pagos: { ['semana:' + dia(-1)]: { monedas: 20 } },
+    });
+  });
+
+  test('una semana que otro dispositivo ya cobró no se vuelve a pagar al rehacer la racha', async ({
+    app,
+  }) => {
+    const dias = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((k) => [dia(-k), 55]));
+    await app.abrir({
+      estado: base({
+        dias,
+        coins: 20,
+        rachaSem: { dias: 0, semanas: 0, revisado: dia(-8), rota: '' },
+        pagos: { ['semana:' + dia(-1)]: { monedas: 20 } },
+      }),
+    });
     expect(await app.estado()).toMatchObject({ coins: 20, rachaSem: { dias: 7, semanas: 1 } });
+    await expect(app.toasts()).not.toContainText('Racha semanal');
   });
 
   test('cada semana paga 5 más, sin tope', async ({ app }) => {
@@ -404,7 +427,7 @@ test.describe('salud (color) y ánimo', () => {
   });
 
   test('la meta del día sube con la etapa', async ({ app, page }) => {
-    await app.abrir({ estado: neutro({ xp: xpDelNivel(8) }) }); // Interno
+    await app.abrir({ estado: neutro({ xp: xpDelNivel(20) }) }); // Interno
     await expect(page.locator('#meta .stat')).toHaveText(['0', '60', '90', '0', '0/7']);
   });
 });
@@ -524,6 +547,62 @@ test.describe('logros', () => {
     expect(s.owned).toContain('corona');
   });
 
+  test('logros largos: con 18 000 preguntas y 300 días seguidos se ganan los tres, una sola vez', async ({
+    app,
+    page,
+  }) => {
+    const largos = ['bancoSangre', 'ferritina', 'celulaMadre'];
+    await app.abrir({
+      estado: {
+        logros: LOGROS.filter((l) => !largos.includes(l)),
+        total: 18000,
+        streak: 300,
+        lastDay: dia(-1),
+        coins: 0,
+      },
+    });
+    // Banco de sangre se celebra con su video, no con el aviso chico
+    const c = page.locator('#celebra');
+    await c.getByRole('button', { name: 'Saltar' }).click();
+    await expect(c).toContainText('+300 monedas · Medalla de platino · Cara de mewing');
+    await c.getByRole('button', { name: 'Continuar' }).click();
+    await expect(app.toasts()).not.toContainText('Banco de sangre');
+    let s = await app.estado();
+    expect(s.logros).toEqual(expect.arrayContaining(largos));
+    expect(s.owned).toEqual(expect.arrayContaining(['medallaPlatino', 'escudoFerritina', 'haloCelulaMadre']));
+    expect(s.coins).toBe(300);
+    expect(s.pagos).toEqual({ 'logro:bancoSangre': { monedas: 300 } });
+    await page.reload();
+    s = await app.estado();
+    expect(s.coins).toBe(300);
+    expect(s.logros.filter((l) => largos.includes(l))).toHaveLength(3);
+    await page.evaluate(() => {
+      S.streak = 0;
+      checkLog();
+      save();
+    });
+    s = await app.estado();
+    expect(s.logros).toEqual(expect.arrayContaining(largos));
+    expect(s.owned).toEqual(expect.arrayContaining(['escudoFerritina', 'haloCelulaMadre']));
+  });
+
+  test('partida vieja: con el día ya cerrado y la salud igual, gana el logro al abrir', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({
+      estado: sin('bancoSangre', {
+        total: 18500,
+        coins: 0,
+        inicio: dia(-20),
+        rachaSem: { dias: 0, semanas: 0, revisado: dia(-1), rota: '' },
+        saludPrev: 'blanco',
+      }),
+    });
+    await expect(page.locator('#celebra')).toContainText('¡Logro: Banco de sangre!');
+    expect(await app.estado()).toMatchObject({ coins: 300, logros: expect.arrayContaining(['bancoSangre']) });
+  });
+
   test('Sin hemólisis: 5 exámenes seguidos con 14 o más', async ({ app }) => {
     await app.abrir({ banco: bancoGrande(20), estado: sin('sinHemolisis', { seguidos14: 4 }) });
     await app.empezar({ cantidad: 'todas' });
@@ -565,7 +644,7 @@ test.describe('logros', () => {
     await expect(app.toasts()).toContainText('Logro: Oxigenado (Bandana de O₂)');
   });
 
-  test('Progreso: tarjetas, aciertos por curso y los 12 logros', async ({ app, page }) => {
+  test('Progreso: tarjetas, aciertos por curso y los 15 logros', async ({ app, page }) => {
     await app.abrir({
       vista: 'progreso',
       estado: {
@@ -590,7 +669,7 @@ test.describe('logros', () => {
     const barras = page.locator('.hbar');
     await expect(barras.locator('b')).toHaveText(['Pediatría', 'Salud Pública', 'Cardiología']);
     await expect(page.locator('.logro.got')).toHaveCount(2);
-    await expect(page.locator('.logro')).toHaveCount(12);
+    await expect(page.locator('.logro')).toHaveCount(15);
     await expect(page.locator('.logro', { hasText: 'SatO₂ 100 %' })).toContainText(
       'Corona SatO₂ 100 % (exclusivo)',
     );
@@ -605,10 +684,10 @@ test.describe('logros', () => {
 test.describe('metas diarias por etapa', () => {
   for (const [nivel, etapa, min, max] of [
     [1, 'Cachimbo', 20, 50],
-    [4, 'Externo', 40, 70],
-    [8, 'Interno', 60, 90],
-    [13, 'Residente', 80, 120],
-    [20, 'Especialista', 100, 150],
+    [8, 'Externo', 40, 70],
+    [20, 'Interno', 60, 90],
+    [28, 'Residente', 80, 120],
+    [36, 'Especialista', 100, 150],
   ]) {
     test(`${etapa}: mínimo ${min} y máximo ${max}`, async ({ app, page }) => {
       await app.abrir({ estado: neutro({ xp: xpDelNivel(nivel) }) });

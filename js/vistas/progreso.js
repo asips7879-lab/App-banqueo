@@ -35,6 +35,6 @@ function vProgreso() {
 }
 
 const premioDeLogro = (l) =>
-  [l.monedas ? `+${l.monedas} monedas` : '', l.item ? accesorio(l.item).n + ' (exclusivo)' : '']
+  [l.monedas ? `+${l.monedas} monedas` : '', ...itemsDe(l).map((id) => accesorio(id).n + ' (exclusivo)')]
     .filter(Boolean)
     .join(' y ');

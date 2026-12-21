@@ -6,32 +6,32 @@
 // aunque el orden sea aleatorio.
 //
 //  id   curso          dificultad  examen                     clave  opción E
-//  f01  Pediatría      Fácil       ENAM, Preinternado          A      sí
+//  f01  Pediatría      Fácil       ENAM, EsSalud               A      sí
 //  f02  Pediatría      Media       ENAM, RM                    B      no
 //  f03  Pediatría      Difícil     RM                          C      sí
-//  f04  Pediatría      Fácil       Preinternado                D      sí
+//  f04  Pediatría      Fácil       EsSalud                     D      sí
 //  f05  Cardiología    Media       ENAM                        E      sí
 //  f06  Cardiología    Difícil     ENAM, RM                    A      no
-//  f07  Cardiología    Fácil       Preinternado                B      sí
+//  f07  Cardiología    Fácil       EsSalud                     B      sí
 //  f08  Cardiología    Media       RM                          C      sí
-//  f09  Salud Pública  Difícil     ENAM, RM, Preinternado      D      sí
+//  f09  Salud Pública  Difícil     ENAM, RM, EsSalud           D      sí
 //  f10  Salud Pública  Fácil       ENAM                        E      sí
-//  f11  Salud Pública  Media       Preinternado                A      sí
+//  f11  Salud Pública  Media       EsSalud                     A      sí
 //  f12  Salud Pública  Difícil     RM                          B      sí
 'use strict';
 
 const FILAS = [
-  ['f01', 'Pediatría', 'Fácil', ['ENAM', 'Preinternado'], 'A', true],
+  ['f01', 'Pediatría', 'Fácil', ['ENAM', 'EsSalud'], 'A', true],
   ['f02', 'Pediatría', 'Media', ['ENAM', 'RM'], 'B', false],
   ['f03', 'Pediatría', 'Difícil', ['RM'], 'C', true],
-  ['f04', 'Pediatría', 'Fácil', ['Preinternado'], 'D', true],
+  ['f04', 'Pediatría', 'Fácil', ['EsSalud'], 'D', true],
   ['f05', 'Cardiología', 'Media', ['ENAM'], 'E', true],
   ['f06', 'Cardiología', 'Difícil', ['ENAM', 'RM'], 'A', false],
-  ['f07', 'Cardiología', 'Fácil', ['Preinternado'], 'B', true],
+  ['f07', 'Cardiología', 'Fácil', ['EsSalud'], 'B', true],
   ['f08', 'Cardiología', 'Media', ['RM'], 'C', true],
-  ['f09', 'Salud Pública', 'Difícil', ['ENAM', 'RM', 'Preinternado'], 'D', true],
+  ['f09', 'Salud Pública', 'Difícil', ['ENAM', 'RM', 'EsSalud'], 'D', true],
   ['f10', 'Salud Pública', 'Fácil', ['ENAM'], 'E', true],
-  ['f11', 'Salud Pública', 'Media', ['Preinternado'], 'A', true],
+  ['f11', 'Salud Pública', 'Media', ['EsSalud'], 'A', true],
   ['f12', 'Salud Pública', 'Difícil', ['RM'], 'B', true],
 ];
 

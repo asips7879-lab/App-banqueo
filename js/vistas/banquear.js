@@ -3,6 +3,16 @@
 // "No repetir preguntas": se recuerda mientras la app está abierta.
 let filtroNoRepetir = false;
 
+// Tiempo del simulacro elegido por el estudiante (casillas de horas y minutos; vacío cuenta como 0).
+// Devuelve { seg } (null si no eligió tiempo) o { error, campo } con el id de la casilla que corregir.
+function tiempoElegido(h, min) {
+  const [hh, mm] = [Number(h), Number(min)]; // Number('') es 0
+  const mal = (x, tope) => !Number.isInteger(x) || x < 0 || x > tope;
+  if (mal(hh, 9)) return { error: 'Las horas van de 0 a 9', campo: 'f-h' };
+  if (mal(mm, 59)) return { error: 'Los minutos van de 0 a 59', campo: 'f-min' };
+  return { seg: hh * 3600 + mm * 60 || null };
+}
+
 function vBanquear() {
   if (Q && !Q.finished) return renderQuiz();
   if (Q && Q.finished) return renderResults();
@@ -10,22 +20,26 @@ function vBanquear() {
     cursos = [...new Set(qs.map((q) => q.curso))].sort();
   $('#view').innerHTML = `<div class="card" style="max-width:720px;margin:auto"><h1>Pruébate</h1>
  <p class="mute">Elige qué quieres practicar. ${qs.length} preguntas en el banco.</p>
- <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
-  <div><label for="f-ex">Examen</label><select id="f-ex"><option value="">Todos</option><option>ENAM</option><option>RM</option><option>Preinternado</option></select></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">
+  <div><label for="f-ex">Examen</label><select id="f-ex"><option value="">Todos</option><option>ENAM</option><option>RM</option><option>EsSalud</option></select></div>
   <div><label for="f-cu">Especialidad</label><select id="f-cu"><option value="">Todas</option>${cursos.map((c) => `<option>${esc(c)}</option>`).join('')}</select></div>
   <div><label for="f-di">Dificultad</label><select id="f-di"><option value="">Todas</option>${DIFICULTADES.map((d) => `<option>${d}</option>`).join('')}</select></div>
   <div><label for="f-st">Estado</label><select id="f-st"><option value="">Todas</option><option value="vistas">Ya respondidas (memoria)</option><option value="bad">Falladas alguna vez</option></select></div>
   <div><label for="f-n">Cantidad de preguntas</label><input id="f-n" type="number" min="1" step="1" value="10" inputmode="numeric" aria-describedby="f-n-ayuda"></div>
   <div><label for="f-mo">Modo</label><select id="f-mo"><option value="practica">Práctica (explicación al instante)</option><option value="simulacro">Simulacro (cronometrado)</option></select></div>
  </div>
+ <fieldset id="f-reloj" class="f-reloj" hidden><legend>Tiempo (opcional)</legend>
+  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+   <div><label for="f-h">Horas</label><input id="f-h" aria-describedby="f-tiempo" type="number" min="0" max="9" step="1" inputmode="numeric"></div>
+   <div><label for="f-min">Minutos</label><input id="f-min" aria-describedby="f-tiempo" type="number" min="0" max="59" step="1" inputmode="numeric"></div></div>
+  <p class="small sim-tiempo" id="f-tiempo"></p></fieldset>
  <div class="row" style="margin:12px 0 4px"><button type="button" class="btn alt toggle" id="f-nuevas" aria-pressed="${filtroNoRepetir}">No repetir preguntas</button>
   <span class="small mute">Solo preguntas que nunca has respondido en la app.</span></div>
  <p class="small mute" id="f-n-ayuda">Escribe cuántas quieres: la nota siempre es sobre 20, sean 10, 20 o 50 preguntas.</p>
  <p class="small mute" id="f-count"></p>
- <p class="small sim-tiempo" id="f-tiempo" hidden></p>
  <button class="btn" id="go" style="width:100%">Empezar</button></div>
  <div class="card" id="memoria" style="max-width:720px;margin:14px auto 0"></div>
- <div class="card" id="bancos" style="max-width:720px;margin:14px auto 0">${misBancosHtml()}</div>`;
+ <div class="card" id="bancos" style="max-width:720px;margin:14px auto 0"></div>`;
   // Filtros de examen, curso y dificultad (sin el estado).
   const base = () => {
     const ex = $('#f-ex').value,
@@ -44,25 +58,41 @@ function vBanquear() {
     );
   const pool = () => porEstado(filtroNoRepetir ? 'nuevas' : $('#f-st').value);
   // Cantidad escrita por la persona: si pide más de las que hay con esos filtros, se usan todas.
+  // Texto que no es un número (p. ej. "2e" o "-"): el navegador da value '' y badInput; cuenta como no válido.
+  const casilla = (id) => ($(id).validity.badInput ? NaN : $(id).value);
+  const leerTiempo = () => tiempoElegido(casilla('#f-h'), casilla('#f-min'));
   const empezar = (lista) => {
     const n = Math.floor(Number($('#f-n').value));
     if (!(n >= 1)) {
       $('#f-n').focus();
       return toast('Escribe cuántas preguntas quieres (1 o más)');
     }
+    const modo = $('#f-mo').value,
+      t = modo === 'simulacro' ? leerTiempo() : {};
+    if (t.error) {
+      $('#' + t.campo).focus();
+      return toast(t.error);
+    }
     if (n > lista.length) toast(`Hay ${lista.length} preguntas con esos filtros: van todas`);
-    startQuiz(shuffle(lista).slice(0, n), $('#f-mo').value);
+    startQuiz(shuffle(lista).slice(0, n), modo, { segundos: t.seg });
   };
-  // Simulacro: el cronómetro total sale de cuántas preguntas tendrá el examen.
+  // Simulacro: el tiempo elegido o, si no hay, SIM_SEGUNDOS por cada pregunta que tendrá el examen.
   const tiempo = () => {
     const sim = $('#f-mo').value === 'simulacro',
       pedidas = Math.floor(Number($('#f-n').value)),
-      n = Math.min(pedidas, pool().length);
-    $('#f-tiempo').hidden = !sim;
-    if (sim)
-      $('#f-tiempo').innerHTML =
-        `⏱ ${SIM_SEGUNDOS} s por pregunta` +
-        (n >= 1 ? ` → <b>${n} pregunta${n === 1 ? '' : 's'} = ${duracion(n * SIM_SEGUNDOS)}</b>` : '');
+      n = Math.min(pedidas, pool().length),
+      { seg, error, campo } = leerTiempo(),
+      preguntas = `${n} pregunta${n === 1 ? '' : 's'}`;
+    $('#f-reloj').hidden = !sim;
+    if (!sim) return;
+    for (const c of ['f-h', 'f-min']) $('#' + c).setAttribute('aria-invalid', c === campo);
+    $('#f-tiempo').innerHTML = error
+      ? `⚠ ${error}`
+      : seg
+        ? `⏱ <b>${duracion(seg)}</b>` +
+          (n >= 1 ? ` para ${preguntas} ≈ ${duracion(Math.max(1, Math.round(seg / n)))} por pregunta` : '')
+        : `⏱ Si no eliges tiempo: ${SIM_SEGUNDOS} s por pregunta` +
+          (n >= 1 ? ` → <b>${preguntas} = ${duracion(n * SIM_SEGUNDOS)}</b>` : '');
   };
   const upd = () => {
     $('#f-nuevas').setAttribute('aria-pressed', filtroNoRepetir);
@@ -87,28 +117,37 @@ function vBanquear() {
   };
   ['f-ex', 'f-cu', 'f-di', 'f-st'].forEach((id) => ($('#' + id).onchange = upd));
   $('#f-mo').onchange = tiempo;
-  $('#f-n').oninput = tiempo;
+  $('#f-n').oninput = $('#f-h').oninput = $('#f-min').oninput = tiempo;
   $('#f-nuevas').onclick = () => {
     filtroNoRepetir = !filtroNoRepetir;
     upd();
   };
   upd();
   $('#go').onclick = () => empezar(pool());
-  document.querySelectorAll('[data-repetir]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        const banco = S.bancos.find((x) => x.id === b.dataset.repetir);
-        const preguntas = banco.ids.map((id) => qs.find((q) => q.id === id)).filter(Boolean);
-        startQuiz(shuffle(preguntas), banco.modo, { banco: banco.id });
-      }),
-  );
+  const pintarBancos = (cuantos) => {
+    $('#bancos').innerHTML = misBancosHtml(cuantos);
+    document.querySelectorAll('[data-repetir]').forEach(
+      (b) =>
+        (b.onclick = () => {
+          const banco = S.bancos.find((x) => x.id === b.dataset.repetir);
+          const preguntas = banco.ids.map((id) => qs.find((q) => q.id === id)).filter(Boolean);
+          startQuiz(shuffle(preguntas), banco.modo, { banco: banco.id, segundos: banco.segundos });
+        }),
+    );
+    const mas = $('#bancos-mas');
+    if (mas) mas.onclick = () => pintarBancos(cuantos + 10);
+  };
+  pintarBancos(10);
 }
 
 // "Mis bancos": los exámenes resueltos; el botón "Repetir banco" aparece 5 días después de resolver cada uno.
-function misBancosHtml() {
-  const qs = allQ(),
+function misBancosHtml(cuantos = 10) {
+  const existe = new Set(allQ().map((q) => q.id)),
     ahora = Date.now();
-  const lista = S.bancos.filter((b) => b.ids.some((id) => qs.some((q) => q.id === id))).slice(0, 10);
+  const todos = S.bancos.filter((b) => b.ids.some((id) => existe.has(id))),
+    lista = todos.slice(0, cuantos);
+  // Preguntas borradas del banco: no se repiten, así que tampoco cuentan para el tiempo al repetir.
+  const faltan = (b) => b.ids.filter((id) => !existe.has(id)).length;
   const cuando = (ms) => {
     const d = new Date(ms);
     return `${fmt(d)} a las ${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -121,12 +160,12 @@ function misBancosHtml() {
          .map(
            (
              b,
-           ) => `<div class="mission banco" data-banco="${b.id}"><div class="t"><b>${b.total} pregunta${b.total === 1 ? '' : 's'}</b> · ${esc(b.cursos.join(', '))}<br><span class="small mute">${b.modo === 'simulacro' ? 'Simulacro' : 'Práctica'} · nota ${b.nota} · resuelto el ${b.fecha}${b.veces > 1 ? ` · ${b.veces} veces` : ''}</span></div>
+           ) => `<div class="mission banco" data-banco="${b.id}"><div class="t"><b>${b.total} pregunta${b.total === 1 ? '' : 's'}</b>${faltan(b) ? ` (${faltan(b)} ya no ${faltan(b) === 1 ? 'está' : 'están'} en el banco)` : ''} · ${esc(b.cursos.join(', '))}<br><span class="small mute">${b.modo === 'simulacro' ? `Simulacro · ${duracion(b.segundos || (b.ids.length - faltan(b)) * SIM_SEGUNDOS)}` : 'Práctica'} · nota ${b.nota} · resuelto el ${b.fecha}${b.veces > 1 ? ` · ${b.veces} veces` : ''}</span></div>
   ${ahora >= repetibleDesde(b) ? `<button class="btn mini" data-repetir="${b.id}">Repetir banco</button>` : `<span class="small mute espera">Podrás repetirlo el ${cuando(repetibleDesde(b))}</span>`}</div>`,
          )
          .join('')
      : '<p class="mute">Todavía no terminas ningún examen.</p>'
- }`;
+ }${todos.length > cuantos ? '<button class="btn alt" id="bancos-mas">Ver más</button>' : ''}`;
 }
 function startQuiz(list, mode, opciones = {}) {
   if (!list.length) return;
@@ -144,13 +183,14 @@ function startQuiz(list, mode, opciones = {}) {
       (q) => !q.externa && S.ans[q.id] && S.ans[q.id].ts > Date.now() - NOVEDAD_DIAS * 864e5,
     ).length,
     banco: opciones.banco || null, // si es una repetición desde "Mis bancos"
+    segundos: (mode === 'simulacro' && opciones.segundos) || null, // tiempo elegido (null: SIM_SEGUNDOS por pregunta)
     finished: false,
   };
   if (mode === 'simulacro') {
-    Q.end = Date.now() + list.length * SIM_SEGUNDOS * 1000;
+    Q.end = Date.now() + (Q.segundos || list.length * SIM_SEGUNDOS) * 1000;
     Q.tick = setInterval(() => {
       const t = $('#timer');
-      if (!t) return;
+      if (!t || $('#celebra')) return; // pausa mientras se ve el video de un logro
       const left = Q.end - Date.now();
       if (left <= 0) {
         finishQuiz();
@@ -278,12 +318,12 @@ function renderResults() {
   const extra = r.evoluciono === 4 ? ['birrete'] : [];
   const evo =
     r.evoluciono >= 0
-      ? `<p class="evo">¡${esc(S.name)} evolucionó a <b>${STAGES[r.evoluciono].n}</b>! Estrena: ${STAGES[r.evoluciono].prendas}.</p>`
+      ? `<p class="evo">¡${esc(S.name)} evolucionó a <b>${STAGES[r.evoluciono].n}</b>! Estrena: ${STAGES[r.evoluciono].prendas}.${avisoTienda(r.abrieron) && ' ' + avisoTienda(r.abrieron)}</p>`
       : r.subio
         ? `<p class="evo">¡Subiste a nivel ${r.nivel}!</p>`
         : '';
   $('#view').innerHTML = `<div class="card" style="max-width:780px;margin:auto">
- <div class="row" style="gap:18px"><div style="width:150px" class="${r.evoluciono >= 0 ? 'evoluciona' : ''}">${hemiAhora({ animo: animoR, extra, cls: 'hop vivo' })}</div>
+ <div class="row" style="gap:18px"><div style="width:150px" class="res-hemi${r.evoluciono >= 0 ? ' evoluciona' : ''}">${hemiAhora({ animo: animoR, extra, cls: 'hop vivo' })}</div>
  <div><h1>${r.aciertos}/${n} correctas · ${pct}%</h1>
  <p class="nota">Nota: <b>${r.nota}</b> / 20${r.sinResponder ? ` <span class="small mute">(${r.sinResponder} sin responder)</span>` : ''}</p>
  <p class="mute" id="ganado">+${r.xp} XP · +${r.monedas + monedasLogros} monedas${monedasLogros ? ` (incluye +${monedasLogros} por logros)` : ''}${alRepaso ? ' · ' + alRepaso + ' preguntas pasan a tu repaso' : ''}</p>

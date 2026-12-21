@@ -25,8 +25,9 @@ const shuffle = (a) => {
 };
 const LET = ['A', 'B', 'C', 'D', 'E'];
 const clock = (ms) => {
-  const s = Math.ceil(ms / 1000);
-  return Math.floor(s / 60) + ':' + pad(s % 60);
+  const s = Math.ceil(ms / 1000),
+    h = Math.floor(s / 3600);
+  return h ? `${h}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : Math.floor(s / 60) + ':' + pad(s % 60);
 };
 // Duración legible: 3150 → "52 min 30 s", 4200 → "1 h 10 min".
 const duracion = (seg) =>
@@ -39,6 +40,9 @@ const duracion = (seg) =>
     .map(([n, u]) => `${n} ${u}`)
     .join(' ') || '0 s';
 function toast(m) {
+  // Con el video de un logro abierto, el aviso espera a que se cierre (detrás no se ve ni se lee)
+  const celebra = $('#celebra');
+  if (celebra) return celebra.addEventListener('close', () => toast(m), { once: true });
   const d = document.createElement('div');
   d.className = 'toast';
   d.textContent = m;

@@ -1,7 +1,7 @@
 // Fase 5: cuentas y sincronización con un Supabase falso (tests/nube-falsa.js).
 'use strict';
 
-const { test, expect, App, HOY, neutro, CLAVE } = require('./ayudantes');
+const { test, expect, App, HOY, dia, neutro, CLAVE, LOGROS } = require('./ayudantes');
 const { NubeFalsa } = require('./nube-falsa');
 
 const CORREO = 'ana@ejemplo.pe';
@@ -240,6 +240,182 @@ test.describe('cuentas', () => {
     await pc.contexto.close();
   });
 
+  test('un logro ganado en los dos dispositivos sin conexión paga sus monedas una sola vez', async ({
+    app,
+    page,
+    browser,
+  }, testInfo) => {
+    const logros = LOGROS.filter((l) => l !== 'bancoSangre');
+    nube.crearUsuario(CORREO, CLAVE_OK, {
+      datos: neutro({ coins: 300, total: 17990, logros, regaloBienvenida: true }),
+    });
+    await app.abrir({ nube: true });
+    await entrar(page);
+    const pc = await otroDispositivo(browser, nube, testInfo);
+    await pc.app.abrir({ nube: true });
+    await entrar(pc.page);
+    await sincronizar(page);
+    await sincronizar(pc.page);
+
+    nube.caida = true;
+    // Los dos llegan a 18 000 preguntas sin conexión y ganan «Banco de sangre» (+300)
+    for (const p of [page, pc.page])
+      await p.evaluate(() => {
+        S.total = 18000;
+        checkLog();
+        save();
+      });
+    nube.caida = false;
+
+    await sincronizar(page);
+    await sincronizar(pc.page);
+    await sincronizar(page);
+    const datos = nube.fila(CORREO).datos;
+    expect(datos.coins).toBe(600);
+    expect(datos.logros.filter((l) => l === 'bancoSangre')).toHaveLength(1);
+    for (const p of [page, pc.page]) expect((await progreso(p)).coins).toBe(600);
+    await pc.contexto.close();
+  });
+
+  test('sincronizar con quien ganó Banco de sangre trae los dos objetos sin monedas dobles', async ({
+    app,
+    page,
+    browser,
+  }, testInfo) => {
+    const logros = LOGROS.filter((l) => l !== 'bancoSangre');
+    nube.crearUsuario(CORREO, CLAVE_OK, {
+      datos: neutro({ coins: 100, total: 17990, logros, regaloBienvenida: true }),
+    });
+    await app.abrir({ nube: true });
+    await entrar(page);
+    const pc = await otroDispositivo(browser, nube, testInfo);
+    await pc.app.abrir({ nube: true });
+    await entrar(pc.page);
+    // Primero termina la sincronización de entrada: si no, el logro cae sobre un progreso vacío
+    await sincronizar(page);
+    await sincronizar(pc.page);
+    // La PC llega a 18 000 y gana el logro; el celular lo recibe al sincronizar
+    await pc.page.evaluate(() => {
+      S.total = 18000;
+      checkLog();
+      save();
+    });
+    await sincronizar(pc.page);
+    await sincronizar(page);
+    const s = await progreso(page);
+    expect(s.owned).toEqual(expect.arrayContaining(['medallaPlatino', 'caraMewing']));
+    expect(s.coins).toBe(400);
+    expect(nube.fila(CORREO).datos.coins).toBe(400);
+    await expect(page.locator('#celebra')).toHaveCount(0);
+    await pc.contexto.close();
+  });
+
+  test('una misión reclamada en los dos dispositivos sin conexión da su XP una sola vez', async ({
+    app,
+    page,
+    browser,
+  }, testInfo) => {
+    nube.crearUsuario(CORREO, CLAVE_OK, { datos: neutro({ xp: 100, regaloBienvenida: true }) });
+    await app.abrir({ nube: true });
+    await entrar(page);
+    const pc = await otroDispositivo(browser, nube, testInfo);
+    await pc.app.abrir({ nube: true });
+    await entrar(pc.page);
+    await sincronizar(page);
+    await sincronizar(pc.page);
+
+    nube.caida = true;
+    // Los dos cumplen su meta del día y reclaman la misión (+40 XP)
+    for (const p of [page, pc.page]) {
+      await p.evaluate(() => {
+        S.daily.n = 30;
+        route();
+      });
+      await p.locator('[data-claim="meta"]').click();
+    }
+    nube.caida = false;
+
+    await sincronizar(page);
+    await sincronizar(pc.page);
+    await sincronizar(page);
+    expect(nube.fila(CORREO).datos.xp).toBe(140);
+    for (const p of [page, pc.page]) expect((await progreso(p)).xp).toBe(140);
+    await pc.contexto.close();
+  });
+
+  test('racha semanal: un dispositivo que cerró ayer sin las preguntas del otro no la rompe', async ({
+    app,
+    page,
+    browser,
+  }, testInfo) => {
+    // 6 días seguidos por encima del máximo (50), cerrados hasta anteayer
+    const dias = Object.fromEntries([-7, -6, -5, -4, -3, -2].map((n) => [dia(n), 300]));
+    nube.crearUsuario(CORREO, CLAVE_OK, {
+      datos: neutro({
+        inicio: dia(-7),
+        dias,
+        coins: 10,
+        rachaSem: { dias: 6, semanas: 0, revisado: dia(-2), rota: '' },
+        regaloBienvenida: true,
+      }),
+    });
+    await app.abrir({ nube: true, fecha: dia(-1) });
+    await entrar(page);
+    const pc = await otroDispositivo(browser, nube, testInfo);
+    await pc.app.abrir({ nube: true, fecha: dia(-1) });
+    await entrar(pc.page);
+    await sincronizar(page);
+    await sincronizar(pc.page);
+
+    // Ayer: en el celular responde 300 preguntas (séptimo día) y sube
+    await page.evaluate(() => {
+      S.dias[today()] = 300;
+      save();
+    });
+    await sincronizar(page);
+
+    // Hoy la PC abre: cierra ayer antes de bajar las preguntas del celular
+    await pc.app.cambiarFecha(HOY);
+    await pc.page.reload();
+    await sincronizar(pc.page);
+    await sincronizar(pc.page);
+    const r = await pc.page.evaluate(() => ({ racha: S.rachaSem, coins: S.coins }));
+    expect(r.racha).toMatchObject({ dias: 7, semanas: 1, revisado: dia(-1) });
+    expect(r.racha.rota).not.toBe(HOY);
+    expect(r.coins).toBe(30); // la primera semana paga 20
+    expect(nube.fila(CORREO).datos.rachaSem).toMatchObject({ dias: 7, semanas: 1 });
+    await pc.contexto.close();
+  });
+
+  test('dos dispositivos nuevos de la misma cuenta: las pastillas de regalo llegan una sola vez', async ({
+    app,
+    page,
+    browser,
+  }, testInfo) => {
+    nube.crearUsuario(CORREO, CLAVE_OK); // cuenta sin progreso en la nube
+    await app.abrir({ nube: true });
+    await entrar(page);
+    await sincronizar(page);
+    const pc = await otroDispositivo(browser, nube, testInfo);
+    await pc.app.abrir({ nube: true });
+    await entrar(pc.page);
+    await sincronizar(pc.page);
+
+    nube.caida = true;
+    for (const p of [page, pc.page])
+      await p.evaluate(() => {
+        S.total++;
+        save();
+      });
+    nube.caida = false;
+    await sincronizar(page);
+    await sincronizar(pc.page);
+    await sincronizar(page);
+    expect(nube.fila(CORREO).datos.inventario.sulfato).toBe(5);
+    for (const p of [page, pc.page]) expect((await progreso(p)).inventario.sulfato).toBe(5);
+    await pc.contexto.close();
+  });
+
   test('el progreso que ya había en el dispositivo pasa a la cuenta nueva', async ({ app, page }) => {
     await app.abrir({ nube: true, estado: neutro({ xp: 700, coins: 42, total: 30, ok: 20 }) });
     await page.getByRole('link', { name: 'Crea tu cuenta' }).click();
@@ -379,6 +555,66 @@ test.describe('fusión de progreso entre dispositivos', () => {
     expect(r).toEqual({ xp: 190, coins: 40, total: 15, inventario: { sulfato: 4, guardia: 1 } });
   });
 
+  test('un premio que ganaron los dos dispositivos antes de sincronizar se paga una sola vez', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir();
+    // Los dos ganaron «Banco de sangre» (+300); el remoto además ganó 50 en un examen
+    const pagos = { 'logro:medula': { monedas: 100 }, 'logro:bancoSangre': { monedas: 300 } };
+    const r = await fusionar(
+      page,
+      { coins: 100, logros: ['medula'], pagos: { 'logro:medula': { monedas: 100 } } },
+      { coins: 400, logros: ['medula', 'bancoSangre'], pagos },
+      { coins: 450, logros: ['medula', 'bancoSangre'], pagos },
+    );
+    expect(r).toEqual({ coins: 450, logros: ['medula', 'bancoSangre'], pagos });
+    // La misma semana de racha semanal pagada en los dos se cuenta una vez; otra semana, aparte
+    const s = await fusionar(
+      page,
+      { coins: 0, pagos: {} },
+      { coins: 45, pagos: { 'semana:2026-11-16': { monedas: 20 }, 'semana:2026-11-23': { monedas: 25 } } },
+      { coins: 20, pagos: { 'semana:2026-11-16': { monedas: 20 } } },
+    );
+    expect(s.coins).toBe(45);
+  });
+
+  test('una misión reclamada en los dos dispositivos da su XP una sola vez', async ({ app, page }) => {
+    await app.abrir();
+    // Los dos reclamaron «Cumple tu meta» (+40 XP); el remoto además ganó 30 XP en un examen
+    const pagos = { [`mision:${HOY}:meta`]: { xp: 40 } };
+    const r = await fusionar(page, { xp: 100, pagos: {} }, { xp: 140, pagos }, { xp: 170, pagos });
+    expect(r).toEqual({ xp: 170, pagos });
+  });
+
+  test('racha semanal: si se cerraron días con preguntas que faltaban, vuelve a la que ambos conocían', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir();
+    const conocida = { dias: 6, semanas: 0, revisado: dia(-2), rota: '' };
+    const base = { rachaSem: conocida, dias: { [dia(-2)]: 300 } };
+    // El local cerró ayer sin las 300 preguntas que el otro respondió ayer: la racha se rompió por error
+    const rota = { dias: 0, semanas: 0, revisado: dia(-1), rota: HOY };
+    const r = await fusionar(
+      page,
+      base,
+      { ...base, rachaSem: rota },
+      { ...base, dias: { [dia(-2)]: 300, [dia(-1)]: 300 } },
+    );
+    expect(r.rachaSem).toEqual(conocida); // cerrarDias() rehace ayer con la historia combinada
+    // Si el día que cerró no cambió con la fusión, su racha se queda
+    const bien = { dias: 7, semanas: 1, revisado: dia(-1), rota: '' };
+    const dias = { [dia(-2)]: 300, [dia(-1)]: 300 };
+    const s = await fusionar(
+      page,
+      base,
+      { rachaSem: bien, dias },
+      { ...base, dias: { [dia(-2)]: 300, [HOY]: 5 } },
+    );
+    expect(s.rachaSem).toEqual(bien);
+  });
+
   test('respuestas, repaso y días: pregunta por pregunta', async ({ app, page }) => {
     await app.abrir();
     const base = {
@@ -430,6 +666,63 @@ test.describe('fusión de progreso entre dispositivos', () => {
         { id: 'c1', nota: 'mía' },
         { id: 'c3', nota: 'x' },
       ],
+    });
+  });
+
+  test('repaso del día: con la misma fecha se unen las hechas; con otra, gana la más reciente', async ({
+    app,
+    page,
+  }) => {
+    await app.abrir();
+    const lista = (fecha, hechas, ids = ['f01', 'f02', 'f03']) => ({
+      repasoHoy: { fecha, ids, hechas, atrasado: false },
+    });
+    const misma = await fusionar(
+      page,
+      lista(HOY, []),
+      lista(HOY, ['f01']),
+      lista(HOY, ['f02'], ['f02', 'f01']),
+    );
+    expect(misma.repasoHoy).toEqual({
+      fecha: HOY,
+      ids: ['f01', 'f02', 'f03'],
+      hechas: ['f01', 'f02'],
+      atrasado: false,
+    });
+    const otra = await fusionar(page, {}, lista(dia(-1), ['f01']), lista(HOY, []));
+    expect(otra.repasoHoy).toEqual(lista(HOY, []).repasoHoy);
+  });
+
+  test('el día de hoy: los contadores nuevos de las misiones', async ({ app, page }) => {
+    await app.abrir();
+    const d = (extra) => ({
+      date: HOY,
+      n: 0,
+      ok: 0,
+      run: 0,
+      runHoy: 0,
+      courses: [],
+      rev: 0,
+      revOk: 1,
+      hardOk: 1,
+      nota30: 0,
+      notaSim40: 0,
+      claimed: [],
+      ...extra,
+    });
+    const r = await fusionar(
+      page,
+      { daily: d({}) },
+      { daily: d({ revOk: 3, hardOk: 2, nota30: 14, etapa: 1, debil: 'Pediatría' }) },
+      { daily: d({ revOk: 2, hardOk: 4, nota30: 16.5, notaSim40: 15, etapa: 2, debil: 'Cardiología' }) },
+    );
+    expect(r.daily).toMatchObject({
+      revOk: 4,
+      hardOk: 5,
+      nota30: 16.5,
+      notaSim40: 15,
+      etapa: 1,
+      debil: 'Pediatría',
     });
   });
 

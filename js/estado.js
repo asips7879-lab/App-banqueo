@@ -15,6 +15,7 @@ const def = () => ({
   lastDay: '',
   lastAct: '',
   owned: [],
+  abiertos: [], // accesorios cuyo "?" ya se despegó en la tienda (js/vistas/tienda.js)
   equip: [],
   premios: [
     { id: 'p1', nombre: 'Un episodio de mi serie', costo: 150 },
@@ -37,6 +38,9 @@ const def = () => ({
   seguidos14: 0, // exámenes seguidos (de 20+ preguntas) con 14 o más
   diasHierro: 0, // días en que se superó el máximo (Modo Hierro)
   rachaSem: { dias: 0, semanas: 0, revisado: '', rota: '' }, // racha semanal
+  // Premios únicos ya pagados ('logro:id', 'semana:fecha' → { monedas }; 'mision:fecha:id' → { xp }): si dos
+  // dispositivos pagan el mismo antes de sincronizar, fusionar() lo cobra una sola vez
+  pagos: {},
   inventario: { guardia: 0, sulfato: 0 }, // consumibles comprados (o regalados) y sin usar
   regaloBienvenida: false, // ya recibió las pastillas de regalo (REGALO_BIENVENIDA)
   guardias: [], // días con Certificado de guardia
@@ -46,6 +50,7 @@ const def = () => ({
   saludPrev: '', // última salud vista (para detectar la transfusión)
   colorEsteto: 'rosado', // color del estetoscopio arcoíris
   bancos: [], // "Mis bancos": exámenes resueltos { id, ts, fecha, ids, modo, nota, total, cursos, veces }
+  repasoHoy: null, // lista de repaso del día { fecha, ids, hechas, atrasado } (js/logica.js: armarRepasoHoy)
 });
 let S = def();
 const guardarLocal = () => {
@@ -73,7 +78,10 @@ const allQ = () => [...(window.PREGUNTAS || [])];
 // Devuelve true si hubo que adaptarlo desde una versión anterior.
 function cargarEstado(guardado) {
   S = Object.assign(def(), guardado);
-  return migrar();
+  const cambio = migrar();
+  if (Array.isArray(guardado.abiertos)) return cambio;
+  S.abiertos = [...S.owned]; // partida vieja: lo que ya era tuyo entra abierto, sin despegue
+  return true;
 }
 
 // Adapta progresos guardados con versiones anteriores de la app.
@@ -129,6 +137,27 @@ function migrar() {
   }
   if ('ocultarPrendas' in S) {
     delete S.ocultarPrendas;
+    cambio = true;
+  }
+  // Misiones por etapa (9 de diciembre de 2026): el día de hoy, si viene de la versión anterior, pasa a los ids
+  // nuevos (las ya reclamadas se respetan) y gana los contadores nuevos.
+  const d = S.daily;
+  if (d && d.date && d.etapa === undefined) {
+    const IDS = { m1: 'meta', m2: 'aciertos', m3: 'racha', m4: 'esp', m5: 'repaso' };
+    d.claimed = (d.claimed || []).map((id) => IDS[id] || id);
+    Object.assign(d, {
+      etapa: stageOf(levelInfo(S.xp).l),
+      revOk: 0,
+      hardOk: 0,
+      nota30: 0,
+      notaSim40: 0,
+      debil: null,
+    });
+    cambio = true;
+  }
+  // Cara de mewing (20 de diciembre de 2026): quien ya tenía «Banco de sangre» la recibe, sin ponérsela.
+  if (S.logros.includes('bancoSangre') && !S.owned.includes('caraMewing')) {
+    S.owned.push('caraMewing');
     cambio = true;
   }
   // Regalo de bienvenida: una sola vez por usuario (también a quien ya usaba la app antes del regalo).

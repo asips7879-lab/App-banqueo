@@ -16,6 +16,38 @@
 //   cls    clases del <svg>; con 'vivo' Hemi se mueve (respira, parpadea, saluda…: css/estilos.css)
 
 const LINEA = '#2A1A1A';
+// Colores del pelo, medidos en las referencias de docs/hemi/referencias/ (los usa el mechón del copete).
+const PELO = { base: '#47362F', claro: '#7B675E' };
+// Peinados recortados de las referencias (img/peinados/, hechos con docs/hemi/recorte/): x, y, ancho y alto en
+// unidades de Hemi. Van en archivos aparte para que el navegador los cargue una vez aunque haya muchos Hemis.
+const PEINADOS_IMG = {
+  copete: [59.05, 20.53, 131.91, 56.32],
+  melena: [69.25, 37.3, 107.43, 48.83],
+  'melena-atras': [21.31, 19.93, 208.74, 170.17],
+  rulos: [47.49, 17.53, 145.17, 65.31],
+  afro: [31.51, 6.03, 177.12, 93.47],
+};
+const imagen = (href, [x, y, w, h]) =>
+  `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
+// Medalla de platino y cara de mewing, recortadas de los dibujos de Jorge (docs/hemi/recorte/medalla.py).
+const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
+const CARA_IMG = [70, 50, 98, 124];
+const BOCA_MEWING = [115.2, 123.6]; // centro de la boca de la cara de mewing
+// Cara de mewing (opción B): con buen ánimo la de siempre; cansado y agotado, la suya; con pena, enojo, sueño,
+// nota muy baja o indignado, la cara propia de Hemi (no esconde esos avisos).
+const CARA_MEWING = {
+  sonriente: 'normal',
+  feliz: 'normal',
+  saltando: 'normal',
+  euforico: 'normal',
+  celebrando: 'normal',
+  serio: 'normal',
+  pensando: 'normal',
+  cansado: 'cansado',
+  agotado: 'agotado',
+};
+const caraVisible = (animo, indignado) => (indignado ? null : CARA_MEWING[animo] || null);
 // cuerpo: color base · sombra: media luna de sombra · hondo: fondo de la depresión · oscuro: bordes · brillo: luz
 const PIEL = {
   normal: { cuerpo: '#E3271F', sombra: '#B5171A', hondo: '#D42119', oscuro: '#8A0F13', brillo: '#FF9C8F' },
@@ -42,6 +74,16 @@ const ANIMOS = {
   agotado: { ojos: 'cansados', boca: 'triste', brazos: 'desmayo', extra: 'sudor' },
   dormido: { ojos: 'dormidos', boca: 'dormida', brazos: 'caidos', extra: 'zzz' },
 };
+
+// Capa "indignado" (repaso atrasado, solo en Inicio): brazos cruzados y ceja indignada sobre el ánimo. Los
+// ánimos de cansancio, tristeza y enojo conservan su cara (y su sudor o vapor); los demás pasan a una cara
+// de enojo, porque una sonrisa con la ceja indignada no se entendería.
+const CARA_PROPIA = ['cansado', 'agotado', 'triste', 'muy_triste', 'enojado'];
+function caraIndignada(animo) {
+  if (!CARA_PROPIA.includes(animo)) return { ojos: 'entrecerrados', boca: 'recta', brazos: 'cruzados' };
+  const { ojos, boca, extra } = ANIMOS[animo];
+  return { ojos, boca, brazos: 'cruzados', extra };
+}
 
 let hemiSerie = 0; // para que los recortes (clipPath) de cada dibujo tengan id único
 
@@ -281,6 +323,72 @@ const BRAZOS = {
     ],
     gi: 'abierta',
     gd: 'puno',
+    delante: true, // la mano que saluda pasa por delante del pelo en lo alto del saludo
+  },
+  // Melena: la mano izquierda sobre el pelo (la pasada la anima el CSS), la derecha en la cadera
+  melena: {
+    i: [
+      [55, 122],
+      [22, 92],
+      [50, 54],
+    ],
+    d: [
+      [181, 124],
+      [212, 136],
+      [188, 160],
+    ],
+    gi: 'abierta',
+    gd: 'puno',
+    ai: 25,
+    delante: true,
+  },
+  // Afro: el puño izquierdo metido en el borde del afro (saca algo: EFECTOS.saca y anim-afro), la derecha en la cadera
+  afro: {
+    i: [
+      [55, 122],
+      [14, 100],
+      [32, 66],
+    ],
+    d: [
+      [181, 124],
+      [212, 136],
+      [188, 160],
+    ],
+    gi: 'puno',
+    gd: 'puno',
+    ai: 15,
+    delante: true,
+  },
+  // Medalla de platino: puño arriba y luego los dos brazos arriba (la mano derecha no tapa las burbujas)
+  punoArriba: {
+    i: [
+      [55, 122],
+      [30, 104],
+      [36, 66],
+    ],
+    d: [
+      [181, 124],
+      [212, 136],
+      [188, 160],
+    ],
+    gi: 'puno',
+    gd: 'puno',
+  },
+  festejo: {
+    i: [
+      [55, 120],
+      [34, 96],
+      [44, 62],
+      [58, 40],
+    ],
+    d: [
+      [181, 120],
+      [189, 92],
+      [172, 62],
+      [156, 46],
+    ],
+    gi: 'abierta',
+    gd: 'abierta',
   },
   arriba: {
     i: [
@@ -642,6 +750,30 @@ const BRAZOS = {
     gd: 'puno',
   },
 };
+// Cara de mewing (imita el video): el índice izquierdo hace «shh» en la boca de la cara y luego señala la
+// mandíbula; la mano derecha queda en la correa, como en el saludo.
+Object.assign(BRAZOS, {
+  shh: {
+    ...BRAZOS.saludo,
+    i: [
+      [55, 126],
+      [56, 170],
+      [116.4, 153.8],
+    ],
+    gi: 'indice',
+    ai: -65,
+  },
+  mandibula: {
+    ...BRAZOS.saludo,
+    i: [
+      [55, 126],
+      [46, 160],
+      [72, 165.5],
+    ],
+    gi: 'indice',
+    ai: -25,
+  },
+});
 // zapatos: [x, y, giro, dirección de la punta (1 derecha, −1 izquierda)]
 const PIERNAS = {
   quieto: {
@@ -786,7 +918,8 @@ function cuerpoHemi(p, k, salud) {
 }
 
 // ---------- Cara ----------
-function ojosHemi(tipo, p, k) {
+// cejas: reemplaza las cejas propias del tipo de ojos (p. ej. 'indignada').
+function ojosHemi(tipo, p, k, cejas) {
   const [I, D] = OJOS;
   const recortes = OJOS.map(
     (o, i) => `<clipPath id="ho${i}${k}"><circle cx="${o.x}" cy="${o.y}" r="${o.r}"/></clipPath>`,
@@ -803,8 +936,11 @@ function ojosHemi(tipo, p, k) {
   const mejillas = () =>
     `<ellipse cx="84" cy="109" rx="7" ry="4" fill="#FF6F91" opacity=".42"/><ellipse cx="152" cy="109" rx="7" ry="4" fill="#FF6F91" opacity=".42"/>`;
 
-  if (tipo === 'cerrados')
-    return arcos((o) => `M${o.x - 12} ${o.y + 5} Q${o.x} ${o.y - 11} ${o.x + 12} ${o.y + 5}`, 2.6);
+  if (tipo === 'cerrados' || tipo === 'emocionado')
+    return (
+      arcos((o) => `M${o.x - 12} ${o.y + 5} Q${o.x} ${o.y - 11} ${o.x + 12} ${o.y + 5}`, 2.6) +
+      (tipo === 'emocionado' ? lagrimasCaen() + mejillas() : '')
+    );
   if (tipo === 'dormidos')
     return (
       arcos((o) => `M${o.x - 12} ${o.y + 1} Q${o.x} ${o.y + 9} ${o.x + 12} ${o.y + 1}`, 2.4) +
@@ -865,6 +1001,7 @@ function ojosHemi(tipo, p, k) {
       lagrimas: true,
     },
   }[tipo] || { pi: [2.4, 0.8], pd: [-1.6, 1] };
+  if (cejas) C.cejas = cejas;
   const r = C.r || 3.6;
   const pupila = (o, [dx, dy]) =>
     `<circle cx="${o.x + dx}" cy="${o.y + dy}" r="${r}" fill="#160E0E"/>` +
@@ -928,39 +1065,59 @@ function ojosHemi(tipo, p, k) {
   }
   if (C.cejas === 'enojo')
     s += ceja([I.x - 17, I.y - 22], [I.x + 13, I.y - 11]) + ceja([D.x - 13, D.y - 11], [D.x + 18, D.y - 23]);
+  // Indignada (como en el Hemi pixelado): la izquierda levantada en arco y la derecha baja hacia el centro
+  if (C.cejas === 'indignada')
+    s +=
+      '<g class="hemi-ceja-indignada">' +
+      `<path d="${formaAhusada(
+        [
+          [I.x - 15, I.y - 21],
+          [I.x - 2, I.y - 32],
+          [I.x + 12, I.y - 25],
+        ],
+        huso(4.8, 1.6),
+        12,
+      )}" fill="${LINEA}" stroke="${LINEA}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      ceja([D.x - 13, D.y - 12], [D.x + 16, D.y - 24], 5) +
+      '</g>';
   if (C.cejas === 'pena')
     s +=
       ceja([I.x - 15, I.y - 18], [I.x + 9, I.y - 26], 4) + ceja([D.x - 9, D.y - 26], [D.x + 16, D.y - 18], 4);
   s += '</g>';
-  if (C.lagrimas)
-    s +=
-      [
-        [
-          [I.x - 7, I.y + 13],
-          [I.x - 13, I.y + 30],
-          [I.x - 9, I.y + 50],
-        ],
-        [
-          [D.x + 7, D.y + 14],
-          [D.x + 13, D.y + 31],
-          [D.x + 10, D.y + 51],
-        ],
-      ]
-        .map(
-          (ps) =>
-            `<path d="${formaAhusada(ps, (t) => 3 + 3.5 * t)}" fill="#9BD3F5" stroke="#2E6EA6" stroke-width="1.6" stroke-linejoin="round"/>`,
-        )
-        .join('') +
-      [
-        [I.x - 9, I.y + 54],
-        [D.x + 10, D.y + 55],
-      ]
-        .map(
-          ([x, y], i) =>
-            `<path class="hemi-lagrima" style="animation-delay:${-i * 0.6}s" d="M${x} ${y - 4} Q${x + 3.4} ${y + 1} ${x} ${y + 3} Q${x - 3.4} ${y + 1} ${x} ${y - 4} Z" fill="#9BD3F5" stroke="#2E6EA6" stroke-width="1.3"/>`,
-        )
-        .join('');
+  if (C.lagrimas) s += lagrimasCaen();
   return s;
+}
+// Lágrimas que caen por las mejillas (llorosos; emocionado: de alegría)
+function lagrimasCaen() {
+  const [I, D] = OJOS;
+  return (
+    [
+      [
+        [I.x - 7, I.y + 13],
+        [I.x - 13, I.y + 30],
+        [I.x - 9, I.y + 50],
+      ],
+      [
+        [D.x + 7, D.y + 14],
+        [D.x + 13, D.y + 31],
+        [D.x + 10, D.y + 51],
+      ],
+    ]
+      .map(
+        (ps) =>
+          `<path d="${formaAhusada(ps, (t) => 3 + 3.5 * t)}" fill="#9BD3F5" stroke="#2E6EA6" stroke-width="1.6" stroke-linejoin="round"/>`,
+      )
+      .join('') +
+    [
+      [I.x - 9, I.y + 54],
+      [D.x + 10, D.y + 55],
+    ]
+      .map(
+        ([x, y], i) =>
+          `<path class="hemi-lagrima" style="animation-delay:${-i * 0.6}s" d="M${x} ${y - 4} Q${x + 3.4} ${y + 1} ${x} ${y + 3} Q${x - 3.4} ${y + 1} ${x} ${y - 4} Z" fill="#9BD3F5" stroke="#2E6EA6" stroke-width="1.3"/>`,
+      )
+      .join('')
+  );
 }
 
 function bocaHemi(tipo, k) {
@@ -1115,8 +1272,11 @@ function mochilaHemi(salud, k) {
   s += trazo('M203 122 V128', ORO.sombra, 1.4) + brilloD('M197.8 121 H201.2', 1.2, 0.8);
   if (salud === 'hierro')
     s += `<g transform="translate(184 92) rotate(-8)"><path d="M0 -7.5 L6.5 -3.75 V3.75 L0 7.5 L-6.5 3.75 V-3.75 Z" fill="#6B5B57" stroke="${LINEA}" stroke-width="2"/>${textoSvg(0, 2.6, 'Fe', 7, '#fff')}</g>`;
+  return s;
+}
+function burbujasHemi(salud) {
   const tipos = TIPOS_BURBUJA[salud] || TIPOS_BURBUJA.normal;
-  return s + BURBUJAS.map((b, i) => burbujaHemi(b, tipos[i], i)).join('');
+  return BURBUJAS.map((b, i) => burbujaHemi(b, tipos[i], i)).join('');
 }
 const CORREA_D = 'M170 60 C166 94 178 124 198 144';
 const correaHemi = () =>
@@ -1127,7 +1287,8 @@ const correaHemi = () =>
 
 // ---------- Accesorios (catálogo de Jorge, js/catalogo.js) ----------
 // Cada dibujo se pone en una capa: 'efecto' y 'capa' (detrás del cuerpo), 'cuerpo' (sobre el cuerpo),
-// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha) y 'cabeza'.
+// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha), 'cabeza' y 'halo'
+// (encima de lo de la cabeza, para que el pelo o un gorro alto no lo tapen).
 // svg(c, v) recibe el contexto { animo, salud, etapa, mano: [x, y], zapatos, racha, hora, color, k }
 // y la variante. `variante(c)` (opcional) dice qué versión se dibuja; queda en data-variante.
 // Las prendas del cuerpo con `manga` visten también la primera parte de los brazos.
@@ -1234,17 +1395,20 @@ function bataSVG(c, { largo = 0, texto = 'Hemi', tinta = '#0E7C86', enBolsillo =
   );
 }
 
+// Colgado del cuello: las olivas llegan a los bordes del cuerpo y la U ocupa todo el ancho (coordenadas del
+// cuerpo, sin CORRIDO). Va en la capa del cuello, encima de la mascarilla; la U pasa por encima del bolsillo
+// y del nombre bordado de las batas, y la campana cuelga al medio, entre los dos.
 const estetoscopioSVG = (tubo, pieza, piezaS) =>
-  // olivas y tubos que bajan por los lados, unión y campana
-  `<path d="M86 132 L87.6 142 M160 126 L158.6 136" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round"/>` +
-  `<circle cx="85.6" cy="130.6" r="2.8" fill="#1F2937"/><circle cx="160.4" cy="124.6" r="2.8" fill="#1F2937"/>` +
-  cordel('M87.6 142 C89 160 104 172 120 174', tubo, 3.6) +
-  cordel('M158.6 136 C157 156 142 170 126 174', tubo, 3.6) +
-  cordel('M123 173 C121.6 184 128 193 139 191.4', tubo, 3.6) +
-  `<circle cx="123" cy="173.6" r="3.6" fill="#94A3B8" stroke="${LINEA}" stroke-width="1.8"/>` +
-  `<circle cx="146" cy="190" r="8" fill="${piezaS}" stroke="${LINEA}" stroke-width="2.4"/><circle cx="145" cy="189" r="6.4" fill="${pieza}"/>` +
-  `<circle cx="146" cy="190" r="3.8" fill="none" stroke="${piezaS}" stroke-width="1.6"/>` +
-  brilloD('M141.6 186.6 a5 5 0 0 1 3.6 -2.4', 1.6, 0.9);
+  // olivas y tubos de metal a los lados, tubos que bajan por los bordes, unión y campana
+  `<path d="M58 124 L60 134 M178 124 L176 134" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round"/>` +
+  `<circle cx="57.6" cy="122" r="2.8" fill="#1F2937"/><circle cx="178.4" cy="122" r="2.8" fill="#1F2937"/>` +
+  cordel('M60 134 C66 146 94 150 120 150', tubo, 3.6) +
+  cordel('M176 134 C170 146 146 150 124 150', tubo, 3.6) +
+  cordel('M122 150 C121 153 121 155 122 157', tubo, 3.6) +
+  `<circle cx="122" cy="150" r="3.6" fill="#94A3B8" stroke="${LINEA}" stroke-width="1.8"/>` +
+  `<circle cx="122" cy="165" r="8" fill="${piezaS}" stroke="${LINEA}" stroke-width="2.4"/><circle cx="121" cy="164" r="6.4" fill="${pieza}"/>` +
+  `<circle cx="122" cy="165" r="3.8" fill="none" stroke="${piezaS}" stroke-width="1.6"/>` +
+  brilloD('M117.6 161.6 a5 5 0 0 1 3.6 -2.4', 1.6, 0.9);
 
 function medallaSVG(c, metal, metalS, cinta, cintaS) {
   return (
@@ -1334,55 +1498,24 @@ const DIBUJO_ACC = {
   },
   copeteJefeGuardia: {
     capa: 'cabeza',
+    pelo: true,
     variante: (c) => (c.animo === 'cansado' || c.animo === 'agotado' ? 'mechon' : 'normal'),
-    svg: (c, v) => {
-      const p0 = enCuerpo(-152, 1),
-        p1 = enCuerpo(-30, 1);
-      const copa = curvaSuave(
-        [
-          p0,
-          [60, 50],
-          [76, 30],
-          [100, 16],
-          [128, 8],
-          [154, 6],
-          [174, 14],
-          [182, 28],
-          [173, 36],
-          [162, 31],
-          [170, 46],
-          p1,
-        ],
-        false,
-      );
-      const d = `${copa} Q${pxy([(p0[0] + p1[0]) / 2, 2 * 58 - (p0[1] + p1[1]) / 2])} ${pxy(p0)} Z`;
-      return (
-        conVolumen(`cp${c.k}`, d, '#2E2629', '#141012', {
-          dx: -3,
-          dy: -4,
-          dentro:
-            trazo('M62 64 C66 44 88 24 126 16 C148 12 168 15 178 24', '#0B0809', 1.6) +
-            trazo('M78 58 C86 42 108 30 144 26 C158 25 166 29 170 34', '#0B0809', 1.4) +
-            trazo('M98 56 C110 46 132 40 160 42', '#0B0809', 1.3),
-        }) +
-        trazo('M70 44 C84 28 106 18 134 13', '#8A8294', 2.6, 'stroke-opacity=".85"') +
-        trazo('M150 10 C164 10 174 16 179 24', '#8A8294', 2, 'stroke-opacity=".7"') +
-        trazo('M90 38 C104 29 118 25 132 24', '#8A8294', 1.4, 'stroke-opacity=".5"') +
-        (v === 'mechon'
-          ? mechon(
-              [
-                [100, 60],
-                [92, 70],
-                [101, 78],
-                [92, 88],
-              ],
-              4.4,
-              1.2,
-              '#2E2629',
-            )
-          : '')
-      );
-    },
+    // El tupé de docs/hemi/referencias/copete.webp, recortado y ajustado a la cabeza (docs/hemi/recorte/). Cansado o
+    // agotado, le cae un mechón sobre la frente: va debajo de la imagen, así sale desde dentro del flequillo.
+    svg: (c, v) =>
+      (v === 'mechon'
+        ? `<path d="${formaAhusada(
+            [
+              [112, 44],
+              [126, 56],
+              [113, 64],
+              [120, 75],
+            ],
+            (t) => 9 - 8 * t,
+            18,
+          )}" fill="${PELO.base}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>` +
+          trazo('M115 50 C121 54 120 58 116 62', PELO.claro, 1.4)
+        : '') + peloImg('copete'),
   },
   gorraTurnoManana: {
     capa: 'cabeza',
@@ -1456,42 +1589,28 @@ const DIBUJO_ACC = {
         .join('') +
       brilloGorro(-166, 17, 0.6),
   },
+  melenaAlViento: {
+    capa: 'cabeza',
+    pelo: true,
+    // La melena de docs/hemi/referencias/melena.webp, recortada en dos (docs/hemi/recorte/): atrás, todo el pelo que
+    // rodea al cuerpo (detrás del cuerpo y de la mochila; lo que en la referencia tapaban el brazo, las piernas y la
+    // mochila está rellenado); delante, lo que pisa la cabeza, sin bajar de las cejas.
+    atras: () => peloImg('melena-atras'),
+    svg: () => peloImg('melena'),
+  },
   rulosEsponjosos: {
     capa: 'cabeza',
-    svg: (c) => {
-      const rulos = [
-        [-172, 4, 10],
-        [-158, 8, 12],
-        [-142, 10, 13],
-        [-126, 11, 13.5],
-        [-110, 12, 14],
-        [-94, 12, 14],
-        [-78, 12, 14],
-        [-62, 11, 13.5],
-        [-46, 10, 13],
-        [-30, 8, 12],
-        [-15, 4, 10],
-        [-118, -6, 11],
-        [-90, -4, 11],
-        [-62, -6, 11],
-      ].map(([a, d, r]) => [...enCuerpo(a, d), r]);
-      return (
-        rulos.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 2.4}" fill="${LINEA}"/>`).join('') +
-        rulos.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#6B3E1F"/>`).join('') +
-        rulos
-          .map(
-            ([x, y, r]) =>
-              `<circle cx="${x - r * 0.18}" cy="${y - r * 0.2}" r="${r * 0.8}" fill="#8A5530"/>` +
-              trazo(
-                `M${pxy([x - r * 0.42, y + r * 0.05])} a${red1(r * 0.38)} ${red1(r * 0.38)} 0 1 1 ${red1(r * 0.6)} ${red1(r * 0.32)}`,
-                '#C08550',
-                1.8,
-              ),
-          )
-          .join('')
-      );
-    },
+    pelo: true,
+    // Los rizos de docs/hemi/referencias/rulos.webp, recortados y pegados a la cabeza (docs/hemi/recorte/).
+    svg: () => peloImg('rulos'),
   },
+  afroBolsillos: {
+    capa: 'cabeza',
+    pelo: true,
+    // El afro de docs/hemi/referencias/afro.webp: por los costados baja hasta los ojos, por fuera de la cara.
+    svg: () => peloImg('afro'),
+  },
+
   gorroEquipoHemi: {
     capa: 'cabeza',
     svg: (c) => {
@@ -1849,23 +1968,45 @@ const DIBUJO_ACC = {
   mascarillaTurno: {
     capa: 'cara',
     tapaBoca: true,
-    svg: (c) =>
-      cordel('M99 121 C84 114 66 104 52 98 M148 117 C163 110 176 101 187 95', '#F8FAFC', 1.6) +
-      conVolumen(
-        `mz${c.k}`,
-        'M98 117 C110 121 136 120 150 114 C153 130 150 146 140 154 C130 160 114 160 104 154 C96 146 95 130 98 117 Z',
-        '#B3E1F8',
-        '#7CC2EA',
-        {
+    corrido: [0, 0],
+    // Quirúrgica (ver docs/hemi/referencias/mascarilla.webp): ancha, de los ojos al mentón, con 3 pliegues,
+    // borde cosido, tira de nariz y dos tiras por lado que van al borde del cuerpo.
+    svg: (c) => {
+      const d =
+        'M66 114 C84 107 102 105.5 118 105.5 C134 105.5 152 107 170 114 C171 126 169 140 164 150 C148 156 88 156 72 150 C67 140 65 126 66 114 Z';
+      const pliegues = [
+        'M64 121 C92 115 144 115 172 121',
+        'M64 132 C92 128 144 128 172 132',
+        'M66 143 C92 141 144 141 170 143',
+      ];
+      return (
+        cordel('M68 117 C61 112 54 108 48 105 M71 146 C66 143 61 141 56 139', '#F8FAFC', 1.6) +
+        cordel('M168 117 C175 112 182 108 188 105 M165 146 C170 143 175 141 180 139', '#F8FAFC', 1.6) +
+        conVolumen(`mz${c.k}`, d, '#B3E1F8', '#7CC2EA', {
           dx: -3,
           dy: -3,
           dentro:
-            trazo('M98 128 C112 131 136 130 152 125', '#7CC2EA', 2) +
-            trazo('M98 137 C112 140 136 139 152 134', '#7CC2EA', 2) +
-            trazo('M100 146 C112 149 136 148 150 143', '#7CC2EA', 2),
-        },
-      ) +
-      trazo('M101 119 C112 122.6 134 121.6 147 116.6', '#fff', 2, 'stroke-opacity=".9"'),
+            pliegues
+              .map(
+                (p) =>
+                  trazo(p, '#7CC2EA', 4.5, 'stroke-opacity=".45" transform="translate(0 2.5)"') +
+                  trazo(p, '#7CC2EA', 1.8),
+              )
+              .join('') +
+            // dobladillo y costura por dentro del contorno
+            trazo(d, '#9ED6F4', 9) +
+            trazo(
+              d,
+              '#fff',
+              1.2,
+              'stroke-dasharray="3 2.6" stroke-opacity=".9" transform="translate(118 130) scale(.93 .87) translate(-118 -130)"',
+            ) +
+            // tira de nariz
+            trazo('M104 109.5 C112 108 124 108 132 109.5', '#D9E1EA', 2.6),
+        }) +
+        brilloD('M76 118 C92 112.5 106 111.5 116 111.5', 1.8, 0.6)
+      );
+    },
   },
   bigoteDoctorCabecera: {
     capa: 'cara',
@@ -1974,10 +2115,15 @@ const DIBUJO_ACC = {
   },
   estetoscopioArcoiris: {
     capa: 'cuello',
+    corrido: [0, 0],
     variante: (c) => (ESTETO_COLORES[c.color] ? c.color : 'rosado'),
     svg: (c, v) => estetoscopioSVG(ESTETO_COLORES[v], ORO.base, ORO.sombra),
   },
-  estetoscopio: { capa: 'cuello', svg: () => estetoscopioSVG('#374151', '#E2E8F0', '#94A3B8') },
+  estetoscopio: {
+    capa: 'cuello',
+    corrido: [0, 0],
+    svg: () => estetoscopioSVG('#374151', '#E2E8F0', '#94A3B8'),
+  },
   fotocheck: {
     capa: 'cuello',
     svg: (c) =>
@@ -2044,6 +2190,14 @@ const DIBUJO_ACC = {
   },
   medallaPlata: { capa: 'cuello', svg: (c) => medallaSVG(c, '#E2E8F0', '#8B97A6', '#3B82F6', '#2563EB') },
   medallaOro: { capa: 'cuello', svg: (c) => medallaSVG(c, ORO.base, ORO.sombra, '#E11D48', '#B3153A') },
+  // Platino: la medalla y la cinta de Jorge (logro «Banco de sangre»); la cinta enmarca la mandíbula del mewing
+  medallaPlatino: {
+    capa: 'cuello',
+    corrido: [0, 0],
+    svg: () => imagen('img/logros/medalla-platino.webp', MEDALLA_IMG),
+  },
+  // La imagen la pone hemi() en el lugar de los ojos y la boca (ver caraVisible)
+  caraMewing: { capa: 'cara', svg: () => '' },
   // ----- Cuerpo -----
   bataInterno: {
     capa: 'cuerpo',
@@ -2339,6 +2493,41 @@ const DIBUJO_ACC = {
           `<path d="M8 6 L7 10 L9.6 7 Z" fill="${LINEA}"/>`,
       ),
   },
+  // Ferritina: cáscara de subunidades con el hierro de reserva adentro; Hemi la agarra por el borde de arriba
+  escudoFerritina: {
+    capa: 'mano',
+    svg: (c) =>
+      enMano(
+        c,
+        `<g transform="translate(-11 15) scale(1.25)">` +
+          conVolumen(`ef${c.k}`, 'M-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z', '#2DD4BF', '#0F9488', {
+            dx: -2,
+            dy: -2,
+            borde: 2.2,
+          }) +
+          Array.from({ length: 12 }, (_, i) => {
+            const a = (i * Math.PI) / 6,
+              x = Math.cos(a),
+              y = Math.sin(a);
+            return `<path d="M${red1(10.4 * x)} ${red1(10.4 * y)} L${red1(15 * x)} ${red1(15 * y)}" stroke="${LINEA}" stroke-width="1" stroke-opacity=".45"/>`;
+          }).join('') +
+          `<circle r="9.6" fill="#C2410C" stroke="${LINEA}" stroke-width="1.6"/>` +
+          [
+            [-3.4, -2.6, 2.4],
+            [2.8, -3.4, 2],
+            [3.6, 2.6, 2.3],
+            [-2.6, 3.4, 2],
+            [0.2, -0.2, 1.7],
+          ]
+            .map(
+              ([x, y, r]) =>
+                `<circle cx="${x}" cy="${y}" r="${r}" fill="#7C2D12"/><circle cx="${red1(x - r * 0.35)}" cy="${red1(y - r * 0.35)}" r="${red1(r * 0.32)}" fill="#FDBA74" opacity=".8"/>`,
+            )
+            .join('') +
+          brilloD('M-11.6 -6.4 A13 13 0 0 1 -4 -12.6', 1.8, 0.8) +
+          `</g>`,
+      ),
+  },
   // ----- Efecto -----
   aura: {
     capa: 'efecto',
@@ -2372,6 +2561,41 @@ const DIBUJO_ACC = {
         )
         .join(''),
   },
+  // Célula madre: un glóbulo rojo, un glóbulo blanco y una plaqueta giran en un anillo sobre la cabeza.
+  // La posición de cada célula está en su style: si no hay animación (reducir movimiento), queda ahí.
+  haloCelulaMadre: {
+    capa: 'halo',
+    svg: () =>
+      `<g transform="translate(118 22)">` +
+      `<ellipse rx="40" ry="8" fill="none" stroke="${LINEA}" stroke-width="4.4" opacity=".6"/>` +
+      `<ellipse rx="40" ry="8" fill="none" stroke="#F0ABFC" stroke-width="2.4"/>` +
+      [
+        [
+          0,
+          8,
+          -2.25,
+          `<ellipse rx="6.4" ry="4.6" fill="#E11D48" stroke="${LINEA}" stroke-width="1.2"/><ellipse rx="3" ry="1.8" fill="#9F1239" opacity=".6"/><ellipse cx="-2.6" cy="-2" rx="1.4" ry=".8" fill="#fff" opacity=".7"/>`,
+        ],
+        [
+          -34.64,
+          -4,
+          -5.25,
+          `<circle r="5.6" fill="#EDE9FE" stroke="${LINEA}" stroke-width="1.2"/><circle cx="-1.8" cy=".6" r="1.6" fill="#7C3AED"/><circle cx="1.6" cy="-.8" r="1.6" fill="#7C3AED"/><circle cx=".6" cy="2" r="1.3" fill="#7C3AED"/>`,
+        ],
+        [
+          34.64,
+          -4,
+          -8.25,
+          `<path d="M-3.8 -.6 C-3.4 -3.4 1 -4 3 -2.2 C4.8 -.6 3.6 2.8 .6 3.2 C-2 3.6 -4.2 1.8 -3.8 -.6 Z" fill="#FBBF24" stroke="${LINEA}" stroke-width="1.1"/><circle cx="-.8" cy="-.4" r=".8" fill="#B45309"/><circle cx="1.4" cy=".8" r=".7" fill="#B45309"/>`,
+        ],
+      ]
+        .map(
+          ([x, y, d, celula]) =>
+            `<g class="halo-celula" style="transform:translate(${x}px,${y}px);animation-delay:${d}s">${celula}</g>`,
+        )
+        .join('') +
+      `</g>`,
+  },
 };
 
 // ---------- Poses de la tienda ----------
@@ -2391,6 +2615,22 @@ const POSE_TIENDA = {
   gorraTurnoManana: { animo: 'sonriente', brazos: 'gorra', anim: 'anim-gorra' },
   gorroQuirofanoPrimerDia: { animo: 'sonriente', brazos: 'ajusta', anim: 'anim-ajusta' },
   rulosEsponjosos: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-baile' },
+  melenaAlViento: {
+    animo: 'sonriente',
+    ojos: 'entrecerrados',
+    ojosFin: 'guino',
+    boca: 'ladeada',
+    brazos: 'melena',
+    anim: 'anim-melena',
+  },
+  afroBolsillos: {
+    animo: 'sonriente',
+    ojos: 'brillantes',
+    boca: 'sonrisa',
+    brazos: 'afro',
+    extra: 'saca',
+    anim: 'anim-afro',
+  },
   gorroEquipoHemi: { animo: 'celebrando', ojos: 'sonrientes', anim: 'anim-porra' },
   chulloAndino: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-baile' },
   mohicanoElectrico: { animo: 'euforico', brazos: 'rock', piernas: 'abiertas', anim: 'anim-rock' },
@@ -2413,6 +2653,42 @@ const POSE_TIENDA = {
   bandana: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-baile' },
   medallaPlata: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
   medallaOro: { animo: 'euforico', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
+  // Celebra como en los dibujos de Jorge: puño arriba con ojos brillantes y luego brazos arriba con lágrimas de alegría
+  medallaPlatino: {
+    animo: 'euforico',
+    ojos: 'brillantes',
+    ojosFin: 'emocionado',
+    piernas: 'abiertas',
+    quieta: 0,
+    fases: [{ brazos: 'punoArriba' }, { brazos: 'festejo' }],
+    anim: 'anim-medalla',
+  },
+  // Imita el video del logro: «shh», señala la mandíbula con un brillo y se despide guiñando con «¡Bye bye!»
+  caraMewing: {
+    animo: 'sonriente',
+    ojosFin: 'guino',
+    quieta: 1,
+    fases: [
+      { brazos: 'shh' },
+      { brazos: 'mandibula', extra: 'brilloMandibula' },
+      { brazos: 'saludo', extra: 'byeBye' },
+    ],
+    anim: 'anim-mewing',
+  },
+  escudoFerritina: {
+    animo: 'sonriente',
+    ojos: 'brillantes',
+    brazos: 'cintura',
+    piernas: 'abiertas',
+    anim: 'anim-presume',
+  },
+  haloCelulaMadre: {
+    animo: 'sonriente',
+    ojos: 'sonrientes',
+    boca: 'sonrisa',
+    brazos: 'pecho',
+    anim: 'anim-pecho',
+  },
   bataInterno: { animo: 'sonriente', brazos: 'cintura', anim: 'anim-presume' },
   bataLarga: { animo: 'sonriente', piernas: 'paso', anim: 'anim-camina' },
   amboInterno: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
@@ -2457,10 +2733,41 @@ const POSE_TIENDA = {
   aura: { animo: 'euforico', brazos: 'rock', piernas: 'abiertas', extra: '', anim: 'anim-poder' },
 };
 
+// Pose de reposo del Inicio, solo de buen ánimo: con la cara de mewing imita el video; con la melena se arregla
+// el pelo (si lleva las dos, gana la cara). Si no, la de siempre.
+const poseInicio = (animo, equip) =>
+  animo !== 'sonriente' && animo !== 'feliz'
+    ? null
+    : equip.includes('caraMewing')
+      ? POSE_TIENDA.caraMewing
+      : equip.includes('melenaAlViento')
+        ? POSE_TIENDA.melenaAlViento
+        : null;
+
 // ---------- Efectos del ánimo ----------
 const nube = (x, y, s) =>
   `<path d="M${x - 10 * s} ${y + 4 * s} C${x - 16 * s} ${y + 4 * s} ${x - 16 * s} ${y - 6 * s} ${x - 9 * s} ${y - 6 * s} C${x - 8 * s} ${y - 13 * s} ${x + 2 * s} ${y - 14 * s} ${x + 4 * s} ${y - 8 * s} C${x + 11 * s} ${y - 10 * s} ${x + 15 * s} ${y - 2 * s} ${x + 10 * s} ${y + 3 * s} C${x + 8 * s} ${y + 8 * s} ${x - 6 * s} ${y + 9 * s} ${x - 10 * s} ${y + 4 * s} Z" fill="#fff" stroke="${LINEA}" stroke-width="2.2" stroke-linejoin="round"/>`;
 const EFECTOS = {
+  // Cara de mewing: brillo dorado que recorre la mandíbula (css: anim-mewing) y globo «¡Bye bye!» sobre la cabeza
+  brilloMandibula: () => {
+    const d = 'M86 108 C90 140 100 158 118 160 C136 160 150 145 155 124';
+    return (
+      trazo(d, '#FFD86B', 7, 'stroke-opacity=".35"') +
+      trazo(d, '#FFF3C4', 2.6, 'class="brillo-barrido" pathLength="100"') +
+      destello(155, 120, 5, '#FFE28A', '') +
+      destello(86, 104, 3.6, '#FFE28A', '')
+    );
+  },
+  byeBye: () =>
+    `<path d="M108 15 C108 5 124 2 140 2 C158 2 172 6 172 15 C172 24 158 28 140 28 C134 28 129 27.5 125 26.5 L116 34 L118 24.5 C111 22 108 19 108 15 Z" fill="#fff" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>` +
+    textoSvg(
+      140,
+      19,
+      '¡BYE BYE!',
+      10.5,
+      '#F5C542',
+      `stroke="${LINEA}" stroke-width="2.2" paint-order="stroke"`,
+    ),
   chispas: () =>
     [
       [44, 40, 6, '#F5C542'],
@@ -2474,6 +2781,29 @@ const EFECTOS = {
           `<g class="hemi-chispa" style="animation-delay:${-i * 0.35}s">${destello(x, y, r, c, '')}</g>`,
       )
       .join(''),
+  // Lo que Hemi saca del afro (pose del afro, css: anim-afro): un lapicero, un caramelo y una ficha de repaso,
+  // asomando del puño izquierdo (mismo giro que el guante); el CSS muestra uno por vez.
+  saca: () => {
+    const [wx, wy] = BRAZOS.afro.i.at(-1),
+      { ang } = datosBrazo(BRAZOS.afro.i, 'puno', false, BRAZOS.afro.ai),
+      borde = `stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"`;
+    return (
+      `<g transform="translate(${wx} ${wy}) rotate(${red1(ang)}) scale(1.1)">` +
+      `<g class="saca-1"><rect x="-3.2" y="-42" width="6.4" height="21" rx="1.6" fill="#E0F2FE" ${borde}/>` +
+      `<rect x="-3.6" y="-50" width="7.2" height="10" rx="2.6" fill="#2563EB" ${borde}/>` +
+      trazo('M4.6 -48 V-38.5', LINEA, 1.8) +
+      trazo('M0 -40 V-23', '#2563EB', 1.6) +
+      `</g><g class="saca-2" opacity="0">` +
+      `<path d="M-6 -31 L-13 -36.5 L-13 -25.5 Z M6 -31 L13 -36.5 L13 -25.5 Z" fill="#FB7185" ${borde}/>` +
+      `<ellipse cx="0" cy="-31" rx="7.4" ry="6" fill="#F5C542" ${borde}/>` +
+      trazo('M-4 -27 L1.6 -36.4 M1.6 -26 L5.6 -32.6', '#E11D48', 1.8) +
+      `</g><g class="saca-3" opacity="0">` +
+      `<rect x="-10" y="-45" width="20" height="24" rx="2.4" fill="#FFFFFF" ${borde}/>` +
+      `<path d="M-9.1 -38.6 H9.1 V-42.6 Q9.1 -44.1 7.6 -44.1 H-7.6 Q-9.1 -44.1 -9.1 -42.6 Z" fill="#38BDF8"/>` +
+      trazo('M-6 -33 H6 M-6 -28.6 H3', '#94A3B8', 1.8) +
+      `</g></g>`
+    );
+  },
   vapor: () =>
     `<g class="hemi-vapor">${nube(50, 36, 1)}</g><g class="hemi-vapor" style="animation-delay:-.6s">${nube(32, 56, 0.7)}</g>` +
     `<g transform="translate(70 58)">` +
@@ -2556,10 +2886,14 @@ function hemi({
   cls = '',
   nombre = S.name,
   pose = null, // { brazos, piernas, ojos, boca, extra, anim }: cambia la postura (tarjetas de la tienda)
+  indignado = false, // capa "indignado" sobre el ánimo (ver caraIndignada)
 } = {}) {
   const k = ++hemiSerie;
   const p = PIEL[salud] || PIEL.normal;
-  const a = { ...(ANIMOS[animo] || ANIMOS.feliz), ...(pose || {}) };
+  const a = indignado
+    ? caraIndignada(ANIMOS[animo] ? animo : 'feliz')
+    : { ...(ANIMOS[animo] || ANIMOS.feliz), ...(pose || {}) };
+  if (indignado) cls += ' indignado';
   if (pose && pose.anim) cls += ' ' + pose.anim;
   const brazos = BRAZOS[a.brazos];
   const piernas = PIERNAS[a.piernas || 'quieto'];
@@ -2567,10 +2901,9 @@ function hemi({
   const de = (capa) => puesto.filter((id) => DIBUJO_ACC[id].capa === capa);
   // Con algo en la mano, la derecha lo agarra con el puño
   const conObjeto = de('mano').length > 0;
-  const bi = datosBrazo(brazos.i, brazos.gi, false, brazos.ai);
-  const bd = conObjeto
-    ? datosBrazo(brazos.dObjeto || brazos.d, 'puno', true)
-    : datosBrazo(brazos.d, brazos.gd, true, brazos.ad);
+  const derecho = (b) =>
+    conObjeto ? datosBrazo(b.dObjeto || b.d, 'puno', true) : datosBrazo(b.d, b.gd, true, b.ad);
+  const bd = derecho(brazos);
   const prenda = de('cuerpo')
     .map((id) => DIBUJO_ACC[id].manga)
     .find(Boolean);
@@ -2602,12 +2935,24 @@ function hemi({
     item +
     guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo);
 
-  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}">`;
+  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}"${indignado ? ' data-indignado="1"' : ''}>`;
   s += `<ellipse class="hemi-sombra" cx="118" cy="206" rx="52" ry="6" fill="rgba(0,0,0,.16)"/>`;
   s += `<g class="hemi-inclina"><g class="hemi-todo">`;
   s += capa('efecto') + capa('capa');
-  // Mochila (detrás del cuerpo) y burbujas
-  s += mochilaHemi(salud, k);
+  // Parte de atrás de un accesorio (la melena): detrás del cuerpo y de la mochila
+  s += puesto
+    .filter((id) => DIBUJO_ACC[id].atras)
+    .map((id) => {
+      const d = DIBUJO_ACC[id],
+        v = d.variante ? d.variante(c) : '';
+      return `<g data-accesorio="${id}" data-parte="atras"${v ? ` data-variante="${v}"` : ''}>${d.atras(c, v)}</g>`;
+    })
+    .join('');
+  // Mochila (detrás del cuerpo) y burbujas. Con un peinado de imagen las burbujas y los brazos van encima del
+  // pelo: las burbujas se mueven y el pelo es una foto quieta que las taparía.
+  const pelo = de('cabeza').some((id) => DIBUJO_ACC[id].pelo);
+  const burbujas = burbujasHemi(salud);
+  s += `<g class="hemi-mochila">${mochilaHemi(salud, k)}${pelo ? '' : burbujas}</g>`;
   // Piernas y calzado (el de la tienda reemplaza a los zapatos)
   s += '<g class="hemi-piernas">';
   s += [piernas.i, piernas.d].map((ps) => extremidad(ps, 7.8, 6.6, p.cuerpo, p.sombra)).join('');
@@ -2615,7 +2960,8 @@ function hemi({
   // Cuerpo bicóncavo, ropa y ojeras del residente
   s += cuerpoHemi(p, k, salud);
   s += capa('cuerpo');
-  if (etapa === 3)
+  const mewing = puesto.includes('caraMewing') && caraVisible(animo, indignado);
+  if (etapa === 3 && !mewing)
     s += OJOS.map((o) =>
       trazo(
         `M${o.x - 12} ${o.y + o.r + 3} Q${o.x} ${o.y + o.r + 8} ${o.x + 12} ${o.y + o.r + 3}`,
@@ -2625,17 +2971,53 @@ function hemi({
       ),
     ).join('');
   // Cara
-  s += ojosHemi(a.ojos, p, k);
-  s += puesto.some((id) => DIBUJO_ACC[id].tapaBoca) ? '' : `<g class="hemi-boca">${bocaHemi(a.boca, k)}</g>`;
+  const cejas = indignado ? 'indignada' : undefined;
+  // ojosFin: un segundo juego de ojos (con sus propios ids) que el CSS alterna con el primero (el guiño de la melena)
+  const cara = (c) => imagen(`img/caras/mewing-${c}-${salud}.webp`, CARA_IMG);
+  if (mewing)
+    s +=
+      `<g data-accesorio="caraMewing" class="hemi-ojos">${cara(mewing)}</g>` +
+      (a.ojosFin
+        ? `<g data-accesorio="caraMewing" class="hemi-ojos-fin" opacity="0">${cara(mewing === 'normal' ? 'guino' : mewing)}</g>`
+        : '');
+  else
+    s += a.ojosFin
+      ? `<g class="hemi-ojos">${ojosHemi(a.ojos, p, k, cejas)}</g><g class="hemi-ojos-fin" opacity="0">${ojosHemi(a.ojosFin, p, k + 'f', cejas)}</g>`
+      : ojosHemi(a.ojos, p, k, cejas);
+  if (!mewing && !puesto.some((id) => DIBUJO_ACC[id].tapaBoca))
+    s += `<g class="hemi-boca">${bocaHemi(a.boca, k)}</g>`;
   s += capa('cara') + capa('cuello');
   // Correa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   s += correaHemi();
-  const brazosSvg = `<g class="hemi-brazo-i">${brazo(bi)}</g><g class="hemi-brazo-d">${brazo(bd, capa('mano'))}</g>`;
+  const brazosDe = (b) => [
+    `<g class="hemi-brazo-i">${brazo(datosBrazo(b.i, b.gi, false, b.ai))}</g>`,
+    `<g class="hemi-brazo-d">${brazo(derecho(b), capa('mano'))}</g>`,
+  ];
+  // Pose en fases (cara de mewing, medalla de platino): cada fase trae sus brazos y su efecto y el CSS las
+  // alterna; sin animación se ve la fase `quieta`. Un brazo igual en todas las fases se dibuja una sola vez.
+  const enFase = (i, svg) =>
+    `<g class="hemi-fase hemi-fase-${i}"${i === a.quieta ? '' : ' opacity="0"'}>${svg}</g>`;
+  let brazosSvg = brazosDe(brazos).join('');
+  if (a.fases) {
+    const lados = a.fases.map((f) => brazosDe(BRAZOS[f.brazos]));
+    brazosSvg = [0, 1]
+      .map((j) =>
+        lados.every((l) => l[j] === lados[0][j])
+          ? lados[0][j]
+          : lados.map((l, i) => enFase(i, l[j])).join(''),
+      )
+      .join('');
+  }
+  const delante = brazos.delante || pelo || !!a.fases;
   // Lentes y gorros (en algunas posturas la mano va por encima: se toca la gorra, se sube los lentes)
-  if (!brazos.delante) s += brazosSvg;
-  s += capa('ojos') + `<g class="hemi-cabeza">${capa('cabeza')}</g>`;
-  if (brazos.delante) s += brazosSvg;
+  if (!delante) s += brazosSvg;
+  // Los peinados de imagen no rebotan aparte (css: .hemi-pelo): se despegarían de la cabeza
+  s +=
+    capa('ojos') + `<g class="hemi-cabeza${pelo ? ' hemi-pelo' : ''}">${capa('cabeza')}</g>` + capa('halo');
+  if (pelo) s += burbujas;
+  if (delante) s += brazosSvg;
   if (a.extra) s += `<g class="hemi-efecto">${EFECTOS[a.extra]()}</g>`;
+  if (a.fases) s += a.fases.map((f, i) => (f.extra ? enFase(i, EFECTOS[f.extra]()) : '')).join('');
   return s + '</g></g></svg>';
 }
 
@@ -2663,10 +3045,14 @@ function hemi({
         dy = y - (r.top + 90 * e),
         dist = Math.hypot(dx, dy) || 1,
         f = Math.min(1, dist / (110 * e));
-      const ojos = svg.querySelector('.hemi-mirar'),
-        cuerpo = svg.querySelector('.hemi-inclina');
-      if (ojos)
-        ojos.style.transform = `translate(${red1((dx / dist) * 5 * f)}px, ${red1((dy / dist) * 4 * f)}px)`;
+      const cuerpo = svg.querySelector('.hemi-inclina');
+      // todas: con la melena hay dos juegos de ojos (el guiño) y deben mirar juntos
+      svg
+        .querySelectorAll('.hemi-mirar')
+        .forEach(
+          (ojos) =>
+            (ojos.style.transform = `translate(${red1((dx / dist) * 5 * f)}px, ${red1((dy / dist) * 4 * f)}px)`),
+        );
       if (cuerpo)
         cuerpo.style.transform = `rotate(${red1(Math.max(-5, Math.min(5, (dx / r.width) * 7)))}deg)`;
       svg.classList.add('siguiendo');
