@@ -70,8 +70,11 @@ Especificación técnica de la aplicación de banqueo de preguntas médicas. Re�
 | `--hero` | `#CCE2E4` | `#1f3a3d` | Fondo del recuadro de Hemi en Inicio (antes un degradado verde) |
 | `--red` | `#e11d48` | `#e11d48` | Rojo hemoglobina (mascota, botón peligroso) |
 | `--gold` | `#e9a400` | `#e9a400` | Monedas, botones de recompensa |
-| `--ok` / `--okbg` | `#0f8a4a` / `#e3f6ec` | `#38c47c` / `#123224` | Acierto |
+| `--ok` / `--okbg` | `#0b7a41` / `#e3f6ec` | `#38c47c` / `#123224` | Acierto (hasta el 21 de diciembre de 2026 el claro era `#0f8a4a`: no llegaba a 4,5:1) |
 | `--bad` / `--badbg` | `#c62828` / `#fde8e8` | `#ff6b6b` / `#3a1717` | Error |
+| `--sobre` | `#fff` | `#0b1416` | Texto sobre los rellenos `--teal`, `--ok` y `--bad` (encabezado, botones, chips, letras de las alternativas). En oscuro esos rellenos son claros y el texto blanco quedaba en 2,2–2,8:1 |
+
+Todo texto sobre un relleno de color llega a 4,5:1 en los dos temas (lo comprueba `tests/navegacion.spec.js`). Por eso la píldora del nivel es apenas más clara que el encabezado (blanco al 10 %) y, en escritorio, las pestañas sin marcar van al 85 %.
 
 **Diseño responsive.**
 - En móvil la barra de navegación está fija abajo, con íconos.
@@ -245,6 +248,7 @@ Cada banqueo (práctica, simulacro, repaso o cuaderno) es un **examen con nota d
 - **No repetir preguntas** (botón que se activa y desactiva): solo preguntas que nunca se respondieron en la app. Desactiva el filtro de estado y se recuerda mientras la app está abierta.
 - Cantidad de preguntas: **la escribe el estudiante** (cualquier número entero desde 1; 10 por defecto), sin opciones fijas. Si escribe más de las que hay con esos filtros, van todas (aviso "Hay N preguntas con esos filtros: van todas"); si deja el campo vacío o pone 0, aparece "Escribe cuántas preguntas quieres (1 o más)". La nota siempre es sobre 20, sea cual sea la cantidad.
 - Modo: Práctica o Simulacro.
+- Los filtros van en 2 columnas como máximo (cada una de 280 px o más): así ninguna opción se corta, ni siquiera "Práctica (explicación al instante)" o "Ginecología y Obstetricia".
 
 **Memoria** (tarjeta debajo del formulario): cuántas preguntas se respondieron, cuántas se fallaron alguna vez y cuántas quedan por ver (con los filtros de examen, especialidad y dificultad), y los botones "Rehacer las falladas" y "Repasar las respondidas", que empiezan el banqueo directo.
 
@@ -264,10 +268,10 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 - **Hemi reacciona** en la esquina de la explicación: feliz y saltando (`.hop`) al acertar; serio al fallar. Lleva sus accesorios puestos. No aparece en la revisión de resultados.
 
 **Modo simulacro:**
-- **Tiempo a gusto.** En Pruébate, al elegir Simulacro aparece "Tiempo (opcional)" con dos casillas, **Horas** (0 a 9) y **Minutos** (0 a 59), enteros y vacías al empezar. Con un tiempo escrito, ese es el tiempo total del examen ("⏱ 3 h para 180 preguntas ≈ 1 min por pregunta"; el "≈ por pregunta" nunca baja de 1 s). Si se pide más preguntas de las que hay, el tiempo elegido no se reparte: se usa tal cual. La línea de tiempo va justo debajo de las casillas. Si una casilla no vale, esa línea lo dice mientras no se corrija ("⚠ Las horas van de 0 a 9" o "⚠ Los minutos van de 0 a 59", con la casilla marcada como no válida para lectores de pantalla); "Empezar" no arranca, pone el foco en ella y repite el aviso. En Práctica las casillas no se ven.
+- **Tiempo a gusto.** En Pruébate, al elegir Simulacro aparece "Tiempo (opcional)" con dos casillas, **Horas** (0 a 9) y **Minutos** (0 a 59), enteros y vacías al empezar. Con un tiempo escrito, ese es el tiempo total del examen ("⏱ 3 h para 180 preguntas ≈ 1 min por pregunta"; el "≈ por pregunta" nunca baja de 1 s). Si se pide más preguntas de las que hay, el tiempo elegido no se reparte: se usa tal cual. La línea de tiempo va justo debajo de las casillas. Si una casilla no vale, esa línea lo dice mientras no se corrija ("⚠ Las horas van de 0 a 9" o "⚠ Los minutos van de 0 a 59", con la casilla marcada como no válida para lectores de pantalla), y se ve como error: la casilla con borde rojo y la línea en rojo (`--bad` sobre `--badbg`); "Empezar" no arranca, pone el foco en ella y repite el aviso. En Práctica las casillas no se ven.
 - **Sin tiempo elegido** (vacías o 0 y 0): tiempo total = `SIM_SEGUNDOS` (**70 s por pregunta**, en `js/reglas.js`) × las preguntas que tendrá el examen; la pantalla lo dice ("⏱ Si no eliges tiempo: 70 s por pregunta → 45 preguntas = 52 min 30 s") y cuenta las que de verdad tendrá. (Hasta el 4 de diciembre de 2026 eran 72 s.)
 - Cuenta regresiva visible, con horas cuando pasa de 60 minutos (45 preguntas = 52:30; 3 h = 3:00:00). Al llegar a 0 se termina solo. El tiempo elegido no cambia la XP ni las monedas.
-- En **Mis bancos**, un simulacro con tiempo elegido lo guarda (`segundos`) y lo muestra ("Simulacro · 45 min · nota 14 · …"); "Repetir banco" usa el mismo tiempo. Los bancos sin `segundos` usan 70 s × preguntas.
+- En **Mis bancos**, un simulacro con tiempo elegido lo guarda (`segundos`) y lo muestra ("Simulacro · 45 min · nota 14 · …"); "Repetir banco" usa el mismo tiempo. Los bancos sin `segundos` usan 70 s × las preguntas que siguen en el banco, igual que el reloj al repetir. Si alguna pregunta se borró del banco, lo dice: "3 preguntas (1 ya no está en el banco)".
 - No hay explicación inmediata: al responder pasa a la siguiente.
 - Las recompensas se calculan igual en cada respuesta.
 
@@ -304,7 +308,7 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 - Acertar una pregunta en seguimiento desde práctica o simulacro **no** cambia su estado de repaso.
 - **Alarma de repaso (bloqueo).** Mientras la lista de hoy tenga pendientes, todas las vistas salvo **Repaso** y **Ajustes** se pintan con el cartel "Hora de repasar" encima (`js/vistas/alarma.js`, llamado desde `route()`). También queda libre **Banquear** mientras haya una sesión en curso o sus resultados (una empezada antes de la medianoche se termina). El Cuaderno de errores queda bloqueado.
   - El cartel es un `<dialog>` modal con `role="alertdialog"`, estilo de ventana clásica de escritorio y letra Pixelify Sans: título "Hora de repasar", el Hemi pixelado (`img/hemi-pixel.png`), el texto `Click en "A repasar" para continuar.` y un único botón, **"A repasar"**, que lleva a `#repaso`. No tiene X; Escape no lo cierra. Al abrir, el foco va al botón (44 px o más).
-  - Ajustes se alcanza desde Repaso, así nadie queda atrapado (cerrar sesión o borrar la cuenta). Con repaso pendiente, "Repasar cuaderno" (en Repaso) queda desactivado ("Termina tu repaso de hoy para repasar el cuaderno.").
+  - Ajustes se alcanza desde Repaso, así nadie queda atrapado (cerrar sesión o borrar la cuenta). Con repaso pendiente, "Abrir mi cuaderno" y "Repasar cuaderno" (en Repaso) quedan desactivados, con el motivo debajo: "Termina tu repaso de hoy para abrir o repasar el cuaderno." (antes "Abrir mi cuaderno" llevaba al cartel).
   - Si el sistema cierra el cartel igual (gesto "Atrás" de Android), vuelve a abrirse.
 - La vista muestra tres contadores (pendientes de la lista de hoy, errores peligrosos y total en seguimiento), el botón "Repasar ahora" y la lista de pendientes en orden de prioridad.
 - Debajo del repaso del día va la tarjeta **Cuaderno de errores**: cuántas preguntas hay guardadas (del banco y externas), "Abrir mi cuaderno" (vista `#cuaderno`) y "Repasar cuaderno" (lo guardado más las falladas del banco). Reemplaza a "Agregar pregunta propia" y a "Copiar para enviar a Claude" de la v1. Hasta el 21 de diciembre de 2026 estaba en Ajustes. Ver la sección 3.14.

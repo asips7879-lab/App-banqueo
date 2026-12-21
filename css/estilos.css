@@ -283,7 +283,8 @@ main {
   background: #6d0f22;
   color: #fff;
 }
-label {
+label,
+.f-reloj legend {
   font-weight: 800;
   font-size: 14px;
   display: block;
@@ -1761,8 +1762,6 @@ body.sin-sesion header .pill {
   min-width: 0;
 }
 .f-reloj legend {
-  font-weight: 800;
-  font-size: 14px;
   padding: 0;
   margin-bottom: 8px;
 }

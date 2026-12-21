@@ -6,8 +6,7 @@ let filtroNoRepetir = false;
 // Tiempo del simulacro elegido por el estudiante (casillas de horas y minutos; vacío cuenta como 0).
 // Devuelve { seg } (null si no eligió tiempo) o { error, campo } con el id de la casilla que corregir.
 function tiempoElegido(h, min) {
-  const n = (v) => (String(v).trim() === '' ? 0 : Number(v));
-  const [hh, mm] = [n(h), n(min)];
+  const [hh, mm] = [Number(h), Number(min)]; // Number('') es 0
   const mal = (x, tope) => !Number.isInteger(x) || x < 0 || x > tope;
   if (mal(hh, 9)) return { error: 'Las horas van de 0 a 9', campo: 'f-h' };
   if (mal(mm, 59)) return { error: 'Los minutos van de 0 a 59', campo: 'f-min' };
@@ -33,7 +32,7 @@ function vBanquear() {
   <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
    <div><label for="f-h">Horas</label><input id="f-h" aria-describedby="f-tiempo" type="number" min="0" max="9" step="1" inputmode="numeric"></div>
    <div><label for="f-min">Minutos</label><input id="f-min" aria-describedby="f-tiempo" type="number" min="0" max="59" step="1" inputmode="numeric"></div></div>
-  <p class="small sim-tiempo" id="f-tiempo" hidden></p></fieldset>
+  <p class="small sim-tiempo" id="f-tiempo"></p></fieldset>
  <div class="row" style="margin:12px 0 4px"><button type="button" class="btn alt toggle" id="f-nuevas" aria-pressed="${filtroNoRepetir}">No repetir preguntas</button>
   <span class="small mute">Solo preguntas que nunca has respondido en la app.</span></div>
  <p class="small mute" id="f-n-ayuda">Escribe cuántas quieres: la nota siempre es sobre 20, sean 10, 20 o 50 preguntas.</p>
@@ -84,7 +83,7 @@ function vBanquear() {
       n = Math.min(pedidas, pool().length),
       { seg, error, campo } = leerTiempo(),
       preguntas = `${n} pregunta${n === 1 ? '' : 's'}`;
-    $('#f-tiempo').hidden = $('#f-reloj').hidden = !sim;
+    $('#f-reloj').hidden = !sim;
     if (!sim) return;
     for (const c of ['f-h', 'f-min']) $('#' + c).setAttribute('aria-invalid', c === campo);
     $('#f-tiempo').innerHTML = error
