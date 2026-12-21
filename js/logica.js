@@ -260,7 +260,9 @@ function misionesDelDia() {
           id,
           `Saca ${x.g} o más en un ${tipo} de ${x.min}+ preguntas${x.sim ? ` (máx. ${SIM_SEGUNDOS} s por pregunta)` : ''}`,
           [{ v: v >= x.g ? 1 : 0, g: 1 }],
-          v ? `Mejor nota de hoy: ${Math.floor(v * 10) / 10}` : `Aún sin ${tipo} de ${x.min}+`,
+          v
+            ? `Mejor nota de hoy: ${Math.floor(v * 10) / 10}`
+            : `Aún sin ${tipo} de ${x.min}+${x.sim ? ' que cuente' : ''}`,
         ),
       );
     } else if (id === 'racha')
@@ -630,6 +632,11 @@ function cerrarExamen() {
 // Misión de simulacro (Jorge, 21 de diciembre de 2026): cuenta si el tiempo es de SIM_SEGUNDOS por pregunta o menos;
 // sin tiempo elegido ya lo es. Así nadie la cumple dándose horas para 40 preguntas.
 const cuentaParaMisionSim = (n, segundos) => !segundos || segundos <= n * SIM_SEGUNDOS;
+// Para avisar en Pruébate: hoy toca la misión de simulacro, aún no está cumplida y este no contaría.
+const simNoCuentaHoy = (n, segundos) => {
+  const m = MISIONES[S.daily.etapa ?? stageOf(levelInfo(S.xp).l)].nota;
+  return !!m?.sim && (S.daily.notaSim40 || 0) < m.g && n >= m.min && !cuentaParaMisionSim(n, segundos);
+};
 
 // ---------- Mis bancos ----------
 // Guarda el examen (solo práctica y simulacro) para poder repetirlo; si era una repetición, la actualiza.

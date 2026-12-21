@@ -298,12 +298,15 @@ test('Especialista: la misión de simulacro dice el tope', async ({ app, page })
 // Aviso en Pruébate antes de empezar: con más de 70 s por pregunta el simulacro no cuenta para la misión.
 // Las casillas van por minutos: el aviso pide minutos enteros (40 × 70 s = 46 min 40 s → 46 min).
 const AVISO_SIM = 'No cuenta para la misión de simulacro: elige 46 min o menos';
-const lineaDeTiempo = async (app, { nivel = 36, banco = 40, cantidad = 40, horas = '', minutos = '' }) => {
+const lineaDeTiempo = async (
+  app,
+  { nivel = 36, banco = 40, cantidad = 40, horas = '', minutos = '', daily },
+) => {
   const { page } = app;
   await app.abrir({
     vista: 'banquear',
     banco: bancoGrande(banco),
-    estado: neutro({ xp: xpDelNivel(nivel) }),
+    estado: neutro({ xp: xpDelNivel(nivel), ...(daily && { daily }) }),
   });
   await page.selectOption('#f-mo', 'simulacro');
   await page.fill('#f-n', String(cantidad));
@@ -325,20 +328,65 @@ test('Especialista: con 45 preguntas el aviso de misión de simulacro pide 52 mi
   );
 });
 
+// Las pruebas sin aviso miran la línea entera: si la línea no se dibuja, fallan.
 test('Especialista: con 46 min para 40 no hay aviso de misión de simulacro', async ({ app }) => {
-  await expect(await lineaDeTiempo(app, { minutos: 46 })).not.toContainText('No cuenta');
+  await expect(await lineaDeTiempo(app, { minutos: 46 })).toHaveText(
+    '⏱ 46 min para 40 preguntas ≈ 1 min 9 s por pregunta',
+  );
 });
 
 test('Especialista: con 39 preguntas no hay aviso de misión de simulacro (pide 40+)', async ({ app }) => {
-  await expect(await lineaDeTiempo(app, { cantidad: 39, horas: 1 })).not.toContainText('No cuenta');
+  await expect(await lineaDeTiempo(app, { cantidad: 39, horas: 1 })).toHaveText(
+    '⏱ 1 h para 39 preguntas ≈ 1 min 32 s por pregunta',
+  );
 });
 
 test('Residente: no hay aviso de misión de simulacro', async ({ app }) => {
-  await expect(await lineaDeTiempo(app, { nivel: 28, horas: 1 })).not.toContainText('No cuenta');
+  await expect(await lineaDeTiempo(app, { nivel: 28, horas: 1 })).toHaveText(
+    '⏱ 1 h para 40 preguntas ≈ 1 min 30 s por pregunta',
+  );
+});
+
+test('Especialista con la misión de simulacro ya cumplida hoy: no hay aviso', async ({ app }) => {
+  await expect(
+    await lineaDeTiempo(app, { horas: 1, daily: diaCompleto(4, { notaSim40: 16, claimed: ['nota'] }) }),
+  ).toHaveText('⏱ 1 h para 40 preguntas ≈ 1 min 30 s por pregunta');
 });
 
 test('pedir 60 con 40 en el banco: el aviso de misión de simulacro usa las 40 que van', async ({ app }) => {
   await expect(await lineaDeTiempo(app, { cantidad: 60, horas: 1 })).toContainText(AVISO_SIM);
+});
+
+test('Rehacer las falladas con más de 70 s por pregunta: avisa al empezar que no cuenta para la misión', async ({
+  app,
+  page,
+}) => {
+  // 60 preguntas en 1 h sí cuentan (sin aviso); las 40 falladas en 1 h ya no.
+  const banco = bancoGrande(60);
+  await app.abrir({
+    vista: 'banquear',
+    banco,
+    estado: neutro({
+      xp: xpDelNivel(36),
+      ans: Object.fromEntries(banco.slice(0, 40).map((q) => [q.id, { ok: 0, n: 1 }])),
+    }),
+  });
+  await page.selectOption('#f-mo', 'simulacro');
+  await page.fill('#f-n', '60');
+  await page.fill('#f-h', '1');
+  await expect(page.locator('#f-tiempo')).not.toContainText('No cuenta');
+  await page.getByRole('button', { name: 'Rehacer las falladas' }).click();
+  await expect(page.locator('.toast', { hasText: 'Este simulacro no cuenta para la misión' })).toHaveText(
+    'Este simulacro no cuenta para la misión: pasa de 70 s por pregunta',
+  );
+});
+
+test('Especialista: tras un simulacro largo, la misión dice que aún no hay uno que cuente', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: neutro({ xp: xpDelNivel(36), daily: diaCompleto(4, { notaSim40: 0 }) }) });
+  await expect(mision(page, 'nota')).toContainText('Aún sin simulacro de 40+ que cuente');
 });
 
 test('acertar en el repaso suma revOk; acertar difíciles suma hardOk del día', async ({ app, page }) => {
