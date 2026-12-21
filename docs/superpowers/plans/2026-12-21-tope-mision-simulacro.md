@@ -16,7 +16,7 @@
 - Cuenta si no se eligió tiempo (`Q.segundos` nulo) o si `Q.segundos ≤ n × SIM_SEGUNDOS`.
 - Las casillas siguen aceptando de 0 a 9 h 59 min; el tope solo decide si cuenta.
 - Texto de la misión: «Saca 15 o más en un simulacro de 40+ preguntas (máx. 70 s por pregunta)».
-- Aviso: «No cuenta para la misión de simulacro: hasta 46 min 40 s» (el tope de esa cantidad, con `duracion()`), revisado con design:ux-copy.
+- Aviso: «No cuenta para la misión de simulacro: elige 46 min o menos» (el tope de esa cantidad en minutos enteros, con `duracion()`), revisado con design:ux-copy.
 - No cambian: la misión de nota en Práctica (`nota30`), bonus, logros, XP, monedas. Nada pasa al servidor.
 - Sin dependencias nuevas; Prettier en `css js tests`, nunca en `index.html` ni en `scripts/`.
 
@@ -63,13 +63,13 @@
 - Consumes: `cuentaParaMisionSim(n, segundos)` (Task 1); `MISIONES[S.daily.etapa ?? stageOf(levelInfo(S.xp).l)].nota` con `sim` y `min`.
 
 - [ ] **Step 1: Pruebas que fallan** en `tests/banqueo.spec.js`, en Pruébate con Simulacro y `banco: bancoGrande(40)`:
-  - `Especialista: con más de 70 s por pregunta, la línea de tiempo avisa que no cuenta para la misión`: `xp: xpDelNivel(36)`, cantidad 40, Horas 1 → `#f-tiempo` contiene «No cuenta para la misión de simulacro: hasta 46 min 40 s».
+  - `Especialista: con más de 70 s por pregunta, la línea de tiempo avisa que no cuenta para la misión`: `xp: xpDelNivel(36)`, cantidad 40, Horas 1 → `#f-tiempo` contiene «No cuenta para la misión de simulacro: elige 46 min o menos».
   - Mismo estado con Minutos 46 → `#f-tiempo` no contiene «No cuenta».
   - Mismo estado con cantidad 39 y Horas 1 → no contiene «No cuenta» (la misión pide 40+).
   - `Residente: no hay aviso de misión de simulacro`: `xp: xpDelNivel(28)`, cantidad 40, Horas 1 → no contiene «No cuenta».
-  - Pedir 60 con solo 40 en el banco y Horas 1 → el aviso dice «hasta 46 min 40 s» (cuenta las que van).
+  - Pedir 60 con solo 40 en el banco y Horas 1 → el aviso dice «elige 46 min o menos» (cuenta las que van).
 - [ ] **Step 2:** `npx playwright test tests/banqueo.spec.js -g "misión de simulacro" --project=http` → fallan las que esperan el aviso.
-- [ ] **Step 3:** En `tiempo()`, si la misión de hoy tiene `sim`, `n >= x.min` y `!cuentaParaMisionSim(n, seg)`, agregar a la línea de tiempo `<br>No cuenta para la misión de simulacro: hasta ${duracion(n * SIM_SEGUNDOS)}` (texto final según ux-copy). Actualizar SPEC.md.
+- [ ] **Step 3:** En `tiempo()`, si la misión de hoy tiene `sim`, `n >= x.min` y `!cuentaParaMisionSim(n, seg)`, agregar a la línea de tiempo `<br>No cuenta para la misión de simulacro: elige ${duracion(Math.floor((n * SIM_SEGUNDOS) / 60) * 60)} o menos` (texto final según ux-copy). Actualizar SPEC.md.
 - [ ] **Step 4:** `npx playwright test tests/banqueo.spec.js tests/misiones.spec.js` → todo pasa.
 - [ ] **Step 5:** Commit `js/vistas/banquear.js tests/banqueo.spec.js SPEC.md`.
 

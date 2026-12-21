@@ -74,7 +74,11 @@ function vBanquear() {
       return toast(t.error);
     }
     if (n > lista.length) toast(`Hay ${lista.length} preguntas con esos filtros: van todas`);
-    startQuiz(shuffle(lista).slice(0, n), modo, { segundos: t.seg });
+    const elegidas = shuffle(lista).slice(0, n);
+    // Memoria arma otra cantidad que la línea de tiempo: el aviso de la misión se repite al empezar.
+    if (modo === 'simulacro' && simNoCuentaHoy(elegidas.filter((q) => !q.externa).length, t.seg))
+      toast(`Este simulacro no cuenta para la misión: pasa de ${SIM_SEGUNDOS} s por pregunta`);
+    startQuiz(elegidas, modo, { segundos: t.seg });
   };
   // Simulacro: el tiempo elegido o, si no hay, SIM_SEGUNDOS por cada pregunta que tendrá el examen.
   const tiempo = () => {
@@ -82,8 +86,7 @@ function vBanquear() {
       pedidas = Math.floor(Number($('#f-n').value)),
       n = Math.min(pedidas, pool().length),
       { seg, error, campo } = leerTiempo(),
-      preguntas = `${n} pregunta${n === 1 ? '' : 's'}`,
-      mision = MISIONES[S.daily.etapa ?? stageOf(levelInfo(S.xp).l)].nota;
+      preguntas = `${n} pregunta${n === 1 ? '' : 's'}`;
     $('#f-reloj').hidden = !sim;
     if (!sim) return;
     for (const c of ['f-h', 'f-min']) $('#' + c).setAttribute('aria-invalid', c === campo);
@@ -92,7 +95,7 @@ function vBanquear() {
       : seg
         ? `⏱ <b>${duracion(seg)}</b>` +
           (n >= 1 ? ` para ${preguntas} ≈ ${duracion(Math.max(1, Math.round(seg / n)))} por pregunta` : '') +
-          (mision?.sim && n >= mision.min && !cuentaParaMisionSim(n, seg)
+          (simNoCuentaHoy(n, seg)
             ? // en minutos enteros, que es lo que aceptan las casillas (46 min 40 s → 46 min)
               `<br>No cuenta para la misión de simulacro: elige ${duracion(Math.floor((n * SIM_SEGUNDOS) / 60) * 60)} o menos`
             : '')

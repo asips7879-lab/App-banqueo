@@ -16,7 +16,8 @@ del simulacro (hasta 9 h 59 min), con 40 preguntas puede darse unos 15 min por p
 - **El tiempo sigue siendo libre:** las casillas siguen aceptando de 0 a 9 h 59 min. El tope solo decide si cuenta.
 - **Texto de la misión:** «Saca 15 o más en un simulacro de 40+ preguntas (máx. 70 s por pregunta)».
 - **Aviso en Pruébate:** si hoy está la misión, el simulacro tiene 40 o más preguntas y el tiempo elegido pasa el
-  tope, la línea de tiempo agrega «No cuenta para la misión de simulacro: hasta 46 min 40 s» (el tope de esa cantidad).
+  tope, la línea de tiempo agrega «No cuenta para la misión de simulacro: elige 46 min o menos» (el tope de esa cantidad en minutos
+  enteros, que es lo que aceptan las casillas). Con la misión ya cumplida no hay aviso.
 - **Repetir banco:** misma regla, con las preguntas que se repiten y el tiempo guardado.
 - Lo que ya se registró hoy (`notaSim40`) no se quita.
 
