@@ -34,7 +34,7 @@ function guiaHtml() {
     `<p>Cada banqueo es un <b>examen con nota de 0 a 20</b>. No importa si eliges 10, 20 o 50 preguntas: la nota siempre es sobre 20.</p>
      <p>Cada acierto te da experiencia (XP) según qué tan difícil es la pregunta:</p>
      <div class="gu-chips">${DIFICULTADES.map((d) => `<span class="tag ${CLASE_DIF[d]}">${d} +${XP_DIF[d]} XP</span>`).join('')}</div>
-     <p class="small">Cada error resta ${XP_ERROR} XP, pero tranquilo: <b>un examen nunca te quita XP</b>. En el simulacro el cronómetro te da <b>${SIM_SEGUNDOS} segundos por cada pregunta</b> que elijas: con 45 preguntas tienes ${duracion(45 * SIM_SEGUNDOS)}.</p>`,
+     <p class="small">Cada error resta ${XP_ERROR} XP, pero tranquilo: <b>un examen nunca te quita XP</b>. En el simulacro eliges cuánto tiempo tienes; si no lo eliges, el cronómetro te da <b>${SIM_SEGUNDOS} segundos por cada pregunta</b>: con 45 preguntas tienes ${duracion(45 * SIM_SEGUNDOS)}.</p>`,
     dibujo({ animo: 'pensando' }, 'Pensando la respuesta…'),
   )}
   ${seccion(

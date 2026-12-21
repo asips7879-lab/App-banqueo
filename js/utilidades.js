@@ -25,8 +25,9 @@ const shuffle = (a) => {
 };
 const LET = ['A', 'B', 'C', 'D', 'E'];
 const clock = (ms) => {
-  const s = Math.ceil(ms / 1000);
-  return Math.floor(s / 60) + ':' + pad(s % 60);
+  const s = Math.ceil(ms / 1000),
+    h = Math.floor(s / 3600);
+  return h ? `${h}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : Math.floor(s / 60) + ':' + pad(s % 60);
 };
 // Duración legible: 3150 → "52 min 30 s", 4200 → "1 h 10 min".
 const duracion = (seg) =>

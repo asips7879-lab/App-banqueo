@@ -651,6 +651,7 @@ function guardarBanco(r) {
     total: banco.length,
     cursos: [...new Set(banco.map((x) => x.curso))],
     veces: 1,
+    ...(Q.segundos ? { segundos: Q.segundos } : {}), // tiempo elegido del simulacro
   });
 }
 // Momento (ms) desde el que se puede repetir un banco.

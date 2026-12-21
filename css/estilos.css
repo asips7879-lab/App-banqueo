@@ -1751,6 +1751,19 @@ body.sin-sesion header .pill {
 .espacio-libre {
   min-height: 120px;
 }
+/* Pruébate: casillas del tiempo del simulacro, sin el marco del navegador */
+.f-reloj {
+  border: 0;
+  padding: 0;
+  margin: 12px 0 0;
+  min-width: 0;
+}
+.f-reloj legend {
+  font-weight: 800;
+  font-size: 14px;
+  padding: 0;
+  margin-bottom: 8px;
+}
 /* Pruébate: cuánto durará el simulacro según la cantidad escrita */
 .sim-tiempo {
   margin: 4px 0 10px;

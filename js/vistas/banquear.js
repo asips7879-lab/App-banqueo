@@ -3,6 +3,17 @@
 // "No repetir preguntas": se recuerda mientras la app está abierta.
 let filtroNoRepetir = false;
 
+// Tiempo del simulacro elegido por el estudiante (casillas de horas y minutos; vacío cuenta como 0).
+// Devuelve { seg } (null si no eligió tiempo) o { error, campo } con el id de la casilla que corregir.
+function tiempoElegido(h, min) {
+  const n = (v) => (String(v).trim() === '' ? 0 : Number(v));
+  const [hh, mm] = [n(h), n(min)];
+  const mal = (x, tope) => !Number.isInteger(x) || x < 0 || x > tope;
+  if (mal(hh, 9)) return { error: 'Las horas van de 0 a 9', campo: 'f-h' };
+  if (mal(mm, 59)) return { error: 'Los minutos van de 0 a 59', campo: 'f-min' };
+  return { seg: hh * 3600 + mm * 60 || null };
+}
+
 function vBanquear() {
   if (Q && !Q.finished) return renderQuiz();
   if (Q && Q.finished) return renderResults();
@@ -18,6 +29,10 @@ function vBanquear() {
   <div><label for="f-n">Cantidad de preguntas</label><input id="f-n" type="number" min="1" step="1" value="10" inputmode="numeric" aria-describedby="f-n-ayuda"></div>
   <div><label for="f-mo">Modo</label><select id="f-mo"><option value="practica">Práctica (explicación al instante)</option><option value="simulacro">Simulacro (cronometrado)</option></select></div>
  </div>
+ <fieldset id="f-reloj" class="f-reloj" hidden><legend>Tiempo (opcional)</legend>
+  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+   <div><label for="f-h">Horas</label><input id="f-h" type="number" min="0" max="9" step="1" inputmode="numeric"></div>
+   <div><label for="f-min">Minutos</label><input id="f-min" type="number" min="0" max="59" step="1" inputmode="numeric"></div></div></fieldset>
  <div class="row" style="margin:12px 0 4px"><button type="button" class="btn alt toggle" id="f-nuevas" aria-pressed="${filtroNoRepetir}">No repetir preguntas</button>
   <span class="small mute">Solo preguntas que nunca has respondido en la app.</span></div>
  <p class="small mute" id="f-n-ayuda">Escribe cuántas quieres: la nota siempre es sobre 20, sean 10, 20 o 50 preguntas.</p>
@@ -50,19 +65,29 @@ function vBanquear() {
       $('#f-n').focus();
       return toast('Escribe cuántas preguntas quieres (1 o más)');
     }
+    const modo = $('#f-mo').value,
+      t = modo === 'simulacro' ? tiempoElegido($('#f-h').value, $('#f-min').value) : {};
+    if (t.error) {
+      $('#' + t.campo).focus();
+      return toast(t.error);
+    }
     if (n > lista.length) toast(`Hay ${lista.length} preguntas con esos filtros: van todas`);
-    startQuiz(shuffle(lista).slice(0, n), $('#f-mo').value);
+    startQuiz(shuffle(lista).slice(0, n), modo, { segundos: t.seg });
   };
-  // Simulacro: el cronómetro total sale de cuántas preguntas tendrá el examen.
+  // Simulacro: el tiempo elegido o, si no hay, SIM_SEGUNDOS por cada pregunta que tendrá el examen.
   const tiempo = () => {
     const sim = $('#f-mo').value === 'simulacro',
       pedidas = Math.floor(Number($('#f-n').value)),
-      n = Math.min(pedidas, pool().length);
-    $('#f-tiempo').hidden = !sim;
-    if (sim)
-      $('#f-tiempo').innerHTML =
-        `⏱ ${SIM_SEGUNDOS} s por pregunta` +
-        (n >= 1 ? ` → <b>${n} pregunta${n === 1 ? '' : 's'} = ${duracion(n * SIM_SEGUNDOS)}</b>` : '');
+      n = Math.min(pedidas, pool().length),
+      { seg } = tiempoElegido($('#f-h').value, $('#f-min').value),
+      preguntas = `${n} pregunta${n === 1 ? '' : 's'}`;
+    $('#f-tiempo').hidden = $('#f-reloj').hidden = !sim;
+    if (!sim) return;
+    $('#f-tiempo').innerHTML = seg
+      ? `⏱ <b>${duracion(seg)}</b>` +
+        (n >= 1 ? ` para ${preguntas} ≈ ${duracion(Math.max(1, Math.round(seg / n)))} por pregunta` : '')
+      : `⏱ Si no eliges tiempo: ${SIM_SEGUNDOS} s por pregunta` +
+        (n >= 1 ? ` → <b>${preguntas} = ${duracion(n * SIM_SEGUNDOS)}</b>` : '');
   };
   const upd = () => {
     $('#f-nuevas').setAttribute('aria-pressed', filtroNoRepetir);
@@ -87,7 +112,7 @@ function vBanquear() {
   };
   ['f-ex', 'f-cu', 'f-di', 'f-st'].forEach((id) => ($('#' + id).onchange = upd));
   $('#f-mo').onchange = tiempo;
-  $('#f-n').oninput = tiempo;
+  $('#f-n').oninput = $('#f-h').oninput = $('#f-min').oninput = tiempo;
   $('#f-nuevas').onclick = () => {
     filtroNoRepetir = !filtroNoRepetir;
     upd();
@@ -101,7 +126,7 @@ function vBanquear() {
         (b.onclick = () => {
           const banco = S.bancos.find((x) => x.id === b.dataset.repetir);
           const preguntas = banco.ids.map((id) => qs.find((q) => q.id === id)).filter(Boolean);
-          startQuiz(shuffle(preguntas), banco.modo, { banco: banco.id });
+          startQuiz(shuffle(preguntas), banco.modo, { banco: banco.id, segundos: banco.segundos });
         }),
     );
     const mas = $('#bancos-mas');
@@ -128,7 +153,7 @@ function misBancosHtml(cuantos = 10) {
          .map(
            (
              b,
-           ) => `<div class="mission banco" data-banco="${b.id}"><div class="t"><b>${b.total} pregunta${b.total === 1 ? '' : 's'}</b> · ${esc(b.cursos.join(', '))}<br><span class="small mute">${b.modo === 'simulacro' ? 'Simulacro' : 'Práctica'} · nota ${b.nota} · resuelto el ${b.fecha}${b.veces > 1 ? ` · ${b.veces} veces` : ''}</span></div>
+           ) => `<div class="mission banco" data-banco="${b.id}"><div class="t"><b>${b.total} pregunta${b.total === 1 ? '' : 's'}</b> · ${esc(b.cursos.join(', '))}<br><span class="small mute">${b.modo === 'simulacro' ? `Simulacro · ${duracion(b.segundos || b.total * SIM_SEGUNDOS)}` : 'Práctica'} · nota ${b.nota} · resuelto el ${b.fecha}${b.veces > 1 ? ` · ${b.veces} veces` : ''}</span></div>
   ${ahora >= repetibleDesde(b) ? `<button class="btn mini" data-repetir="${b.id}">Repetir banco</button>` : `<span class="small mute espera">Podrás repetirlo el ${cuando(repetibleDesde(b))}</span>`}</div>`,
          )
          .join('')
@@ -151,10 +176,11 @@ function startQuiz(list, mode, opciones = {}) {
       (q) => !q.externa && S.ans[q.id] && S.ans[q.id].ts > Date.now() - NOVEDAD_DIAS * 864e5,
     ).length,
     banco: opciones.banco || null, // si es una repetición desde "Mis bancos"
+    segundos: (mode === 'simulacro' && opciones.segundos) || null, // tiempo elegido (null: SIM_SEGUNDOS por pregunta)
     finished: false,
   };
   if (mode === 'simulacro') {
-    Q.end = Date.now() + list.length * SIM_SEGUNDOS * 1000;
+    Q.end = Date.now() + (Q.segundos || list.length * SIM_SEGUNDOS) * 1000;
     Q.tick = setInterval(() => {
       const t = $('#timer');
       if (!t || $('#celebra')) return; // pausa mientras se ve el video de un logro
