@@ -513,6 +513,27 @@ test('tiempo no válido: avisa, pone el foco en la casilla y no empieza', async 
   }
 });
 
+test('tiempo no válido: la ayuda junto a las casillas lo dice mientras no se corrija', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ vista: 'banquear' });
+  await page.selectOption('#f-mo', 'simulacro');
+  const minutos = page.getByLabel('Minutos'),
+    horas = page.getByLabel('Horas'),
+    ayuda = page.locator('#f-tiempo');
+  await expect(page.locator('#f-reloj #f-tiempo')).toBeVisible(); // justo debajo de las casillas
+  await expect(minutos).toHaveAttribute('aria-describedby', 'f-tiempo');
+  await expect(horas).toHaveAttribute('aria-describedby', 'f-tiempo');
+  await minutos.fill('75');
+  await expect(ayuda).toHaveText('⚠ Los minutos van de 0 a 59');
+  await expect(minutos).toHaveAttribute('aria-invalid', 'true');
+  await expect(horas).not.toHaveAttribute('aria-invalid', 'true');
+  await minutos.fill('30');
+  await expect(ayuda).toHaveText('⏱ 30 min para 10 preguntas ≈ 3 min por pregunta');
+  await expect(minutos).not.toHaveAttribute('aria-invalid', 'true');
+});
+
 test('en Práctica no hay casillas de tiempo ni cronómetro, aunque se haya escrito un tiempo', async ({
   app,
   page,

@@ -90,7 +90,7 @@ Especificación técnica de la aplicación de banqueo de preguntas médicas. Re�
 {
   id: "ej-001",              // único. Ejemplos: "ej-NNN". Propias del navegador: "u" + timestamp
   ejemplo: true,             // opcional. Marca preguntas de demostración
-  examen: ["ENAM", "RM", "Preinternado"],   // una o varias
+  examen: ["ENAM", "RM", "EsSalud"],        // una o varias
   curso: "Pediatría",        // la especialidad (en la app se muestra como "Especialidad")
   tema: "Exantemas virales",
   dificultad: "Fácil",       // "Fácil" | "Media" | "Difícil" | "Muy difícil" (con tilde, exacto)
@@ -137,7 +137,7 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
   repasoHoy: { fecha, ids: [], hechas: [], atrasado }  // lista de repaso del día (sección 3.7)
 }
 ```
-`ans[id]` guarda además `ts`, la fecha y hora de la última respuesta (Memoria y regla de los 5 días). `bancos` guarda los exámenes resueltos ("Mis bancos"): `{ id, ts, fecha, ids, modo, nota, total, cursos, veces }`.
+`ans[id]` guarda además `ts`, la fecha y hora de la última respuesta (Memoria y regla de los 5 días). `bancos` guarda los exámenes resueltos ("Mis bancos"): `{ id, ts, fecha, ids, modo, nota, total, cursos, veces, segundos? }`; `segundos` es el tiempo total que el estudiante eligió para un simulacro (no existe si no eligió).
 
 - Al cargar se fusiona con el estado por defecto (`Object.assign(def(), guardado)`), así los campos nuevos no rompen datos viejos. Después `migrar()` adapta progresos de versiones anteriores: las `custom` (preguntas propias de la v1) pasan al cuaderno como preguntas externas. Lo mismo ocurre al restaurar una copia de seguridad.
 - Una partida guardada antes de la tienda por etapas (sin `abiertos`) entra con todo lo comprado ya abierto, sin despegue. `abiertos` se combina entre dispositivos uniendo las listas, como `owned`.
@@ -238,7 +238,7 @@ Cada banqueo (práctica, simulacro, repaso o cuaderno) es un **examen con nota d
 ### 3.6 Banqueo (vista `#banquear`)
 
 **Filtros de la pantalla "Pruébate"** (antes "Arma tu banqueo"):
-- Examen: Todos, ENAM, RM o Preinternado.
+- Examen: Todos, ENAM, RM o EsSalud (hasta el 21 de diciembre de 2026 se llamaba "Preinternado").
 - Especialidad (antes "Curso"; en los datos sigue siendo el campo `curso`): Todas o la lista generada desde el banco.
 - Dificultad: Todas, Fácil, Media, Difícil o Muy difícil.
 - Estado: Todas, Ya respondidas (memoria) o Falladas alguna vez (`ans.ok < ans.n`).
@@ -264,8 +264,10 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 - **Hemi reacciona** en la esquina de la explicación: feliz y saltando (`.hop`) al acertar; serio al fallar. Lleva sus accesorios puestos. No aparece en la revisión de resultados.
 
 **Modo simulacro:**
-- Tiempo total = `SIM_SEGUNDOS` (**70 s por pregunta**, en `js/reglas.js`) × las preguntas que tendrá el examen, con cuenta regresiva visible: 45 preguntas = 52:30. Al llegar a 0 se termina solo. (Hasta el 4 de diciembre de 2026 eran 72 s.)
-- En la pantalla Pruébate, al elegir Simulacro aparece cuánto durará con la cantidad escrita y los filtros ("⏱ 70 s por pregunta → 45 preguntas = 52 min 30 s"); si se pide más de las que hay, cuenta las que de verdad tendrá.
+- **Tiempo a gusto.** En Pruébate, al elegir Simulacro aparece "Tiempo (opcional)" con dos casillas, **Horas** (0 a 9) y **Minutos** (0 a 59), enteros y vacías al empezar. Con un tiempo escrito, ese es el tiempo total del examen ("⏱ 3 h para 180 preguntas ≈ 1 min por pregunta"; el "≈ por pregunta" nunca baja de 1 s). Si se pide más preguntas de las que hay, el tiempo elegido no se reparte: se usa tal cual. La línea de tiempo va justo debajo de las casillas. Si una casilla no vale, esa línea lo dice mientras no se corrija ("⚠ Las horas van de 0 a 9" o "⚠ Los minutos van de 0 a 59", con la casilla marcada como no válida para lectores de pantalla); "Empezar" no arranca, pone el foco en ella y repite el aviso. En Práctica las casillas no se ven.
+- **Sin tiempo elegido** (vacías o 0 y 0): tiempo total = `SIM_SEGUNDOS` (**70 s por pregunta**, en `js/reglas.js`) × las preguntas que tendrá el examen; la pantalla lo dice ("⏱ Si no eliges tiempo: 70 s por pregunta → 45 preguntas = 52 min 30 s") y cuenta las que de verdad tendrá. (Hasta el 4 de diciembre de 2026 eran 72 s.)
+- Cuenta regresiva visible, con horas cuando pasa de 60 minutos (45 preguntas = 52:30; 3 h = 3:00:00). Al llegar a 0 se termina solo. El tiempo elegido no cambia la XP ni las monedas.
+- En **Mis bancos**, un simulacro con tiempo elegido lo guarda (`segundos`) y lo muestra ("Simulacro · 45 min · nota 14 · …"); "Repetir banco" usa el mismo tiempo. Los bancos sin `segundos` usan 70 s × preguntas.
 - No hay explicación inmediata: al responder pasa a la siguiente.
 - Las recompensas se calculan igual en cada respuesta.
 
@@ -302,9 +304,10 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
 - Acertar una pregunta en seguimiento desde práctica o simulacro **no** cambia su estado de repaso.
 - **Alarma de repaso (bloqueo).** Mientras la lista de hoy tenga pendientes, todas las vistas salvo **Repaso** y **Ajustes** se pintan con el cartel "Hora de repasar" encima (`js/vistas/alarma.js`, llamado desde `route()`). También queda libre **Banquear** mientras haya una sesión en curso o sus resultados (una empezada antes de la medianoche se termina). El Cuaderno de errores queda bloqueado.
   - El cartel es un `<dialog>` modal con `role="alertdialog"`, estilo de ventana clásica de escritorio y letra Pixelify Sans: título "Hora de repasar", el Hemi pixelado (`img/hemi-pixel.png`), el texto `Click en "A repasar" para continuar.` y un único botón, **"A repasar"**, que lleva a `#repaso`. No tiene X; Escape no lo cierra. Al abrir, el foco va al botón (44 px o más).
-  - Ajustes se alcanza desde Repaso, así nadie queda atrapado (cerrar sesión o borrar la cuenta). Con repaso pendiente, "Repasar cuaderno" en Ajustes queda desactivado ("Termina tu repaso de hoy para repasar el cuaderno.").
+  - Ajustes se alcanza desde Repaso, así nadie queda atrapado (cerrar sesión o borrar la cuenta). Con repaso pendiente, "Repasar cuaderno" (en Repaso) queda desactivado ("Termina tu repaso de hoy para repasar el cuaderno.").
   - Si el sistema cierra el cartel igual (gesto "Atrás" de Android), vuelve a abrirse.
 - La vista muestra tres contadores (pendientes de la lista de hoy, errores peligrosos y total en seguimiento), el botón "Repasar ahora" y la lista de pendientes en orden de prioridad.
+- Debajo del repaso del día va la tarjeta **Cuaderno de errores**: cuántas preguntas hay guardadas (del banco y externas), "Abrir mi cuaderno" (vista `#cuaderno`) y "Repasar cuaderno" (lo guardado más las falladas del banco). Reemplaza a "Agregar pregunta propia" y a "Copiar para enviar a Claude" de la v1. Hasta el 21 de diciembre de 2026 estaba en Ajustes. Ver la sección 3.14.
 
 ### 3.8 Misiones, racha de días y racha semanal
 
@@ -404,16 +407,15 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 - **Tu cuenta** (solo con la nube configurada): nombre de usuario y correo, estado de la sincronización ("✓ Sincronizado hace…", "Sin conexión: …", "Hay cambios por subir…"), "Sincronizar ahora", "Cerrar sesión" (si hay progreso sin subir avisa antes de perderlo) y "Borrar mi cuenta" con segunda confirmación. Ver la sección 3.15.
 - **Nombre de la mascota.**
 - **Copia de seguridad:** caja de solo lectura con el JSON del estado y botón Copiar (`navigator.clipboard`; si falla, avisa "Selecciona y copia manualmente"). Para restaurar se pega el texto; es válido solo si es un objeto con `xp`. Si no, avisa "Ese texto no es una copia válida".
-- **Cuaderno de errores:** tarjeta con cuántas preguntas hay guardadas (del banco y externas), el botón "Abrir mi cuaderno" (vista `#cuaderno`) y "Repasar cuaderno" (lo guardado más las falladas del banco). Reemplaza a "Agregar pregunta propia" y a "Copiar para enviar a Claude" de la v1. Ver la sección 3.14.
 - **Zona peligrosa:** "Borrar todo mi progreso" pide una segunda confirmación dentro de la página. Reinicia el estado pero **conserva el cuaderno de errores**.
 
 ### 3.13 Avisos (toasts)
 
 Aparecen arriba a la derecha (`aria-live="polite"`) y desaparecen a los 3.2 s. Se usan para subida de nivel, evolución, logros, bonos, racha, canjes, guardado y errores de validación.
 
-### 3.14 Cuaderno de errores (vista `#cuaderno`, desde Ajustes)
+### 3.14 Cuaderno de errores (vista `#cuaderno`, desde Repaso)
 
-Espacio **personal** de cada estudiante, distinto de lo que hace el moderador: el estudiante **no** agrega preguntas a la app. Guarda preguntas que quiere recordar, con **su propia explicación** además de la explicación de la app. Diseño definido por Jorge el 24 de noviembre de 2026.
+Espacio **personal** de cada estudiante, distinto de lo que hace el moderador: el estudiante **no** agrega preguntas a la app. Guarda preguntas que quiere recordar, con **su propia explicación** además de la explicación de la app. Diseño definido por Jorge el 24 de noviembre de 2026. Se entra desde la tarjeta de Repaso; dentro del cuaderno, "← Repaso" vuelve y la pestaña Repaso queda marcada.
 
 **Agregar desde los resultados.** Al terminar un banqueo (práctica, simulacro, repaso o cuaderno), cada pregunta de la revisión, **acertada o fallada**, tiene el botón **"¿Agregar al cuaderno de errores?"**:
 1. Al pulsarlo, la pregunta se guarda **de inmediato** con sus opciones, la clave, la explicación de la app, la respuesta que dio el estudiante y si acertó.
@@ -432,7 +434,7 @@ Espacio **personal** de cada estudiante, distinto de lo que hace el moderador: e
 - Filtro por curso, búsqueda sin tildes (en el enunciado, las opciones, el tema y la explicación personal) y "Ver archivadas". Lo más reciente va primero.
 - Cada entrada, plegable, muestra el enunciado, las opciones (la correcta en verde y la que respondió mal en rojo), "Respondiste X (correcta/incorrecta)", la fecha, la fuente, las dos explicaciones y la perla. Botones: "Editar mi explicación", "Ya lo domino" o "Volver a repasar" (archivar), y "Quitar" (con confirmación).
 
-**Repasar el cuaderno.** "Repasar cuaderno" (en Ajustes y en el cuaderno) arma una sesión en modo `cuaderno` con lo guardado (sin las archivadas) y, si está marcada la casilla (lo está por defecto), **las preguntas del banco que el estudiante falló alguna vez** y no están en su cuaderno. Respeta el filtro de curso.
+**Repasar el cuaderno.** "Repasar cuaderno" (en Repaso y en el cuaderno) arma una sesión en modo `cuaderno` con lo guardado (sin las archivadas) y, si está marcada la casilla (lo está por defecto), **las preguntas del banco que el estudiante falló alguna vez** y no están en su cuaderno. Respeta el filtro de curso.
 - Las preguntas del banco se responden como en práctica: dan monedas y XP y, si se fallan, van al repaso espaciado.
 - Las **externas no dan monedas ni XP**, no cuentan en las estadísticas ni en las misiones, y no van al repaso espaciado. Así se evita ganar monedas con preguntas inventadas.
 
@@ -495,10 +497,10 @@ app-banqueo/
 │   │   ├── inicio.js     ← vInicio
 │   │   ├── ayuda.js      ← abrirAyuda: la guía "¿Cómo funciona Banqueo JorG?" (botón "?" de Inicio)
 │   │   ├── banquear.js   ← vBanquear, startQuiz, renderQuiz, pick, setConf, doConfirm, fbHtml, next, finishQuiz, renderResults
-│   │   ├── repaso.js     ← vRepaso
+│   │   ├── repaso.js     ← vRepaso (incluye la tarjeta del cuaderno)
 │   │   ├── tienda.js     ← vTienda
 │   │   ├── progreso.js   ← vProgreso
-│   │   ├── ajustes.js    ← vAjustes (incluye la tarjeta del cuaderno)
+│   │   ├── ajustes.js    ← vAjustes
 │   │   ├── cuaderno.js   ← vCuaderno (#cuaderno): lista, filtros, edición y preguntas externas
 │   │   └── cuenta.js     ← vCuenta: entrar, crear cuenta, recuperar y nueva contraseña; aviso de privacidad
 │   └── app.js            ← IC, TABS, renderNav, header, route, VIEWS (y PESTANA_DE), hashchange, atajos de teclado y arranque
@@ -623,6 +625,10 @@ Banco de sangre da también la **cara de mewing**, y el logro se pone la medalla
 
 Las condiciones y los premios de los 12 logros, tal como están en la sección 3.9 (ya los había dejado así el 19 de diciembre). Con esto, todos los valores numéricos de logros, precios y etapas están confirmados.
 
+- **Tiempo del simulacro a gusto:** el ENAM, el examen de EsSalud y el Residentado duran 3 horas, pero cada estudiante elige el tiempo total de su simulacro en horas y minutos; si no lo elige, 70 s por pregunta. La Práctica no tiene reloj (sección 3.6).
+- **"Preinternado" pasa a llamarse "EsSalud"** en el filtro, las preguntas y el validador.
+- **El Cuaderno de errores va en Repaso**, en una tarjeta debajo del repaso del día, y sale de Ajustes. Las preguntas externas quedan como están: solo las ve el estudiante y no dan monedas ni XP (sección 3.14).
+
 ### Decisiones abiertas
 
 - **Ilustraciones del escudo de ferritina y del halo de célula madre:** las hará Jorge (19 de diciembre de 2026): una imagen por accesorio en PNG con fondo transparente, de unos 800 px, y el halo en 4 piezas si las células deben girar. Hasta que lleguen se usa el dibujo provisional de `docs/hemi/logros-largos/`. La medalla de platino ya usa la ilustración de Jorge (20 de diciembre de 2026).
@@ -630,10 +636,8 @@ Las condiciones y los premios de los 12 logros, tal como están en la sección 3
 - **Qué va en el espacio de "Cómo ganas"** (Inicio): queda vacío por pedido de Jorge.
 
 - **Proyecto de Supabase de Jorge.** Creado el 1 de diciembre de 2026: **banqueo-jorg**, región São Paulo (sa-east-1), plan gratuito, con el esquema aplicado y conectado en `js/config.js`. Falta que Jorge configure en el panel la URL de la app y el largo mínimo de la contraseña (paso 3 de `supabase/LEEME.md`) y, antes de publicar, el correo propio (paso 4). Se eligió Supabase en São Paulo y no un servidor propio en Lima: ningún proveedor grande tiene una región completa en el Perú (AWS solo tiene una "Local Zone" con servidores básicos), y la Ley 29733 con su reglamento (D.S. 016-2024-JUS) permite el flujo transfronterizo con las garantías que fija; el aviso de privacidad lo informa. Si más adelante se quiere tener los datos en el Perú, Supabase se puede instalar en un servidor propio sin cambiar la app (solo `js/config.js`). Condiciones del plan gratuito revisadas el 30 de noviembre de 2026: hasta 50 000 usuarios activos al mes y 500 MB de base de datos; el proyecto se pausa tras 7 días sin actividad; el correo incluido envía unos 2 correos por hora y solo a la propia organización, así que **antes de publicar hace falta un SMTP propio** (por ejemplo, Brevo o Resend) para la confirmación y la recuperación de contraseña.
-- **Detalles del Cuaderno de errores.** Hay que confirmar la propuesta de la sección 3.14 (en especial, las anotaciones manuales y dónde va en la navegación).
 - **Comportamientos animados del catálogo** (sonidos y animaciones de "Qué hace") y dibujar los 34 accesorios que siguen "en el taller".
 - **Aviso de privacidad.** Al guardar correos y progreso de personas en Perú aplica la Ley 29733 de Protección de Datos Personales. Hay un borrador en la pantalla de crear cuenta (`AVISO_PRIVACIDAD` en `js/vistas/cuenta.js`); falta el correo de contacto del responsable, los términos de uso y revisarlo antes de publicar (fase 7).
-- **Duración real de los exámenes.** No se verificó contra ENAM, RM ni EsSalud para calibrar el simulacro.
 
 ---
 
@@ -1176,7 +1180,8 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Etapas en los niveles 8, 20, 28 y 36 y precios confirmados (18 de diciembre de 2026).** Grietas de la tienda repartidas de nuevo para esos niveles (secciones 3.3, 3.4 y 3.10).
 - [x] **Logros de largo aliento (19 de diciembre de 2026).** Banco de sangre, Ferritina (Hierro de reserva) y Célula madre, con la medalla de platino, el escudo de ferritina y el halo de célula madre (secciones 3.9 y 3.10).
 - [x] **Medalla de platino y cara de mewing (20 de diciembre de 2026).** Ilustraciones de Jorge recortadas, la cara según el ánimo, el video de Banco de sangre como pausa de la app y Hemi que imita el video en la tienda y en Inicio (secciones 3.3, 3.9 y 3.10).
-- [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto, borrar las preguntas de ejemplo y calibrar el simulacro con la duración real de los exámenes.
+- [x] **Tiempo a gusto, EsSalud y Cuaderno en Repaso (21 de diciembre de 2026).** En Simulacro cada estudiante elige el tiempo total (horas y minutos; si no, 70 s por pregunta) y Mis bancos lo recuerda; el cronómetro muestra horas; "Preinternado" pasa a "EsSalud"; el Cuaderno de errores pasa de Ajustes a Repaso (secciones 3.6, 3.7 y 3.14).
+- [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto y borrar las preguntas de ejemplo.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
   - **Aviso del repaso con la app cerrada:** notificación en el celular o la PC cuando toca repasar (días 1, 3, 7 y 15). Necesita la app instalable y un envío programado desde Supabase. Dentro de la app ya existe el cartel "Hora de repasar" (sección 3.7).
   Notas para la app instalable (PWA), anotadas el 4 de diciembre de 2026; se hace al final, cuando la app esté completa:

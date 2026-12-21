@@ -31,13 +31,13 @@ function vBanquear() {
  </div>
  <fieldset id="f-reloj" class="f-reloj" hidden><legend>Tiempo (opcional)</legend>
   <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-   <div><label for="f-h">Horas</label><input id="f-h" type="number" min="0" max="9" step="1" inputmode="numeric"></div>
-   <div><label for="f-min">Minutos</label><input id="f-min" type="number" min="0" max="59" step="1" inputmode="numeric"></div></div></fieldset>
+   <div><label for="f-h">Horas</label><input id="f-h" aria-describedby="f-tiempo" type="number" min="0" max="9" step="1" inputmode="numeric"></div>
+   <div><label for="f-min">Minutos</label><input id="f-min" aria-describedby="f-tiempo" type="number" min="0" max="59" step="1" inputmode="numeric"></div></div>
+  <p class="small sim-tiempo" id="f-tiempo" hidden></p></fieldset>
  <div class="row" style="margin:12px 0 4px"><button type="button" class="btn alt toggle" id="f-nuevas" aria-pressed="${filtroNoRepetir}">No repetir preguntas</button>
   <span class="small mute">Solo preguntas que nunca has respondido en la app.</span></div>
  <p class="small mute" id="f-n-ayuda">Escribe cuántas quieres: la nota siempre es sobre 20, sean 10, 20 o 50 preguntas.</p>
  <p class="small mute" id="f-count"></p>
- <p class="small sim-tiempo" id="f-tiempo" hidden></p>
  <button class="btn" id="go" style="width:100%">Empezar</button></div>
  <div class="card" id="memoria" style="max-width:720px;margin:14px auto 0"></div>
  <div class="card" id="bancos" style="max-width:720px;margin:14px auto 0"></div>`;
@@ -79,15 +79,18 @@ function vBanquear() {
     const sim = $('#f-mo').value === 'simulacro',
       pedidas = Math.floor(Number($('#f-n').value)),
       n = Math.min(pedidas, pool().length),
-      { seg } = tiempoElegido($('#f-h').value, $('#f-min').value),
+      { seg, error, campo } = tiempoElegido($('#f-h').value, $('#f-min').value),
       preguntas = `${n} pregunta${n === 1 ? '' : 's'}`;
     $('#f-tiempo').hidden = $('#f-reloj').hidden = !sim;
     if (!sim) return;
-    $('#f-tiempo').innerHTML = seg
-      ? `⏱ <b>${duracion(seg)}</b>` +
-        (n >= 1 ? ` para ${preguntas} ≈ ${duracion(Math.max(1, Math.round(seg / n)))} por pregunta` : '')
-      : `⏱ Si no eliges tiempo: ${SIM_SEGUNDOS} s por pregunta` +
-        (n >= 1 ? ` → <b>${preguntas} = ${duracion(n * SIM_SEGUNDOS)}</b>` : '');
+    for (const c of ['f-h', 'f-min']) $('#' + c).setAttribute('aria-invalid', c === campo);
+    $('#f-tiempo').innerHTML = error
+      ? `⚠ ${error}`
+      : seg
+        ? `⏱ <b>${duracion(seg)}</b>` +
+          (n >= 1 ? ` para ${preguntas} ≈ ${duracion(Math.max(1, Math.round(seg / n)))} por pregunta` : '')
+        : `⏱ Si no eliges tiempo: ${SIM_SEGUNDOS} s por pregunta` +
+          (n >= 1 ? ` → <b>${preguntas} = ${duracion(n * SIM_SEGUNDOS)}</b>` : '');
   };
   const upd = () => {
     $('#f-nuevas').setAttribute('aria-pressed', filtroNoRepetir);

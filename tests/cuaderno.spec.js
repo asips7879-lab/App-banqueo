@@ -1,4 +1,4 @@
-// Cuaderno de errores: agregar desde los resultados, premisa extra, vista en Ajustes,
+// Cuaderno de errores: agregar desde los resultados, premisa extra, vista desde Repaso,
 // preguntas externas, repaso del cuaderno y migración de las antiguas "preguntas propias".
 'use strict';
 
