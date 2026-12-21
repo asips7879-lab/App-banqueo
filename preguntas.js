@@ -10,7 +10,7 @@
 //
 //  {
 //    id: "ped-001",                  // único. Sugerencia: 3 letras del curso + número
-//    examen: ["ENAM", "RM", "Preinternado"],   // deja solo los que apliquen
+//    examen: ["ENAM", "RM", "EsSalud"],   // deja solo los que apliquen
 //    curso: "Pediatría",             // escríbelo siempre igual, con tildes
 //    tema: "Exantemas virales",
 //    dificultad: "Media",            // "Fácil" | "Media" | "Difícil" | "Muy difícil" (con tilde)
@@ -33,7 +33,7 @@
 window.PREGUNTAS = [
   {
     id: "ej-001", ejemplo: true,
-    examen: ["ENAM", "Preinternado"], curso: "Pediatría", tema: "Exantemas virales",
+    examen: ["ENAM", "EsSalud"], curso: "Pediatría", tema: "Exantemas virales",
     dificultad: "Fácil",
     enunciado: "Lactante de 10 meses con fiebre de 39.5 °C durante 3 días, en buen estado general. Al desaparecer la fiebre aparece un exantema maculopapular rosado que inicia en el tronco. ¿Cuál es el agente etiológico más probable?",
     opciones: {
@@ -50,7 +50,7 @@ window.PREGUNTAS = [
   },
   {
     id: "ej-002", ejemplo: true,
-    examen: ["ENAM", "RM", "Preinternado"], curso: "Ginecología y Obstetricia", tema: "Preeclampsia",
+    examen: ["ENAM", "RM", "EsSalud"], curso: "Ginecología y Obstetricia", tema: "Preeclampsia",
     dificultad: "Fácil",
     enunciado: "Gestante de 34 semanas con PA 165/110 mmHg, cefalea intensa y proteinuria. ¿Cuál es el fármaco de elección para prevenir las convulsiones?",
     opciones: {
@@ -84,7 +84,7 @@ window.PREGUNTAS = [
   },
   {
     id: "ej-004", ejemplo: true,
-    examen: ["ENAM", "Preinternado"], curso: "Cirugía General", tema: "Patología biliar",
+    examen: ["ENAM", "EsSalud"], curso: "Cirugía General", tema: "Patología biliar",
     dificultad: "Fácil",
     enunciado: "Mujer de 45 años con dolor en hipocondrio derecho de 12 horas, fiebre y signo de Murphy positivo. ¿Cuál es el examen de imagen inicial?",
     opciones: {
@@ -101,7 +101,7 @@ window.PREGUNTAS = [
   },
   {
     id: "ej-005", ejemplo: true,
-    examen: ["ENAM", "RM", "Preinternado"], curso: "Salud Pública", tema: "Pruebas diagnósticas",
+    examen: ["ENAM", "RM", "EsSalud"], curso: "Salud Pública", tema: "Pruebas diagnósticas",
     dificultad: "Fácil",
     enunciado: "La sensibilidad de una prueba diagnóstica se define como:",
     opciones: {

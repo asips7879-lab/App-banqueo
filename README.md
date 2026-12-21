@@ -1,6 +1,6 @@
 # Banqueo JorG
 
-App web para banquear preguntas médicas tipo examen (**ENAM**, **Residentado Médico** y **Preinternado EsSalud**), con mecánicas de juego para mantener el estudio diario: Hemi, una mascota glóbulo rojo que crece contigo, monedas, misiones diarias, logros, racha de días, repaso espaciado y una tienda de premios.
+App web para banquear preguntas médicas tipo examen (**ENAM**, **Residentado Médico** y **EsSalud**), con mecánicas de juego para mantener el estudio diario: Hemi, una mascota glóbulo rojo que crece contigo, monedas, misiones diarias, logros, racha de días, repaso espaciado y una tienda de premios.
 
 La especificación completa (reglas, formato de preguntas, decisiones y plan de trabajo) está en [`SPEC.md`](SPEC.md).
 

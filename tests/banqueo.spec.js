@@ -179,6 +179,13 @@ test('atajos 1–5; si la pregunta no tiene opción E, la E no se puede elegir',
   await expect(page.locator('.opt.sel')).toHaveAttribute('data-l', 'B');
 });
 
+test('el filtro Examen ofrece EsSalud en lugar de Preinternado', async ({ app, page }) => {
+  await app.abrir({ vista: 'banquear' });
+  await expect(page.locator('#f-ex option')).toHaveText(['Todos', 'ENAM', 'RM', 'EsSalud']);
+  await page.selectOption('#f-ex', 'EsSalud');
+  await expect(page.locator('#f-count')).toHaveText('5 preguntas coinciden');
+});
+
 test('Terminar sin responder vuelve a armar el banqueo', async ({ app, page }) => {
   await app.abrir();
   await app.empezar();

@@ -77,6 +77,16 @@ test('examen mal escrito', () => {
   expect(validar([buena({ examen: [] })]).errores[0]).toContain('al menos uno');
 });
 
+test('Preinternado ahora se llama EsSalud', () => {
+  expect(validar([buena({ examen: ['Preinternado'] })]).errores).toEqual([
+    expect.stringContaining('"Preinternado" no es válido'),
+  ]);
+  expect(validar([buena({ examen: ['Essalud'] })]).errores).toEqual([
+    expect.stringContaining('¿quisiste decir "EsSalud"?'),
+  ]);
+  expect(validar([buena({ examen: ['EsSalud'] })]).errores).toEqual([]);
+});
+
 test('avisos: sin explicación, campo mal escrito, enunciado repetido y curso escrito de dos formas', () => {
   const { errores, avisos } = validar([
     buena({ explicacion: '' }),

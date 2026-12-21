@@ -11,7 +11,7 @@ function vBanquear() {
   $('#view').innerHTML = `<div class="card" style="max-width:720px;margin:auto"><h1>Pruébate</h1>
  <p class="mute">Elige qué quieres practicar. ${qs.length} preguntas en el banco.</p>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
-  <div><label for="f-ex">Examen</label><select id="f-ex"><option value="">Todos</option><option>ENAM</option><option>RM</option><option>Preinternado</option></select></div>
+  <div><label for="f-ex">Examen</label><select id="f-ex"><option value="">Todos</option><option>ENAM</option><option>RM</option><option>EsSalud</option></select></div>
   <div><label for="f-cu">Especialidad</label><select id="f-cu"><option value="">Todas</option>${cursos.map((c) => `<option>${esc(c)}</option>`).join('')}</select></div>
   <div><label for="f-di">Dificultad</label><select id="f-di"><option value="">Todas</option>${DIFICULTADES.map((d) => `<option>${d}</option>`).join('')}</select></div>
   <div><label for="f-st">Estado</label><select id="f-st"><option value="">Todas</option><option value="vistas">Ya respondidas (memoria)</option><option value="bad">Falladas alguna vez</option></select></div>
