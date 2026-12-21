@@ -291,6 +291,9 @@ test.describe('cuentas', () => {
     const pc = await otroDispositivo(browser, nube, testInfo);
     await pc.app.abrir({ nube: true });
     await entrar(pc.page);
+    // Primero termina la sincronización de entrada: si no, el logro cae sobre un progreso vacío
+    await sincronizar(page);
+    await sincronizar(pc.page);
     // La PC llega a 18 000 y gana el logro; el celular lo recibe al sincronizar
     await pc.page.evaluate(() => {
       S.total = 18000;
