@@ -619,6 +619,10 @@ Los 12 logros quedan como están. Se suman 3 para estudiantes de 8 a 10 meses: *
 
 Banco de sangre da también la **cara de mewing**, y el logro se pone la medalla y la cara. Opción B: la cara de mewing de buen ánimo y la de siempre cuando está triste, enojado o dormido; cansado y agotado tienen su propia cara de mewing, y la cara toma el color pálido o blanco. La cara es un accesorio que se puede quitar. El video de Jorge sale al instante, como una pausa de la app, recortado a 9:16 para celulares. En la tienda y en Inicio (solo con la cara puesta), Hemi imita el video.
 
+### Confirmado por Jorge (21 de diciembre de 2026)
+
+Las condiciones y los premios de los 12 logros, tal como están en la sección 3.9 (ya los había dejado así el 19 de diciembre). Con esto, todos los valores numéricos de logros, precios y etapas están confirmados.
+
 ### Decisiones abiertas
 
 - **Ilustraciones del escudo de ferritina y del halo de célula madre:** las hará Jorge (19 de diciembre de 2026): una imagen por accesorio en PNG con fondo transparente, de unos 800 px, y el halo en 4 piezas si las células deben girar. Hasta que lleguen se usa el dibujo provisional de `docs/hemi/logros-largos/`. La medalla de platino ya usa la ilustración de Jorge (20 de diciembre de 2026).
@@ -629,7 +633,6 @@ Banco de sangre da también la **cara de mewing**, y el logro se pone la medalla
 - **Detalles del Cuaderno de errores.** Hay que confirmar la propuesta de la sección 3.14 (en especial, las anotaciones manuales y dónde va en la navegación).
 - **Comportamientos animados del catálogo** (sonidos y animaciones de "Qué hace") y dibujar los 34 accesorios que siguen "en el taller".
 - **Aviso de privacidad.** Al guardar correos y progreso de personas en Perú aplica la Ley 29733 de Protección de Datos Personales. Hay un borrador en la pantalla de crear cuenta (`AVISO_PRIVACIDAD` en `js/vistas/cuenta.js`); falta el correo de contacto del responsable, los términos de uso y revisarlo antes de publicar (fase 7).
-- **Valores numéricos.** Los logros los propuso Claude; **Jorge no los ha confirmado**. (Los precios de los accesorios y los niveles de las etapas ya están confirmados: ver 18 de diciembre de 2026.)
 - **Duración real de los exámenes.** No se verificó contra ENAM, RM ni EsSalud para calibrar el simulacro.
 
 ---
