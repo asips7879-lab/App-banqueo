@@ -314,8 +314,8 @@ test.describe('lista del día después de sincronizar con otro dispositivo', () 
   });
 });
 
-test('con repaso pendiente, "Repasar cuaderno" en Ajustes no empieza otra sesión', async ({ app, page }) => {
-  await app.abrir({ vista: 'ajustes', estado: { ...PENDIENTE, cuaderno: [entradaExterna()] } });
+test('con repaso pendiente, "Repasar cuaderno" en Repaso no empieza otra sesión', async ({ app, page }) => {
+  await app.abrir({ vista: 'repaso', estado: { ...PENDIENTE, cuaderno: [entradaExterna()] } });
   await expect(page.locator('#cu-repasar')).toBeDisabled();
   await expect(page.locator('#cu-aviso')).toContainText('Termina tu repaso de hoy');
 });

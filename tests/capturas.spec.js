@@ -220,9 +220,9 @@ for (const [ancho, alto] of [
       .fill('Explicación de f07.\nMi premisa: revisar siempre la opción B.');
     await foto(page, `${ancho}-cuaderno-premisa`);
     await page.getByRole('button', { name: 'Guardar en mi cuaderno' }).click();
-    // Ajustes y la vista del cuaderno
-    await app.ir('ajustes');
-    await foto(page, `${ancho}-ajustes-cuaderno`);
+    // Repaso (con la tarjeta del cuaderno) y la vista del cuaderno
+    await app.ir('repaso');
+    await foto(page, `${ancho}-repaso-cuaderno`);
     await page.getByRole('link', { name: 'Abrir mi cuaderno' }).click();
     await page.locator('.entrada').nth(2).locator('summary').click();
     await foto(page, `${ancho}-cuaderno`);

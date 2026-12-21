@@ -92,5 +92,6 @@ test('ya no existe "Agregar pregunta propia": los estudiantes no agregan pregunt
   await app.abrir({ vista: 'ajustes' });
   await expect(page.locator('#view')).not.toContainText('Agregar pregunta propia');
   await expect(page.locator('#view')).not.toContainText('Copiar para enviar a Claude');
-  await expect(page.locator('#cu-card h2')).toHaveText('Cuaderno de errores');
+  await expect(page.locator('#cu-card')).toHaveCount(0);
+  await expect(page.locator('#view')).not.toContainText('Cuaderno de errores');
 });

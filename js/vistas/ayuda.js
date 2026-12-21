@@ -99,7 +99,7 @@ function guiaHtml() {
   ${seccion(
     8,
     'Tu cuaderno de errores',
-    `<p>En <b>Ajustes → Cuaderno de errores</b> guardas las preguntas que quieres recordar, con <b>tu propia explicación</b>. También puedes anotar preguntas de otros simulacros y repasarlas junto con tus falladas.</p>`,
+    `<p>En <b>Repaso → Cuaderno de errores</b> guardas las preguntas que quieres recordar, con <b>tu propia explicación</b>. También puedes anotar preguntas de otros simulacros y repasarlas junto con tus falladas.</p>`,
     dibujo({ animo: 'pensando', equip: ['libreta'] }, 'Anotando…'),
   )}
   </div>

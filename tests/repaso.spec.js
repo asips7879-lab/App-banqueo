@@ -1,7 +1,7 @@
 // Repaso espaciado.
 'use strict';
 
-const { test, expect, HOY, dia, neutro, bancoGrande } = require('./ayudantes');
+const { test, expect, HOY, dia, neutro, bancoGrande, entradaBanco, entradaExterna } = require('./ayudantes');
 
 test('fallar en práctica manda la pregunta al repaso de mañana; con Seguro, como peligrosa', async ({
   app,
@@ -299,4 +299,20 @@ test('una pregunta que ya no está en el banco no entra a la lista', async ({ ap
   });
   expect((await app.estado()).repasoHoy).toMatchObject({ fecha: HOY, ids: [], atrasado: false });
   await expect(page.locator('#view .stat').first()).toHaveText('0');
+});
+
+test('el Cuaderno de errores está en Repaso, debajo del repaso del día', async ({ app, page }) => {
+  await app.abrir({
+    vista: 'repaso',
+    estado: { cuaderno: [entradaBanco('f01'), entradaExterna()] },
+  });
+  const tarjetas = page.locator('#view > .card');
+  await expect(tarjetas.nth(0).locator('h1')).toHaveText('Repaso espaciado');
+  await expect(tarjetas.nth(1)).toHaveId('cu-card');
+  await expect(page.locator('#cu-card')).toContainText('2 preguntas guardadas (1 del banco · 1 externa)');
+  await page.getByRole('link', { name: 'Abrir mi cuaderno' }).click();
+  await expect(page).toHaveURL(/#cuaderno$/);
+  await expect(page.locator('#nav a.on')).toHaveText('Repaso');
+  await page.getByRole('link', { name: '← Repaso' }).click();
+  await expect(page).toHaveURL(/#repaso$/);
 });

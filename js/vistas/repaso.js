@@ -15,6 +15,23 @@ function vRepaso() {
   <div><div class="stat" style="color:var(--bad)">${danger}</div><span class="small mute">errores peligrosos</span></div>
   <div><div class="stat">${all}</div><span class="small mute">en seguimiento</span></div></div>
  <button class="btn" id="rgo" style="width:100%" ${due.length ? '' : 'disabled'}>${due.length ? 'Repasar ahora' : 'Nada pendiente por hoy'}</button><div id="r-aviso"></div>
- ${due.length ? `<h3 class="sec">Pendientes</h3>${due.map((q) => `<div class="mission"><div class="t">${esc(q.enunciado.slice(0, 100))}…<br><span class="tag">${esc(q.curso)}</span>${S.srs[q.id].danger ? '<span class="tag D">Peligroso</span>' : ''}</div></div>`).join('')}` : ''}</div>`;
+ ${due.length ? `<h3 class="sec">Pendientes</h3>${due.map((q) => `<div class="mission"><div class="t">${esc(q.enunciado.slice(0, 100))}…<br><span class="tag">${esc(q.curso)}</span>${S.srs[q.id].danger ? '<span class="tag D">Peligroso</span>' : ''}</div></div>`).join('')}` : ''}</div>
+ ${tarjetaCuaderno()}`;
   $('#rgo').onclick = () => empezarConAviso(due, 'repaso', $('#r-aviso'));
+  const repasoCuaderno = listaRepasoCuaderno();
+  // con repaso pendiente no se empieza otra sesión (primero el repaso del día)
+  $('#cu-repasar').disabled = !repasoCuaderno.length || due.length > 0;
+  if (due.length)
+    $('#cu-aviso').innerHTML = '<p class="small mute">Termina tu repaso de hoy para repasar el cuaderno.</p>';
+  $('#cu-repasar').onclick = () => empezarConAviso(shuffle(repasoCuaderno), 'cuaderno', $('#cu-aviso'));
+}
+
+// Tarjeta del Cuaderno de errores, debajo del repaso del día (antes estaba en Ajustes).
+function tarjetaCuaderno() {
+  const n = S.cuaderno.length,
+    deBanco = S.cuaderno.filter((e) => e.origen === 'banco').length;
+  return `<div class="card" id="cu-card" style="max-width:720px;margin:14px auto 0"><h2>Cuaderno de errores</h2>
+ <p class="small mute">Guarda preguntas del banco o de otras fuentes, con tu propia explicación, y repásalas junto con las que fallaste. Solo tú las ves.</p>
+ <p><b>${n}</b> pregunta${n === 1 ? '' : 's'} guardada${n === 1 ? '' : 's'}${n ? ` (${deBanco} del banco · ${n - deBanco} externa${n - deBanco === 1 ? '' : 's'})` : ''}</p>
+ <div class="row"><a class="btn" href="#cuaderno" style="text-decoration:none">Abrir mi cuaderno</a><button class="btn alt" id="cu-repasar">Repasar cuaderno</button></div><div id="cu-aviso"></div></div>`;
 }
