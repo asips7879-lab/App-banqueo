@@ -80,8 +80,8 @@ const REPETIR_BANCO_DIAS = 5;
 const REPASO_DIAS = [1, 3, 7, 15];
 // Cada día se repasan como máximo REPASO_TOPE preguntas, las de mayor prioridad; las demás esperan a mañana.
 const REPASO_TOPE = 30;
-// Simulacro: segundos por pregunta; el cronómetro total es SIM_SEGUNDOS × las preguntas que elija
-// el estudiante. 70 s por pregunta (Jorge, 4 de diciembre de 2026): 45 preguntas = 52 min 30 s.
+// Simulacro: segundos por pregunta cuando el estudiante no elige su tiempo; entonces el cronómetro total es
+// SIM_SEGUNDOS × las preguntas del examen. 70 s por pregunta (Jorge, 4 de diciembre de 2026): 45 preguntas = 52 min 30 s.
 const SIM_SEGUNDOS = 70;
 
 // ---------- Racha semanal ----------

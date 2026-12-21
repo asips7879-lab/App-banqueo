@@ -59,6 +59,9 @@ function vBanquear() {
     );
   const pool = () => porEstado(filtroNoRepetir ? 'nuevas' : $('#f-st').value);
   // Cantidad escrita por la persona: si pide más de las que hay con esos filtros, se usan todas.
+  // Texto que no es un número (p. ej. "2e" o "-"): el navegador da value '' y badInput; cuenta como no válido.
+  const casilla = (id) => ($(id).validity.badInput ? NaN : $(id).value);
+  const leerTiempo = () => tiempoElegido(casilla('#f-h'), casilla('#f-min'));
   const empezar = (lista) => {
     const n = Math.floor(Number($('#f-n').value));
     if (!(n >= 1)) {
@@ -66,7 +69,7 @@ function vBanquear() {
       return toast('Escribe cuántas preguntas quieres (1 o más)');
     }
     const modo = $('#f-mo').value,
-      t = modo === 'simulacro' ? tiempoElegido($('#f-h').value, $('#f-min').value) : {};
+      t = modo === 'simulacro' ? leerTiempo() : {};
     if (t.error) {
       $('#' + t.campo).focus();
       return toast(t.error);
@@ -79,7 +82,7 @@ function vBanquear() {
     const sim = $('#f-mo').value === 'simulacro',
       pedidas = Math.floor(Number($('#f-n').value)),
       n = Math.min(pedidas, pool().length),
-      { seg, error, campo } = tiempoElegido($('#f-h').value, $('#f-min').value),
+      { seg, error, campo } = leerTiempo(),
       preguntas = `${n} pregunta${n === 1 ? '' : 's'}`;
     $('#f-tiempo').hidden = $('#f-reloj').hidden = !sim;
     if (!sim) return;

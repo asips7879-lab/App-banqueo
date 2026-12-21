@@ -62,6 +62,9 @@ Si no eliges tiempo: 70 s por pregunta → 45 preguntas = 52 min 30 s
   «EsSalud». El validador rechaza «Preinternado» como cualquier examen desconocido.
 - Al abrir la app, las copias de preguntas guardadas en el cuaderno que digan «Preinternado» pasan a
   «EsSalud» (una vez, en la carga del estado).
+  *Nota al construirlo (21 de diciembre de 2026): no hizo falta. Las copias del cuaderno nunca guardan el
+  examen (`copiaPregunta` en `js/cuaderno.js`, la migración de la v1 y las preguntas externas tampoco), y ni
+  los bancos ni las respuestas guardan nombres de examen: no hay nada guardado que renombrar.*
 
 ### Cuaderno de errores en Repaso
 

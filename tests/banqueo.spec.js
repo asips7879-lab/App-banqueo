@@ -340,19 +340,35 @@ test.describe('Mis bancos', () => {
   test('"Repetir banco" usa el tiempo guardado', async ({ app, page }) => {
     await app.abrir({
       vista: 'banquear',
-      estado: { bancos: [banco('s1', AHORA - 6 * 864e5, { modo: 'simulacro', segundos: 2700 })] },
+      // 'f99' ya no está en el banco: el tiempo elegido se usa tal cual, sin repartir
+      estado: {
+        bancos: [
+          banco('s1', AHORA - 6 * 864e5, {
+            modo: 'simulacro',
+            segundos: 2700,
+            ids: ['f01', 'f02', 'f99'],
+            total: 3,
+          }),
+        ],
+      },
     });
     await expect(page.locator('[data-banco="s1"]')).toContainText('Simulacro · 45 min · nota 10');
     await page.getByRole('button', { name: 'Repetir banco' }).click();
     await expect(page.locator('#timer')).toHaveText('45:00');
   });
 
-  test('un simulacro viejo sin tiempo guardado se repite con 70 s por pregunta', async ({ app, page }) => {
+  test('un simulacro viejo sin tiempo guardado se repite con 70 s por cada pregunta que queda', async ({
+    app,
+    page,
+  }) => {
     await app.abrir({
       vista: 'banquear',
-      estado: { bancos: [banco('v1', AHORA - 6 * 864e5, { modo: 'simulacro' })] },
+      // 'f99' ya no está en el banco: se repiten 2 preguntas → 2:20
+      estado: {
+        bancos: [banco('v1', AHORA - 6 * 864e5, { modo: 'simulacro', ids: ['f01', 'f02', 'f99'], total: 3 })],
+      },
     });
-    await expect(page.locator('[data-banco="v1"]')).toContainText('Simulacro · 2 min 20 s · nota 10');
+    await expect(page.locator('[data-banco="v1"]')).toContainText('Simulacro · 3 min 30 s · nota 10');
     await page.getByRole('button', { name: 'Repetir banco' }).click();
     await expect(page.locator('#timer')).toHaveText('2:20');
   });
@@ -506,6 +522,24 @@ test('tiempo no válido: avisa, pone el foco en la casilla y no empieza', async 
     await page.getByLabel('Horas').fill('');
     await page.getByLabel('Minutos').fill('');
     await page.getByLabel(campo).fill(valor);
+    await page.locator('#go').click();
+    await expect(app.toasts()).toContainText(aviso);
+    await expect(page.getByLabel(campo)).toBeFocused();
+    await expect(page.locator('#view h1')).toHaveText('Pruébate');
+  }
+});
+
+test('texto que no es un número en las casillas tampoco deja empezar', async ({ app, page }) => {
+  await app.abrir({ vista: 'banquear' });
+  await page.selectOption('#f-mo', 'simulacro');
+  for (const [campo, texto, aviso] of [
+    ['Horas', '2e', 'Las horas van de 0 a 9'],
+    ['Minutos', '-', 'Los minutos van de 0 a 59'],
+  ]) {
+    await page.getByLabel('Horas').fill('');
+    await page.getByLabel('Minutos').fill('');
+    await page.getByLabel(campo).pressSequentially(texto); // el navegador lo deja escribir, pero no es un número
+    await expect(page.locator('#f-tiempo')).toHaveText('⚠ ' + aviso);
     await page.locator('#go').click();
     await expect(app.toasts()).toContainText(aviso);
     await expect(page.getByLabel(campo)).toBeFocused();
