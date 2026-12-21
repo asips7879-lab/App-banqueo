@@ -236,9 +236,6 @@ test('Banco de sangre da 300 monedas, la medalla y la cara, y se las pone', asyn
   expect(s.equip).not.toContain('bigoteDoctorCabecera');
   expect(s.equip).not.toContain('medallaPlata');
   expect(s.coins).toBe(300);
-  // En file://, Chromium a veces le da a la página recargada un localStorage vacío (pasa también sin esta
-  // función): la recarga real se prueba por http.
-  if (test.info().project.name === 'file') return;
   await page.reload();
   s = await app.estado();
   expect(s.coins).toBe(300);
