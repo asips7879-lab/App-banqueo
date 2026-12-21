@@ -123,7 +123,7 @@ class App {
 
   // Arma un banqueo con los filtros indicados y lo empieza.
   // cantidad: un número (se escribe en el campo) o 'todas'; filtro: 'vistas' | 'bad'; modo: 'practica' | 'simulacro'
-  async empezar({ examen, curso, dificultad, filtro, cantidad, modo } = {}) {
+  async empezar({ examen, curso, dificultad, filtro, cantidad, modo, horas, minutos } = {}) {
     const { page } = this;
     if (!/#banquear$/.test(page.url())) await this.ir('banquear');
     const nuevo = page.locator('#again');
@@ -137,6 +137,8 @@ class App {
     await elegir('#f-st', filtro);
     if (cantidad !== undefined) await page.fill('#f-n', String(cantidad === 'todas' ? 9999 : cantidad));
     await elegir('#f-mo', modo);
+    if (horas !== undefined) await page.fill('#f-h', String(horas));
+    if (minutos !== undefined) await page.fill('#f-min', String(minutos));
     await page.locator('#go').click();
     await base.expect(page.locator('.q')).toBeVisible();
   }

@@ -1,7 +1,7 @@
 // Misiones diarias por etapa (tablas de Jorge, 9 de diciembre de 2026).
 'use strict';
 
-const { test, expect, HOY, neutro, bancoGrande } = require('./ayudantes');
+const { test, expect, HOY, AHORA, dia, neutro, bancoGrande } = require('./ayudantes');
 
 const xpDelNivel = (n) => {
   let t = 0;
@@ -238,6 +238,61 @@ test('un simulacro de 40+ guarda la nota en notaSim40', async ({ app, page }) =>
   for (let i = 0; i < 40; i++) await app.responder(); // en simulacro pasa sola a la siguiente
   await expect(page.locator('#again')).toBeVisible();
   expect((await app.estado()).daily).toMatchObject({ nota30: 20, notaSim40: 20 });
+});
+
+// Tope de la misión de simulacro (Jorge, 21 de diciembre de 2026): 70 s por pregunta o menos.
+// 40 preguntas → hasta 46 min 40 s; las casillas van por minutos: 46 min cuenta, 47 min no.
+const simulacro40 = async (app, minutos) => {
+  await app.abrir({ banco: bancoGrande(40), estado: neutro() });
+  await app.empezar({ cantidad: 40, modo: 'simulacro', minutos });
+  for (let i = 0; i < 40; i++) await app.responder();
+  await expect(app.page.locator('#again')).toBeVisible();
+  return (await app.estado()).daily;
+};
+test('un simulacro de 40 con más de 70 s por pregunta no cuenta para la misión de simulacro', async ({
+  app,
+}) => {
+  // sí cuenta como examen de 30+ (esa misión no tiene tope)
+  expect(await simulacro40(app, 47)).toMatchObject({ nota30: 20, notaSim40: 0 });
+});
+
+test('con 46 min para 40 preguntas (menos de 70 s cada una) sí cuenta', async ({ app }) => {
+  expect(await simulacro40(app, 46)).toMatchObject({ notaSim40: 20 });
+});
+
+test('repetir un simulacro de 40 guardado con 1 h no cuenta para la misión', async ({ app, page }) => {
+  const banco = bancoGrande(40);
+  await app.abrir({
+    vista: 'banquear',
+    banco,
+    estado: neutro({
+      bancos: [
+        {
+          id: 's1',
+          ts: AHORA - 6 * 864e5,
+          fecha: dia(-6),
+          ids: banco.map((q) => q.id),
+          modo: 'simulacro',
+          segundos: 3600,
+          nota: 10,
+          total: 40,
+          cursos: ['Pediatría', 'Cardiología'],
+          veces: 1,
+        },
+      ],
+    }),
+  });
+  await page.getByRole('button', { name: 'Repetir banco' }).click();
+  for (let i = 0; i < 40; i++) await app.responder();
+  await expect(page.locator('#again')).toBeVisible();
+  expect((await app.estado()).daily).toMatchObject({ nota30: 20, notaSim40: 0 });
+});
+
+test('Especialista: la misión de simulacro dice el tope', async ({ app, page }) => {
+  await app.abrir({ estado: neutro({ xp: xpDelNivel(36) }) });
+  await expect(mision(page, 'nota')).toContainText(
+    'Saca 15 o más en un simulacro de 40+ preguntas (máx. 70 s por pregunta)',
+  );
 });
 
 test('acertar en el repaso suma revOk; acertar difíciles suma hardOk del día', async ({ app, page }) => {

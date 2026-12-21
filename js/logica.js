@@ -258,7 +258,7 @@ function misionesDelDia() {
       lista.push(
         armar(
           id,
-          `Saca ${x.g} o más en un ${tipo} de ${x.min}+ preguntas`,
+          `Saca ${x.g} o más en un ${tipo} de ${x.min}+ preguntas${x.sim ? ` (máx. ${SIM_SEGUNDOS} s por pregunta)` : ''}`,
           [{ v: v >= x.g ? 1 : 0, g: 1 }],
           v ? `Mejor nota de hoy: ${Math.floor(v * 10) / 10}` : `Aún sin ${tipo} de ${x.min}+`,
         ),
@@ -611,7 +611,8 @@ function cerrarExamen() {
   // notas del día para las misiones de Residente y Especialista (práctica, simulacro o banco repetido)
   if (Q.mode === 'practica' || Q.mode === 'simulacro') {
     if (n >= 30) d.nota30 = Math.max(d.nota30 || 0, r.notaExacta);
-    if (Q.mode === 'simulacro' && n >= 40) d.notaSim40 = Math.max(d.notaSim40 || 0, r.notaExacta);
+    if (Q.mode === 'simulacro' && n >= 40 && cuentaParaMisionSim(n, Q.segundos))
+      d.notaSim40 = Math.max(d.notaSim40 || 0, r.notaExacta);
   }
   guardarBanco(r);
   checkLog();
@@ -625,6 +626,10 @@ function cerrarExamen() {
   save();
   return Q.resultado;
 }
+
+// Misión de simulacro (Jorge, 21 de diciembre de 2026): cuenta si el tiempo es de SIM_SEGUNDOS por pregunta o menos;
+// sin tiempo elegido ya lo es. Así nadie la cumple dándose horas para 40 preguntas.
+const cuentaParaMisionSim = (n, segundos) => !segundos || segundos <= n * SIM_SEGUNDOS;
 
 // ---------- Mis bancos ----------
 // Guarda el examen (solo práctica y simulacro) para poder repetirlo; si era una repetición, la actualiza.

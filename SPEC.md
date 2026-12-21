@@ -322,7 +322,7 @@ Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `
 | Cumple tu meta (mínimo de la etapa, `daily.n`) | 20 · +40 | 40 · +45 | 60 · +50 | 80 · +55 | 100 · +60 |
 | Acierta N preguntas (`daily.ok`) | 7 · +30 | 16 · +35 | 27 · +40 | — | — |
 | Saca N o más en un examen de 30+ (`daily.nota30`) | — | — | — | 13 · +45 | — |
-| Saca N o más en un simulacro de 40+ (`daily.notaSim40`) | — | — | — | — | 15 · +50 |
+| Saca N o más en un simulacro de 40+, máx. 70 s por pregunta (`daily.notaSim40`) | — | — | — | — | 15 · +50 |
 | Encadena N aciertos seguidos (`daily.run`, solo de hoy) | 5 · +30 | 7 · +35 | 10 · +40 | 12 · +45 | 15 · +50 |
 | Banquea N especialidades distintas (`daily.courses`) | 2 · +20 | 3 · +25 | 4 · +30 | 5 · +35 | 5, incluida la más débil · +40 |
 | Repasa N pendientes y acierta M (`daily.rev`, `daily.revOk`) | 3 y 0 · +30 | 5 y 3 · +35 | 8 y 5 · +40 | 10 y 7 · +45 | 12 y 10 · +50 |
@@ -331,6 +331,7 @@ Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `
 | **Total del día** | **210 XP** | **245 XP** | **320 XP** | **360 XP** | **400 XP** |
 
 - **Notas:** cuentan la práctica, el simulacro y los bancos repetidos de 30+ preguntas (40+ y solo simulacro para Especialista), sin contar externas. Se guarda la mejor nota exacta del día; se muestra con un decimal sin redondear hacia arriba (12.95 → 12.9).
+- **Tope de tiempo del simulacro** (Jorge, 21 de diciembre de 2026): para la misión de Especialista, el simulacro cuenta solo si su tiempo es de `SIM_SEGUNDOS` (70 s) por pregunta o menos: sin tiempo elegido, o con ese tiempo o menos (40 preguntas → hasta 46 min 40 s; con las casillas por minutos, 46 min cuenta y 47 no). Vale igual al repetir un banco con su tiempo guardado (`cuentaParaMisionSim()` en `js/logica.js`). El estudiante puede elegir más tiempo: ese simulacro sigue contando para la nota de 30+ y todo lo demás, solo no para esta misión. La misión lo dice: "Saca 15 o más en un simulacro de 40+ preguntas (máx. 70 s por pregunta)".
 - **Topes:** si el banco tiene menos especialidades o menos difíciles que la meta, la meta baja a lo que hay. En el repaso, N baja a las preguntas de la lista de hoy y M baja en proporción (redondeando hacia arriba). Sin pendientes, la misión dice "Repasa tus pendientes (hoy no tienes)" y se cumple sola.
 - **Especialidad más débil** (`daily.debil`, se fija al empezar el día): la de menor % de aciertos entre las que tienen 20+ respondidas y siguen en el banco; empate, por nombre. Si no hay ninguna, la misión pide solo las 5 especialidades.
 - Al actualizar desde la versión anterior, las misiones ya reclamadas hoy (m1 a m5) pasan a sus ids nuevos y no se vuelven a pagar.
