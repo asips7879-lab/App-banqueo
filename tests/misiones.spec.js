@@ -295,6 +295,39 @@ test('Especialista: la misión de simulacro dice el tope', async ({ app, page })
   );
 });
 
+// Aviso en Pruébate antes de empezar: con más de 70 s por pregunta el simulacro no cuenta para la misión.
+const AVISO_SIM = 'No cuenta para la misión de simulacro: elige 46 min 40 s o menos';
+const lineaDeTiempo = async (app, { nivel = 36, cantidad = 40, horas = '', minutos = '' }) => {
+  const { page } = app;
+  await app.abrir({ vista: 'banquear', banco: bancoGrande(40), estado: neutro({ xp: xpDelNivel(nivel) }) });
+  await page.selectOption('#f-mo', 'simulacro');
+  await page.fill('#f-n', String(cantidad));
+  await page.fill('#f-h', String(horas));
+  await page.fill('#f-min', String(minutos));
+  return page.locator('#f-tiempo');
+};
+test('Especialista: con más de 70 s por pregunta, la línea de tiempo avisa que no cuenta para la misión de simulacro', async ({
+  app,
+}) => {
+  await expect(await lineaDeTiempo(app, { horas: 1 })).toContainText(AVISO_SIM);
+});
+
+test('Especialista: con 46 min para 40 no hay aviso de misión de simulacro', async ({ app }) => {
+  await expect(await lineaDeTiempo(app, { minutos: 46 })).not.toContainText('No cuenta');
+});
+
+test('Especialista: con 39 preguntas no hay aviso de misión de simulacro (pide 40+)', async ({ app }) => {
+  await expect(await lineaDeTiempo(app, { cantidad: 39, horas: 1 })).not.toContainText('No cuenta');
+});
+
+test('Residente: no hay aviso de misión de simulacro', async ({ app }) => {
+  await expect(await lineaDeTiempo(app, { nivel: 28, horas: 1 })).not.toContainText('No cuenta');
+});
+
+test('pedir 60 con 40 en el banco: el aviso de misión de simulacro usa las 40 que van', async ({ app }) => {
+  await expect(await lineaDeTiempo(app, { cantidad: 60, horas: 1 })).toContainText(AVISO_SIM);
+});
+
 test('acertar en el repaso suma revOk; acertar difíciles suma hardOk del día', async ({ app, page }) => {
   const hoy = { box: 0, due: HOY, danger: false };
   await app.abrir({ vista: 'repaso', estado: neutro({ srs: { f01: hoy, f03: hoy } }) }); // f03 es Difícil

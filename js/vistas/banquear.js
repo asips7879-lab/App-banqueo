@@ -82,7 +82,8 @@ function vBanquear() {
       pedidas = Math.floor(Number($('#f-n').value)),
       n = Math.min(pedidas, pool().length),
       { seg, error, campo } = leerTiempo(),
-      preguntas = `${n} pregunta${n === 1 ? '' : 's'}`;
+      preguntas = `${n} pregunta${n === 1 ? '' : 's'}`,
+      mision = MISIONES[S.daily.etapa ?? stageOf(levelInfo(S.xp).l)].nota;
     $('#f-reloj').hidden = !sim;
     if (!sim) return;
     for (const c of ['f-h', 'f-min']) $('#' + c).setAttribute('aria-invalid', c === campo);
@@ -90,7 +91,10 @@ function vBanquear() {
       ? `⚠ ${error}`
       : seg
         ? `⏱ <b>${duracion(seg)}</b>` +
-          (n >= 1 ? ` para ${preguntas} ≈ ${duracion(Math.max(1, Math.round(seg / n)))} por pregunta` : '')
+          (n >= 1 ? ` para ${preguntas} ≈ ${duracion(Math.max(1, Math.round(seg / n)))} por pregunta` : '') +
+          (mision?.sim && n >= mision.min && !cuentaParaMisionSim(n, seg)
+            ? `<br>No cuenta para la misión de simulacro: elige ${duracion(n * SIM_SEGUNDOS)} o menos`
+            : '')
         : `⏱ Si no eliges tiempo: ${SIM_SEGUNDOS} s por pregunta` +
           (n >= 1 ? ` → <b>${preguntas} = ${duracion(n * SIM_SEGUNDOS)}</b>` : '');
   };
