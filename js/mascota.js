@@ -34,8 +34,8 @@ const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const BOCA_MEWING = [115.2, 123.6]; // centro de la boca de la cara de mewing
-// Cara de mewing (opción B): con buen ánimo la de siempre; cansado y agotado, la suya; con pena, enojo, sueño,
-// nota muy baja o indignado, la cara propia de Hemi (no esconde esos avisos).
+// Cara de mewing: cada ánimo con la suya, para no esconder los avisos de Hemi (pena, enojo, sueño, cansancio).
+// Con nota muy baja (obnubilado) no hay dibujo y vuelve la cara propia de Hemi.
 const CARA_MEWING = {
   sonriente: 'normal',
   feliz: 'normal',
@@ -46,8 +46,14 @@ const CARA_MEWING = {
   pensando: 'normal',
   cansado: 'cansado',
   agotado: 'agotado',
+  triste: 'triste',
+  muy_triste: 'triste',
+  enojado: 'enojado',
+  dormido: 'dormido',
 };
-const caraVisible = (animo, indignado) => (indignado ? null : CARA_MEWING[animo] || null);
+// Indignado: los de CARA_PROPIA conservan su cara y los demás ponen la de enojo, igual que caraIndignada()
+const caraVisible = (animo, indignado) =>
+  (CARA_MEWING[animo] && indignado && !CARA_PROPIA.includes(animo) ? 'enojado' : CARA_MEWING[animo]) || null;
 // cuerpo: color base · sombra: media luna de sombra · hondo: fondo de la depresión · oscuro: bordes · brillo: luz
 const PIEL = {
   normal: { cuerpo: '#E3271F', sombra: '#B5171A', hondo: '#D42119', oscuro: '#8A0F13', brillo: '#FF9C8F' },
