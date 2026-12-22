@@ -470,10 +470,10 @@ test('la mascarilla de turno es ancha y tapa la boca', async ({ app, page }) => 
   expect(svg).not.toContain('hemi-boca');
   expect(
     await accesorioEn(page, svg, [
-      [72, 128],
-      [118, 128],
-      [164, 128],
-      [118, 146],
+      [67, 128],
+      [113, 128],
+      [159, 128],
+      [113, 146],
     ]),
   ).toEqual(Array(4).fill('mascarillaTurno'));
 });
@@ -502,7 +502,7 @@ test('se combinan: lo comprado en espacios distintos se lleva todo junto', async
 test('el estetoscopio ocupa el ancho del cuerpo, encima de la mascarilla', async ({ app, page }) => {
   await app.abrir();
   for (const id of ['estetoscopio', 'estetoscopioArcoiris']) {
-    const svg = await page.evaluate((id) => hemi({ equip: [id, 'mascarillaTurno'] }), id);
+    const svg = await page.evaluate((id) => hemi({ animo: 'triste', equip: [id, 'mascarillaTurno'] }), id);
     expect(
       await accesorioEn(page, svg, [
         [62, 140],

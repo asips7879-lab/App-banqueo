@@ -2,23 +2,24 @@
 // color queda cada punto.
 'use strict';
 
+// OJOS de js/mascota.js, corridos GIRO
 const OJOS_PUNTOS = [
-  [94, 90],
-  [142, 90],
-  [94, 79],
-  [142, 79],
-  [94, 101],
-  [142, 101],
+  [89, 90],
+  [137, 90],
+  [89, 79],
+  [137, 79],
+  [89, 101],
+  [137, 101],
 ];
-// Burbujas (BURBUJAS en js/mascota.js), solapa y bolsillo de la mochila
+// Burbujas (BURBUJAS en js/mascota.js), boca y fondo de la mochila
 const MOCHILA = [
-  [201, 52],
-  [179, 38],
-  [224, 70],
-  [221, 33],
-  [195, 25],
-  [215, 100],
-  [207, 155],
+  [199, 88],
+  [185, 65],
+  [215, 105],
+  [204, 60],
+  [184, 46],
+  [196, 103],
+  [203, 148],
 ];
 
 // Pone a Hemi solo en la página (sin estilos ni animaciones, 480 px de ancho).

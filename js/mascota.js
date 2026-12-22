@@ -1,8 +1,8 @@
 // Dibujo de Hemi (SVG por capas), al estilo de las láminas de Jorge (docs/hemi/): caricatura 2D de
 // línea oscura y fina, colores planos con sombra "cel" (una media luna más oscura abajo a la derecha)
 // y brillos de goma. Hemi es un eritrocito bicóncavo con la cara en la depresión central: ojos crema
-// grandes con pupilas pequeñas y algo desparejas, boca en D con dos dientes, brazos y piernas de fideo,
-// guantes blancos (parte de su ropa de siempre), zapatos vino y una mochila de cuero de la que salen
+// grandes con pupilas pequeñas y algo desparejas, boca ancha con dos dientes, brazos y piernas de fideo,
+// guantes blancos (parte de su ropa de siempre), zapatos vino y una mochila pequeña de la que salen
 // burbujas de O₂.
 //
 // hemi({ etapa, salud, animo, equip, extra, ctx, cls, nombre }) devuelve el SVG como texto.
@@ -79,12 +79,41 @@ const CARA_MEWING = {
 // Indignado: los de CARA_PROPIA conservan su cara y los demás ponen la de enojo, igual que caraIndignada()
 const caraVisible = (animo, indignado) =>
   (CARA_MEWING[animo] && indignado && !CARA_PROPIA.includes(animo) ? 'enojado' : CARA_MEWING[animo]) || null;
-// cuerpo: color base · sombra: media luna de sombra · hondo: fondo de la depresión · oscuro: bordes · brillo: luz
+// cuerpo: color base · sombra: media luna de sombra · hondo: fondo de la depresión · oscuro: bordes · brillo: luz · zapato: vino, más
+// claro si está pálido
 const PIEL = {
-  normal: { cuerpo: '#E3271F', sombra: '#B5171A', hondo: '#D42119', oscuro: '#8A0F13', brillo: '#FF9C8F' },
-  hierro: { cuerpo: '#B0141C', sombra: '#7D0E15', hondo: '#A2121A', oscuro: '#530A0E', brillo: '#E2706C' },
-  palido: { cuerpo: '#ECA9A4', sombra: '#D38C86', hondo: '#E59F99', oscuro: '#B26C67', brillo: '#FFE6E2' },
-  blanco: { cuerpo: '#F5EFE6', sombra: '#DACEBF', hondo: '#EEE6DA', oscuro: '#B5A48F', brillo: '#FFFFFF' },
+  normal: {
+    cuerpo: '#E42B22',
+    sombra: '#B31A1B',
+    hondo: '#D4231E',
+    oscuro: '#7E1012',
+    brillo: '#F79C92',
+    zapato: '#54303C',
+  },
+  hierro: {
+    cuerpo: '#860D12',
+    sombra: '#590709',
+    hondo: '#730A0F',
+    oscuro: '#360305',
+    brillo: '#B04A46',
+    zapato: '#4A1A22',
+  },
+  palido: {
+    cuerpo: '#E49C96',
+    sombra: '#C67D77',
+    hondo: '#DA8F88',
+    oscuro: '#985853',
+    brillo: '#F8D5CF',
+    zapato: '#7A4B50',
+  },
+  blanco: {
+    cuerpo: '#FAEFE1',
+    sombra: '#DFCAB5',
+    hondo: '#F3E4D2',
+    oscuro: '#A48D78',
+    brillo: '#FFFFFF',
+    zapato: '#C9A9A0',
+  },
 };
 
 // Cara y postura de cada ánimo.
@@ -95,12 +124,12 @@ const ANIMOS = {
   euforico: { ojos: 'brillantes', boca: 'grande', brazos: 'arriba', piernas: 'correr', extra: 'chispas' },
   saltando: { ojos: 'normal', boca: 'abierta', brazos: 'saludo', piernas: 'correr' },
   serio: { ojos: 'entrecerrados', boca: 'recta', brazos: 'cruzados' },
-  pensando: { ojos: 'arriba', boca: 'o', brazos: 'menton' },
-  triste: { ojos: 'tristes', boca: 'triste', brazos: 'caidos' },
-  muy_triste: { ojos: 'llorosos', boca: 'llanto', brazos: 'boca' },
-  enojado: { ojos: 'enojados', boca: 'grito', brazos: 'cintura', extra: 'vapor' },
+  pensando: { ojos: 'arriba', boca: 'cerrada', brazos: 'menton' },
+  triste: { ojos: 'tristes', boca: 'triste', brazos: 'caidos', piernas: 'flojas' },
+  muy_triste: { ojos: 'llorosos', boca: 'llanto', brazos: 'boca', piernas: 'juntas' },
+  enojado: { ojos: 'enojados', boca: 'grito', brazos: 'cintura', piernas: 'plantado', extra: 'vapor' },
   celebrando: { ojos: 'cerrados', boca: 'grande', brazos: 'arriba', piernas: 'correr', extra: 'confeti' },
-  obnubilado: { ojos: 'espiral', boca: 'baba', brazos: 'desmayo', extra: 'estrellas' },
+  obnubilado: { ojos: 'espiral', boca: 'baba', brazos: 'desmayo', piernas: 'correr', extra: 'estrellas' },
   cansado: { ojos: 'cansados', boca: 'recta', brazos: 'caidos', extra: 'sudor' },
   agotado: { ojos: 'cansados', boca: 'triste', brazos: 'desmayo', extra: 'sudor' },
   dormido: { ojos: 'dormidos', boca: 'dormida', brazos: 'caidos', extra: 'zzz' },
@@ -210,11 +239,13 @@ function conVolumen(id, d, base, sombra, { dx = -3, dy = -3, borde = 2.6, dentro
 // centrada de ~0,6 del radio; ojos de ~0,21 del radio, separados (centros a ~0,35 del ancho) y algo
 // por encima del centro; boca ancha y baja (~0,3 del ancho) por debajo del centro.
 const CU = { x: 118, y: 106, rx: 70, ry: 66 }; // cuerpo
-const HOYO = { x: 118, y: 109, r: 42 }; // depresión central (la cara)
+const HOYO = { x: 114.5, y: 107, rx: 41, ry: 43 }; // depresión central (la cara)
 const OJOS = [
-  { x: 94, y: 90, r: 15 },
-  { x: 142, y: 90, r: 15.4 },
+  { x: 94, y: 90, r: 15.6 },
+  { x: 142, y: 90, r: 15.6 },
 ];
+// Hemi mira un poco de lado (vista 3/4 de las láminas): la cara y lo que lleva en ella van corridos hacia la izquierda
+const GIRO = -5;
 // Punto del contorno del cuerpo (d > 0: hacia afuera).
 const enCuerpo = (ang, d = 0) => {
   const a = (ang * Math.PI) / 180;
@@ -228,22 +259,21 @@ const CUERPO_D = curvaSuave(
 );
 
 // ---------- Brazos, piernas, guantes y zapatos ----------
-// Brazo o pierna de "fideo": se afina hacia la punta, con el contorno abierto en la base (así parece que
-// nace del cuerpo) y una línea de sombra del lado de abajo a la derecha.
-function extremidad(ps, w0, w1, color, sombra) {
+// Brazo o pierna de "fideo": fino y parejo, con el contorno abierto en la base (así parece que nace del cuerpo)
+// y una línea de sombra del lado de abajo a la derecha.
+function extremidad(ps, w, color, sombra) {
   const pts = muestrearCurva(ps);
-  const { izq, der } = bordesConGrosor(pts, (t) => w0 + (w1 - w0) * t);
-  const ida = polilinea(izq),
-    vuelta = polilinea([...der].reverse());
+  const { izq, der } = bordesConGrosor(pts, () => w);
   const m = Math.floor(pts.length / 2);
   const lado = izq[m][0] - pts[m][0] + (izq[m][1] - pts[m][1]) > 0 ? izq : der;
-  const sombraPts = lado
-    .map((q, i) => [pts[i][0] + (q[0] - pts[i][0]) * 0.5, pts[i][1] + (q[1] - pts[i][1]) * 0.5])
-    .slice(3, -2);
+  const sombraPts = lado.map((q, i) => [
+    pts[i][0] + (q[0] - pts[i][0]) * 0.55,
+    pts[i][1] + (q[1] - pts[i][1]) * 0.55,
+  ]);
   return (
-    `<path d="M${ida} L${vuelta} Z" fill="${color}"/>` +
-    trazo(`M${polilinea(sombraPts)}`, sombra, red1((w0 + w1) / 4)) +
-    trazo(`M${ida} L${vuelta}`, LINEA, 2.8)
+    `<path d="M${polilinea(izq)} L${polilinea([...der].reverse())} Z" fill="${color}"/>` +
+    trazo(`M${polilinea(sombraPts)}`, sombra, 2.2, 'stroke-opacity=".75"') +
+    trazo(`M${polilinea(izq)} M${polilinea(der)}`, LINEA, 2.4)
   );
 }
 
@@ -268,77 +298,84 @@ function manga(ps, { color, sombra, largo, img }) {
   return (
     `<path d="M${ida} L${vuelta} Z" fill="${color}"/>` +
     trazo(`M${polilinea(pliegue)}`, sombra, 3.2) +
-    trazo(`M${ida} L${vuelta}`, LINEA, 2.6)
+    trazo(`M${ida} L${vuelta}`, LINEA, 2.6, 'stroke-linejoin="round"')
   );
 }
 
-// Guante blanco de caricatura. Coordenadas locales: la muñeca en (0, 0) y los dedos hacia arriba (−y).
-// tipo: 'abierta' (palma, tres dedos y pulgar), 'puno' o 'indice' (puño con el índice estirado).
+// Guante blanco de caricatura, con el puño enrollado. Coordenadas locales: la muñeca en (0, 0) y los dedos hacia
+// arriba (−y). tipo: 'abierta' (saluda), 'suelta' (mano relajada), 'puno', 'indice' o 'pulgar' (puño con ese dedo
+// estirado).
 const GUANTE = { blanco: '#FFFFFF', sombra: '#D3DBE5', linea: '#8C98A8' };
 const ESCALA_GUANTE = 0.9;
+const PUNO_D =
+  'M-9 -13 C-9.6 -19 -4 -20.4 0 -20.4 C5 -20.4 9.8 -18.6 9.6 -12.6 C9.4 -7 7.4 -4 5.4 -3 H-5.4 C-7.6 -4.6 -8.6 -8 -9 -13 Z';
+const NUDILLOS = [
+  ['-5.6 -17.6', '-5.6 -18.4', 6.4],
+  ['0 -18.4', '0 -19.6', 6.6],
+  ['5.4 -17.4', '5.4 -18.2', 6.2],
+];
+// palma; dedos: [inicio, fin, ancho]; pliegues: rayas grises
+const MANOS = {
+  abierta: {
+    palma:
+      'M-5.6 -3 C-8.8 -7 -9.6 -14.6 -6 -18 C-2 -20.6 5 -20.4 7.6 -16 C9.8 -11.6 8.6 -6 5.6 -3 C2 -2.2 -2 -2.2 -5.6 -3 Z',
+    dedos: [
+      ['-5.6 -16.4', '-12.4 -26.4', 5.6],
+      ['-1.6 -18', '-3.8 -32', 5.8],
+      ['3.8 -17.4', '6.4 -30.6', 5.6],
+      ['6 -9.6', '15.2 -16', 5.6],
+    ],
+    pliegues: 'M-3.6 -8 L-4.4 -12.6 M0 -8.4 L0 -13.4 M3.6 -8 L4.2 -12.6',
+  },
+  suelta: {
+    palma:
+      'M-5.4 -3 C-7.8 -7 -8 -13.4 -5.4 -16.8 C-2 -19 4 -19 6.4 -15.8 C8.4 -12 7.6 -6 5.4 -3 C2 -2.2 -2 -2.2 -5.4 -3 Z',
+    dedos: [
+      ['-4.6 -15.4', '-6.2 -24.6', 5.4],
+      ['0 -16.4', '-0.4 -27.4', 5.6],
+      ['4.4 -15.4', '5.2 -24.4', 5.4],
+      ['-5.4 -8.6', '-11.6 -14.6', 5.2],
+    ],
+    pliegues: 'M-2.6 -8 L-3 -12.2 M0.6 -8.2 L0.6 -12.8 M3.6 -8 L4 -12',
+  },
+  puno: { palma: PUNO_D, dedos: NUDILLOS },
+  indice: { palma: PUNO_D, dedos: [...NUDILLOS, ['-5 -17', '-6 -32.4', 5.6]] },
+  pulgar: {
+    palma: PUNO_D,
+    dedos: [...NUDILLOS, ['-3.4 -17', '-4.8 -28.6', 7.6]],
+    pliegues: 'M9 -16.4 H1.6 M9.2 -12.4 H0.8 M8.6 -8.4 H1.6', // los otros dedos, doblados de lado
+  },
+};
 function guante(x, y, ang, tipo = 'abierta', espejo = false) {
+  const { palma, dedos, pliegues } = MANOS[tipo];
   const capsula = (a, b, w, color) =>
     `<path d="M${a} L${b}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
-  const abierta = tipo === 'abierta';
-  const palma = abierta
-    ? 'M-8.5 -5 C-10 -11 -9 -18.5 -1.5 -19.8 C6 -21 10 -15 9 -8 C8.5 -4 4.5 -2.8 0 -2.8 C-4.5 -2.8 -8 -3 -8.5 -5 Z'
-    : 'M-9 -5 C-10.5 -12 -9.5 -19 -2 -20 C6 -21 10.5 -15 9.5 -7 C9 -3.5 5 -2.5 0 -2.5 C-5 -2.5 -8.5 -3 -9 -5 Z';
-  // [inicio, fin, ancho]
-  const dedos = abierta
-    ? [
-        ['-5.2 -17', '-9.6 -27.5', 5.6],
-        ['-0.8 -19', '-1.4 -31', 5.6],
-        ['3.8 -18', '6.6 -28.5', 5.6],
-        ['6.2 -9.5', '13.5 -15', 5.6],
-      ]
-    : [
-        ['-5.4 -18.4', '-5.4 -18.4', 7],
-        ['0 -19.6', '0 -19.6', 7],
-        ['5.2 -18.2', '5.2 -18.2', 6.6],
-      ].concat(
-        tipo === 'indice'
-          ? [['-5 -18', '-6 -33', 5.6]]
-          : tipo === 'pulgar'
-            ? [['-3.4 -17', '-5 -28.5', 8.6]]
-            : [],
-      );
-  const silueta =
+  const svg =
     dedos.map(([a, b, w]) => capsula(a, b, w + 5, LINEA)).join('') +
     `<path d="${palma}" fill="${LINEA}" stroke="${LINEA}" stroke-width="5" stroke-linejoin="round"/>` +
     dedos.map(([a, b, w]) => capsula(a, b, w, GUANTE.blanco)).join('') +
-    `<path d="${palma}" fill="${GUANTE.blanco}"/>`;
-  const detalle = abierta
-    ? trazo('M6.6 -5.6 C8.8 -9 8.8 -13.5 6 -17', GUANTE.sombra, 2.6) +
-      trazo('M-3.6 -8 L-3.8 -13.5 M0 -8.4 L0.1 -14 M3.6 -8 L3.9 -13.2', GUANTE.linea, 1.15) +
-      trazo('M-3.6 -18.4 L-3.2 -16.6 M1.6 -19 L1.9 -17', GUANTE.linea, 1.1)
-    : tipo === 'pulgar'
-      ? // los otros dedos, doblados de lado
-        trazo('M9 -16.6 H1.4 M9.4 -12.4 H0.6 M9 -8.2 H1.4', GUANTE.linea, 1.2)
-      : trazo('M7 -5.5 C9.4 -9 9.4 -14 6.8 -17', GUANTE.sombra, 2.8) +
-        trazo('M-2.7 -21.5 L-2.6 -16.5 M2.6 -21.4 L2.7 -16.2', GUANTE.linea, 1.2) +
-        // pulgar por delante del puño
-        capsula('-7.6 -7.6', '0.6 -11.6', 10.6, LINEA) +
-        capsula('-7.6 -7.6', '0.6 -11.6', 5.6, GUANTE.blanco) +
-        trazo('M-6 -5.6 L0.4 -9', GUANTE.sombra, 1.6);
-  const puno =
-    `<path d="M-8.6 -5.6 C-3 -7.6 3 -7.6 8.6 -5.6 L8.9 1.6 C3 3.4 -3 3.4 -8.9 1.6 Z" fill="${GUANTE.blanco}" stroke="${LINEA}" stroke-width="2.5" stroke-linejoin="round"/>` +
-    trazo('M-8.6 -1.9 C-3 -0.2 3 -0.2 8.6 -1.9', GUANTE.linea, 1.2) +
-    trazo('M5.6 -4.6 L6 1.6', GUANTE.sombra, 2.2);
+    `<path d="${palma}" fill="${GUANTE.blanco}"/>` +
+    trazo('M6 -4.8 C8 -8 8.4 -11.6 7 -15', GUANTE.sombra, 2.2) +
+    (pliegues
+      ? trazo(pliegues, GUANTE.linea, 1.2)
+      : // nudillos y pulgar por delante del puño
+        trazo('M-2.8 -21 L-2.7 -15.6 M2.7 -20.8 L2.6 -15.4', LINEA, 1.3) +
+        capsula('-6.4 -7.8', '1.4 -11', 9.4, LINEA) +
+        capsula('-6.4 -7.8', '1.4 -11', 4.8, GUANTE.blanco)) +
+    // puño enrollado
+    `<path d="M-7.4 -5.2 C-10 -4.8 -10.2 1.4 -7.8 2 C-3 3.6 3 3.6 7.8 2 C10.2 1.4 10 -4.8 7.4 -5.2 C3 -6.6 -3 -6.6 -7.4 -5.2 Z" fill="${GUANTE.blanco}" stroke="${LINEA}" stroke-width="2.5" stroke-linejoin="round"/>` +
+    trazo('M-6.6 0.2 C-2.4 1.6 2.8 1.6 7 0', GUANTE.sombra, 1.8);
   const e = espejo ? -ESCALA_GUANTE : ESCALA_GUANTE;
-  return `<g transform="translate(${red1(x)} ${red1(y)}) rotate(${red1(ang)}) scale(${e} ${ESCALA_GUANTE})">${silueta}${detalle}${puno}</g>`;
+  return `<g transform="translate(${red1(x)} ${red1(y)}) rotate(${red1(ang)}) scale(${e} ${ESCALA_GUANTE})">${svg}</g>`;
 }
 
-// Zapato de Hemi en coordenadas locales: el tobillo en (0, 0), la punta hacia +x y la suela en y ≈ 8.5.
+// Zapato de Hemi, liso y del color de su piel: el tobillo en (0, 0), la punta hacia +x y la suela en y ≈ 7.5.
 const ZAPATO_D =
-  'M-8 -2 C-9.6 5 -5 8.6 1 8.6 L12 8.6 C18 8.6 20.4 4.4 17.8 0 C15 -4.6 8 -5.6 3 -5 C-1 -7 -6.4 -6 -8 -2 Z';
-const zapatoHemi = (k, i) =>
-  conVolumen(`zp${k}${i}`, ZAPATO_D, '#6A2A35', '#46161F', {
-    dx: -1.5,
-    dy: -2,
-    dentro: `<path d="M-12 4.8 H24 V12 H-12 Z" fill="#3A1119"/>`,
-  }) +
-  trazo('M-8.8 4.8 H19.6', LINEA, 1.4) +
-  brilloD('M5.6 -2.6 C10 -2.8 13.6 -1.4 15.4 1', 2, 0.5);
+  'M-6.4 -5 C-8.4 -1 -9 4.4 -5.6 6.4 C0 8 12 8 18.6 7 C23.4 6 22.6 1 18 -1.6 C12.6 -4.6 9 -7.2 3.8 -8 C0 -8.4 -4.6 -8 -6.4 -5 Z';
+const zapatoHemi = (color) =>
+  `<path d="${ZAPATO_D}" fill="${color}"/>` +
+  `<path d="M-7.6 2 C0 5 12 4.4 21 3.4 C21.6 5.6 20.4 6.8 18.6 7 C12 8 0 8 -5.6 6.4 C-7 5.4 -7.6 3.8 -7.6 2 Z" fill="#000" fill-opacity=".22"/>` +
+  trazo(ZAPATO_D, LINEA, 3);
 // Pone un dibujo de calzado (en coordenadas del zapato) en cada pie.
 const enPies = (c, dibujo) =>
   c.zapatos
@@ -353,15 +390,15 @@ const enPies = (c, dibujo) =>
 const BRAZOS = {
   saludo: {
     i: [
-      [55, 122],
+      [52, 118],
       [28, 108],
-      [32, 70],
+      [25, 72],
     ],
     d: [
-      [181, 130],
-      [214, 140],
-      [206, 108],
-      [188, 106],
+      [180, 124],
+      [226, 134],
+      [226, 164],
+      [177, 142],
     ],
     dObjeto: [
       [181, 132],
@@ -377,7 +414,7 @@ const BRAZOS = {
     i: [
       [55, 122],
       [22, 92],
-      [50, 54],
+      [50, 55],
     ],
     d: [
       [181, 124],
@@ -453,67 +490,77 @@ const BRAZOS = {
   },
   cruzados: {
     i: [
-      [56, 128],
-      [46, 160],
-      [78, 168],
-      [140, 146],
+      [55, 130],
+      [30, 166],
+      [92, 172],
+      [131, 153],
     ],
     d: [
-      [180, 128],
-      [192, 160],
-      [160, 170],
-      [96, 150],
+      [181, 130],
+      [206, 166],
+      [144, 172],
+      [105, 153],
     ],
-    gi: 'puno',
-    gd: 'puno',
+    gi: 'suelta',
+    gd: 'suelta',
+    ai: 32,
+    ad: -32,
   },
   menton: {
     i: [
-      [55, 126],
-      [42, 136],
-      [44, 164],
+      [55, 127],
+      [44, 182],
+      [72, 178],
+      [92, 156],
     ],
     d: [
-      [181, 132],
-      [194, 172],
-      [152, 162],
+      [180, 122],
+      [192, 140],
+      [190, 168],
     ],
-    gi: 'abierta',
-    gd: 'indice',
-    ad: 40,
+    gi: 'indice',
+    gd: 'suelta',
+    dObjeto: [
+      [181, 132],
+      [212, 168],
+      [176, 162],
+    ],
+    ai: 20,
   },
   caidos: {
     i: [
-      [55, 126],
-      [42, 136],
-      [44, 164],
+      [54, 126],
+      [44, 142],
+      [46, 168],
     ],
     d: [
-      [181, 126],
-      [194, 136],
-      [192, 164],
+      [180, 122],
+      [192, 140],
+      [190, 168],
     ],
-    gi: 'abierta',
-    gd: 'abierta',
+    gi: 'suelta',
+    gd: 'suelta',
   },
   boca: {
     i: [
-      [58, 134],
-      [60, 164],
-      [94, 148],
+      [55, 131],
+      [44, 188],
+      [76, 184],
+      [93, 164],
     ],
     d: [
-      [178, 134],
-      [176, 164],
-      [142, 148],
+      [181, 131],
+      [192, 188],
+      [160, 184],
+      [143, 164],
     ],
     dObjeto: [
       [181, 132],
       [212, 168],
       [176, 162],
     ],
-    gi: 'abierta',
-    gd: 'abierta',
+    gi: 'suelta',
+    gd: 'suelta',
   },
   pulgar: {
     i: [
@@ -531,28 +578,30 @@ const BRAZOS = {
   },
   cintura: {
     i: [
-      [55, 122],
-      [24, 134],
-      [48, 158],
+      [55, 123],
+      [10, 130],
+      [18, 158],
+      [46, 152],
     ],
     d: [
-      [181, 124],
-      [212, 136],
-      [188, 160],
+      [181, 123],
+      [230, 130],
+      [222, 158],
+      [192, 152],
     ],
     gi: 'puno',
     gd: 'puno',
   },
   desmayo: {
     i: [
-      [55, 124],
-      [30, 130],
-      [22, 158],
+      [52, 116],
+      [34, 108],
+      [20, 130],
     ],
     d: [
-      [181, 124],
-      [206, 130],
-      [214, 158],
+      [182, 116],
+      [202, 126],
+      [212, 150],
     ],
     gi: 'abierta',
     gd: 'abierta',
@@ -586,7 +635,7 @@ const BRAZOS = {
       [214, 86],
       [176, 36],
     ],
-    gi: 'abierta',
+    gi: 'suelta',
     gd: 'abierta',
     ad: -20,
   },
@@ -618,7 +667,7 @@ const BRAZOS = {
       [210, 96],
       [206, 52],
     ],
-    gi: 'abierta',
+    gi: 'suelta',
     gd: 'indice',
   },
   gafas: {
@@ -631,10 +680,10 @@ const BRAZOS = {
     d: [
       [181, 130],
       [204, 160],
-      [158, 128],
-      [136, 108],
+      [153, 130],
+      [130, 110],
     ],
-    gi: 'abierta',
+    gi: 'suelta',
     gd: 'indice',
   },
   pecho: {
@@ -645,10 +694,10 @@ const BRAZOS = {
     ],
     d: [
       [181, 130],
-      [200, 170],
-      [152, 162],
+      [206, 176],
+      [166, 162],
     ],
-    gi: 'abierta',
+    gi: 'suelta',
     gd: 'abierta',
   },
   cirujano: {
@@ -673,8 +722,8 @@ const BRAZOS = {
     ],
     d: [
       [181, 120],
-      [206, 92],
-      [228, 62],
+      [204, 94],
+      [222, 68],
     ],
     gi: 'puno',
     gd: 'puno',
@@ -784,8 +833,9 @@ const BRAZOS = {
   anota: {
     i: [
       [55, 130],
-      [44, 168],
-      [94, 150],
+      [42, 178],
+      [76, 182],
+      [102, 165],
     ],
     d: [
       [181, 130],
@@ -799,7 +849,7 @@ const BRAZOS = {
     ],
     gi: 'indice',
     gd: 'puno',
-    ai: -40,
+    ai: 30,
   },
   rock: {
     i: [
@@ -861,18 +911,68 @@ const PIERNAS = {
   },
   correr: {
     i: [
-      [99, 160],
-      [88, 186],
-      [70, 184],
+      [72, 152],
+      [38, 148],
+      [36, 181],
     ],
     d: [
-      [137, 160],
-      [152, 178],
-      [146, 198],
+      [128, 164],
+      [116, 206],
+      [134, 212],
+      [149, 191],
     ],
     zapatos: [
-      [69, 185, -16, -1],
-      [147, 199, 6, 1],
+      [35, 182, 20, -1],
+      [151, 190, -84, -1],
+    ],
+  },
+  // flojas (triste), con las rodillas juntas (muy triste) y bien plantado (enojado)
+  flojas: {
+    i: [
+      [100, 160],
+      [92, 178],
+      [98, 198],
+    ],
+    d: [
+      [138, 160],
+      [130, 180],
+      [138, 198],
+    ],
+    zapatos: [
+      [96, 199, 0, -1],
+      [136, 199, 0, -1],
+    ],
+  },
+  juntas: {
+    i: [
+      [98, 160],
+      [114, 178],
+      [94, 198],
+    ],
+    d: [
+      [138, 160],
+      [122, 178],
+      [142, 198],
+    ],
+    zapatos: [
+      [93, 199, 0, -1],
+      [143, 199, 0, 1],
+    ],
+  },
+  plantado: {
+    i: [
+      [100, 160],
+      [82, 174],
+      [86, 198],
+    ],
+    d: [
+      [136, 160],
+      [154, 174],
+      [150, 198],
+    ],
+    zapatos: [
+      [84, 199, 0, -1],
+      [152, 199, 0, 1],
     ],
   },
   // volando (las dos piernas hacia atrás), dando un paso (rodilla arriba) y abiertas (bien plantado)
@@ -937,310 +1037,336 @@ function datosBrazo(ps, tipo, espejo, giro = 0) {
 }
 
 // ---------- Cuerpo ----------
-function cuerpoHemi(p, k, salud) {
+// Anillo con canto a la derecha, depresión en el centro y brillos de goma del color de la piel. liso: sin la
+// depresión (la cara de mewing trae su propio relieve).
+function cuerpoHemi(p, k, liso) {
   const H = HOYO;
-  let s = `<clipPath id="hc${k}"><path d="${CUERPO_D}"/></clipPath><clipPath id="hh${k}"><circle cx="${H.x}" cy="${H.y}" r="${H.r}"/></clipPath>`;
-  s += `<path d="${CUERPO_D}" fill="${p.sombra}"/>`;
-  s += `<g clip-path="url(#hc${k})"><ellipse cx="${CU.x - 7}" cy="${CU.y - 8}" rx="${CU.rx + 1}" ry="${CU.ry + 1}" fill="${p.cuerpo}"/>`;
-  s += trazo(
-    `M${polilinea(arco(CU.x, CU.y, CU.rx - 4, CU.ry - 4, 12, 78))}`,
-    p.brillo,
-    3,
-    'stroke-opacity=".35"',
+  const hoyo = (d, color) =>
+    `<ellipse cx="${H.x + d}" cy="${H.y + d * 1.4}" rx="${H.rx}" ry="${H.ry}" fill="${color}"/>`;
+  const borde = (d, a1, a2, color, w, o) =>
+    trazo(`M${polilinea(arco(H.x, H.y, H.rx + d, H.ry + d, a1, a2, 24))}`, color, w, `stroke-opacity="${o}"`);
+  const brillo = (a1, a2, w) =>
+    `<path d="${formaAhusada(arco(CU.x - 1, CU.y, CU.rx - 12, CU.ry - 10, a1, a2), huso(w, 2.6))}" fill="${p.brillo}"/>`;
+  const gota = (x, y, rx, ry, giro) =>
+    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${p.brillo}" transform="rotate(${giro} ${x} ${y})"/>`;
+  const rayitas = [18, 26, 34, 42, 50, 58]
+    .map((a) => {
+      const [[x, y]] = arco(CU.x, CU.y, CU.rx - 5, CU.ry - 4, a, a, 1);
+      return `M${pxy([x - 1, y + 3])} L${pxy([x + 4, y - 4])}`;
+    })
+    .join(' ');
+  return (
+    `<clipPath id="hc${k}"><path d="${CUERPO_D}"/></clipPath><clipPath id="hh${k}">${hoyo(0, '#000')}</clipPath>` +
+    `<path d="${CUERPO_D}" fill="${p.sombra}"/>` +
+    `<g clip-path="url(#hc${k})"><ellipse cx="${CU.x - 8}" cy="${CU.y - 5}" rx="${CU.rx + 0.5}" ry="${CU.ry + 1}" fill="${p.cuerpo}"/>` +
+    trazo(rayitas, p.oscuro, 0.8, 'stroke-opacity=".35"') +
+    '</g>' +
+    (liso
+      ? ''
+      : hoyo(0, p.sombra) +
+        `<g clip-path="url(#hh${k})">${hoyo(5, p.hondo)}</g>` +
+        borde(0, 128, 322, p.oscuro, 1.5, 0.8) +
+        borde(0, -30, 118, p.oscuro, 1, 0.45) +
+        borde(1.8, 0, 88, p.brillo, 1.2, 0.45)) +
+    brillo(208, 247, 8.4) +
+    brillo(54, 84, 6.6) +
+    gota(108, 48.6, 4.6, 2.9, -10) +
+    gota(60.6, 88, 2, 3, 24) +
+    gota(160.6, 142, 2.2, 3.6, 38) +
+    `<path d="${CUERPO_D}" fill="none" stroke="${LINEA}" stroke-width="2.8" stroke-linejoin="round"/>`
   );
-  s += '</g>';
-  // Depresión: más honda, con sombra arriba a la izquierda y luz en el borde de abajo a la derecha
-  s += `<circle cx="${H.x}" cy="${H.y}" r="${H.r}" fill="${p.sombra}"/>`;
-  s += `<g clip-path="url(#hh${k})"><circle cx="${H.x + 3.5}" cy="${H.y + 4.5}" r="${H.r}" fill="${p.hondo}"/></g>`;
-  s += trazo(
-    `M${polilinea(arco(H.x, H.y, H.r - 2.4, H.r - 2.4, 12, 118))}`,
-    p.brillo,
-    2.6,
-    'stroke-opacity=".6"',
-  );
-  s += trazo(`M${polilinea(arco(H.x, H.y, H.r, H.r, 148, 302))}`, p.oscuro, 1.8, 'stroke-opacity=".75"');
-  // Brillos de goma
-  s += `<path d="${formaAhusada(arco(CU.x, CU.y, CU.rx - 9, CU.ry - 9, 194, 238), huso(8))}" fill="#fff" fill-opacity=".85"/>`;
-  s += `<circle cx="${enCuerpo(250, -11)[0]}" cy="${enCuerpo(250, -11)[1]}" r="3.2" fill="#fff" fill-opacity=".85"/>`;
-  s += `<path d="${formaAhusada(arco(CU.x, CU.y, CU.rx - 7, CU.ry - 7, -16, 12), huso(4.5))}" fill="#fff" fill-opacity=".45"/>`;
-  s += `<path d="${formaAhusada(arco(H.x, H.y, H.r + 6, H.r + 6, 205, 245), huso(3.5))}" fill="#fff" fill-opacity=".3"/>`;
-  if (salud === 'hierro')
-    s += [
-      [66, 122],
-      [80, 152],
-      [150, 54],
-      [172, 136],
-      [146, 158],
-      [60, 94],
-      [182, 106],
-      [94, 52],
-    ]
-      .map(
-        ([x, y], i) =>
-          `<path d="M${x - 2.6} ${y} C${x - 2.6} ${y - 2.4} ${x + 2.4} ${y - 2.8} ${x + 2.8} ${y - 0.4} C${x + 3} ${y + 2.4} ${x - 2.4} ${y + 2.6} ${x - 2.6} ${y} Z" fill="#3B2420" transform="rotate(${i * 37} ${x} ${y})"/><circle cx="${x - 0.8}" cy="${y - 0.9}" r=".8" fill="#fff" opacity=".5"/>`,
-      )
-      .join('');
-  s += `<path d="${CUERPO_D}" fill="none" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/>`;
-  return s;
 }
+// Modo Hierro: racimos de gránulos flotando alrededor (y uno asomado en la mochila)
+const racimo = (x, y, e) =>
+  `<g transform="translate(${x} ${y}) scale(${e})" stroke="#1D0A0A" stroke-width=".8">` +
+  [
+    [0, 0, 4],
+    [5, -2, 3],
+    [-4, 3, 3.2],
+    [2, 5, 3],
+    [-3, -4, 2.6],
+    [8, 3, 1.8],
+    [-8, -1, 1.6],
+    [4, -7, 1.6],
+    [-6, 8, 1.4],
+  ]
+    .map(
+      ([a, b, r]) =>
+        `<circle cx="${a}" cy="${b}" r="${r}" fill="#4A2523"/><circle cx="${red1(a - r * 0.3)}" cy="${red1(b - r * 0.3)}" r="${red1(r * 0.28)}" fill="#9A6A62" stroke="none"/>`,
+    )
+    .join('') +
+  '</g>';
+const granulosHierro = () =>
+  [
+    [62, 24, 1],
+    [158, 24, 0.8],
+    [30, 150, 0.8],
+    [62, 180, 0.7],
+    [184, 182, 0.8],
+    [14, 106, 0.45],
+  ]
+    .map((g) => racimo(...g))
+    .join('');
+// Sombra en el suelo a rayitas de lápiz
+const SOMBRA_SUELO =
+  '<g class="hemi-sombra">' +
+  trazo(
+    Array.from(
+      { length: 15 },
+      (_, i) => `M${red1(62 + i * 7.4 + (i % 3))} ${213 - (i % 2)} l${15 + (i % 4) * 2} -${6 + (i % 2)}`,
+    ).join(' '),
+    '#6B5A55',
+    1,
+    'stroke-opacity=".55"',
+  ) +
+  '</g>';
 
 // ---------- Cara ----------
+// Por tipo: pupilas [dx, dy] (pi, pd) y su radio r, párpado de arriba [borde izquierdo, borde derecho] (lidI,
+// lidD), párpado de abajo, cejas, ojeras y lágrimas.
+const MIRADAS = {
+  sonrientes: { pi: [5, 0.6], pd: [2.4, 0.2], cejas: 'altas' },
+  // brillantes: pupilas grandes con brillos (eufórico)
+  brillantes: { pi: [3.4, 0], pd: [1.4, -0.2], r: 6.4, brillo: true, cejas: 'altas' },
+  normal: { pi: [5, 0.6], pd: [2.4, 0.2] },
+  arriba: { pi: [-6.4, -3.4], pd: [-5.6, -2.6], r: 4, cejas: 'altas' },
+  entrecerrados: { pi: [2, 0.8], pd: [1, 0.8], lidI: [-6.6, -6.6], lidD: [-6.6, -6.6], cejas: 'planas' },
+  cansados: {
+    pi: [1.4, 6],
+    pd: [0, 6],
+    lidI: [1.6, 0.2],
+    lidD: [0.2, 1.6],
+    cejas: 'flojas',
+    bolsas: true,
+  },
+  enojados: { pi: [2, 1.8], pd: [-2, 1.8], lidI: [-11, 0], lidD: [0, -11], abajo: true, cejas: 'enojo' },
+  tristes: { pi: [0.6, 7.2], pd: [-2, 7.2], r: 4, lidI: [-3.4, -13], lidD: [-13, -3.4], cejas: 'pena' },
+  llorosos: {
+    pi: [1.4, 0.4],
+    pd: [-1, 0.4],
+    r: 8.8,
+    brillo: true,
+    lidI: [-5.4, -15],
+    lidD: [-15, -5.4],
+    cejas: 'pena',
+    lagrimas: true,
+  },
+  espiral: { pi: [-4, 0.4], pd: [4.4, 1.6], espiral: true, cejas: 'altas' },
+  guino: { pi: [5, 0.6], pd: [0, 0], cejas: 'altas', guino: true },
+};
 // cejas: reemplaza las cejas propias del tipo de ojos (p. ej. 'indignada').
 function ojosHemi(tipo, p, k, cejas) {
   const [I, D] = OJOS;
-  const recortes = OJOS.map(
-    (o, i) => `<clipPath id="ho${i}${k}"><circle cx="${o.x}" cy="${o.y}" r="${o.r}"/></clipPath>`,
-  ).join('');
-  const dentro = (i, svg) => `<g clip-path="url(#ho${i}${k})">${svg}</g>`;
-  const blanco = (o, i) =>
-    `<circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="#EBD9A6"/>` +
-    dentro(i, `<circle cx="${o.x - 1.8}" cy="${o.y - 2.6}" r="${o.r}" fill="#FFF8E2"/>`);
-  const borde = (o) =>
-    `<circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="none" stroke="${LINEA}" stroke-width="1.5"/>`;
-  const ceja = (a, b, w = 4.6) =>
-    `<path d="${formaAhusada([a, b], huso(w, 1.6), 8)}" fill="${LINEA}" stroke="${LINEA}" stroke-width="1.2" stroke-linejoin="round"/>`;
-  const arcos = (d, w = 2.4) => OJOS.map((o) => trazo(d(o), LINEA, w)).join('');
-  const mejillas = () =>
-    `<ellipse cx="84" cy="109" rx="7" ry="4" fill="#FF6F91" opacity=".42"/><ellipse cx="152" cy="109" rx="7" ry="4" fill="#FF6F91" opacity=".42"/>`;
-
+  const arcos = (d, w) => OJOS.map((o) => trazo(d(o), LINEA, w)).join('');
   if (tipo === 'cerrados' || tipo === 'emocionado')
     return (
-      arcos((o) => `M${o.x - 12} ${o.y + 5} Q${o.x} ${o.y - 11} ${o.x + 12} ${o.y + 5}`, 2.6) +
-      (tipo === 'emocionado' ? lagrimasCaen() + mejillas() : '')
+      arcos((o) => `M${o.x - 12} ${o.y + 5} Q${o.x} ${o.y - 12} ${o.x + 12} ${o.y + 5}`, 2.8) +
+      (tipo === 'emocionado' ? lagrimasCaen() : '')
     );
+  const fina = (ps) => `<path d="${formaAhusada(ps, huso(3.4, 1.2), 12)}" fill="${p.oscuro}"/>`; // del color de la piel
   if (tipo === 'dormidos')
     return (
-      arcos((o) => `M${o.x - 12} ${o.y + 1} Q${o.x} ${o.y + 9} ${o.x + 12} ${o.y + 1}`, 2.4) +
-      arcos((o) => `M${o.x - 10} ${o.y + 4.4} l-3.4 2.6 M${o.x + 10} ${o.y + 4.4} l3.4 2.6`, 2)
-    );
-  if (tipo === 'espiral') {
-    const espiral = (o, s) =>
-      `<path d="M${o.x} ${o.y} m-1 0 a1.5 1.5 0 1 1 3 0 a4 4 0 1 1 -8 0 a6.5 6.5 0 1 1 13 0 a9 9 0 1 1 -18 0 a11.5 11.5 0 1 1 23 0" fill="none" stroke="#1A1212" stroke-width="2.1" transform="rotate(${s} ${o.x} ${o.y})"/>`;
-    return (
-      recortes +
-      blanco(I, 0) +
-      blanco(D, 1) +
-      `<g class="hemi-espiral">${espiral(I, 0)}</g><g class="hemi-espiral hemi-espiral-d">${espiral(D, 140)}</g>` +
-      borde(I) +
-      borde(D)
-    );
-  }
-
-  if (tipo === 'guino')
-    return (
-      recortes +
-      blanco(I, 0) +
-      `<g class="hemi-mirar"><g class="hemi-pupilas"><circle cx="${I.x + 2}" cy="${I.y}" r="3.8" fill="#160E0E"/><circle cx="${I.x + 3.4}" cy="${I.y - 1.4}" r="1.1" fill="#fff"/></g></g>` +
-      borde(I) +
-      trazo(`M${D.x - 12} ${D.y + 3} Q${D.x} ${D.y - 9} ${D.x + 12} ${D.y + 3}`, LINEA, 2.6) +
-      `<g class="hemi-cejas">${trazo(`M${I.x - 9} ${I.y - I.r - 7} Q${I.x} ${I.y - I.r - 12} ${I.x + 9} ${I.y - I.r - 7}`, p.oscuro, 2.6, 'stroke-opacity=".8"')}${trazo(`M${D.x - 9} ${D.y - I.r - 2} Q${D.x} ${D.y - I.r - 5} ${D.x + 9} ${D.y - I.r - 2}`, p.oscuro, 2.6, 'stroke-opacity=".8"')}</g>` +
-      mejillas()
+      arcos((o) => `M${o.x - 11} ${o.y + 2} Q${o.x} ${o.y + 10} ${o.x + 11} ${o.y + 2}`, 2.6) +
+      OJOS.map((o) =>
+        fina([
+          [o.x - 8, o.y - 14],
+          [o.x, o.y - 18],
+          [o.x + 8, o.y - 14],
+        ]),
+      ).join('')
     );
 
-  // Ojos abiertos: pupilas (dx, dy), radio, párpados fijos [izq, der] (alto del borde) y cejas
-  const C = {
-    // sonrientes: pupilas con brillo, cejas arriba y mejillas sonrosadas (cara amigable)
-    sonrientes: { pi: [2.2, -0.6], pd: [-1.4, -0.4], r: 4.3, brillo: true, cejas: 'altas', mejillas: true },
-    // brillantes: pupilas grandes con brillos (eufórico)
-    brillantes: { pi: [2, -0.4], pd: [-1.5, -0.2], r: 4.8, brillo: true, cejas: 'altas', mejillas: true },
-    normal: { pi: [2.4, 0.8], pd: [-1.6, 1], cejas: 'suaves' },
-    arriba: { pi: [2.4, -7], pd: [1.4, -7.4], cejas: 'altas' },
-    entrecerrados: { pi: [0.5, 5], pd: [-1, 5], lidI: [-1.5, -1.5], lidD: [-1.5, -1.5] },
-    cansados: { pi: [0.5, 7], pd: [-0.5, 7], r: 3.2, lidI: [3, 1.5], lidD: [1.5, 3], bolsas: true },
-    enojados: { pi: [2.5, 4.5], pd: [-2.5, 4.5], r: 3.6, lidI: [-9, 1], lidD: [1, -9], cejas: 'enojo' },
-    tristes: {
-      pi: [1, 5],
-      pd: [-1, 5],
-      r: 3.9,
-      brillo: true,
-      lidI: [-5, -13],
-      lidD: [-13, -5],
-      cejas: 'pena',
-    },
-    llorosos: {
-      pi: [1, 3],
-      pd: [-1, 3],
-      r: 6.8,
-      brillo: true,
-      lidI: [-7, -14],
-      lidD: [-14, -7],
-      cejas: 'pena',
-      lagrimas: true,
-    },
-  }[tipo] || { pi: [2.4, 0.8], pd: [-1.6, 1] };
-  if (cejas) C.cejas = cejas;
-  const r = C.r || 3.6;
-  const pupila = (o, [dx, dy]) =>
-    `<g class="hemi-pupila"><circle cx="${o.x + dx}" cy="${o.y + dy}" r="${r}" fill="#160E0E"/>` +
-    (C.brillo
-      ? `<circle cx="${o.x + dx - r * 0.35}" cy="${o.y + dy - r * 0.4}" r="${red1(r * 0.34)}" fill="#fff"/><circle cx="${o.x + dx + r * 0.4}" cy="${o.y + dy + r * 0.35}" r="${red1(r * 0.17)}" fill="#fff"/>`
-      : `<circle cx="${red1(o.x + dx + r * 0.38)}" cy="${red1(o.y + dy - r * 0.38)}" r="${red1(r * 0.3)}" fill="#fff"/>`) +
-    '</g>';
+  const C = MIRADAS[tipo] || MIRADAS.normal;
+  const r = C.r || 3.7;
+  const abiertos = C.guino ? [I] : OJOS;
+  const cada = (f) => abiertos.map(f).join('');
+  const dentro = (i, svg) => `<g clip-path="url(#ho${i}${k})">${svg}</g>`;
+  const ojo = (o, extra) => `<circle cx="${o.x}" cy="${o.y}" r="${o.r}" ${extra}/>`;
+  const pupila = (o, [dx, dy]) => {
+    const [x, y] = [o.x + dx, o.y + dy];
+    const punto = (a, b, q, color = '#fff') =>
+      `<circle cx="${red1(x + a)}" cy="${red1(y + b)}" r="${red1(q)}" fill="${color}"/>`;
+    if (C.espiral)
+      return `<g class="hemi-espiral">${trazo(`M${x} ${y} m-1 0 a1.5 1.5 0 1 1 3 0 a3.4 3.4 0 1 1 -6.8 0 a5.2 5.2 0 1 1 10.4 0 a6.8 6.8 0 0 1 -6 6.7`, '#1A0E0E', 1.5)}</g>`;
+    return (
+      `<g class="hemi-pupila">${punto(0, 0, r, '#1A0E0E')}` +
+      (C.brillo
+        ? punto(-r * 0.28, -r * 0.34, r * 0.36) + punto(r * 0.4, r * 0.24, r * 0.2)
+        : punto(r * 0.28, -r * 0.36, r * 0.3)) +
+      '</g>'
+    );
+  };
+  // Párpado fijo: tapa el ojo desde arriba hasta la línea que va de y1 a y2
   const parpado = (o, i, [y1, y2]) =>
     dentro(
       i,
-      `<path d="M${o.x - o.r - 2} ${o.y - o.r - 2} H${o.x + o.r + 2} V${o.y + y2} L${o.x - o.r - 2} ${o.y + y1} Z" fill="${p.hondo}"/>` +
-        trazo(`M${o.x - o.r - 2} ${o.y + y1} L${o.x + o.r + 2} ${o.y + y2}`, LINEA, 2),
+      `<path d="M${o.x - 18} ${o.y - 20} H${o.x + 18} V${o.y + y2} L${o.x - 18} ${o.y + y1} Z" fill="${p.hondo}"/>` +
+        trazo(`M${o.x - 18} ${o.y + y1} L${o.x + 18} ${o.y + y2}`, LINEA, 2.2),
     );
-  // Párpado que baja al parpadear: escalado a 0 queda abierto; css/estilos.css lo anima en Hemi "vivo"
-  const parpadeo = (o, i) =>
+  const franja = (o, i, y, comba, color, w) =>
     dentro(
       i,
-      `<rect class="hemi-parpado" x="${o.x - o.r - 2}" y="${o.y - o.r - 1}" width="${2 * o.r + 4}" height="${2 * o.r + 2}" fill="${p.hondo}" stroke="${LINEA}" stroke-width="1.5" transform="scale(1 0)"/>`,
+      `<path d="M${o.x - 18} ${o.y + y} Q${o.x} ${o.y + y + comba} ${o.x + 18} ${o.y + y} V${o.y + 20} H${o.x - 18} Z" fill="${color}" stroke="${LINEA}" stroke-width="${w}"/>`,
     );
-  let s = recortes + blanco(I, 0) + blanco(D, 1);
-  if (C.lagrimas)
-    s += OJOS.map((o, i) =>
-      dentro(
-        i,
-        `<path d="M${o.x - o.r} ${o.y + 7} Q${o.x} ${o.y + o.r + 4} ${o.x + o.r} ${o.y + 7} Z" fill="#9BD3F5" opacity=".85"/>`,
-      ),
-    ).join('');
-  s += `<g class="hemi-mirar"><g class="hemi-pupilas">${pupila(I, C.pi)}${pupila(D, C.pd)}</g></g>`;
+
+  let s = abiertos.map((o, i) => `<clipPath id="ho${i}${k}">${ojo(o, '')}</clipPath>`).join('');
+  s += cada(
+    (o, i) =>
+      ojo(o, 'fill="#E9DDB4"') +
+      dentro(i, `<circle cx="${o.x - 1.4}" cy="${o.y - 1.8}" r="${o.r}" fill="#FCF5D8"/>`),
+  );
+  if (C.lagrimas) s += cada((o, i) => franja(o, i, 8.6, 4.4, '#9CCBE4', 1.2));
+  s += `<g class="hemi-mirar"><g class="hemi-pupilas">${cada((o, i) => pupila(o, i ? C.pd : C.pi))}</g></g>`;
   if (C.lidI) s += parpado(I, 0, C.lidI) + parpado(D, 1, C.lidD);
-  if (C.abajo)
-    s += OJOS.map((o, i) =>
+  if (C.abajo) s += cada((o, i) => franja(o, i, 5, 4, p.hondo, 1.8));
+  // Párpado que baja al parpadear: escalado a 0 queda abierto; css/estilos.css lo anima en Hemi "vivo"
+  s += cada(
+    (o, i) =>
       dentro(
         i,
-        `<path d="M${o.x - o.r - 2} ${o.y + o.r + 2} L${o.x - o.r - 2} ${o.y + 9} Q${o.x} ${o.y + 2} ${o.x + o.r + 2} ${o.y + 9} L${o.x + o.r + 2} ${o.y + o.r + 2} Z" fill="${p.hondo}"/>` +
-          trazo(`M${o.x - o.r - 2} ${o.y + 9} Q${o.x} ${o.y + 2} ${o.x + o.r + 2} ${o.y + 9}`, LINEA, 1.8),
-      ),
-    ).join('');
-  s += parpadeo(I, 0) + parpadeo(D, 1) + borde(I) + borde(D);
+        `<rect class="hemi-parpado" x="${o.x - o.r - 2}" y="${o.y - o.r - 1}" width="${2 * o.r + 4}" height="${2 * o.r + 2}" fill="${p.hondo}" stroke="${LINEA}" stroke-width="1.5" transform="scale(1 0)"/>`,
+      ) + ojo(o, `fill="none" stroke="${LINEA}" stroke-width="1.9"`),
+  );
+  if (C.guino) s += trazo(`M${D.x - 12} ${D.y + 4} Q${D.x} ${D.y - 9} ${D.x + 12} ${D.y + 4}`, LINEA, 2.8);
   if (C.bolsas)
     s += OJOS.map((o) =>
       trazo(
-        `M${o.x - 11} ${o.y + o.r + 2} Q${o.x} ${o.y + o.r + 7} ${o.x + 11} ${o.y + o.r + 2}`,
+        `M${o.x - 10} ${o.y + 19} Q${o.x} ${o.y + 23.4} ${o.x + 10} ${o.y + 19}`,
         p.oscuro,
-        2.2,
-        'stroke-opacity=".65"',
+        1.8,
+        'stroke-opacity=".7"',
       ),
     ).join('');
-  if (C.mejillas) s += mejillas();
+
+  const gruesa = (ps, w) =>
+    `<path d="${formaAhusada(ps, huso(w, 1.4), 12)}" fill="${LINEA}" stroke="${LINEA}" stroke-width="1" stroke-linejoin="round"/>`;
+  // Cejas del ojo izquierdo, desde el centro del ojo; las del derecho, en espejo
+  const par = (dibuja, ps, w) =>
+    dibuja(
+      ps.map(([x, y]) => [I.x + x, I.y + y]),
+      w,
+    ) +
+    dibuja(
+      ps.map(([x, y]) => [D.x - x, D.y + y]),
+      w,
+    );
+  const cual = cejas || C.cejas;
   s += '<g class="hemi-cejas">';
-  // Cejas suaves en el borde de la depresión (como en la lámina de frente)
-  if (C.cejas === 'suaves' || C.cejas === 'altas') {
-    const sube = C.cejas === 'altas' ? 4 : 0;
-    s += OJOS.map((o) => {
-      const y = o.y - o.r - 5 - sube;
-      return trazo(
-        `M${o.x - 9} ${y + 1.6} Q${o.x} ${y - 3} ${o.x + 9} ${y + 1.6}`,
-        p.oscuro,
-        2.6,
-        'stroke-opacity=".8"',
-      );
-    }).join('');
-  }
-  if (C.cejas === 'enojo')
-    s += ceja([I.x - 17, I.y - 22], [I.x + 13, I.y - 11]) + ceja([D.x - 13, D.y - 11], [D.x + 18, D.y - 23]);
+  if (cual === 'altas')
+    s += par(fina, [
+      [-9, -21],
+      [0, -26],
+      [9, -21.4],
+    ]);
+  if (cual === 'flojas')
+    s += par(fina, [
+      [-10, -18],
+      [-2, -23],
+      [8, -22.4],
+    ]);
+  if (cual === 'planas')
+    s += OJOS.map((o) => trazo(`M${o.x - 16.4} ${o.y - 7.8} L${o.x + 16.4} ${o.y - 8.2}`, LINEA, 3.8)).join(
+      '',
+    );
+  if (cual === 'enojo')
+    s +=
+      par(
+        gruesa,
+        [
+          [-18, -20],
+          [-4, -13],
+          [15, -3.6],
+        ],
+        4.8,
+      ) + trazo(`M${I.x + 19.6} ${I.y - 11} v6.4 M${D.x - 19.6} ${D.y - 11} v6.4`, LINEA, 1.4);
+  if (cual === 'pena')
+    s += par(
+      gruesa,
+      [
+        [-19, -6],
+        [-2, -13],
+        [9, -24],
+      ],
+      3,
+    );
   // Indignada (como en el Hemi pixelado): la izquierda levantada en arco y la derecha baja hacia el centro
-  if (C.cejas === 'indignada')
+  if (cual === 'indignada')
     s +=
       '<g class="hemi-ceja-indignada">' +
-      `<path d="${formaAhusada(
+      gruesa(
         [
           [I.x - 15, I.y - 21],
           [I.x - 2, I.y - 32],
           [I.x + 12, I.y - 25],
         ],
-        huso(4.8, 1.6),
-        12,
-      )}" fill="${LINEA}" stroke="${LINEA}" stroke-width="1.2" stroke-linejoin="round"/>` +
-      ceja([D.x - 13, D.y - 12], [D.x + 16, D.y - 24], 5) +
+        4.8,
+      ) +
+      gruesa(
+        [
+          [D.x - 15, D.y - 7],
+          [D.x + 1, D.y - 13],
+          [D.x + 17, D.y - 21],
+        ],
+        4.8,
+      ) +
       '</g>';
-  if (C.cejas === 'pena')
-    s +=
-      ceja([I.x - 15, I.y - 18], [I.x + 9, I.y - 26], 4) + ceja([D.x - 9, D.y - 26], [D.x + 16, D.y - 18], 4);
   s += '</g>';
   if (C.lagrimas) s += lagrimasCaen();
   return s;
 }
-// Lágrimas que caen por las mejillas (llorosos; emocionado: de alegría)
+// Lágrimas al costado de los ojos (llorosos; emocionado: de alegría)
 function lagrimasCaen() {
   const [I, D] = OJOS;
-  return (
-    [
-      [
-        [I.x - 7, I.y + 13],
-        [I.x - 13, I.y + 30],
-        [I.x - 9, I.y + 50],
-      ],
-      [
-        [D.x + 7, D.y + 14],
-        [D.x + 13, D.y + 31],
-        [D.x + 10, D.y + 51],
-      ],
-    ]
-      .map(
-        (ps) =>
-          `<path d="${formaAhusada(ps, (t) => 3 + 3.5 * t)}" fill="#9BD3F5" stroke="#2E6EA6" stroke-width="1.6" stroke-linejoin="round"/>`,
-      )
-      .join('') +
-    [
-      [I.x - 9, I.y + 54],
-      [D.x + 10, D.y + 55],
-    ]
-      .map(
-        ([x, y], i) =>
-          `<path class="hemi-lagrima" style="animation-delay:${-i * 0.6}s" d="M${x} ${y - 4} Q${x + 3.4} ${y + 1} ${x} ${y + 3} Q${x - 3.4} ${y + 1} ${x} ${y - 4} Z" fill="#9BD3F5" stroke="#2E6EA6" stroke-width="1.3"/>`,
-      )
-      .join('')
-  );
+  return [
+    [I.x - 15, I.y + 22],
+    [D.x + 14, D.y + 22],
+  ]
+    .map(
+      ([x, y], i) =>
+        `<path class="hemi-lagrima" style="animation-delay:${-i * 0.6}s" d="M${x} ${y - 7} C${x + 5} ${y} ${x + 4.4} ${y + 6} ${x} ${y + 6} C${x - 4.4} ${y + 6} ${x - 5} ${y} ${x} ${y - 7} Z" fill="#9CCBE4" stroke="${LINEA}" stroke-width="1.5"/>`,
+    )
+    .join('');
 }
 
 function bocaHemi(tipo, k) {
-  const FONDO = '#5C0E14';
-  const diente = (x, y, w = 7, h = 7.5) =>
-    `<path d="M${x} ${y - 5} V${y + h - 2} Q${x} ${y + h} ${x + 2} ${y + h} H${x + w - 2} Q${x + w} ${y + h} ${x + w} ${y + h - 2} V${y - 5} Z" fill="#FFFDF4" stroke="${LINEA}" stroke-width="1.5"/>`;
-  const lengua = (cx, cy, rx, ry) =>
-    `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#F07A86"/><ellipse cx="${cx + rx * 0.25}" cy="${cy + ry * 0.2}" rx="${rx * 0.7}" ry="${ry * 0.7}" fill="#DB5E6E"/><ellipse cx="${cx - rx * 0.15}" cy="${cy - ry * 0.1}" rx="${rx * 0.75}" ry="${ry * 0.75}" fill="#F07A86"/>` +
-    trazo(`M${cx} ${cy - ry * 0.55} v${ry * 0.55}`, '#C24A5C', 1.4);
+  const diente = (x, y, h = 4.6, w = 6.3) =>
+    `<path d="M${x} ${y - 6} V${red1(y + h - 2.6)} Q${x} ${y + h} ${x + w / 2} ${y + h} Q${x + w} ${y + h} ${x + w} ${red1(y + h - 2.6)} V${y - 6} Z" fill="#FFFBEF" stroke="${LINEA}" stroke-width="1.3"/>`;
+  const lengua = (cx, cy, rx, ry, giro = 0) =>
+    `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#C9707B" stroke="${LINEA}" stroke-width="1.3" transform="rotate(${giro} ${cx} ${cy})"/>`;
   const forma = (d, interior = '') =>
-    `<clipPath id="hb${k}"><path d="${d}"/></clipPath><path d="${d}" fill="${FONDO}"/><g clip-path="url(#hb${k})">${interior}</g>` +
-    `<path d="${d}" fill="none" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/>`;
-  const dienteAbajo = (x, y, w = 6, h = 5) =>
-    `<path d="M${x} ${y + 5} V${y - h + 2} Q${x} ${y - h} ${x + 2} ${y - h} H${x + w - 2} Q${x + w} ${y - h} ${x + w} ${y - h + 2} V${y + 5} Z" fill="#FFFDF4" stroke="${LINEA}" stroke-width="1.4"/>`;
+    `<clipPath id="hb${k}"><path d="${d}"/></clipPath><path d="${d}" fill="#56262B"/><g clip-path="url(#hb${k})">${interior}</g>` +
+    `<path d="${d}" fill="none" stroke="${LINEA}" stroke-width="2.6" stroke-linejoin="round"/>`;
   switch (tipo) {
     case 'grande':
       return forma(
-        'M97 108.6 C109 112.6 127 112.6 139 108.6 C143.6 107.2 146 110.4 144.6 115 C141.6 129 131.4 138.6 118 138.6 C104.6 138.6 94.4 129 91.4 115 C90 110.4 92.4 107.2 97 108.6 Z',
-        lengua(119, 138.6, 17, 9) + diente(111, 111.8, 6.4, 6) + diente(118.6, 111.8, 6.4, 6),
+        'M95 107.4 C101 106.4 105 112.8 116 113.2 C127 113.4 131 107.8 137 107.6 C143 107.6 145 113 142.6 119.4 C138.6 130.4 129 137.4 117.8 137.2 C105.6 137 95.4 129 91.4 117.8 C89.4 112.2 90.4 108.2 95 107.4 Z',
+        lengua(121, 137.6, 13, 7.6, -6) + diente(108.6, 113, 5.4, 6.9) + diente(116.2, 113.2, 5.6, 6.9),
       );
     case 'recta':
+      return trazo('M100 123.6 C110 122.4 126 122.6 137 124', LINEA, 2.6);
+    case 'cerrada': // sonrisa pensativa
       return (
-        trazo('M103 120 C109 118.6 115 119.6 121 119.2 C126.6 118.8 130.8 119.6 134.6 118.4', LINEA, 3.2) +
-        trazo('M134.6 118.4 l2.2 -1.5', LINEA, 2.2)
-      );
-    case 'o':
-      return forma(
-        'M122.4 114.6 C128.4 113.6 132.6 119 130.6 124.6 C128.8 129.2 121.6 129.2 119.4 124.6 C117.2 120.2 118.4 115.2 122.4 114.6 Z',
-        lengua(125, 128.4, 5.6, 3.8),
+        trazo('M99 115.4 C104 126.4 124 128 134 113', LINEA, 2.6) +
+        trazo('M96.6 116 q2 -1.8 4.4 -1.2 M131.6 112 q2.4 -0.6 4 1.2', LINEA, 1.8)
       );
     case 'triste':
       return forma(
-        'M102.4 128.6 C103.6 120 112 114.4 120 114.6 C128 114.8 134.6 120 134.8 128.6 C127 124.6 110.6 124.6 102.4 128.6 Z',
-        diente(111.8, 116.6, 6, 5) + diente(119, 116.4, 6, 5),
+        'M101.6 132.4 C103 124.6 110 119.8 118 119.8 C126 119.8 132.4 124.6 134 132.4 C134.4 135 131.4 135 129 133.2 C122 129 113 129 106.4 133.4 C103.6 135.2 101.2 135 101.6 132.4 Z',
+        diente(111.6, 121) + diente(118.2, 121),
       );
     case 'llanto':
-      return forma(
-        'M95.6 127.6 C95.6 113 107 107.4 118 107.4 C129 107.4 141 113 140.4 127.6 C134.6 133.4 126 131.6 118 133.6 C110 135.6 100.6 133.6 95.6 127.6 Z',
-        lengua(118, 134.6, 14, 8) + diente(111, 109.6, 6.4, 6) + diente(118.6, 109.4, 6.4, 6),
-      );
     case 'grito':
       return forma(
-        'M94.6 109.4 L141.4 107.4 C140.6 119 137.6 128.6 133.6 133.6 C123.6 136.6 112.4 136.6 102.4 133.6 C98.4 127.6 95.6 119 94.6 109.4 Z',
-        lengua(118, 136, 13, 6) +
-          [98, 106, 114, 122, 130, 138].map((x, i) => diente(x - 3, 109.8 - i * 0.4, 6.4, 5)).join('') +
-          dienteAbajo(106, 135.6) +
-          dienteAbajo(124, 135.6),
+        'M96 130 C94.6 119 104 113 117 112.8 C131 112.6 146 117 147.4 125.6 C148.2 131.8 141 135 134 133.2 C126 131.4 119 131.4 110 134 C102 136 96.6 135.2 96 130 Z',
+        lengua(134, 132, 11, 5.6, 6) + diente(110.2, 114, 6, 7.2) + diente(118, 113.8, 6, 7.2),
       );
     case 'baba':
       return (
         forma(
-          'M100 116 C106 111 112 119 118 115 C124 111 131 116 135 114 C135 128 126 133 117 132 C107 131 100 125 100 116 Z',
-          lengua(120, 132, 9, 5) + diente(112.4, 116.6, 6, 5.4),
+          'M97 121.4 C101 115.4 110 117.4 117 116.8 C125 116 133 115.6 134 120.6 C134.6 125.4 127.6 126 123 128.6 C117 132.6 107 134 101 130.4 C96.6 127.8 94.6 125 97 121.4 Z',
+          lengua(120, 129.6, 9, 4.4, -14) + diente(107.6, 118) + diente(114.4, 117.8),
         ) +
-        `<path d="M130.5 127 C132.5 134 129.8 139 131.5 145" fill="none" stroke="#2E6EA6" stroke-width="5" stroke-linecap="round"/><path d="M130.5 127 C132.5 134 129.8 139 131.5 145" fill="none" stroke="#9BD3F5" stroke-width="2.8" stroke-linecap="round"/><circle cx="131.6" cy="147" r="2.6" fill="#9BD3F5" stroke="#2E6EA6" stroke-width="1.3"/>`
+        `<path d="M119 128 C124 126 128 127 128.4 130 L127.8 140 C127.4 143 124.6 143 124.4 140 L124 134 C122.8 135.6 120.6 134.6 120.4 132.4 Z" fill="#D9E9F2" stroke="${LINEA}" stroke-width="1.4" stroke-linejoin="round"/>`
       );
     case 'dormida':
       return (
@@ -1250,108 +1376,92 @@ function bocaHemi(tipo, k) {
     case 'bostezo': // boca muy abierta, alta
       return forma(
         'M118 107 C130 107 136.4 117 135.4 126 C134.4 136 127 141.6 118 141.6 C109 141.6 101.6 136 100.6 126 C99.6 117 106 107 118 107 Z',
-        lengua(118, 140, 11, 6.5),
+        lengua(118, 140, 11, 6.5) + diente(111.4, 107.6, 4.8) + diente(118.2, 107.6, 4.8),
       );
     case 'ladeada': // sonrisa de lado (cancherita)
       return (
-        trazo('M103 121.5 C113 125.5 126 124.5 137 115.5', LINEA, 3.2) +
-        trazo('M137 115.5 l2.6 -0.4 M101.6 119.6 q-1.2 1.6 0 3.4', LINEA, 2)
+        trazo('M103 121.5 C113 125.5 126 124.5 137 115.5', LINEA, 2.8) +
+        trazo('M137 115.5 l2.6 -0.4 M101.6 119.6 q-1.2 1.6 0 3.4', LINEA, 1.8)
       );
-    case 'sonrisa': // amigable: el labio de arriba también sonríe, con hoyuelos
-      return (
-        forma(
-          'M97.5 111 C108 117.6 128 117.6 138.5 111 C142.6 109.2 145.4 112.6 143.4 116.6 C139.6 125.8 130 131.4 118 131.4 C106 131.4 96.4 125.8 92.6 116.6 C90.6 112.6 93.4 109.2 97.5 111 Z',
-          lengua(119, 131, 13, 6.5) + diente(111.6, 116, 6, 5.2) + diente(118.4, 116, 6, 5.2),
-        ) + trazo('M90.2 112.6 q-2.6 1.8 -1.8 4.6 M145.8 112.6 q2.6 1.8 1.8 4.6', LINEA, 1.6)
-      );
-    default: // abierta: ancha, baja y con las esquinas redondeadas
+    default: // sonrisa y abierta: ancha, con el labio de arriba en curva y los dos dientes
       return forma(
-        'M100 110.6 C110 113.4 126 113.4 136 110.6 C140 109.4 142.4 112 141 116 C138.4 125.4 129.4 130.4 118 130.4 C106.6 130.4 97.6 125.4 95 116 C93.6 112 96 109.4 100 110.6 Z',
-        lengua(119, 130.4, 13, 6.5) + diente(111.6, 112.4, 6, 5.6) + diente(118.4, 112.4, 6, 5.6),
+        'M98 111 C103 110 107 116.8 116 117.2 C125 117.4 129 111.6 134.4 111.4 C139.4 111.4 141 116 139 121 C135.6 129.6 127 134.4 117.8 134.2 C107 134 98.4 128 95 119.4 C93 114.8 94 111.6 98 111 Z',
+        lengua(122, 135, 10.5, 5.6, -8) + diente(109.4, 117) + diente(116.2, 117.2),
       );
   }
 }
 
-// ---------- Mochila (indicador de O₂ y CO₂) y correa ----------
-const CUERO = {
-  base: '#8E4B3A',
-  sombra: '#6A3224',
-  solapa: '#74382B',
-  solapaS: '#51251B',
-  costura: '#E2B088',
-};
+// ---------- Mochila (indicador de O₂ y CO₂) y asa ----------
+const CUERO = { base: '#80444A', sombra: '#5B2A30', claro: '#A56A6B', oscuro: '#4A1C21' };
 const ORO = { base: '#F2C14E', sombra: '#C48A1C' };
 const BURBUJAS = [
-  [201, 52, 13, 'texto'],
-  [179, 38, 7.5, 'cara'],
-  [224, 70, 7, 'cara'],
-  [221, 33, 4.8],
-  [195, 25, 3.6],
-  [231, 51, 3],
+  [199, 88, 15, 'texto'],
+  [185, 65, 9, 'cara'],
+  [215.5, 105, 6.6, 'cara'],
+  [204.5, 60, 3.8],
+  [184, 46, 3.8],
 ];
 const TIPOS_BURBUJA = {
-  normal: ['o2', 'o2', 'o2', 'o2', 'o2', 'o2'],
-  hierro: ['o2', 'o2', 'o2', 'o2', 'o2', 'o2'],
-  palido: ['o2', 'co2', 'o2', 'co2', 'co2', 'o2'],
-  blanco: ['co2', 'co2', 'co2', 'co2', 'co2', 'co2'],
+  normal: ['o2', 'o2', 'o2', 'o2', 'o2'],
+  hierro: ['o2', 'o2', 'o2', 'o2', 'o2'],
+  palido: ['o2', 'co2', 'o2', 'co2', 'co2'],
+  blanco: ['co2', 'co2', 'co2', 'co2', 'co2'],
 };
 function burbujaHemi([x, y, r, deco], tipo, i) {
   const o2 = tipo === 'o2';
-  const [relleno, sombra, borde, tinta] = o2
-    ? ['#B4DFF9', '#84C3EE', '#3F86C2', '#2A6AA6']
-    : ['#CDCDCD', '#A6A6A6', '#6E6E6E', '#4A4A4A'];
+  const [relleno, sombra, tinta] = o2 ? ['#A9D3E8', '#7FB4D3', '#14344A'] : ['#CFCFCF', '#A3A3A3', '#3A3A3A'];
+  const e = r / 9;
   let s = `<g class="hemi-burbuja" style="animation-delay:${-(i * 0.55).toFixed(2)}s;animation-duration:${(2.4 + (i % 3) * 0.6).toFixed(1)}s">`;
-  s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${sombra}"/><circle cx="${red1(x - r * 0.1)}" cy="${red1(y - r * 0.1)}" r="${red1(r * 0.84)}" fill="${relleno}"/>`;
-  s += `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${borde}" stroke-width="2"/>`;
+  s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${sombra}"/><circle cx="${red1(x - r * 0.1)}" cy="${red1(y - r * 0.12)}" r="${red1(r * 0.86)}" fill="${relleno}"/>`;
+  s += `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${tinta}" stroke-width="${r > 5 ? 2 : 1.6}"/>`;
   s += trazo(
-    `M${pxy([x - r * 0.62, y - r * 0.05])} A${red1(r * 0.62)} ${red1(r * 0.62)} 0 0 1 ${pxy([x - r * 0.08, y - r * 0.62])}`,
+    `M${pxy([x - r * 0.62, y - r * 0.3])} Q${pxy([x - r * 0.5, y - r * 0.6])} ${pxy([x - r * 0.2, y - r * 0.68])}`,
     '#fff',
-    red1(Math.max(1.2, r * 0.16)),
-    'stroke-opacity=".9"',
+    red1(Math.max(1.1, r * 0.15)),
   );
-  if (deco === 'texto') s += textoSvg(x + 1, y + 4, o2 ? 'O₂' : 'CO₂', o2 ? 11 : 8.5, tinta);
+  if (deco === 'texto') s += textoSvg(x + 0.6, y + 5, o2 ? 'O₂' : 'CO₂', o2 ? 15 : 10.5, tinta);
   if (deco === 'cara')
-    s +=
-      `<circle cx="${x - 2.4}" cy="${y - 1.2}" r="1.1" fill="${tinta}"/><circle cx="${x + 2.4}" cy="${y - 1.2}" r="1.1" fill="${tinta}"/>` +
-      trazo(`M${x - 2.8} ${y + 1.8} Q${x} ${o2 ? y + 4.4 : y + 0.6} ${x + 2.8} ${y + 1.8}`, tinta, 1.1);
+    s += trazo(
+      o2
+        ? `M${pxy([x - 4.4 * e, y - 0.6 * e])} q${red1(1.4 * e)} ${red1(-2.4 * e)} ${red1(2.8 * e)} 0 M${pxy([x + 1.6 * e, y - 0.6 * e])} q${red1(1.4 * e)} ${red1(-2.4 * e)} ${red1(2.8 * e)} 0 M${pxy([x - 3.2 * e, y + 2.4 * e])} q${red1(3.2 * e)} ${red1(3.4 * e)} ${red1(6.4 * e)} 0`
+        : `M${pxy([x - 2.8 * e, y - 1.4 * e])} v.6 M${pxy([x + 2.8 * e, y - 1.4 * e])} v.6 M${pxy([x - 3 * e, y + 4 * e])} q${red1(3 * e)} ${red1(-3.2 * e)} ${red1(6 * e)} 0`,
+      tinta,
+      1.3,
+    );
   return s + '</g>';
 }
 function mochilaHemi(salud, k) {
-  const bolsa = 'M160 76 C174 62 204 61 216 79 C227 96 229 128 223 150 C217 170 197 178 176 172 Z';
-  const solapa = 'M159 74 C174 59 205 60 216 79 C221 90 222 103 219 113 C204 121 184 119 166 111 Z';
-  const bolsillo = 'M195 139 C205 135 217 137 220 145 C221 158 213 167 203 168 C195 167 192 158 195 139 Z';
-  let s = conVolumen(`mo${k}`, bolsa, CUERO.base, CUERO.sombra, { dx: -6, dy: -5, borde: 3 });
-  s += conVolumen(`mb${k}`, bolsillo, CUERO.base, CUERO.sombra, { dx: -3, dy: -3 });
-  s += conVolumen(
-    `mt${k}`,
-    'M195 139 C205 135 217 137 220 145 C212 150 201 149 195 146 Z',
-    CUERO.solapa,
-    CUERO.solapaS,
-    { dx: -2, dy: -2, borde: 2.2 },
+  return (
+    conVolumen(
+      `mo${k}`,
+      'M160 108 C172 100 194 101 203 109 C211 122 213 142 205 153 C196 164 172 165 156 158 Z',
+      CUERO.base,
+      CUERO.sombra,
+      { dx: -6, dy: -4, borde: 2.8 },
+    ) +
+    trazo('M194 117 C199 128 199 142 193 153', CUERO.oscuro, 1.3, 'stroke-opacity=".55"') +
+    trazo('M176 118 C184 115 192 116 197 119', CUERO.claro, 1.4, 'stroke-opacity=".7"') +
+    // boca de la mochila, de donde salen las burbujas
+    conVolumen(
+      `ms${k}`,
+      'M166 106 C178 97 197 98 208 107 C211 109 210 114 206 114 C194 107 180 107 168 113 Z',
+      '#8A484B',
+      CUERO.sombra,
+      { dx: -1.5, dy: -2, borde: 2.6 },
+    ) +
+    (salud === 'hierro' ? racimo(194, 136, 1) : '')
   );
-  s += trazo('M198 153 C201 163 208 165 216 160', CUERO.costura, 1.1, 'stroke-dasharray="2.6 2.2"');
-  s += conVolumen(`ms${k}`, solapa, CUERO.solapa, CUERO.solapaS, { dx: -4, dy: -4, borde: 3 });
-  s += trazo('M169 106 C185 113 204 115 216 108', CUERO.costura, 1.3, 'stroke-dasharray="3 2.4"');
-  s += brilloD('M172 68 C182 63 194 62 204 65', 2.2, 0.35);
-  // asa de arriba, correa delantera y hebilla
-  s += cordel('M178 64 C178 54 196 52 198 62', CUERO.solapaS, 3.4);
-  s += cordel('M202 113 C202.4 122 202.8 130 203.2 140', '#5E2A1F', 4.6);
-  s += `<rect x="195.8" y="119" width="14.4" height="10.4" rx="2.4" fill="${ORO.base}" stroke="${LINEA}" stroke-width="2"/><rect x="199.6" y="122" width="6.8" height="4.4" rx="1" fill="${CUERO.solapaS}"/>`;
-  s += trazo('M203 122 V128', ORO.sombra, 1.4) + brilloD('M197.8 121 H201.2', 1.2, 0.8);
-  if (salud === 'hierro')
-    s += `<g transform="translate(184 92) rotate(-8)"><path d="M0 -7.5 L6.5 -3.75 V3.75 L0 7.5 L-6.5 3.75 V-3.75 Z" fill="#6B5B57" stroke="${LINEA}" stroke-width="2"/>${textoSvg(0, 2.6, 'Fe', 7, '#fff')}</g>`;
-  return s;
 }
 function burbujasHemi(salud) {
   const tipos = TIPOS_BURBUJA[salud] || TIPOS_BURBUJA.normal;
   return BURBUJAS.map((b, i) => burbujaHemi(b, tipos[i], i)).join('');
 }
-const CORREA_D = 'M170 60 C166 94 178 124 198 144';
-const correaHemi = () =>
-  trazo(CORREA_D, LINEA, 9.6) +
-  trazo(CORREA_D, '#7A3A2C', 6.8) +
-  trazo('M167.6 66 C164 96 176 122 194.4 140', '#9A5442', 1.6, 'stroke-opacity=".8"') +
-  trazo(CORREA_D, CUERO.costura, 1, 'stroke-dasharray="2.6 2.2"');
+// Asa por delante del cuerpo: el brazo derecho pasa por ella
+const ASA_D = 'M193 103 C178 101 168 114 166.6 130 C165.6 143 169 154 177 157';
+const asaHemi = () =>
+  trazo(ASA_D, LINEA, 9) +
+  trazo(ASA_D, CUERO.base, 4.6) +
+  trazo('M189 103.4 C178 103 170 115 168.4 128', CUERO.claro, 1.4);
 
 // ---------- Accesorios (catálogo de Jorge, js/catalogo.js) ----------
 // Cada dibujo se pone en una capa: 'efecto' y 'capa' (detrás del cuerpo), 'cuerpo' (sobre el cuerpo),
@@ -1407,7 +1517,7 @@ function puente(sep) {
 const patillas = (color, w, sep, dy = 0) => {
   const [I, D] = OJOS;
   return cordel(
-    `M${I.x - I.r - sep} ${I.y + dy} L${enCuerpo(194, -2)[0]} ${I.y - 6 + dy} M${D.x + D.r + sep} ${D.y + dy} L${enCuerpo(-14, -2)[0]} ${D.y - 6 + dy}`,
+    `M${I.x - I.r - sep} ${I.y + dy} L${enCuerpo(194, -2)[0] - GIRO} ${I.y - 6 + dy} M${D.x + D.r + sep} ${D.y + dy} L${enCuerpo(-14, -2)[0] - GIRO} ${D.y - 6 + dy}`,
     color,
     w,
   );
@@ -1418,12 +1528,13 @@ const enMano = (c, dibujo) => `<g transform="translate(${c.mano[0]} ${c.mano[1]}
 // el escote es una curva bajo la boca. largo > 0 baja el ruedo por debajo del cuerpo (bata larga).
 function formaPrenda(largo = 0) {
   const lado = [];
-  for (let a = 0; a <= 180; a += 15) {
+  // de hombro a hombro: empieza donde nace la manga, para que no asome una punta encima
+  for (let a = 16; a <= 164; a += 148 / 12) {
     const [x, y] = enCuerpo(a, 3);
     const s = Math.sin((a * Math.PI) / 180);
     lado.push([x + Math.sign(90 - a) * largo * 0.14 * s, y + largo * s]);
   }
-  return `${curvaSuave(lado, false)} Q118 178 ${pxy(lado[0])} Z`;
+  return `${curvaSuave(lado, false)} Q118 169 ${pxy(lado[0])} Z`;
 }
 const solapasBata = (color = '#FFFFFF', sombra = '#D5DEE6') =>
   `<path d="M96 138.8 Q109 142 118 142 L111.5 163 Q101 151 96 138.8 Z" fill="${color}" stroke="${LINEA}" stroke-width="2.2" stroke-linejoin="round"/>` +
@@ -1447,7 +1558,7 @@ function bataSVG(c, { largo = 0, texto = 'Hemi', tinta = '#0E7C86', enBolsillo =
         ),
     }) +
     solapasBata() +
-    trazo(`M118 142 L118.6 ${fondo}`, LINEA, 1.8) +
+    trazo(`M118 142 L118.6 ${fondo - 5}`, LINEA, 1.8) +
     [154, 166, 178, 190]
       .filter((y) => y < fondo - 4)
       .map((y) => `<circle cx="123.6" cy="${y}" r="2" fill="#F1F5F9" stroke="#8C98A8" stroke-width="1.2"/>`)
@@ -1459,7 +1570,7 @@ function bataSVG(c, { largo = 0, texto = 'Hemi', tinta = '#0E7C86', enBolsillo =
     trazo('M70 153.4 L92 150.6', '#D5DEE6', 1.4) +
     (enBolsillo
       ? textoSvg(81.4, 161.6, texto, 6.6, tinta, 'transform="rotate(-4 81.4 161.6)" font-style="italic"')
-      : textoSvg(162, 160, texto, 6.8, tinta, 'transform="rotate(-28 162 160)" font-style="italic"'))
+      : textoSvg(147, 175, texto, 7, tinta, 'transform="rotate(-14 147 175)" font-style="italic"'))
   );
 }
 
@@ -2064,8 +2175,8 @@ const DIBUJO_ACC = {
         'M66 143 C92 141 144 141 170 143',
       ];
       return (
-        cordel('M68 117 C61 112 54 108 48 105 M71 146 C66 143 61 141 56 139', '#F8FAFC', 1.6) +
-        cordel('M168 117 C175 112 182 108 188 105 M165 146 C170 143 175 141 180 139', '#F8FAFC', 1.6) +
+        cordel('M68 117 C62 113 58 111 54 110 M71 146 C68 144 65 143 62 142', '#F8FAFC', 1.6) +
+        cordel('M168 117 C175 112 184 108 191 105 M165 146 C170 143 178 141 184 139', '#F8FAFC', 1.6) +
         conVolumen(`mz${c.k}`, d, '#B3E1F8', '#7CC2EA', {
           dx: -3,
           dy: -3,
@@ -2145,7 +2256,7 @@ const DIBUJO_ACC = {
     svg: (c) =>
       conVolumen(
         `bb${c.k}`,
-        'M95 116 C93 146 105 172 123 178 C141 172 153 146 151 112 C148 125 147 136 141 146 C132 155 113 155 105 146 C99 138 98 128 95 116 Z',
+        'M96 125 C94 149 105 172 123 178 C141 172 152 149 150 123 C148 130 147 138 141 146 C132 155 113 155 105 146 C100 139 98 132 96 125 Z',
         '#D3D8E0',
         '#9AA2AE',
         {
@@ -2401,7 +2512,7 @@ const DIBUJO_ACC = {
     svg: (c) =>
       conVolumen(
         `cs${c.k}`,
-        'M66 58 C40 96 24 150 12 204 C30 212 48 200 64 210 C84 218 100 204 120 212 C142 220 158 204 176 212 C196 220 212 206 226 204 C214 150 200 98 170 58 Z',
+        'M76 66 C46 98 24 150 12 204 C30 212 48 200 64 210 C84 218 100 204 120 212 C142 220 158 204 176 212 C196 220 212 206 226 204 C214 150 192 98 160 66 Z',
         '#33ADEB',
         '#1B7FC0',
         {
@@ -2416,14 +2527,14 @@ const DIBUJO_ACC = {
       ) +
       `<circle cx="34" cy="178" r="11.6" fill="#fff" stroke="${LINEA}" stroke-width="2.2"/><circle cx="34" cy="178" r="8.4" fill="none" stroke="#33ADEB" stroke-width="1.6"/>` +
       textoSvg(34.6, 182.2, 'O₂', 10, '#1B7FC0') +
-      brilloD('M54 82 C40 112 30 146 24 176', 2.4, 0.4),
+      brilloD('M46 104 C38 124 30 150 24 176', 2.4, 0.4),
   },
   capa: {
     capa: 'capa',
     svg: (c) =>
       conVolumen(
         `cq${c.k}`,
-        'M66 58 C40 96 24 150 12 204 C30 212 48 200 64 210 C84 218 100 204 120 212 C142 220 158 204 176 212 C196 220 212 206 226 204 C214 150 200 98 170 58 Z',
+        'M76 66 C46 98 24 150 12 204 C30 212 48 200 64 210 C84 218 100 204 120 212 C142 220 158 204 176 212 C196 220 212 206 226 204 C214 150 192 98 160 66 Z',
         '#8B1E2B',
         '#5A101B',
         {
@@ -2443,7 +2554,7 @@ const DIBUJO_ACC = {
         'stroke-dasharray="3 3"',
       ) +
       textoSvg(208, 190, '120', 12, ORO.base, `stroke="${LINEA}" stroke-width=".6"`) +
-      brilloD('M54 82 C40 112 30 146 24 176', 2.4, 0.3),
+      brilloD('M46 104 C38 124 30 150 24 176', 2.4, 0.3),
   },
   // ----- Pies -----
   zapatillasPasarVisita: {
@@ -2504,7 +2615,7 @@ const DIBUJO_ACC = {
     zurda: true,
     svg: (c) => {
       const [x, y] = c.mano,
-        [ojo] = OJOS;
+        ojo = { x: OJOS[0].x + GIRO, y: OJOS[0].y };
       const apunta = c.zurda && y < ojo.y && ['sonriente', 'feliz'].includes(c.animo);
       const giro = red1((Math.atan2(ojo.y - y, ojo.x - x) * 180) / Math.PI + 90);
       const capa = (n, caja) => imagen(`img/accesorios/linterna${n}.webp`, caja);
@@ -2916,6 +3027,7 @@ const poseInicio = (animo, equip) =>
         : null;
 
 // ---------- Efectos del ánimo ----------
+const ESTRELLA_D = `M${polilinea(Array.from({ length: 10 }, (_, i) => arco(0, 0, i % 2 ? 4 : 9, i % 2 ? 4 : 9, i * 36 - 90, 0, 1)[0]))} Z`;
 const nube = (x, y, s) =>
   `<path d="M${x - 10 * s} ${y + 4 * s} C${x - 16 * s} ${y + 4 * s} ${x - 16 * s} ${y - 6 * s} ${x - 9 * s} ${y - 6 * s} C${x - 8 * s} ${y - 13 * s} ${x + 2 * s} ${y - 14 * s} ${x + 4 * s} ${y - 8 * s} C${x + 11 * s} ${y - 10 * s} ${x + 15 * s} ${y - 2 * s} ${x + 10 * s} ${y + 3 * s} C${x + 8 * s} ${y + 8 * s} ${x - 6 * s} ${y + 9 * s} ${x - 10 * s} ${y + 4 * s} Z" fill="#fff" stroke="${LINEA}" stroke-width="2.2" stroke-linejoin="round"/>`;
 const EFECTOS = {
@@ -2988,12 +3100,7 @@ const EFECTOS = {
     destello(10, 124, 9, '#FFF3C4', '') +
     destello(14, 144, 9, '#FFF3C4', ''),
   vapor: () =>
-    `<g class="hemi-vapor">${nube(50, 36, 1)}</g><g class="hemi-vapor" style="animation-delay:-.6s">${nube(32, 56, 0.7)}</g>` +
-    `<g transform="translate(70 58)">` +
-    ['M-8 -3 Q-3 -3 -3 -8', 'M3 -8 Q3 -3 8 -3', 'M8 3 Q3 3 3 8', 'M-3 8 Q-3 3 -8 3']
-      .map((d) => trazo(d, '#B91C1C', 4.6) + trazo(d, '#F87171', 2))
-      .join('') +
-    `</g>`,
+    `<g class="hemi-vapor"><path d="M44 46 C36 48 32 42 36 38 C30 34 34 26 40 29 C42 22 52 22 53 29 C60 27 63 35 57 38 C60 43 56 46 53 45 L66 58 L50 46 C48 48 46 48 44 46 Z" fill="#fff" stroke="${LINEA}" stroke-width="2.2" stroke-linejoin="round"/></g>`,
   confeti: () =>
     `<g class="hemi-confeti">` +
     [
@@ -3018,22 +3125,23 @@ const EFECTOS = {
     trazo('M226 92 q-6 -6 -10 0 t-10 0', '#38BDF8', 2.4),
   estrellas: () =>
     [
-      [62, 26, 7, '#7DD3FC'],
-      [176, 20, 6, '#FDE68A'],
-      [150, 4, 4.6, '#7DD3FC'],
+      [62, 30],
+      [168, 24],
     ]
       .map(
-        ([x, y, r, col], i) =>
-          `<g style="animation-delay:${-i * 0.45}s" class="hemi-chispa">${destello(x, y, r, col, '')}</g>`,
+        ([x, y], i) =>
+          `<g class="hemi-chispa" style="animation-delay:${-i * 0.45}s"><path d="${ESTRELLA_D}" fill="#9FE3DD" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round" transform="translate(${x} ${y})"/></g>`,
       )
       .join('') +
+    `<g class="hemi-giro">${trazo('M136 18 m-1 0 a2 2 0 1 1 4 0 a4.6 4.6 0 1 1 -9.2 0 a7 7 0 1 1 14 0', LINEA, 2)}</g>` +
     [
-      ['M104 16 m-1 0 a1.5 1.5 0 1 1 3 0 a4 4 0 1 1 -8 0 a6.5 6.5 0 1 1 13 0', 0],
-      ['M84 6 m-1 0 a1.5 1.5 0 1 1 3 0 a4 4 0 1 1 -8 0', -0.8],
+      [90, 28, 3],
+      [112, 14, 2.4],
+      [48, 52, 3],
     ]
       .map(
-        ([d, t]) =>
-          `<g class="hemi-giro" style="animation-delay:${t}s">${trazo(d, LINEA, 4.4)}${trazo(d, '#F1F5F9', 2)}</g>`,
+        ([x, y, r]) =>
+          `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${LINEA}" stroke-width="1.8"/>`,
       )
       .join(''),
   zzz: () =>
@@ -3130,13 +3238,13 @@ function hemi({
       })
       .join('');
   const brazo = (b, item = '') =>
-    extremidad(b.ps, 7, 5.4, p.cuerpo, p.sombra) +
+    extremidad(b.ps, 6.4, p.hondo, p.sombra) +
     (prenda ? manga(b.ps, prenda) : '') +
     item +
     guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo);
 
   let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}"${indignado ? ' data-indignado="1"' : ''}>`;
-  s += `<ellipse class="hemi-sombra" cx="118" cy="206" rx="52" ry="6" fill="rgba(0,0,0,.16)"/>`;
+  s += SOMBRA_SUELO;
   s += `<g class="hemi-inclina"><g class="hemi-todo">`;
   s += capa('efecto') + capa('capa');
   // Parte de atrás de un accesorio (la melena): detrás del cuerpo y de la mochila
@@ -3158,8 +3266,8 @@ function hemi({
   const dePie = ({ i, d, zapatos }) => {
     c.zapatos = zapatos;
     return (
-      [i, d].map((ps) => extremidad(ps, 7.8, 6.6, p.cuerpo, p.sombra)).join('') +
-      (capa('pies') || enPies(c, (c, i) => zapatoHemi(k, i)))
+      [i, d].map((ps) => extremidad(ps, 7.2, p.hondo, p.sombra)).join('') +
+      (capa('pies') || enPies(c, () => zapatoHemi(p.zapato)))
     );
   };
   if (golpe) {
@@ -3168,9 +3276,10 @@ function hemi({
   } else s += dePie(piernas);
   s += '</g>';
   // Cuerpo bicóncavo, ropa y ojeras del residente
-  s += cuerpoHemi(p, k, salud);
-  s += capa('cuerpo');
   const mewing = puesto.includes('caraMewing') && caraVisible(animo, indignado);
+  s += cuerpoHemi(p, k, mewing) + (salud === 'hierro' ? granulosHierro() : '');
+  s += capa('cuerpo');
+  s += `<g transform="translate(${GIRO} 0)">`; // la cara, en 3/4
   if (etapa === 3 && !mewing)
     s += OJOS.map((o) =>
       trazo(
@@ -3196,9 +3305,9 @@ function hemi({
       : ojosHemi(a.ojos, p, k, cejas);
   if (!mewing && !puesto.some((id) => DIBUJO_ACC[id].tapaBoca))
     s += `<g class="hemi-boca">${bocaHemi(a.boca, k)}</g>`;
-  s += capa('cara') + capa('cuello');
-  // Correa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
-  s += correaHemi();
+  s += capa('cara') + '</g>' + capa('cuello');
+  // Asa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
+  s += asaHemi();
   const escudo = de('escudo')[0];
   const conEscudo = () => {
     const { brazo: ps, giro, dedos } = DIBUJO_ACC[escudo];
@@ -3241,7 +3350,9 @@ function hemi({
   if (!delante) s += brazosSvg;
   // Los peinados de imagen no rebotan aparte (css: .hemi-pelo): se despegarían de la cabeza
   s +=
-    capa('ojos') + `<g class="hemi-cabeza${pelo ? ' hemi-pelo' : ''}">${capa('cabeza')}</g>` + capa('halo');
+    `<g transform="translate(${GIRO} 0)">${capa('ojos')}</g>` +
+    `<g class="hemi-cabeza${pelo ? ' hemi-pelo' : ''}">${capa('cabeza')}</g>` +
+    capa('halo');
   if (pelo) s += burbujas;
   if (delante) s += brazosSvg;
   if (a.extra) s += `<g class="hemi-efecto">${EFECTOS[a.extra]()}</g>`;

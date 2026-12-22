@@ -1065,7 +1065,7 @@ svg.mascot {
 .mascot.vivo[data-animo='pensando'] .hemi-todo {
   animation: hemi-piensa 3.4s var(--suave) infinite;
 }
-.mascot.vivo[data-animo='pensando'] .hemi-brazo-d {
+.mascot.vivo[data-animo='pensando'] .hemi-brazo-i {
   animation: hemi-golpecito 2.2s var(--suave) infinite;
 }
 /* Enojado: tiembla a ratos y da pisotones */
@@ -1392,13 +1392,13 @@ svg.mascot {
     transform: rotate(0);
   }
   58% {
-    transform: rotate(-5deg);
+    transform: rotate(5deg);
   }
   66% {
-    transform: rotate(1deg);
+    transform: rotate(-1deg);
   }
   74% {
-    transform: rotate(-5deg);
+    transform: rotate(5deg);
   }
   82% {
     transform: rotate(0);
@@ -2651,7 +2651,7 @@ input[aria-invalid='true'] {
 .mascot.vivo.anim-piensa .hemi-todo {
   animation: hemi-piensa 3.4s var(--suave) infinite;
 }
-.mascot.vivo.anim-piensa .hemi-brazo-d {
+.mascot.vivo.anim-piensa .hemi-brazo-i {
   animation: hemi-golpecito 2.2s var(--suave) infinite;
 }
 .mascot.vivo.anim-pecho .hemi-brazo-d {

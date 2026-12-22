@@ -11,12 +11,13 @@ RAIZ = os.path.normpath(os.path.join(AQUI, '..', '..', '..'))
 REF = os.path.join(RAIZ, 'docs/hemi/referencias/medalla-platino')
 PX = 4  # píxeles por unidad de Hemi
 CU = (118, 106, 70, 66)  # cuerpo: cx, cy, rx, ry
+GIRO = -5  # corrimiento de la cara en js/mascota.js
 # PIEL de js/mascota.js, en BGR
 PIEL = {
-    'normal': dict(cuerpo='#E3271F', sombra='#B5171A', hondo='#D42119'),
-    'hierro': dict(cuerpo='#B0141C', sombra='#7D0E15', hondo='#A2121A'),
-    'palido': dict(cuerpo='#ECA9A4', sombra='#D38C86', hondo='#E59F99'),
-    'blanco': dict(cuerpo='#F5EFE6', sombra='#DACEBF', hondo='#EEE6DA'),
+    'normal': dict(cuerpo='#E42B22', sombra='#B31A1B', hondo='#D4231E'),
+    'hierro': dict(cuerpo='#860D12', sombra='#590709', hondo='#730A0F'),
+    'palido': dict(cuerpo='#E49C96', sombra='#C67D77', hondo='#DA8F88'),
+    'blanco': dict(cuerpo='#FAEFE1', sombra='#DFCAB5', hondo='#F3E4D2'),
 }
 PIEL = {s: {k: np.array([int(v[i:i + 2], 16) for i in (5, 3, 1)], float) for k, v in p.items()} for s, p in PIEL.items()}
 
@@ -210,14 +211,12 @@ def boca_fija(nombre):
 
 
 def campo(sal, xx, yy):
-    """Color del cuerpo de Hemi debajo de la cara (cuerpoHemi sin brillos ni líneas)."""
+    """Color del cuerpo de Hemi debajo de la cara (cuerpoHemi liso, sin brillos ni líneas)."""
     p = PIEL[sal]
     f = np.empty(xx.shape + (3,))
     f[:] = p['sombra']
-    f[((xx - CU[0] + 7) / (CU[2] + 1)) ** 2 + ((yy - CU[1] + 8) / (CU[3] + 1)) ** 2 <= 1] = p['cuerpo']
-    hoyo = (xx - 118) ** 2 + (yy - 109) ** 2 <= 42 ** 2
-    f[hoyo] = p['sombra']
-    f[hoyo & ((xx - 121.5) ** 2 + (yy - 113.5) ** 2 <= 42 ** 2)] = p['hondo']
+    xx = xx + GIRO
+    f[((xx - CU[0] + 8) / (CU[2] + 0.5)) ** 2 + ((yy - CU[1] + 5) / (CU[3] + 1)) ** 2 <= 1] = p['cuerpo']
     return cv2.GaussianBlur(f, (0, 0), PX)
 
 
