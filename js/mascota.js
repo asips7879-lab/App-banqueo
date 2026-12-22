@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py e historia.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py y mono.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -54,6 +54,15 @@ const BOTA_IMG = [-13.27, -33.97, 32.39, 45.03]; // en coordenadas del zapato
 const MARTILLO_IMG = [-32.94, -65.64, 55.14, 94.18];
 const MARTILLO_CHISPAS = [-45.99, -69.42, 81.98, 42.7];
 const MARTILLO_ESTRELLA = [-12.6, -12.6, 25.5, 25.5];
+// Moño de concentración: atado, soltándose, suelto (`flequillo` delante y `melena` detrás) y los brillos del final
+const MONO_IMG = {
+  atado: [43.33, 15.78, 140.72, 68.14],
+  afloja: [33.77, -12.26, 193.02, 130.38],
+  cae: [7.75, -12.01, 219.83, 173.68],
+  flequillo: [41.73, 30.54, 143.64, 55.6],
+  melena: [23.68, 30.54, 189.83, 154.49],
+  brillos: [6.42, 10.37, 223.02, 189.42],
+};
 // Gorra «Modo Maratón»: los cuadros del giro, en orden, y lo que salta con el «clic»
 const GORRA_IMG = {
   adelante: [72.05, -5.65, 84.9, 64.8],
@@ -1615,6 +1624,9 @@ const CORRIDO = { cara: [-5, -13], cuello: [-5, -10] };
 
 const sinOxigeno = (c) => c.salud === 'palido' || c.salud === 'blanco';
 
+const monoCuadro = (n, o = 0) =>
+  `<g class="mono-${n}" data-cuadro="${n}" opacity="${o}">${imagen(`img/accesorios/mono-${n}.webp`, MONO_IMG[n])}</g>`;
+
 const DIBUJO_ACC = {
   // ----- Cabeza -----
   // Con `aprobo` (nota de 11 o más, o la pose de la tienda) corre la secuencia de Jorge: css, .gorro-aprobo.
@@ -1635,6 +1647,25 @@ const DIBUJO_ACC = {
   },
   // Con racha de 7 días o más, la mariposa de Jorge llega, vuela por encima y se posa (css, .serums-vuelo). Sin
   // animación queda posada, con las alas cerradas
+  // Suelto, salvo durante las preguntas (`c.examen`; con `c.recoge`, la primera, aparece con un salto). Con `c.suelta`
+  // (resultados y tienda) se ve cómo se suelta (css, .mono-*): el pelo suelto va en dos partes, delante y detrás.
+  monoConcentracion: {
+    capa: 'cabeza',
+    pelo: true,
+    atras: (c) => {
+      if (c.suelta) return `<g class="mono-suelta">${monoCuadro('cae')}${monoCuadro('melena', 1)}</g>`;
+      return c.examen ? '' : monoCuadro('melena', 1);
+    },
+    svg: (c) => {
+      if (c.suelta)
+        return (
+          `<g class="mono-suelta">${monoCuadro('atado')}${monoCuadro('afloja')}${monoCuadro('flequillo', 1)}` +
+          `<g class="mono-brillos" opacity="0">${imagen('img/accesorios/mono-brillos.webp', MONO_IMG.brillos)}${brillito(89, 43.5, 8)}${brillito(147, 44, 7)}</g></g>`
+        );
+      if (!c.examen) return monoCuadro('flequillo', 1);
+      return `<g${c.recoge ? ' class="mono-recoge"' : ''}>${monoCuadro('atado', 1)}</g>`;
+    },
+  },
   // Desde MARATON_PREGUNTAS en el día (`c.hoy`) va con la visera atrás. Con `c.gira` se la ve girar, con «clic» y
   // fiesta (css, .gorra-*).
   gorraModoMaraton: {
@@ -3070,6 +3101,7 @@ const POSE_TIENDA = {
     anim: 'anim-porra',
     ctx: { aprobo: true },
   },
+  monoConcentracion: { animo: 'feliz', ctx: { suelta: true } },
   gorraModoMaraton: { animo: 'feliz', ctx: { gira: true } },
   sombreroSerums: { animo: 'sonriente', ctx: { racha: 7 } },
   pelitoSuerte: { animo: 'sonriente', ojos: 'brillantes', brazos: 'senala', anim: 'anim-senala' },
