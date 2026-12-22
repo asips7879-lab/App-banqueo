@@ -992,6 +992,21 @@ svg.mascot {
 .mascot.vivo .termo-chispas {
   animation: termo-chispas 1.8s ease-in-out infinite;
 }
+/* Botas de jebe: dos saltos en el charco por vuelta. En los resultados, dos vueltas y queda en calma; en la tienda, sin
+   parar. El charco no salta con Hemi: por eso no lleva el salto de entrada (hop) */
+.mascot.hop:has(.botas-charco) {
+  animation: none;
+}
+.mascot .botas-chapuzon {
+  transform-box: view-box;
+  transform-origin: 118px 205px;
+}
+.mascot.vivo:has(.botas-charco) .botas-chapuzon {
+  animation: botas-chapuzon 3.6s ease-out var(--veces, 2);
+}
+.mascot.tienda:has(.botas-charco) {
+  --veces: infinite;
+}
 /* Gorro de «¡Aprobé!»: una vez al ver una nota de 11 o más; en la tienda, sin parar */
 .mascot .gorro-aprobo {
   --veces: 1;
@@ -1307,6 +1322,74 @@ svg.mascot {
   }
   44% {
     transform: rotate(-3deg);
+  }
+}
+/* Con el charco manda su salto; al acabar vuelve a respirar */
+.mascot.vivo:has(.botas-charco):is(*, [data-animo]) .hemi-todo {
+  animation:
+    hemi-vida 4.2s var(--suave) infinite,
+    botas-salto 3.6s var(--suave) var(--veces, 2);
+}
+.mascot.vivo:has(.botas-charco):is(*, [data-animo]) :is(.hemi-sombra, .hemi-piernas) {
+  animation: none;
+}
+@keyframes botas-salto {
+  0%,
+  64%,
+  100% {
+    transform: none;
+  }
+  7%,
+  40% {
+    transform: scale(1.06, 0.92);
+  }
+  18% {
+    transform: translateY(-16px) scale(0.97, 1.03) rotate(-2deg);
+  }
+  29% {
+    transform: scale(1.07, 0.9);
+  }
+  49% {
+    transform: translateY(-24px) scale(0.96, 1.05) rotate(2deg);
+  }
+  59% {
+    transform: scale(1.09, 0.88);
+  }
+}
+/* Salpica al caer: poco en el primer salto y del todo en el segundo */
+@keyframes botas-chapuzon {
+  0%,
+  28% {
+    opacity: 0;
+    transform: scale(0.8, 0.2);
+  }
+  30% {
+    opacity: 1;
+  }
+  36% {
+    opacity: 1;
+    transform: scale(0.95, 0.6);
+  }
+  44% {
+    opacity: 0;
+    transform: scale(0.95, 0.5);
+  }
+  57% {
+    opacity: 0;
+    transform: scale(0.8, 0.2);
+  }
+  60% {
+    opacity: 1;
+  }
+  68%,
+  76% {
+    opacity: 1;
+    transform: none;
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: scale(1.03, 0.9);
   }
 }
 @keyframes hemi-salto {
@@ -1630,6 +1713,125 @@ svg.mascot {
   }
   91.67% {
     transform: translate(38.1px, -5.3px) scale(0.94);
+  }
+}
+@keyframes serums-vuelo {
+  0% {
+    transform: translate(-75px, -10px) rotate(18deg);
+    animation-timing-function: linear;
+  }
+  6% {
+    transform: translate(-58px, -21px) rotate(18deg);
+    animation-timing-function: linear;
+  }
+  12% {
+    transform: translate(-27px, -23px) rotate(14deg);
+    animation-timing-function: linear;
+  }
+  19%,
+  27% {
+    transform: translate(0, -1px) rotate(14deg);
+  }
+  30%,
+  88% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  93% {
+    transform: translate(-28px, -23px) rotate(-12deg);
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: translate(-75px, -10px) rotate(-12deg);
+  }
+}
+@keyframes serums-abierta {
+  0%,
+  4%,
+  8%,
+  12%,
+  16%,
+  48%,
+  64%,
+  68%,
+  88%,
+  92%,
+  96% {
+    opacity: 1;
+  }
+  2%,
+  6%,
+  10%,
+  14%,
+  30%,
+  50%,
+  66%,
+  70%,
+  90%,
+  94%,
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+/* Al llegar vuela hacia la derecha: el dibujo cerrado mira a la izquierda, así que se voltea */
+@keyframes serums-cerrada {
+  0%,
+  4%,
+  8%,
+  12%,
+  16%,
+  48%,
+  64%,
+  68%,
+  88%,
+  92%,
+  96% {
+    opacity: 0;
+  }
+  2%,
+  6%,
+  10%,
+  14%,
+  30%,
+  50%,
+  66%,
+  70%,
+  90%,
+  94%,
+  98%,
+  100% {
+    opacity: 1;
+  }
+  0% {
+    transform: scaleX(-1);
+  }
+  30%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes serums-chispas-1 {
+  0%,
+  5%,
+  19%,
+  100% {
+    opacity: 0;
+  }
+  9%,
+  14% {
+    opacity: 1;
+  }
+}
+@keyframes serums-chispas-2 {
+  0%,
+  17%,
+  33%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  27% {
+    opacity: 1;
   }
 }
 @keyframes martillo-alto {
@@ -2559,6 +2761,23 @@ input[aria-invalid='true'] {
 .mascot.vivo .martillo-golpea .martillo-chispas {
   animation: martillo-chispas 8s ease-out infinite;
 }
+/* Sombrero de SERUMS: en cada vuelta de 12 s la mariposa llega por la izquierda, vuela por encima, se posa con las
+   chispas, abre y cierra las alas y sale a dar otra vuelta. Las alas cambian de golpe: nunca se ven dos mariposas */
+.mascot.vivo .serums-vuelo {
+  animation: serums-vuelo 12s var(--suave) infinite;
+}
+.mascot.vivo .serums-abierta {
+  animation: serums-abierta 12s step-end infinite;
+}
+.mascot.vivo .serums-cerrada {
+  animation: serums-cerrada 12s step-end infinite;
+}
+.mascot.vivo .serums-chispas-1 {
+  animation: serums-chispas-1 12s ease-out infinite;
+}
+.mascot.vivo .serums-chispas-2 {
+  animation: serums-chispas-2 12s ease-out infinite;
+}
 /* Melena: se pasa la mano por el pelo (gira desde el hombro), posa y guiña al final de cada pasada.
    Los ojos cambian de golpe (steps) para que nunca se vean dos caras a la vez. */
 .mascot.vivo.anim-melena .hemi-brazo-i {
@@ -2699,6 +2918,9 @@ input[aria-invalid='true'] {
 }
 .mascot.vivo.anim-bostezo .hemi-brazo-d {
   animation: tienda-vaiven 3.2s var(--suave) infinite reverse;
+}
+.mascot.vivo.anim-charco .hemi-brazo-i {
+  animation: hemi-saluda 3.2s var(--suave) infinite;
 }
 .mascot.vivo.anim-corre .hemi-todo {
   animation: tienda-corre 0.46s var(--suave) infinite;

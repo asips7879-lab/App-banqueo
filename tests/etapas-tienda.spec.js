@@ -298,12 +298,14 @@ test('sin animaciones: nada se despega y todo queda marcado', async ({ app, page
   expect(await page.locator('.por-abrir').count()).toBe(0);
   expect((await app.estado()).abiertos.sort()).toEqual([
     'amboInterno',
+    'botasJebe',
     'corbataCasoClinico',
     'fotocheck',
     'libreta',
     'libro3Kilos',
     'martilloReflejos',
     'rulosEsponjosos',
+    'sombreroSerums',
     'zuecosQuirofano',
   ]);
 });

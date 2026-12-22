@@ -159,3 +159,22 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Medidas:** el script imprime las cajas; si cambian, ajustar `MARTILLO_*` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/martillo.py`
 - **Comprobar:** `npx playwright test tests/martillo-reflejos.spec.js --project=http --project=file`.
+
+## Botas de jebe (`botas.py`)
+
+- **Entra:** `docs/hemi/referencias/botas-jebe/` (`botas.webp`, la bota derecha; las demás son solo referencia).
+- **Sale:** `img/accesorios/bota-jebe.webp` (enderezada y con el contorno reforzado) y `bota-jebe-frente.webp`, que va
+  delante de la pierna. La otra bota es su espejo.
+- **Medidas:** el script imprime `BOTA_IMG` (`js/mascota.js`); si cambia la altura de la boca, ajustar `cana`.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/botas.py`
+- **Comprobar:** `npx playwright test tests/botas-jebe.spec.js --project=http --project=file`.
+
+## Sombrero de SERUMS (`sombrero.py`)
+
+- **Entra:** `docs/hemi/referencias/sombrero-serums/` (`sombrero.webp`, `mariposa-abierta.webp`, `mariposa-cerrada.webp`
+  y, para las chispas, `secuencia-2.webp` y `secuencia-3.webp`; las demás son solo referencia).
+- **Sale:** `img/accesorios/sombrero-serums.webp` y las dos `mariposa-*.webp` (con el contorno reforzado), y
+  `sombrero-chispas-1.webp` y `-2.webp`.
+- **Medidas:** el script imprime las cajas; si cambian, ajustar `SERUMS_*` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/sombrero.py`
+- **Comprobar:** `npx playwright test tests/sombrero-serums.spec.js --project=http --project=file`.
