@@ -1032,6 +1032,20 @@ svg.mascot {
 .mascot.tienda:has(.krebs-fiesta) {
   --veces: infinite;
 }
+/* Corbatín de pediatra: al celebrar gira como hélice y queda derecho. En los resultados, dos veces; en la tienda, sin
+   parar */
+.mascot.vivo[data-animo='celebrando'] .corbatin-gira {
+  animation: corbatin-gira 4.2s var(--veces, 2);
+}
+.mascot.vivo .corbatin-estela {
+  animation: corbatin-estela 4.2s ease-in-out var(--veces, 2);
+}
+.mascot.vivo .corbatin-fiesta {
+  animation: corbatin-fiesta 4.2s ease-out var(--veces, 2);
+}
+.mascot.tienda:has(.corbatin-fiesta) {
+  --veces: infinite;
+}
 /* Gorro de «¡Aprobé!»: una vez al ver una nota de 11 o más; en la tienda, sin parar */
 .mascot .gorro-aprobo {
   --veces: 1;
@@ -1357,6 +1371,64 @@ svg.mascot {
 }
 .mascot.vivo:has(.botas-charco):is(*, [data-animo]) :is(.hemi-sombra, .hemi-piernas) {
   animation: none;
+}
+@keyframes corbatin-gira {
+  0%,
+  8% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+  16% {
+    transform: rotate(-14deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+  38% {
+    transform: rotate(400deg) scale(0.9);
+    animation-timing-function: linear;
+  }
+  56% {
+    transform: rotate(1000deg) scale(0.9);
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.4, 1);
+  }
+  78% {
+    transform: rotate(1450deg);
+    animation-timing-function: ease-in-out;
+  }
+  86%,
+  100% {
+    transform: rotate(1440deg);
+  }
+}
+@keyframes corbatin-estela {
+  0%,
+  22% {
+    opacity: 0;
+  }
+  36%,
+  58% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes corbatin-fiesta {
+  0%,
+  32% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  44%,
+  62% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
 }
 @keyframes krebs-empana {
   to {

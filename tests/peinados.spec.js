@@ -96,6 +96,7 @@ const VISIBLES = [
   'martilloReflejos',
   'botasJebe',
   'sombreroSerums',
+  'corbatinPediatra',
   'copeteJefeGuardia',
   'rulosEsponjosos',
   'melenaAlViento',

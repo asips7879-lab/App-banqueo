@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py y gafas.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py y corbatin.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -71,6 +71,8 @@ const KREBS_IMG = {
   chispas: [69.22, 55.36, 97.56, 55.81],
   fiesta: [67.05, 51.02, 101.78, 75.73],
 };
+const CORBATIN_IMG = [-31.03, -15.95, 62.06, 31.89]; // desde el centro del nudo
+const CORBATIN_FIESTA = [-35.43, -34.14, 70.86, 68.1];
 const TERMO_IMG = [-7, 56, 36, 107.25];
 const TERMO_LIQUIDO = [4.1, 64.7, 13.8, 55.8];
 const TERMO_LLAMA = [-2.8, 24.2, 27.6, 36.6];
@@ -1433,6 +1435,9 @@ const mechon = (ps, w0, w1, color = '#1B1414') =>
   `<path d="${formaAhusada(ps, (t) => w0 + (w1 - w0) * t, 18)}" fill="${color}" stroke="${color}" stroke-width=".8" stroke-linejoin="round"/>`;
 const destello = (x, y, r, color = '#F5C542', cls = 'hemi-chispa') =>
   `<path class="${cls}" d="M${x} ${y - r} Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r} Z" fill="${color}" stroke="${LINEA}" stroke-width="1.1" stroke-linejoin="round"/>`;
+// Destello blanco, sin contorno
+const brillito = (x, y, r) =>
+  `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z" fill="#fff"/>`;
 // Puente y patillas de los lentes, calculados desde los ojos (sep: cuánto sobresale el marco del ojo).
 function puente(sep) {
   const [I, D] = OJOS;
@@ -2084,10 +2089,7 @@ const DIBUJO_ACC = {
                   [134, 82, 6.5],
                   [118, 87.5, 5],
                 ]
-                  .map(
-                    ([x, y, r]) =>
-                      `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z" fill="#fff"/>`,
-                  )
+                  .map((e) => brillito(...e))
                   .join(''),
             )
           : '')
@@ -2318,6 +2320,37 @@ const DIBUJO_ACC = {
         `<g class="bufanda-puntas">${capa('-puntas', PUNTAS_IMG)}${luz('-puntas-brillo', PUNTAS_IMG)}</g>` +
         capa('', BUFANDA_IMG) +
         luz('-brillo', BUFANDA_IMG)
+      );
+    },
+  },
+  // Al celebrar gira como hélice, con la estela y los corazones de la secuencia de Jorge (css, .corbatin-*)
+  corbatinPediatra: {
+    capa: 'cuello',
+    corrido: [0, 0],
+    svg: (c) => {
+      const celebra = c.animo === 'celebrando';
+      // Arcos de giro: radio, de dónde a dónde (grados), color y grosor; el otro lado es el mismo, a media vuelta
+      const arcos = [
+        [34, -38, 18, '#4FC3F9', 1.6],
+        [31, -24, 10, '#FFE052', 1.2],
+        [37, -30, 4, '#D5DCE8', 1],
+      ]
+        .map(([r, a, b, color, w]) => {
+          const p = (g) => pxy([r * Math.cos((g * Math.PI) / 180), r * Math.sin((g * Math.PI) / 180)]);
+          return trazo(`M${p(a)} A${r} ${r} 0 0 1 ${p(b)}`, color, w);
+        })
+        .join('');
+      return (
+        `<g transform="translate(118 155)">` +
+        (celebra
+          ? `<g class="corbatin-fiesta" opacity="0">${imagen('img/accesorios/corbatin-fiesta.webp', CORBATIN_FIESTA)}</g>`
+          : '') +
+        `<g class="corbatin-gira">` +
+        (celebra
+          ? `<g class="corbatin-estela" opacity="0">${arcos}<g transform="rotate(180)">${arcos}</g></g>`
+          : '') +
+        imagen('img/accesorios/corbatin.webp', CORBATIN_IMG) +
+        `</g></g>`
       );
     },
   },
@@ -2969,6 +3002,7 @@ const POSE_TIENDA = {
   bigoteProfeFisiologia: { animo: 'pensando', anim: 'anim-piensa' },
   barbaJefeServicio: { animo: 'sonriente', ojos: 'entrecerrados', brazos: 'menton', anim: 'anim-piensa' },
   bufandaMadrugada: { animo: 'sonriente', piernas: 'paso', anim: 'anim-camina', ctx: { hora: 0 } },
+  corbatinPediatra: { animo: 'celebrando', anim: 'anim-porra' },
   corbataCasoClinico: { animo: 'sonriente', brazos: 'pecho', anim: 'anim-pecho' },
   estetoscopioArcoiris: { animo: 'pensando', boca: 'sonrisa', brazos: 'pecho', anim: 'anim-escucha' },
   estetoscopio: { animo: 'pensando', boca: 'sonrisa', brazos: 'pecho', anim: 'anim-escucha' },

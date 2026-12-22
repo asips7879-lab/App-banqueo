@@ -188,3 +188,12 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Medidas:** el script imprime las cajas de `KREBS_IMG` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/gafas.py`
 - **Comprobar:** `npx playwright test tests/gafas-anti-krebs.spec.js --project=http --project=file`.
+
+## Corbatín de pediatra (`corbatin.py`)
+
+- **Entra:** `docs/hemi/referencias/corbatin-pediatra/` (`corbatin.webp` y, para lo que salta alrededor,
+  `secuencia-3.webp`; las demás son solo referencia).
+- **Sale:** `img/accesorios/corbatin.webp` (con el contorno reforzado) y `corbatin-fiesta.webp`.
+- **Medidas:** el script imprime las cajas de `CORBATIN_IMG` y `CORBATIN_FIESTA` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/corbatin.py`
+- **Comprobar:** `npx playwright test tests/corbatin-pediatra.spec.js --project=http --project=file`.
