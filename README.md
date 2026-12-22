@@ -53,6 +53,7 @@ supabase/             esquema de la base de datos y guía para conectar las cuen
 scripts/servidor.js   servidor local para `npm run dev`
 scripts/validar.js    validador del banco (`npm run validar`)
 tests/                pruebas automáticas (Playwright)
+wrangler.jsonc        qué se publica en Cloudflare (solo la app)
 package.json          scripts de desarrollo (la app no tiene dependencias)
 ```
 
