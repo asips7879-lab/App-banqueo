@@ -216,3 +216,12 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Medidas:** el script imprime las cajas de `GORRA_IMG` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/gorra.py`
 - **Comprobar:** `npx playwright test tests/gorra-maraton.spec.js --project=http --project=file`.
+
+## Historia clínica (`historia.py`)
+
+- **Entra:** `docs/hemi/referencias/historia-clinica/` (`tablero.webp`, `sello.webp`, `lapicero.webp` y `brillos.webp`;
+  las demás son solo referencia).
+- **Sale:** `img/accesorios/historia-tablero.webp`, `-sello.webp`, `-lapicero.webp` y `-brillos.webp`.
+- **Medidas:** el script imprime las cajas de `HISTORIA_IMG` (`js/mascota.js`), en píxeles del dibujo.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/historia.py`
+- **Comprobar:** `npx playwright test tests/historia-clinica.spec.js --project=http --project=file`.

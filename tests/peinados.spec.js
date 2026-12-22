@@ -94,6 +94,7 @@ const VISIBLES = [
   'linternaPupilas',
   'termometroRacha',
   'martilloReflejos',
+  'historiaClinicaTuRacha',
   'botasJebe',
   'mascarillaBurbujas',
   'sombreroSerums',
@@ -163,9 +164,16 @@ test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
   };
   for (const giro of [0, -7, 13]) {
     const sinNada = await manoVisible([], giro);
-    // el escudo, la linterna, el termómetro y el martillo no entran: esa mano los sostiene, cerrada
+    // el escudo, la linterna, el termómetro, el martillo y la historia clínica no entran: esa mano los sostiene, cerrada
     for (const id of VISIBLES.filter(
-      (v) => !['escudoFerritina', 'linternaPupilas', 'termometroRacha', 'martilloReflejos'].includes(v),
+      (v) =>
+        ![
+          'escudoFerritina',
+          'linternaPupilas',
+          'termometroRacha',
+          'martilloReflejos',
+          'historiaClinicaTuRacha',
+        ].includes(v),
     ))
       expect(await manoVisible([id], giro), `${id} ${giro}°`).toBeGreaterThanOrEqual(sinNada * 0.9);
   }

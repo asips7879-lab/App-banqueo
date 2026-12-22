@@ -1107,7 +1107,7 @@ const CATALOGO = [
     obtiene: 'Tienda',
     etapa: 1,
     texto: 'Una historia clínica donde el paciente eres tú y el diagnóstico es «constancia».',
-    hace: 'Tablero con una hoja donde aparece escrita la nota de tu último examen.',
+    hace: 'Tablero con la nota de tu último examen y tus días de racha. Si apruebas, lleva sello.',
   },
   {
     id: 'libro3Kilos',
