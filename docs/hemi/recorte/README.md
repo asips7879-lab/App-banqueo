@@ -97,3 +97,13 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
   (`css/estilos.css`).
 - **Punta derecha del aro:** la hoja la corta, y el script completa esas 2 unidades con el mismo color.
 - **Comprobar:** `npx playwright test tests/halo-celula-madre.spec.js --project=http --project=file`.
+
+## Gorro de «¡Aprobé!» (`gorro.py`)
+
+- **Entra:** `docs/hemi/referencias/gorro-aprobe/` (`gorro.webp` y `secuencia-3` y `-4.webp`, que calzan al píxel con él;
+  las demás son solo referencia).
+- **Sale:** `img/accesorios/gorro-aprobe.webp` (sin borla) y sus capas `-borla`, `-brillo-1`, `-brillo-2` y `-confeti`
+  (piezas de la secuencia 3 reacomodadas para no tapar burbujas ni cara). Imprime `GORRO_IMG` y `BORLA_IMG` para
+  `js/mascota.js` y el eje de la borla para `css/estilos.css`.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/gorro.py`
+- **Comprobar:** `npx playwright test tests/gorro-aprobe.spec.js --project=http --project=file`.

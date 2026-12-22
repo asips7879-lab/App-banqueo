@@ -31,12 +31,14 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py y halo.py).
+// medalla.py, escudo.py, halo.py y gorro.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
 const HALO_IMG = [-55, -21, 110, 42]; // desde el centro del aro
 const CELULA_IMG = [-9.5, -9.5, 19, 19];
+const GORRO_IMG = [73.3, 2.26, 89.4, 60.39];
+const BORLA_IMG = [146.8, 26.33, 10.74, 35.46];
 const BOCA_MEWING = [115.2, 123.6]; // centro de la boca de la cara de mewing
 // Cara de mewing: cada ánimo con la suya, para no esconder los avisos de Hemi (pena, enojo, sueño, cansancio).
 // Con nota muy baja (obnubilado) no hay dibujo y vuelve la cara propia de Hemi.
@@ -1485,6 +1487,22 @@ const CORRIDO = { cara: [-5, -13], cuello: [-5, -10] };
 
 const DIBUJO_ACC = {
   // ----- Cabeza -----
+  // Con `aprobo` (nota de 11 o más, o la pose de la tienda) corre la secuencia de Jorge: css, .gorro-aprobo.
+  gorroAprobe: {
+    capa: 'cabeza',
+    svg: (c) => {
+      const capa = (n, caja) => imagen(`img/accesorios/gorro-aprobe${n}.webp`, caja);
+      const gorro = `<g class="gorro-borla">${capa('-borla', BORLA_IMG)}</g>` + capa('', GORRO_IMG);
+      if (!c.aprobo) return gorro;
+      return `<g class="gorro-aprobo">${gorro}${[
+        ['brillo-1', GORRO_IMG],
+        ['brillo-2', GORRO_IMG],
+        ['confeti', [0, 0, 240, 66]],
+      ]
+        .map(([n, caja]) => `<g class="gorro-${n}" opacity="0">${capa('-' + n, caja)}</g>`)
+        .join('')}</g>`;
+    },
+  },
   pelitoSuerte: {
     capa: 'cabeza',
     variante: (c) =>
@@ -2566,6 +2584,7 @@ const DIBUJO_ACC = {
 //   animo: cara y ánimo de base; brazos/piernas/ojos/boca/extra: lo que cambia (extra '' quita el efecto);
 //   anim: animación propia (css/estilos.css, "Tienda: animaciones por accesorio").
 const POSE_TIENDA = {
+  gorroAprobe: { animo: 'celebrando', ojos: 'sonrientes', extra: '', aprobo: true, anim: 'anim-porra' },
   pelitoSuerte: { animo: 'sonriente', ojos: 'brillantes', brazos: 'senala', anim: 'anim-senala' },
   copeteJefeGuardia: {
     animo: 'sonriente',
@@ -2874,7 +2893,7 @@ function hemi({
   ctx = {},
   cls = '',
   nombre = S.name,
-  pose = null, // { brazos, piernas, ojos, boca, extra, anim }: cambia la postura (tarjetas de la tienda)
+  pose = null, // { brazos, piernas, ojos, boca, extra, anim, aprobo }: cambia la postura (tarjetas de la tienda)
   indignado = false, // capa "indignado" sobre el ánimo (ver caraIndignada)
 } = {}) {
   const k = ++hemiSerie;
@@ -2886,7 +2905,9 @@ function hemi({
   if (pose && pose.anim) cls += ' ' + pose.anim;
   const brazos = BRAZOS[a.brazos];
   const piernas = PIERNAS[a.piernas || 'quieto'];
-  const puesto = [...new Set([...equip, ...extra])].filter((id) => DIBUJO_ACC[id]);
+  // Lo que sale solo esta vez toma el sitio de lo que llevaba ahí (el birrete no va encima de otro gorro)
+  const tapa = extra.map((id) => DIBUJO_ACC[id].capa);
+  const puesto = [...equip.filter((id) => DIBUJO_ACC[id] && !tapa.includes(DIBUJO_ACC[id].capa)), ...extra];
   const de = (capa) => puesto.filter((id) => DIBUJO_ACC[id].capa === capa);
   // Con algo en la mano, la derecha lo agarra con el puño
   const conObjeto = de('mano').length > 0;
@@ -2903,6 +2924,7 @@ function hemi({
     k,
     mano: bd.palma,
     zapatos: piernas.zapatos,
+    aprobo: a.aprobo,
     racha: 0,
     hora: 12,
     color: 'rosado',
