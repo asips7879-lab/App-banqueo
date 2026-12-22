@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py y termometro.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py y termometro.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -41,6 +41,9 @@ const GORRO_IMG = [73.3, 2.26, 89.4, 60.39];
 const BORLA_IMG = [146.8, 26.33, 10.74, 35.46];
 const BUFANDA_IMG = [42, 100, 152, 78];
 const PUNTAS_IMG = [52, 157, 50, 60];
+const POLO_IMG = [48, 124, 140, 62];
+const CORAZON_IMG = [118.13, 150.84, 22.18, 18.91];
+const MANGA_IMG = [-6, -11, 24, 22];
 const TERMO_IMG = [9, 56, 36, 107.25];
 const TERMO_LIQUIDO = [20.1, 64.7, 13.8, 55.8];
 const TERMO_LLAMA = [13.2, 24.2, 27.6, 36.6];
@@ -236,7 +239,14 @@ function extremidad(ps, w0, w1, color, sombra) {
 }
 
 // Manga de la prenda puesta, sobre la primera parte del brazo.
-function manga(ps, { color, sombra, largo }) {
+function manga(ps, { color, sombra, largo, img }) {
+  // Manga de imagen: sale del hombro hacia donde va el brazo (la izquierda, en espejo)
+  if (img) {
+    const [x, y] = ps[0],
+      [a, b] = muestrearCurva(ps).find((q) => Math.hypot(q[0] - x, q[1] - y) >= 13);
+    const giro = red1((Math.atan2(b - y, a - x) * 180) / Math.PI);
+    return `<g class="hemi-manga" transform="translate(${x} ${y + 2}) rotate(${giro}) scale(1 ${a < x ? -1 : 1})">${imagen(img, MANGA_IMG)}</g>`;
+  }
   const pts = muestrearCurva(ps).slice(0, Math.round(20 * largo) + 1);
   const { izq, der } = bordesConGrosor(pts, (t) => 13 - 2.5 * t);
   const ida = polilinea(izq),
@@ -2273,6 +2283,21 @@ const DIBUJO_ACC = {
   // La imagen la pone hemi() en el lugar de los ojos y la boca (ver caraVisible)
   caraMewing: { capa: 'cara', svg: () => '' },
   // ----- Cuerpo -----
+  // El corazón late (css) y se pone rosado cuando Hemi está pálido
+  poloYoHemoglobina: {
+    capa: 'cuerpo',
+    manga: { img: 'img/accesorios/polo-manga.webp' },
+    variante: (c) => (c.salud === 'palido' || c.salud === 'blanco' ? 'rosado' : 'normal'),
+    svg: (c, v) => {
+      const capa = (n) => imagen(`img/accesorios/polo-${n}.webp`, CORAZON_IMG);
+      return (
+        imagen('img/accesorios/polo-hemoglobina.webp', POLO_IMG) +
+        `<g class="polo-corazon">${capa(v === 'rosado' ? 'corazon-rosado' : 'corazon')}` +
+        [1, 2].map((n) => `<g class="polo-brillo-${n}" opacity="0">${capa(`brillo-${n}`)}</g>`).join('') +
+        '</g>'
+      );
+    },
+  },
   bataInterno: {
     capa: 'cuerpo',
     manga: { color: '#FFFFFF', sombra: '#D5DEE6', largo: 0.55 },
@@ -2740,6 +2765,7 @@ const POSE_TIENDA = {
     ],
     anim: 'anim-halo',
   },
+  poloYoHemoglobina: { animo: 'feliz', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
   bataInterno: { animo: 'sonriente', brazos: 'cintura', anim: 'anim-presume' },
   bataLarga: { animo: 'sonriente', piernas: 'paso', anim: 'anim-camina' },
   amboInterno: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },

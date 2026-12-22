@@ -1,6 +1,6 @@
 # Termómetro de racha: ilustración de Jorge
 
-**Qué y por qué.** Tercer accesorio que sale del taller, con las ilustraciones de Jorge
+**Qué y por qué.** Cuarto accesorio que sale del taller, con las ilustraciones de Jorge
 (`docs/hemi/referencias/termometro-racha/`), pedidas y entregadas el 22 de diciembre de 2026.
 
 ## Qué se ve

@@ -90,6 +90,7 @@ test('el detector de huecos ve blanco entre el pelo y la cabeza', async ({ app, 
 const VISIBLES = [
   'gorroAprobe',
   'bufandaMadrugada',
+  'poloYoHemoglobina',
   'termometroRacha',
   'copeteJefeGuardia',
   'rulosEsponjosos',
