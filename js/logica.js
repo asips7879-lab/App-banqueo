@@ -154,7 +154,12 @@ function hemiAhora(cambios = {}) {
     salud: salud(),
     animo: animo(),
     equip: S.equip,
-    ctx: { racha: streakNow(), hora: new Date().getHours(), color: S.colorEsteto },
+    ctx: {
+      racha: streakNow(),
+      hora: new Date().getHours(),
+      color: S.colorEsteto,
+      hoy: S.dias[today()] || 0,
+    },
     ...cambios,
   });
 }

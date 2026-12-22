@@ -207,3 +207,12 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Medidas:** el script imprime las cajas de `CORBATIN_IMG` y `CORBATIN_FIESTA` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/corbatin.py`
 - **Comprobar:** `npx playwright test tests/corbatin-pediatra.spec.js --project=http --project=file`.
+
+## Gorra «Modo Maratón» (`gorra.py`)
+
+- **Entra:** `docs/hemi/referencias/gorra-maraton/` (`adelante.webp`, `atras.webp` y `secuencia-1.webp` a `-4.webp`, con
+  su propia transparencia; `hemi.webp` es solo referencia).
+- **Sale:** `img/accesorios/gorra-{adelante,lado,casi,atras,clic,fiesta}.webp`.
+- **Medidas:** el script imprime las cajas de `GORRA_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/gorra.py`
+- **Comprobar:** `npx playwright test tests/gorra-maraton.spec.js --project=http --project=file`.
