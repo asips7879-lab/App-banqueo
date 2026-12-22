@@ -757,7 +757,7 @@ const CATALOGO = [
     obtiene: 'Tienda',
     etapa: 0,
     texto: 'Para dejar claro cuál es tu proteína favorita.',
-    hace: 'Polo blanco con un corazón que late; si Hemi está pálido, el corazón también se pone rosado.',
+    hace: 'Polo crema con un corazón que late; si Hemi está pálido, el corazón también se pone rosado.',
   },
   {
     id: 'amboInterno',

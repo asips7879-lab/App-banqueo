@@ -118,3 +118,14 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
   de `.bufanda-puntas` (`css/estilos.css`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/bufanda.py`
 - **Comprobar:** `npx playwright test tests/bufanda-madrugada.spec.js --project=http --project=file`.
+
+## Polo «Yo ♥ la hemoglobina» (`polo.py`)
+
+- **Entra:** `docs/hemi/referencias/polo-hemoglobina/` (`polo.webp` y `secuencia-1` y `-3.webp`, que calzan al píxel con
+  ella; las demás son solo referencia).
+- **Sale:** `img/accesorios/polo-hemoglobina.webp` (sin corazón), `polo-corazon.webp` y `-rosado`, `polo-brillo-1` y
+  `-2`, y `polo-manga.webp` (recta: la app la gira con cada brazo).
+- **Medidas:** `BORDE` y `CUELLO` son la silueta a la medida de Hemi. Si cambian las cajas, ajustar `POLO_IMG`,
+  `CORAZON_IMG` y `MANGA_IMG` (`js/mascota.js`) y el centro de `.polo-corazon` (`css/estilos.css`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/polo.py`
+- **Comprobar:** `npx playwright test tests/polo-hemoglobina.spec.js --project=http --project=file`.
