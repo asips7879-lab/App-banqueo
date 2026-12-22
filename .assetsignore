@@ -1,8 +1,0 @@
-# Lo que Cloudflare publica: solo la app. Una carpeta o archivo nuevo que use index.html se agrega aquí con "!".
-/*
-!/index.html
-!/preguntas.js
-!/css
-!/js
-!/img
-!/video

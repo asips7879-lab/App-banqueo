@@ -175,6 +175,8 @@ Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno
 
 **Termómetro de racha** (22 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-22-termometro-racha-design.md`). La ilustración de Jorge (`img/accesorios/termometro*.webp`) en piezas, en el brazo izquierdo de Hemi (el del escudo: ese brazo no saluda). El líquido sube con cada día de racha y se llena a los 7, cuando además salen chispas; sin racha, la llama está apagada. En la tienda repite la secuencia: sube, suelta chispas y baja. Con movimiento reducido queda quieto en su nivel.
 
+**Martillo de reflejos** (22 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-22-martillo-reflejos-design.md`). La ilustración de Jorge (`img/accesorios/martillo*.webp`) va en la mano izquierda, que no saluda (`brazo` en `js/mascota.js`); con el escudo o el termómetro pasa a la derecha y no golpea. Sonriente o feliz, en cada vuelta de 8 s se golpea la rodilla, la pierna patea y el martillo vuelve arriba con chispas. Con movimiento reducido queda quieto.
+
 **Mirada que sigue al cursor** (`cls: 'mira'`, en Inicio y en la pantalla de cuenta): las pupilas siguen al puntero del mouse y Hemi inclina un poco el cuerpo hacia él (`js/mascota.js`, al final); a los 4 s sin mover el mouse vuelve a mirar al frente. No se activa con `prefers-reduced-motion`.
 
 **Caras de Inicio por color.** En rojo normal, Hemi está **sonriente** (ojos abiertos con brillo, cejas altas, mejillas rosadas y sonrisa con hoyuelos, saludando); en **Modo Hierro**, **eufórico** (ojos brillantes, boca abierta, brazos arriba y chispas).
@@ -391,7 +393,7 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 - Premios de ejemplo por defecto: "Un episodio de mi serie" (150) y "Mi postre favorito" (300).
 
 **Catálogo de Jorge** (Excel «Tienda de Hemi · catálogo y precios», que conserva Jorge; convertido a `js/catalogo.js`): 79 accesorios, más 4 premios de los logros largos (83 en total), con espacio, rareza (Básico, Común, Raro, Épico, Exclusivo), precio, días estimados para comprarlos (casual, regular, intenso), cómo se obtienen, etapa en que se abren (`etapa`, de 0 = Cachimbo a 4 = Especialista; reemplazó a la "fase" del Excel), texto de la tienda y qué hacen en Hemi.
-- **Con precio: 66, todos en la tienda desde el primer día.** Por etapa: Cachimbo 14, Externo 17, Interno 9, Residente 17 y Especialista 9. Tienen dibujo 37 (entre ellos la melena al viento, en Interno, y el afro de bolsillos, en Residente); los otros 29 salen como "Todavía en el taller · Llega pronto", sin grietas, en cualquier nivel.
+- **Con precio: 66, todos en la tienda desde el primer día.** Por etapa: Cachimbo 14, Externo 17, Interno 9, Residente 17 y Especialista 9. Tienen dibujo 38 (entre ellos la melena al viento, en Interno, y el afro de bolsillos, en Residente); los otros 28 salen como "Todavía en el taller · Llega pronto", sin grietas, en cualquier nivel.
 - **Exclusivos: 17.** Por logros: corona SatO₂ 100 %, lentes de especialista, bandana de O₂ (cuello), medallas de plata, oro y platino, cara de mewing (cara; se quita como cualquier accesorio y Hemi vuelve a su cara con la medalla), aura de hierro (efecto), capa «Hemi veterano» (cuerpo), escudo de ferritina (mano) y halo de célula madre (efecto: sección 3.3). Por etapas, gratis: fotocheck, libreta, bata de interno, estetoscopio de residente, bata larga y birrete. Hasta ganarlos se ven cerrados, como los de abajo.
 - **Tienda por etapas** (15 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-13-tienda-por-etapas-design.md`). Lo que aún no te toca sale como un disco de tejido (`img/grietas/`) con un "?" de vidrio que flota, sin nombre ni precio, y tres líneas: "Se abre en / Interno · nivel 20 / Faltan 3 niveles" (las prendas: "Llega gratis en"; los premios de logro: "Se gana con el logro / «Oxigenado» / Vas 2 de 4 semanas"). Un lector de pantalla oye antes "Accesorio bloqueado.".
   - **Se agrieta de a pocos**, en 4 fases, a medida que te acercas (`GRIETAS` en `js/reglas.js`; niveles en que aparece cada fase: Externo 1-3-5-7, Interno 8-12-16-19, Residente 20-23-25-27, Especialista 28-31-33-35; empieza en la etapa anterior y llega a la fase 4 un nivel antes de abrirse). Los premios de logro se agrietan con tu avance real en el logro (20, 40, 60 y 80 %); si la racha se corta, las grietas se cierran.
@@ -473,7 +475,7 @@ Espacio **personal** de cada estudiante, distinto de lo que hace el moderador: e
 - Con la nube configurada, sin sesión solo se ve la pantalla de cuenta (sin navegación ni monedas).
 - **Crear cuenta:** nombre de usuario (2 a 30 caracteres), correo, contraseña (mínimo 8, escrita dos veces) y aceptar el **aviso de privacidad** (Ley 29733; el correo de contacto del responsable está por confirmar). Si Supabase pide confirmar el correo, la app avisa "Revisa tu correo"; el enlace del correo vuelve a la app con la sesión iniciada.
 - **Entrar** con correo y contraseña. Se entra con el correo (no con el nombre de usuario) para no exponer a quién pertenece cada correo.
-- **Recuperar contraseña:** envía un enlace; al abrirlo, la app pide la contraseña nueva dos veces. Un enlace vencido o usado se explica.
+- **Recuperar contraseña:** envía un enlace; al abrirlo, la app pide la contraseña nueva dos veces y el formulario sigue ahí hasta guardarla, aunque mientras tanto llegue el progreso de la nube. Un enlace vencido o usado se explica.
 - La sesión se renueva sola; si ya no sirve (por ejemplo, se cerró en otro lado), la app vuelve a pedir entrar.
 - Los errores de Supabase se muestran en español (contraseña incorrecta, correo sin confirmar, cuenta ya existente, demasiados intentos, sin conexión…).
 
@@ -534,6 +536,7 @@ app-banqueo/
 │   └── LEEME.md          ← pasos para crear el proyecto de Supabase y conectar la app
 ├── SPEC.md               ← este documento
 ├── README.md             ← cómo abrir, clonar, agregar preguntas y correr las pruebas
+├── wrangler.jsonc        ← publicación en Cloudflare: copia a dist/ solo lo que usa la app y sube eso
 ├── package.json          ← scripts de desarrollo (dev, test, capturas, validar, formato); la app no tiene dependencias
 ├── playwright.config.js  ← proyectos de prueba: http, file y capturas
 ├── .prettierrc.json      ← formato del código (`npm run formato`)
@@ -658,7 +661,7 @@ Las condiciones y los premios de los 12 logros, tal como están en la sección 3
 - **Qué va en el espacio de "Cómo ganas"** (Inicio): queda vacío por pedido de Jorge.
 
 - **Proyecto de Supabase de Jorge.** Creado el 1 de diciembre de 2026: **banqueo-jorg**, región São Paulo (sa-east-1), plan gratuito, con el esquema aplicado y conectado en `js/config.js`. Falta que Jorge configure en el panel la URL de la app y el largo mínimo de la contraseña (paso 3 de `supabase/LEEME.md`) y, antes de publicar, el correo propio (paso 4). Se eligió Supabase en São Paulo y no un servidor propio en Lima: ningún proveedor grande tiene una región completa en el Perú (AWS solo tiene una "Local Zone" con servidores básicos), y la Ley 29733 con su reglamento (D.S. 016-2024-JUS) permite el flujo transfronterizo con las garantías que fija; el aviso de privacidad lo informa. Si más adelante se quiere tener los datos en el Perú, Supabase se puede instalar en un servidor propio sin cambiar la app (solo `js/config.js`). Condiciones del plan gratuito revisadas el 30 de noviembre de 2026: hasta 50 000 usuarios activos al mes y 500 MB de base de datos; el proyecto se pausa tras 7 días sin actividad; el correo incluido envía unos 2 correos por hora y solo a la propia organización, así que **antes de publicar hace falta un SMTP propio** (por ejemplo, Brevo o Resend) para la confirmación y la recuperación de contraseña.
-- **Comportamientos animados del catálogo** (sonidos y animaciones de "Qué hace") y dibujar los 29 accesorios que siguen "en el taller".
+- **Comportamientos animados del catálogo** (sonidos y animaciones de "Qué hace") y dibujar los 28 accesorios que siguen "en el taller".
 - **Aviso de privacidad.** Al guardar correos y progreso de personas en Perú aplica la Ley 29733 de Protección de Datos Personales. Hay un borrador en la pantalla de crear cuenta (`AVISO_PRIVACIDAD` en `js/vistas/cuenta.js`); falta el correo de contacto del responsable, los términos de uso y revisarlo antes de publicar (fase 7).
 
 ---
@@ -1210,9 +1213,10 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Polo «Yo ♥ la hemoglobina» (22 de diciembre de 2026).** Tercer accesorio que sale "del taller", con la ilustración de Jorge (secciones 3.3 y 3.10).
 - [x] **Linterna de pupilas (22 de diciembre de 2026).** Cuarto accesorio que sale "del taller", con la ilustración de Jorge (secciones 3.3 y 3.10).
 - [x] **Termómetro de racha (22 de diciembre de 2026).** Quinto accesorio que sale "del taller": ilustración de Jorge cuyo líquido sube con los días de racha (secciones 3.3 y 3.10).
+- [x] **Martillo de reflejos (22 de diciembre de 2026).** Sexto accesorio que sale "del taller" y primero de Externo, con la ilustración de Jorge (secciones 3.3 y 3.10).
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto y borrar las preguntas de ejemplo.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
-  - **Cloudflare (22 de diciembre de 2026):** `wrangler.jsonc` publica la app tal cual, sin compilar, y `.assetsignore` dice qué archivos quedan públicos. Una carpeta nueva que use la app se agrega ahí.
+  - **Dirección pública (22 de diciembre de 2026):** https://banqueo-withhemi.asips7879.workers.dev (Cloudflare Workers). Se actualiza sola con cada cambio en `main`. `wrangler.jsonc` limita lo publicado a la app; una carpeta nueva que la app cargue se agrega ahí (lo vigila `tests/publicacion.spec.js`).
   - **Aviso del repaso con la app cerrada:** notificación en el celular o la PC cuando toca repasar (días 1, 3, 7 y 15). Necesita la app instalable y un envío programado desde Supabase. Dentro de la app ya existe el cartel "Hora de repasar" (sección 3.7).
   Notas para la app instalable (PWA), anotadas el 4 de diciembre de 2026; se hace al final, cuando la app esté completa:
   - Solo se instala desde una dirección https. La versión con doble clic (`file://`) debe seguir funcionando, aunque no se pueda instalar.

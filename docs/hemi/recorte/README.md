@@ -150,3 +150,12 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
   (`css/estilos.css`). `TERMO_DIA` × 6 es también lo que baja el líquido en `termo-nivel` y `termo-contra`.
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/termometro.py`
 - **Comprobar:** `npx playwright test tests/termometro-racha.spec.js --project=http --project=file`.
+
+## Martillo de reflejos (`martillo.py`)
+
+- **Entra:** `docs/hemi/referencias/martillo-reflejos/` (`martillo.webp`; de `secuencia-3.webp` salen las chispas y de
+  `secuencia-2.webp`, la estrella del golpe; las demás son solo referencia).
+- **Sale:** `img/accesorios/martillo.webp` (con el contorno reforzado), `martillo-chispas.webp` y `martillo-estrella.webp`.
+- **Medidas:** el script imprime las cajas; si cambian, ajustar `MARTILLO_*` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/martillo.py`
+- **Comprobar:** `npx playwright test tests/martillo-reflejos.spec.js --project=http --project=file`.

@@ -15,3 +15,7 @@ desktop.ini
 
 # Herramientas de recorte (docs/hemi/recorte)
 __pycache__/
+
+# Copia que se publica en Cloudflare (wrangler.jsonc)
+dist/
+.wrangler/
