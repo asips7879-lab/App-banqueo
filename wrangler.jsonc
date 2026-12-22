@@ -1,0 +1,8 @@
+{
+  "name": "banqueo-withhemi",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "rm -rf dist && mkdir dist && cp -r index.html preguntas.js css js img video dist"
+  },
+  "assets": { "directory": "./dist" }
+}

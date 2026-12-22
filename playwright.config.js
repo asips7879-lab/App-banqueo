@@ -29,8 +29,8 @@ module.exports = defineConfig({
     },
     {
       name: 'file',
-      // El validador no usa el navegador: basta con correrlo una vez (proyecto http).
-      testIgnore: /capturas\.spec\.js|validar\.spec\.js/,
+      // Estas pruebas no usan el navegador: basta con correrlas una vez (proyecto http).
+      testIgnore: /capturas\.spec\.js|(validar|publicacion)\.spec\.js/,
       use: { baseURL: pathToFileURL(__dirname).href + '/' },
     },
     {
