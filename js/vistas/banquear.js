@@ -192,17 +192,19 @@ function startQuiz(list, mode, opciones = {}) {
     ).length,
     banco: opciones.banco || null, // si es una repetición desde "Mis bancos"
     segundos: (mode === 'simulacro' && opciones.segundos) || null, // tiempo elegido (null: SIM_SEGUNDOS por pregunta)
+    intenso: !!opciones.intenso, // repaso en «Modo intenso»: el tiempo es por pregunta, no del total
     finished: false,
   };
-  if (mode === 'simulacro') {
-    Q.end = Date.now() + (Q.segundos || list.length * SIM_SEGUNDOS) * 1000;
+  if (mode === 'simulacro' || Q.intenso) {
+    Q.end = Date.now() + (Q.intenso ? INTENSO_SEGUNDOS : Q.segundos || list.length * SIM_SEGUNDOS) * 1000;
     Q.tick = setInterval(() => {
       const t = $('#timer');
-      if (!t || $('#celebra')) return; // pausa mientras se ve el video de un logro
-      const left = Q.end - Date.now();
-      if (left <= 0) {
-        finishQuiz();
-      } else t.textContent = clock(left);
+      // pausa mientras se ve el video de un logro o, en modo intenso, la explicación
+      if (!t || $('#celebra') || Q.shown) return;
+      const left = Math.max(0, Q.end - Date.now());
+      t.textContent = clock(left);
+      if (Q.intenso) t.classList.toggle('apura', left <= 10e3);
+      if (!left) Q.intenso ? tiempoAgotado() : finishQuiz();
     }, 1000);
   }
   location.hash = '#banquear';
@@ -210,15 +212,15 @@ function startQuiz(list, mode, opciones = {}) {
 }
 // Empieza una sesión. Si hay otra a medias, primero pide confirmación dentro del elemento `aviso`
 // (lo ya respondido queda guardado; solo se pierden las preguntas que faltaban).
-function empezarConAviso(lista, modo, aviso) {
-  if (!Q || Q.finished) return startQuiz(lista, modo);
+function empezarConAviso(lista, modo, aviso, opciones) {
+  if (!Q || Q.finished) return startQuiz(lista, modo, opciones);
   aviso.innerHTML = `<div class="aviso" role="alert"><p><b>Tienes un banqueo a medias</b> (${Q.res.length} de ${Q.list.length} respondidas). Si empiezas otro, ese se cierra y se califica con lo que ya respondiste.</p>
  <div class="row"><button class="btn mini" data-aviso="si">Cerrarlo y empezar</button><a class="btn alt mini" href="#banquear" style="text-decoration:none">Volver a mi banqueo</a></div></div>`;
   aviso.querySelector('[data-aviso="si"]').onclick = () => {
     clearInterval(Q.tick);
     cerrarExamen();
     Q = null;
-    startQuiz(lista, modo);
+    startQuiz(lista, modo, opciones);
   };
 }
 function renderQuiz() {
@@ -227,7 +229,7 @@ function renderQuiz() {
     dc = CLASE_DIF[q.dificultad] || 'M';
   $('#view').innerHTML = `<div class="card" style="max-width:780px;margin:auto">
  <div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><span class="mini-hemi">${hemiAhora({ animo: 'pensando', cls: 'vivo' })}</span><b>${{ repaso: 'Repaso', simulacro: 'Simulacro', cuaderno: 'Cuaderno' }[Q.mode] || 'Práctica'} · ${Q.i + 1}/${Q.list.length}</b></div>
- ${sim ? `<span class="pill" style="background:var(--line)" id="timer">${clock(Q.end - Date.now())}</span>` : ''}
+ ${sim || Q.intenso ? `<span class="pill" id="timer">${clock(Math.max(0, Q.end - Date.now()))}</span>` : ''}
  <button class="btn alt" id="quit" style="min-height:38px;padding:6px 12px">Terminar</button></div>
  <div class="bar" style="margin:10px 0"><i style="width:${(Q.i / Q.list.length) * 100}%"></i></div>
  <span class="tag">${esc(q.curso)}</span><span class="tag ${dc}">${esc(q.dificultad)}</span>${(q.examen || []).map((e) => `<span class="tag">${esc(e)}</span>`).join('')}${S.srs[q.id] && S.srs[q.id].danger ? '<span class="tag D">Error peligroso</span>' : ''}
@@ -246,6 +248,8 @@ function renderQuiz() {
   document.querySelectorAll('.conf button').forEach((b) => (b.onclick = () => setConf(b.dataset.c)));
   $('#ok').onclick = doConfirm;
   $('#quit').onclick = finishQuiz;
+  // Ya respondida (se fue a otra pantalla y volvió): se ve la respuesta, no se contesta de nuevo.
+  if (Q.res.length > Q.i) mostrarRespuesta();
 }
 function pick(l) {
   if (Q.shown || !Q.list[Q.i].opciones[l]) return;
@@ -259,25 +263,43 @@ function setConf(c) {
   document.querySelectorAll('.conf button').forEach((b) => b.classList.toggle('on', b.dataset.c === c));
 }
 function doConfirm() {
-  if (!Q.sel) return;
-  if (Q.shown) return next();
+  // Un toque a «Confirmar» justo al acabarse el tiempo no se salta la explicación
+  if (Q.shown) return Date.now() < Q.espera ? undefined : next();
+  if (Q.sel) calificar();
+}
+// Modo intenso: vale la opción marcada aunque no se confirmara; sin ninguna, cuenta como mala. conf: null
+// distingue «no respondió» y evita que quede como error peligroso.
+function tiempoAgotado() {
+  if (!Q.sel) Q.conf = null;
+  Q.espera = Date.now() + 700;
+  toast('Se acabó el tiempo');
+  calificar();
+}
+function calificar() {
   const q = Q.list[Q.i],
     ok = Q.sel === q.correcta;
   // Las preguntas externas del cuaderno no dan monedas ni XP, ni cuentan en estadísticas o repaso.
   if (!q.externa) record(q, Q.sel, Q.conf, Q.mode);
   Q.res.push({ q, sel: Q.sel, ok, conf: Q.conf });
   if (Q.mode === 'simulacro') return next();
+  mostrarRespuesta();
+}
+// Pinta la respuesta y la explicación de la pregunta actual (ya registrada en Q.res).
+function mostrarRespuesta() {
+  const { q, sel, ok, conf } = Q.res[Q.i];
   Q.shown = true;
   document.querySelectorAll('.opt').forEach((b) => {
     if (b.dataset.l === q.correcta) b.classList.add('ok');
-    else if (b.dataset.l === Q.sel) b.classList.add('bad');
+    else if (b.dataset.l === sel) b.classList.add('bad');
   });
-  $('#fb').innerHTML = fbHtml(q, ok, Q.conf, true);
+  $('#fb').innerHTML = fbHtml(q, ok, conf, true);
+  $('#ok').disabled = false;
   $('#ok').textContent = Q.i + 1 < Q.list.length ? 'Siguiente' : 'Ver resultados';
   document.querySelector('.conf').style.visibility = 'hidden';
   header();
   $('#fb').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+// conf: null → se acabó el tiempo sin responder (modo intenso).
 // conHemi: muestra a la mascota reaccionando (al responder; no en la revisión de resultados).
 function fbHtml(q, ok, conf, conHemi) {
   const e = entradaDe(q),
@@ -294,12 +316,13 @@ function fbHtml(q, ok, conf, conHemi) {
   const hemi = conHemi
     ? `<div class="fb-hemi">${hemiAhora({ animo: ok ? 'feliz' : 'serio', cls: ok ? 'hop vivo' : 'vivo' })}</div>`
     : '';
-  return `<div class="fb ${ok ? 'ok' : 'bad'}">${hemi}<h3>${ok ? '¡Correcto!' : 'Incorrecto · la respuesta es ' + q.correcta}${peligro ? ' · error peligroso, irá primero a tu repaso' : ''}</h3>
+  return `<div class="fb ${ok ? 'ok' : 'bad'}">${hemi}<h3>${ok ? '¡Correcto!' : (conf ? 'Incorrecto' : 'Se acabó el tiempo') + ' · la respuesta es ' + q.correcta}${peligro ? ' · error peligroso, irá primero a tu repaso' : ''}</h3>
  ${mia}${oficial}${q.perla ? `<div class="perla">Perla: ${esc(q.perla)}</div>` : ''}${q.fuente ? `<p class="small mute" style="margin:8px 0 0">Fuente: ${esc(q.fuente)}</p>` : ''}</div>`;
 }
 function next() {
   if (Q.i + 1 < Q.list.length) {
     Q.i++;
+    if (Q.intenso) Q.end = Date.now() + INTENSO_SEGUNDOS * 1000;
     renderQuiz();
   } else finishQuiz();
 }
@@ -344,7 +367,7 @@ function renderResults() {
        x,
        i,
      ) => `<div class="rev-item"><details ${!x.ok && Q.mode === 'simulacro' ? 'open' : ''}><summary><b style="color:${x.ok ? 'var(--ok)' : 'var(--bad)'}">${x.ok ? '✓' : '✗'}</b> ${i + 1}. ${esc(x.q.enunciado.slice(0, 90))}${x.q.enunciado.length > 90 ? '…' : ''}</summary>
- <p class="small">Tu respuesta: <b>${x.sel}</b> · Correcta: <b>${x.q.correcta}) ${esc(x.q.opciones[x.q.correcta])}</b></p><div class="rev-fb">${fbHtml(x.q, x.ok, x.conf)}</div></details>
+ <p class="small">Tu respuesta: <b>${x.sel || 'sin responder'}</b> · Correcta: <b>${x.q.correcta}) ${esc(x.q.opciones[x.q.correcta])}</b></p><div class="rev-fb">${fbHtml(x.q, x.ok, x.conf)}</div></details>
  <div class="cu-panel" data-i="${i}">${panelCuaderno(x)}</div></div>`,
    )
    .join('')}</div></div>`;

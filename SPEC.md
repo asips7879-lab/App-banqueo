@@ -327,6 +327,10 @@ El texto "N preguntas coinciden" se actualiza al cambiar filtros. El botón Empe
   - Ajustes se alcanza desde Repaso, así nadie queda atrapado (cerrar sesión o borrar la cuenta). Con repaso pendiente, "Abrir mi cuaderno" y "Repasar cuaderno" (en Repaso) quedan desactivados, con el motivo debajo: "Termina tu repaso de hoy para abrir o repasar el cuaderno." (antes "Abrir mi cuaderno" llevaba al cartel).
   - Si el sistema cierra el cartel igual (gesto "Atrás" de Android), vuelve a abrirse.
 - La vista muestra tres contadores (pendientes de la lista de hoy, errores peligrosos y total en seguimiento), el botón "Repasar ahora" y la lista de pendientes en orden de prioridad.
+- **Modo intenso** (22 de diciembre de 2026): interruptor encima de "Repasar ahora", visible con pendientes. Empieza apagado y se recuerda mientras la app está abierta (no se guarda en `S`). Con él, cada pregunta tiene `INTENSO_SEGUNDOS` (30), con el reloj del simulacro en rojo los últimos 10 s.
+  - Al llegar a 0 vale la opción marcada; sin ninguna, cuenta como un error normal (nunca `danger`) y dice "Se acabó el tiempo · la respuesta es X" con la explicación. El reloj espera a "Siguiente" y vuelve a 30.
+  - Cambiar de pantalla no lo detiene ni lo reinicia. No aplica a "Repasar cuaderno". No da XP ni monedas extra.
+- Al volver a una pregunta ya respondida (práctica o repaso) se ve su respuesta; antes se podía contestar otra vez y contaba doble.
 - Debajo del repaso del día va la tarjeta **Cuaderno de errores**: cuántas preguntas hay guardadas (del banco y externas), "Abrir mi cuaderno" (vista `#cuaderno`) y "Repasar cuaderno" (lo guardado más las falladas del banco). Reemplaza a "Agregar pregunta propia" y a "Copiar para enviar a Claude" de la v1. Hasta el 21 de diciembre de 2026 estaba en Ajustes. Ver la sección 3.14.
 
 ### 3.8 Misiones, racha de días y racha semanal

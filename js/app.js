@@ -81,7 +81,7 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'S') setConf(Q.conf === 'seguro' ? 'dudo' : 'seguro');
   else if (e.key === 'Enter') {
     e.preventDefault();
-    if (Q.sel) doConfirm();
+    doConfirm();
   }
 });
 function atenderRetorno(retorno) {
