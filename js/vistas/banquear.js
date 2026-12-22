@@ -354,7 +354,7 @@ function renderResults() {
   const charco = n >= 40 && S.equip.includes('botasJebe'); // salta con los dos pies, aunque el ánimo levante uno
   const evo =
     r.evoluciono >= 0
-      ? `<p class="evo">¡${esc(S.name)} evolucionó a <b>${STAGES[r.evoluciono].n}</b>! Estrena: ${STAGES[r.evoluciono].prendas}.${avisoTienda(r.abrieron) && ' ' + avisoTienda(r.abrieron)}</p>`
+      ? `<p class="evo">¡${esc(S.name)} evolucionó a <b>${STAGES[r.evoluciono].n}</b>! Estrena: ${STAGES[r.evoluciono].prendas}.${r.evoluciono === ETAPA_SIN_MOCHILA ? ' Ya no necesita la mochila. Si la extrañas, actívala en Ajustes.' : ''}${avisoTienda(r.abrieron) && ' ' + avisoTienda(r.abrieron)}</p>`
       : r.subio
         ? `<p class="evo">¡Subiste a nivel ${r.nivel}!</p>`
         : '';

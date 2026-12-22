@@ -48,6 +48,7 @@ const def = () => ({
   alta: '', // día en que terminó un tratamiento con sulfato (los días bajos anteriores no cuentan)
   transfusiones: 0, // veces que Hemi pasó de blanco a rojo normal
   saludPrev: '', // última salud vista (para detectar la transfusión)
+  mochila: false, // llevar la mochila desde Interno (antes de Interno va siempre)
   colorEsteto: 'rosado', // color del estetoscopio arcoíris
   bancos: [], // "Mis bancos": exámenes resueltos { id, ts, fecha, ids, modo, nota, total, cursos, veces }
   repasoHoy: null, // lista de repaso del día { fecha, ids, hechas, atrasado } (js/logica.js: armarRepasoHoy)

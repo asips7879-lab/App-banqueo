@@ -575,14 +575,14 @@ svg.mascot {
   min-height: 20px;
   flex: none;
 }
-/* Interruptor «Modo intenso» del repaso */
-.intenso {
+/* Interruptor: «Modo intenso» del repaso y «Llevar la mochila» de Ajustes */
+.interruptor {
   min-height: 44px;
   gap: 12px;
   margin: 0 0 14px;
   cursor: pointer;
 }
-.intenso input {
+.interruptor input {
   appearance: none;
   width: 48px;
   height: 28px;
@@ -592,7 +592,7 @@ svg.mascot {
   background: radial-gradient(circle at 12px 50%, var(--mute) 8px, transparent 9px);
   cursor: pointer;
 }
-.intenso input:checked {
+.interruptor input:checked {
   border-color: var(--teal);
   background: radial-gradient(circle at 32px 50%, var(--sobre) 8px, var(--teal) 9px);
 }

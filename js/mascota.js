@@ -3325,6 +3325,7 @@ function hemi({
   cls = '',
   nombre = S.name,
   pose = null, // { brazos, piernas, ojos, boca, extra, anim, ctx }: cambia la postura (tarjetas de la tienda) y ctx
+  mochila = etapa < ETAPA_SIN_MOCHILA, // sin ella quedan sus burbujas, que indican la salud
   indignado = false, // capa "indignado" sobre el ánimo (ver caraIndignada)
 } = {}) {
   const k = ++hemiSerie;
@@ -3334,7 +3335,10 @@ function hemi({
     : { ...(ANIMOS[animo] || ANIMOS.feliz), ...(pose || {}) };
   if (indignado) cls += ' indignado';
   if (pose && pose.anim) cls += ' ' + pose.anim;
-  const brazos = BRAZOS[a.brazos];
+  // Al saludar, la mano derecha sujeta la correa; sin mochila, el brazo cae suelto
+  const postura = (id) =>
+    mochila || id !== 'saludo' ? BRAZOS[id] : { ...BRAZOS.saludo, d: BRAZOS.caidos.d, gd: BRAZOS.caidos.gd };
+  const brazos = postura(a.brazos);
   const piernas = PIERNAS[a.piernas || 'quieto'];
   // Lo que sale solo esta vez toma el sitio de lo que llevaba ahí (el birrete no va encima de otro gorro)
   const tapa = extra.map((id) => DIBUJO_ACC[id].capa);
@@ -3414,7 +3418,7 @@ function hemi({
   // pelo: las burbujas se mueven y el pelo es una foto quieta que las taparía.
   const pelo = de('cabeza').some((id) => DIBUJO_ACC[id].pelo);
   const burbujas = burbujasHemi(salud);
-  s += `<g class="hemi-mochila">${mochilaHemi(salud, k)}${pelo ? '' : burbujas}</g>`;
+  s += `<g class="hemi-mochila">${mochila ? mochilaHemi(salud, k) : ''}${pelo ? '' : burbujas}</g>`;
   // Piernas y calzado (el de la tienda reemplaza a los zapatos)
   s += '<g class="hemi-piernas">';
   const { cana } = DIBUJO_ACC[de('pies')[0]] || {};
@@ -3460,7 +3464,7 @@ function hemi({
     s += `<g class="hemi-boca">${bocaHemi(a.boca, k)}</g>`;
   s += capa('cara') + capa('cuello');
   // Correa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
-  s += correaHemi();
+  if (mochila) s += correaHemi();
   const escudo = de('escudo')[0];
   const conEscudo = () => {
     const { brazo: ps, giro, dedos } = DIBUJO_ACC[escudo];
@@ -3489,7 +3493,7 @@ function hemi({
     `<g class="hemi-fase hemi-fase-${i}"${i === a.quieta ? '' : ' opacity="0"'}>${svg}</g>`;
   let brazosSvg = brazosDe(brazos).join('');
   if (a.fases) {
-    const lados = a.fases.map((f) => brazosDe(BRAZOS[f.brazos]));
+    const lados = a.fases.map((f) => brazosDe(postura(f.brazos)));
     brazosSvg = [0, 1]
       .map((j) =>
         lados.every((l) => l[j] === lados[0][j])
