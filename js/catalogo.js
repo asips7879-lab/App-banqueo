@@ -598,7 +598,7 @@ const CATALOGO = [
     obtiene: 'Tienda',
     etapa: 0,
     texto: 'Para las madrugadas frías de emergencia. Tejida por la abuelita, seguro.',
-    hace: 'Bufanda de lana a rayas cuya punta ondea cuando Hemi camina.',
+    hace: 'Bufanda azul noche con estrellas y un broche de luna: las puntas ondean y, de madrugada, la luna se enciende.',
   },
   {
     id: 'corbataCasoClinico',

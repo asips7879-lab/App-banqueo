@@ -927,6 +927,17 @@ svg.mascot {
 .mascot.vivo .halo-celula {
   animation: halo-orbita 9s linear infinite;
 }
+/* Bufanda de madrugada: las puntas ondean desde el nudo; la luna y las estrellas laten, sin apagarse */
+.mascot .bufanda-puntas {
+  transform-box: view-box;
+  transform-origin: 85px 156px; /* el nudo (docs/hemi/recorte/bufanda.py) */
+}
+.mascot.vivo .bufanda-puntas {
+  animation: bufanda-ondea 3.4s ease-in-out infinite;
+}
+.mascot.vivo .bufanda-luz {
+  animation: bufanda-luz 2.6s ease-in-out infinite;
+}
 /* Gorro de «¡Aprobé!»: una vez al ver una nota de 11 o más; en la tienda, sin parar */
 .mascot .gorro-aprobo {
   --veces: 1;
@@ -1565,6 +1576,26 @@ svg.mascot {
   }
   91.67% {
     transform: translate(38.1px, -5.3px) scale(0.94);
+  }
+}
+@keyframes bufanda-ondea {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  30% {
+    transform: rotate(9deg) skewX(-4deg);
+  }
+  55% {
+    transform: rotate(2deg) skewX(3deg);
+  }
+  75% {
+    transform: rotate(6deg) skewX(-2deg);
+  }
+}
+@keyframes bufanda-luz {
+  50% {
+    opacity: 0.45;
   }
 }
 @keyframes gorro-borla {
