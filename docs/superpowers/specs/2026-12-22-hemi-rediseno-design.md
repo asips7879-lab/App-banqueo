@@ -17,6 +17,8 @@ que todos los accesorios encajen.
   los accesorios sigan sirviendo. La vista 3/4 se logra corriendo la cara y lo que lleva en ella (`GIRO`).
 - **Guantes blancos** (`MANOS`): abierta, suelta, puño, índice y pulgar. No están en las láminas; los pidió Jorge.
 - **Mochila** pequeña, vino, con asa por delante; las burbujas van junto al hombro (`BURBUJAS`).
+- **Piernas** 8 unidades más largas, con rodilla redondeada. De pie se dibujan como muslo y canilla que giran desde el tobillo
+  (`pierna()`), para flexionarse con CSS sin mover los pies. Con botas de caña alta no se flexionan.
 - **Rojo intenso:** tono intermedio entre los dos de las láminas; en el más oscuro no se leían las caras.
 - **Cara de mewing:** las 28 imágenes se rehicieron con los colores nuevos (`docs/hemi/recorte/medalla.py`) y el cuerpo va
   liso debajo.

@@ -94,8 +94,13 @@ const VISIBLES = [
   'linternaPupilas',
   'termometroRacha',
   'martilloReflejos',
+  'historiaClinicaTuRacha',
   'botasJebe',
+  'mascarillaBurbujas',
   'sombreroSerums',
+  'gorraModoMaraton',
+  'monoConcentracion',
+  'corbatinPediatra',
   'copeteJefeGuardia',
   'rulosEsponjosos',
   'melenaAlViento',
@@ -122,6 +127,23 @@ for (const id of VISIBLES) {
   });
 }
 
+// Las cejas de enojo bajan hasta los ojos: ahí la montura cruza sus puntas, como en cualquier lente
+test('gafasAntiKrebs: dejan ver ojos, mochila y burbujas, y las cejas salvo al enojarse', async ({
+  app,
+  page,
+}) => {
+  await app.abrir();
+  const casos = await page.evaluate(
+    (caras) => caras.map((c) => [JSON.stringify(c), hemi({ ...c, equip: ['gafasAntiKrebs'] }), hemi(c)]),
+    CARAS,
+  );
+  for (const [cara, svg, sin] of casos) {
+    const tapado = await tapadosPx(page, svg, sin);
+    const enojo = /enojado|indignado/.test(cara);
+    expect.soft(enojo ? tapado.filter((t) => !t.startsWith('ceja')) : tapado, cara).toEqual([]);
+  }
+});
+
 // La mano que saluda (sonriente, feliz, saltando) queda a la izquierda, a la altura del pelo; se mira quieta y
 // en los extremos del saludo (hemi-saluda en css/estilos.css gira el brazo de -7° a 13°).
 test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
@@ -143,9 +165,16 @@ test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
   };
   for (const giro of [0, -7, 13]) {
     const sinNada = await manoVisible([], giro);
-    // el escudo, la linterna, el termómetro y el martillo no entran: esa mano los sostiene, cerrada
+    // el escudo, la linterna, el termómetro, el martillo y la historia clínica no entran: esa mano los sostiene, cerrada
     for (const id of VISIBLES.filter(
-      (v) => !['escudoFerritina', 'linternaPupilas', 'termometroRacha', 'martilloReflejos'].includes(v),
+      (v) =>
+        ![
+          'escudoFerritina',
+          'linternaPupilas',
+          'termometroRacha',
+          'martilloReflejos',
+          'historiaClinicaTuRacha',
+        ].includes(v),
     ))
       expect(await manoVisible([id], giro), `${id} ${giro}°`).toBeGreaterThanOrEqual(sinNada * 0.9);
   }
@@ -302,6 +331,7 @@ const DE_IMAGEN = [
   ['melenaAlViento', ['melena', 'melena-atras']],
   ['rulosEsponjosos', ['rulos']],
   ['afroBolsillos', ['afro']],
+  ['monoConcentracion', []], // sus imágenes están en img/accesorios (tests/mono-concentracion.spec.js)
 ];
 
 // La melena va en dos imágenes: delante (sobre la cabeza) y atrás. A lo largo del borde de arriba de la de delante,
@@ -373,6 +403,7 @@ test('el servidor de desarrollo manda las imágenes de los peinados como image/w
 test('los peinados usan el dibujo de su referencia y la imagen carga', async ({ app, page }) => {
   await app.abrir();
   for (const [id, archivos] of DE_IMAGEN) {
+    if (!archivos.length) continue;
     const r = await page.evaluate(async (id) => {
       const d = document.createElement('div');
       d.innerHTML = hemi({ equip: [id] });

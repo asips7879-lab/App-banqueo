@@ -178,3 +178,59 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Medidas:** el script imprime las cajas; si cambian, ajustar `SERUMS_*` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/sombrero.py`
 - **Comprobar:** `npx playwright test tests/sombrero-serums.spec.js --project=http --project=file`.
+
+## Gafas anti-Krebs (`gafas.py`)
+
+- **Entra:** `docs/hemi/referencias/gafas-anti-krebs/` (`gafas.webp`, `empanadas.webp` y `secuencia-1.webp` a `-3.webp`;
+  las demás son solo referencia).
+- **Sale:** `img/accesorios/krebs-*.webp`: montura (con el contorno reforzado), vidrios empañados (`vaho`) y al limpiarse
+  (`brillo`), y lo que las rodea (`vapor`, `chispas`, `fiesta`).
+- **Medidas:** el script imprime las cajas de `KREBS_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/gafas.py`
+- **Comprobar:** `npx playwright test tests/gafas-anti-krebs.spec.js --project=http --project=file`.
+
+## Mascarilla de burbujas (`mascarilla.py`)
+
+- **Entra:** `docs/hemi/referencias/mascarilla-burbujas/` (`celeste.webp`, `gris.webp` y `secuencia-1.webp` a `-4.webp`;
+  `hemi.webp` es solo referencia).
+- **Sale:** `img/accesorios/mascarilla-celeste.webp` y `-gris.webp` (sin las asas: las tiras se dibujan en
+  `js/mascota.js`) y `mascarilla-rafaga-1.webp` a `-4.webp`.
+- **Medidas:** el script imprime las cajas; si cambian, ajustar `BURBUJAS_IMG` y `BURBUJAS_RAFAGA` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/mascarilla.py`
+- **Comprobar:** `npx playwright test tests/mascarilla-burbujas.spec.js --project=http --project=file`.
+
+## Corbatín de pediatra (`corbatin.py`)
+
+- **Entra:** `docs/hemi/referencias/corbatin-pediatra/` (`corbatin.webp` y, para lo que salta alrededor,
+  `secuencia-3.webp`; las demás son solo referencia).
+- **Sale:** `img/accesorios/corbatin.webp` (con el contorno reforzado) y `corbatin-fiesta.webp`.
+- **Medidas:** el script imprime las cajas de `CORBATIN_IMG` y `CORBATIN_FIESTA` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/corbatin.py`
+- **Comprobar:** `npx playwright test tests/corbatin-pediatra.spec.js --project=http --project=file`.
+
+## Gorra «Modo Maratón» (`gorra.py`)
+
+- **Entra:** `docs/hemi/referencias/gorra-maraton/` (`adelante.webp`, `atras.webp` y `secuencia-1.webp` a `-4.webp`, con
+  su propia transparencia; `hemi.webp` es solo referencia).
+- **Sale:** `img/accesorios/gorra-{adelante,lado,casi,atras,clic,fiesta}.webp`.
+- **Medidas:** el script imprime las cajas de `GORRA_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/gorra.py`
+- **Comprobar:** `npx playwright test tests/gorra-maraton.spec.js --project=http --project=file`.
+
+## Historia clínica (`historia.py`)
+
+- **Entra:** `docs/hemi/referencias/historia-clinica/` (`tablero.webp`, `sello.webp`, `lapicero.webp` y `brillos.webp`;
+  las demás son solo referencia).
+- **Sale:** `img/accesorios/historia-tablero.webp`, `-sello.webp`, `-lapicero.webp` y `-brillos.webp`.
+- **Medidas:** el script imprime las cajas de `HISTORIA_IMG` (`js/mascota.js`), en píxeles del dibujo.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/historia.py`
+- **Comprobar:** `npx playwright test tests/historia-clinica.spec.js --project=http --project=file`.
+
+## Moño de concentración (`mono.py`)
+
+- **Entra:** `docs/hemi/referencias/mono-concentracion/` (`atado.webp`, `suelto-adelante.webp`, `suelto-atras.webp` y
+  `secuencia-1.webp` a `-3.webp`, con su propia transparencia; `hemi-*.webp` son solo referencia).
+- **Sale:** `img/accesorios/mono-{atado,afloja,cae,flequillo,melena,brillos}.webp`.
+- **Medidas:** el script imprime las cajas de `MONO_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/mono.py`
+- **Comprobar:** `npx playwright test tests/mono-concentracion.spec.js --project=http --project=file`.

@@ -93,6 +93,7 @@ function guiaHtml() {
     7,
     'Repaso y errores peligrosos',
     `<p>Las preguntas que fallas vuelven en el <b>Repaso</b> al día siguiente, y después en los días justos para que no se te olviden. Cada día repasas hasta ${REPASO_TOPE}, las más importantes primero.</p>
+     <p>¿Quieres presión de examen? Activa el <b>Modo intenso</b> antes de empezar: ${INTENSO_SEGUNDOS} segundos por pregunta y, si no respondes, cuenta como mala.</p>
      <p>Si marcaste <b>“Seguro”</b> y fallaste, es un <b>error peligroso</b>: esos van primero, porque son los que más cuestan en el examen real.</p>`,
     dibujo({ animo: 'serio' }, 'Ojo con esa…'),
   )}

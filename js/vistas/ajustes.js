@@ -1,8 +1,9 @@
 // Vista Ajustes (#ajustes): cuenta, nombre de la mascota, copia de seguridad y reinicio.
 
 function vAjustes() {
+  const desdeInterno = stageOf(levelInfo(S.xp).l) >= ETAPA_SIN_MOCHILA;
   $('#view').innerHTML = `<h1>Ajustes</h1>${tarjetaCuenta()}<div class="grid">
- <form class="card" id="fname"><h2>Tu mascota</h2><label for="mn">Nombre</label><input id="mn" value="${esc(S.name)}" maxlength="20"><button class="btn" style="margin-top:10px">Guardar</button></form>
+ <form class="card" id="fname"><h2>Tu mascota</h2><label for="mn">Nombre</label><input id="mn" value="${esc(S.name)}" maxlength="20"><button class="btn" style="margin-top:10px">Guardar</button>${desdeInterno ? `<label class="chk interruptor" style="margin:18px 0 0"><input type="checkbox" role="switch" id="mochila" aria-label="Llevar la mochila" aria-describedby="mochila-ayuda" ${S.mochila ? 'checked' : ''}><span><b>Llevar la mochila</b><br><span class="small mute" id="mochila-ayuda">Desde Interno ya no la necesita. Se guarda al instante.</span></span></label>` : ''}</form>
  <div class="card"><h2>Copia de seguridad</h2><p class="small mute">${Nube.sesion() ? 'Tu progreso se guarda en tu cuenta y en este dispositivo. Esta copia es un respaldo extra: guárdala donde quieras y pégala abajo para restaurarla.' : 'Tu progreso vive en este navegador. Copia este texto para guardarlo o pasarlo a otro dispositivo, y pégalo abajo para restaurarlo.'}</p>
   <textarea id="bk" readonly>${esc(JSON.stringify(S))}</textarea><button class="btn alt" id="cp" style="margin-top:8px">Copiar</button>
   <label for="imp" style="margin-top:12px">Restaurar</label><textarea id="imp" placeholder="Pega aquí tu copia"></textarea><button class="btn" id="doimp" style="margin-top:8px">Restaurar progreso</button></div></div>
@@ -13,6 +14,12 @@ function vAjustes() {
     save();
     toast('Ahora se llama ' + S.name);
   };
+  if (desdeInterno)
+    $('#mochila').onchange = (e) => {
+      S.mochila = e.target.checked;
+      save();
+      toast(S.name + (S.mochila ? ' vuelve a llevar la mochila' : ' deja la mochila'));
+    };
   const copy = (txt) => {
     try {
       navigator.clipboard.writeText(txt).then(

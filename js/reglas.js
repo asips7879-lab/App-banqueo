@@ -29,6 +29,8 @@ const STAGES = [
   { min: 28, n: 'Residente', prendas: 'estetoscopio de residente' },
   { min: 36, n: 'Especialista', prendas: 'bata larga "Dr. Hemi" y birrete' },
 ];
+// La mochila es de estudiante: desde Interno solo la lleva quien la activa en Ajustes (S.mochila)
+const ETAPA_SIN_MOCHILA = 2;
 const stageOf = (l) => {
   let i = 0;
   STAGES.forEach((s, k) => {
@@ -83,6 +85,12 @@ const REPASO_TOPE = 30;
 // Simulacro: segundos por pregunta cuando el estudiante no elige su tiempo; entonces el cronómetro total es
 // SIM_SEGUNDOS × las preguntas del examen. 70 s por pregunta (Jorge, 4 de diciembre de 2026): 45 preguntas = 52 min 30 s.
 const SIM_SEGUNDOS = 70;
+// Gafas anti-Krebs: segundos en una misma pregunta para que se empañen.
+const VAHO_SEGUNDOS = 60;
+// Gorra «Modo Maratón»: preguntas en el día para que gire hacia atrás.
+const MARATON_PREGUNTAS = 100;
+// «Modo intenso» del repaso: segundos para responder cada pregunta (Jorge, 22 de diciembre de 2026).
+const INTENSO_SEGUNDOS = 30;
 
 // ---------- Racha semanal ----------
 // Cada 7 días seguidos por encima de tu máximo paga 20 monedas la primera semana y 5 más cada semana

@@ -575,6 +575,34 @@ svg.mascot {
   min-height: 20px;
   flex: none;
 }
+/* Interruptor: «Modo intenso» del repaso y «Llevar la mochila» de Ajustes */
+.interruptor {
+  min-height: 44px;
+  gap: 12px;
+  margin: 0 0 14px;
+  cursor: pointer;
+}
+.interruptor input {
+  appearance: none;
+  width: 48px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--mute);
+  border-radius: 99px;
+  background: radial-gradient(circle at 12px 50%, var(--mute) 8px, transparent 9px);
+  cursor: pointer;
+}
+.interruptor input:checked {
+  border-color: var(--teal);
+  background: radial-gradient(circle at 32px 50%, var(--sobre) 8px, var(--teal) 9px);
+}
+#timer {
+  background: var(--line);
+}
+#timer.apura {
+  background: var(--badbg);
+  color: var(--bad);
+}
 .mia {
   margin: 10px 0;
   padding: 10px 12px;
@@ -841,14 +869,24 @@ svg.mascot {
    Para que no se vea robótico: estirar y aplastar, curvas con rebote, pausas, y partes que siguen al
    cuerpo un instante después (gorros, brazos, piernas). */
 .mascot
-  :is(.hemi-todo, .hemi-inclina, .hemi-sombra, .hemi-brazo-i, .hemi-brazo-d, .hemi-piernas, .hemi-cabeza) {
+  :is(
+    .hemi-todo,
+    .hemi-inclina,
+    .hemi-sombra,
+    .hemi-brazo-i,
+    .hemi-brazo-d,
+    .hemi-piernas,
+    .hemi-muslo,
+    .hemi-canilla,
+    .hemi-cabeza
+  ) {
   transform-box: view-box;
 }
 .mascot :is(.hemi-todo, .hemi-inclina) {
-  transform-origin: 118px 204px;
+  transform-origin: 118px 212px;
 }
 .mascot .hemi-sombra {
-  transform-origin: 118px 206px;
+  transform-origin: 118px 214px;
 }
 .mascot :is(.hemi-brazo-i, .hemi-brazo-martillo, .martillo-alto) {
   transform-box: view-box;
@@ -902,6 +940,13 @@ svg.mascot {
 }
 .mascot.vivo .hemi-piernas {
   animation: hemi-pasito 4.2s var(--suave) infinite;
+}
+/* La rodilla se dobla al agacharse y al caer, a la vez que se aplasta el cuerpo en hemi-vida */
+.mascot.vivo:is([data-animo='sonriente'], [data-animo='feliz']):not([class*='anim-']) .hemi-canilla {
+  animation: hemi-canilla 4.2s var(--suave) infinite;
+}
+.mascot.vivo:is([data-animo='sonriente'], [data-animo='feliz']):not([class*='anim-']) .hemi-muslo {
+  animation: hemi-muslo 4.2s var(--suave) infinite;
 }
 .mascot.vivo .hemi-cejas {
   animation: hemi-cejas 5.6s var(--suave) infinite;
@@ -977,6 +1022,147 @@ svg.mascot {
   animation: botas-chapuzon 3.6s ease-out var(--veces, 2);
 }
 .mascot.tienda:has(.botas-charco) {
+  --veces: infinite;
+}
+/* Gafas anti-Krebs: se empañan al minuto de la pregunta (el retraso va en el style). Es un cambio de estado y no un
+   movimiento: por eso también pasa con movimiento reducido (sin .vivo y con !important) */
+.mascot .krebs-vaho[style] {
+  animation: krebs-empana 3s ease-out var(--falta) both !important;
+}
+/* Al responder se limpian una vez; en la tienda, sin parar */
+.mascot :is(.krebs-chispas, .krebs-fiesta) {
+  transform-box: view-box;
+  transform-origin: 118px 90px;
+}
+.mascot.vivo .krebs-vaho:not([style]) {
+  animation: krebs-vaho 7s ease-in-out var(--veces, 1);
+}
+.mascot.vivo .krebs-brillo {
+  animation: krebs-brillo 7s ease-in-out var(--veces, 1);
+}
+.mascot.vivo .krebs-chispas {
+  animation: krebs-chispas 7s ease-out var(--veces, 1);
+}
+.mascot.vivo .krebs-fiesta {
+  animation: krebs-fiesta 7s ease-out var(--veces, 1);
+}
+.mascot.tienda:has(.krebs-fiesta) {
+  --veces: infinite;
+}
+/* Moño de concentración: en los resultados se suelta una vez; en la tienda se suelta y se recoge sin parar. Los brillos
+   duran el doble, para que no salgan también a la vuelta */
+.mascot.vivo .mono-suelta [data-cuadro] {
+  animation: mono-atado 4s step-end var(--veces, 1) alternate;
+}
+.mascot.vivo .mono-suelta .mono-afloja {
+  animation-name: mono-afloja;
+}
+.mascot.vivo .mono-suelta .mono-cae {
+  animation-name: mono-cae;
+}
+.mascot.vivo .mono-suelta .mono-flequillo {
+  animation-name: mono-flequillo;
+}
+.mascot.vivo .mono-suelta .mono-melena {
+  animation-name: mono-melena;
+}
+.mascot.vivo .mono-suelta :is(.mono-melena, .mono-flequillo) image {
+  transform-box: view-box;
+  transform-origin: 117.4px 32px;
+  animation: mono-rebota 8s ease-in-out var(--veces, 1);
+}
+.mascot.vivo .mono-brillos {
+  transform-box: view-box;
+  transform-origin: 117.4px 105px;
+  animation: mono-brillos 8s ease-out var(--veces, 1);
+}
+.mascot.tienda .mono-suelta {
+  --veces: infinite;
+}
+.mascot.vivo .mono-recoge {
+  transform-box: view-box;
+  transform-origin: 117.4px 60px;
+  animation: mono-recoge 0.6s var(--rebote);
+}
+@media (prefers-reduced-motion: reduce) {
+  /* quieta, la tarjeta de la tienda muestra el moño, no el pelo suelto */
+  .mascot.tienda .mono-suelta [data-cuadro] {
+    opacity: 0;
+  }
+  .mascot.tienda .mono-suelta .mono-atado {
+    opacity: 1;
+  }
+}
+/* Gorra «Modo Maratón»: gira una vez al llegar a las 100 del día; en la tienda va y vuelve sin parar. La fiesta dura
+   el doble que el giro, para que no salga también a la vuelta */
+.mascot.vivo .gorra-gira [data-cuadro] {
+  animation: gorra-adelante 3.6s step-end var(--veces, 1) alternate;
+}
+.mascot.vivo .gorra-gira .gorra-lado {
+  animation-name: gorra-lado;
+}
+.mascot.vivo .gorra-gira .gorra-casi {
+  animation-name: gorra-casi;
+}
+.mascot.vivo .gorra-gira .gorra-atras {
+  animation-name: gorra-atras;
+}
+.mascot.vivo .gorra-golpe {
+  transform-box: view-box;
+  transform-origin: 114.5px 56px;
+  animation: gorra-golpe 7.2s ease-in-out var(--veces, 1);
+}
+.mascot.vivo .gorra-clic {
+  transform-box: view-box;
+  transform-origin: 114.5px 40px;
+  animation: gorra-clic 7.2s ease-out var(--veces, 1);
+}
+.mascot.vivo .gorra-fiesta {
+  transform-box: view-box;
+  transform-origin: 114.5px 40px;
+  animation: gorra-fiesta 7.2s ease-out var(--veces, 1);
+}
+.mascot.tienda .gorra-gira {
+  --veces: infinite;
+}
+/* Corbatín de pediatra: al celebrar gira como hélice y queda derecho. En los resultados, dos veces; en la tienda, sin
+   parar */
+.mascot.vivo[data-animo='celebrando'] .corbatin-gira {
+  animation: corbatin-gira 4.2s var(--veces, 2);
+}
+.mascot.vivo .corbatin-estela {
+  animation: corbatin-estela 4.2s ease-in-out var(--veces, 2);
+}
+.mascot.vivo .corbatin-fiesta {
+  animation: corbatin-fiesta 4.2s ease-out var(--veces, 2);
+}
+.mascot.tienda:has(.corbatin-fiesta) {
+  --veces: infinite;
+}
+/* Historia clínica: el lapicero escribe la nota (la tapa blanca se corre) y cae el sello con los brillos. Una vez al
+   terminar un examen; en la tienda, sin parar. Las distancias van en píxeles del dibujo */
+.mascot .historia-tapa {
+  transform-box: fill-box;
+  transform-origin: right;
+  transform: scaleX(0);
+}
+.mascot :is(.historia-sello, .historia-brillos) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot.vivo .historia-lapicero {
+  animation: historia-lapicero 6s linear var(--veces, 1);
+}
+.mascot.vivo .historia-tapa {
+  animation: historia-tapa 6s linear var(--veces, 1);
+}
+.mascot.vivo .historia-escribe .historia-sello {
+  animation: historia-sello 6s linear var(--veces, 1);
+}
+.mascot.vivo .historia-brillos {
+  animation: historia-brillos 6s ease-out var(--veces, 1);
+}
+.mascot.tienda:has(.historia-escribe) {
   --veces: infinite;
 }
 /* Gorro de «¡Aprobé!»: una vez al ver una nota de 11 o más; en la tienda, sin parar */
@@ -1185,6 +1371,32 @@ svg.mascot {
     transform: translateY(1px) rotate(-1deg);
   }
 }
+@keyframes hemi-canilla {
+  0%,
+  70%,
+  84%,
+  97%,
+  100% {
+    transform: rotate(0);
+  }
+  76%,
+  92% {
+    transform: rotate(calc(var(--lado) * 28deg));
+  }
+}
+@keyframes hemi-muslo {
+  0%,
+  70%,
+  84%,
+  97%,
+  100% {
+    transform: rotate(0);
+  }
+  76%,
+  92% {
+    transform: rotate(calc(var(--lado) * -56deg));
+  }
+}
 @keyframes hemi-pasito {
   0%,
   100% {
@@ -1304,6 +1516,312 @@ svg.mascot {
 }
 .mascot.vivo:has(.botas-charco):is(*, [data-animo]) :is(.hemi-sombra, .hemi-piernas) {
   animation: none;
+}
+@keyframes mono-atado {
+  0% {
+    opacity: 1;
+  }
+  22%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes mono-afloja {
+  0% {
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  34%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes mono-cae {
+  0% {
+    opacity: 0;
+  }
+  34% {
+    opacity: 1;
+  }
+  42%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes mono-flequillo {
+  0% {
+    opacity: 0;
+  }
+  34%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes mono-melena {
+  0% {
+    opacity: 0;
+  }
+  42%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes mono-rebota {
+  0%,
+  21% {
+    transform: none;
+  }
+  23% {
+    transform: scale(1.02, 1.05);
+  }
+  26% {
+    transform: scale(1.01, 0.97);
+  }
+  29%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes mono-brillos {
+  0%,
+  23% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  27%,
+  36% {
+    opacity: 1;
+    transform: none;
+  }
+  43%,
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+@keyframes mono-recoge {
+  0% {
+    transform: translateY(10px) scale(1.05, 0.4);
+  }
+}
+@keyframes gorra-adelante {
+  0% {
+    opacity: 1;
+  }
+  24%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gorra-lado {
+  0% {
+    opacity: 0;
+  }
+  24% {
+    opacity: 1;
+  }
+  29%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gorra-casi {
+  0% {
+    opacity: 0;
+  }
+  29% {
+    opacity: 1;
+  }
+  34%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gorra-atras {
+  0% {
+    opacity: 0;
+  }
+  34%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes gorra-golpe {
+  0%,
+  6%,
+  22%,
+  100% {
+    transform: none;
+  }
+  11% {
+    transform: rotate(-5deg);
+  }
+  15% {
+    transform: translateY(-5px);
+  }
+  17.5% {
+    transform: scale(1.05, 0.92);
+  }
+  20% {
+    transform: scale(0.98, 1.03);
+  }
+}
+@keyframes gorra-clic {
+  0%,
+  16.5% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  18%,
+  23% {
+    opacity: 1;
+    transform: none;
+  }
+  26%,
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+@keyframes gorra-fiesta {
+  0%,
+  23% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  27%,
+  38% {
+    opacity: 1;
+    transform: none;
+  }
+  46%,
+  100% {
+    opacity: 0;
+    transform: translateY(8px) scale(1.1);
+  }
+}
+@keyframes corbatin-gira {
+  0%,
+  8% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+  16% {
+    transform: rotate(-14deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+  38% {
+    transform: rotate(400deg) scale(0.9);
+    animation-timing-function: linear;
+  }
+  56% {
+    transform: rotate(1000deg) scale(0.9);
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.4, 1);
+  }
+  78% {
+    transform: rotate(1450deg);
+    animation-timing-function: ease-in-out;
+  }
+  86%,
+  100% {
+    transform: rotate(1440deg);
+  }
+}
+@keyframes corbatin-estela {
+  0%,
+  22% {
+    opacity: 0;
+  }
+  36%,
+  58% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes corbatin-fiesta {
+  0%,
+  32% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  44%,
+  62% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+@keyframes krebs-empana {
+  to {
+    opacity: 0.92;
+  }
+}
+@keyframes krebs-vaho {
+  6%,
+  36% {
+    opacity: 0.92;
+  }
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes krebs-brillo {
+  0%,
+  34% {
+    opacity: 0;
+  }
+  42%,
+  48% {
+    opacity: 0.92;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes krebs-chispas {
+  0%,
+  36% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  44%,
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+  56%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes krebs-fiesta {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  57%,
+  72% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
 }
 @keyframes botas-salto {
   0%,
@@ -1687,6 +2205,83 @@ svg.mascot {
     transform: translate(38.1px, -5.3px) scale(0.94);
   }
 }
+@keyframes burbujas-1 {
+  0%,
+  3% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  8%,
+  17% {
+    opacity: 1;
+  }
+  24%,
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes burbujas-2 {
+  0%,
+  22% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  28%,
+  31% {
+    opacity: 1;
+  }
+  36%,
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes burbujas-3 {
+  0%,
+  31% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  36%,
+  52% {
+    opacity: 1;
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+@keyframes burbujas-4 {
+  0%,
+  52% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  57%,
+  64% {
+    opacity: 1;
+  }
+  74%,
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+@keyframes burbujas-celeste {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  28%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 @keyframes serums-vuelo {
   0% {
     transform: translate(-75px, -10px) rotate(18deg);
@@ -2036,6 +2631,81 @@ svg.mascot {
   50% {
     opacity: 0.4;
     transform: scale(0.9);
+  }
+}
+@keyframes historia-lapicero {
+  0% {
+    opacity: 0;
+    transform: translate(60px, -160px);
+  }
+  6%,
+  10% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(90px, -190px);
+  }
+  20% {
+    transform: translate(190px, 30px);
+  }
+  25% {
+    transform: translate(290px, -130px);
+  }
+  30% {
+    transform: translate(390px, 60px);
+  }
+  34% {
+    opacity: 1;
+    transform: translate(470px, 40px);
+  }
+  40%,
+  100% {
+    opacity: 0;
+    transform: translate(330px, -220px);
+  }
+}
+@keyframes historia-tapa {
+  0%,
+  10% {
+    transform: scaleX(1);
+  }
+  34%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+@keyframes historia-sello {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(0.92);
+  }
+  48%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes historia-brillos {
+  0%,
+  44% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  50%,
+  66% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
   }
 }
 @keyframes gorro-borla {
@@ -2732,6 +3402,24 @@ input[aria-invalid='true'] {
 }
 .mascot.vivo .martillo-golpea .martillo-chispas {
   animation: martillo-chispas 8s ease-out infinite;
+}
+/* Mascarilla de burbujas: en cada vuelta de 10 s la ráfaga crece desde el cuerpo, por detrás de Hemi. En la tienda
+   empieza gris y se pone celeste */
+.mascot.vivo :is(.burbujas-1, .burbujas-2, .burbujas-3, .burbujas-4) {
+  transform-origin: 118px 106px;
+  animation: burbujas-1 10s ease-out infinite;
+}
+.mascot.vivo .burbujas-2 {
+  animation-name: burbujas-2;
+}
+.mascot.vivo .burbujas-3 {
+  animation-name: burbujas-3;
+}
+.mascot.vivo .burbujas-4 {
+  animation-name: burbujas-4;
+}
+.mascot.vivo .burbujas-celeste {
+  animation: burbujas-celeste 10s linear infinite;
 }
 /* Sombrero de SERUMS: en cada vuelta de 12 s la mariposa llega por la izquierda, vuela por encima, se posa con las
    chispas, abre y cierra las alas y sale a dar otra vuelta. Las alas cambian de golpe: nunca se ven dos mariposas */

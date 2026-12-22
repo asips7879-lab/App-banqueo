@@ -235,3 +235,13 @@ test('el tratamiento completo son 3 pastillas: se compran de una en una', async 
   expect(await app.estado()).toMatchObject({ coins: 400 - 3 * 128, inventario: { sulfato: 3 } });
   await expect(page.locator('[data-cons="sulfato"]')).toBeDisabled(); // quedan 16
 });
+
+test('todo premio (logro o etapa) se dibuja en Hemi al ponérselo', async ({ app, page }) => {
+  await app.abrir();
+  const sinDibujo = await page.evaluate(() =>
+    CATALOGO.filter((a) => !a.c && !hemi({ equip: [a.id] }).includes(`data-accesorio="${a.id}"`)).map(
+      (a) => a.id,
+    ),
+  );
+  expect(sinDibujo).toEqual([]);
+});
