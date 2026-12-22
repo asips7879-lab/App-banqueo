@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py y bufanda.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py y termometro.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -41,6 +41,11 @@ const GORRO_IMG = [73.3, 2.26, 89.4, 60.39];
 const BORLA_IMG = [146.8, 26.33, 10.74, 35.46];
 const BUFANDA_IMG = [42, 100, 152, 78];
 const PUNTAS_IMG = [52, 157, 50, 60];
+const TERMO_IMG = [9, 56, 36, 107.25];
+const TERMO_LIQUIDO = [20.1, 64.7, 13.8, 55.8];
+const TERMO_LLAMA = [13.2, 24.2, 27.6, 36.6];
+const TERMO_CHISPAS = [-11.4, 24.2, 78, 60];
+const TERMO_DIA = 6.9; // lo que sube el líquido por cada día de racha, hasta 7
 const BOCA_MEWING = [115.2, 123.6]; // centro de la boca de la cara de mewing
 // Cara de mewing: cada ánimo con la suya, para no esconder los avisos de Hemi (pena, enojo, sueño, cansancio).
 // Con nota muy baja (obnubilado) no hay dibujo y vuelve la cara propia de Hemi.
@@ -1325,7 +1330,7 @@ const correaHemi = () =>
 
 // ---------- Accesorios (catálogo de Jorge, js/catalogo.js) ----------
 // Cada dibujo se pone en una capa: 'efecto' y 'capa' (detrás del cuerpo), 'cuerpo' (sobre el cuerpo),
-// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha), 'escudo' (en el otro brazo), 'cabeza' y 'halo'
+// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha), 'escudo' (en el otro brazo; con `enPuno`, debajo del guante), 'cabeza' y 'halo'
 // (encima de lo de la cabeza, para que el pelo o un gorro alto no lo tapen).
 // svg(c, v) recibe el contexto { animo, salud, etapa, mano: [x, y], zapatos, racha, hora, color, k }
 // y la variante. `variante(c)` (opcional) dice qué versión se dibuja; queda en data-variante.
@@ -2572,6 +2577,32 @@ const DIBUJO_ACC = {
     ],
     svg: () => imagen('img/accesorios/escudo-ferritina.webp', ESCUDO_IMG),
   },
+  // Termómetro de racha: en el mismo brazo que el escudo, agarrado con el puño. El dibujo del líquido está lleno y
+  // quieto; lo que baja es su recorte (termo-nivel), y termo-contra devuelve el dibujo a su sitio.
+  termometroRacha: {
+    capa: 'escudo',
+    enPuno: true,
+    brazo: [
+      [57, 122],
+      [54, 136],
+      [40, 127],
+    ],
+    svg: (c) => {
+      const pieza = (n, caja) => imagen(`img/accesorios/termometro${n}.webp`, caja),
+        baja = red1(TERMO_DIA * (7 - Math.min(c.racha, 7))),
+        [x, y, w, h] = TERMO_LIQUIDO,
+        recorte = `clip-path="url(#tm${c.k})"`;
+      return (
+        `<clipPath id="tm${c.k}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>` +
+        (c.racha ? `<g class="termo-llama">${pieza('-llama', TERMO_LLAMA)}</g>` : '') +
+        pieza('', TERMO_IMG) +
+        `<g ${recorte}><g class="termo-nivel" style="transform:translateY(${baja}px)">` +
+        `<g ${recorte}><g class="termo-contra" style="transform:translateY(${-baja}px)">${pieza('-liquido', TERMO_LIQUIDO)}</g></g>` +
+        `<ellipse cx="${x + w / 2}" cy="${y}" rx="6.4" ry="1.6" fill="#FDC63A" stroke="#D9661F" stroke-width=".6"/></g></g>` +
+        (c.racha >= 7 ? `<g class="termo-chispas">${pieza('-chispas', TERMO_CHISPAS)}</g>` : '')
+      );
+    },
+  },
   // Célula madre: las tres células de la ilustración de Jorge giran en su aro sobre la cabeza, y con Hemi triste
   // ponen cara triste. La posición de cada célula está en su style: si no hay animación (reducir movimiento),
   // queda ahí.
@@ -2739,6 +2770,15 @@ const POSE_TIENDA = {
     boca: 'sonrisa',
     brazos: 'sorbo',
     anim: 'anim-sorbo',
+  },
+  // Como la secuencia de Jorge: el líquido sube, salen las chispas y vuelve a bajar
+  termometroRacha: {
+    animo: 'sonriente',
+    ojos: 'brillantes',
+    brazos: 'cintura',
+    piernas: 'abiertas',
+    anim: 'anim-termometro',
+    ctx: { racha: 7 },
   },
   libro3Kilos: { animo: 'euforico', brazos: 'pesa', piernas: 'abiertas', extra: '', anim: 'anim-pesa' },
   jeringaB12: { animo: 'sonriente', ojos: 'guino', brazos: 'mostrar', anim: 'anim-muestra' },
@@ -3025,9 +3065,14 @@ function hemi({
   // Correa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   s += correaHemi();
   const escudo = de('escudo')[0];
+  const conEscudo = () => {
+    const { brazo: ps, enPuno } = DIBUJO_ACC[escudo],
+      b = datosBrazo(ps, 'puno', false);
+    return enPuno ? brazo(b, capa('escudo')) : brazo(b) + capa('escudo');
+  };
   const brazosDe = (b) => [
     escudo
-      ? `<g class="hemi-brazo-escudo">${brazo(datosBrazo(DIBUJO_ACC[escudo].brazo, 'puno', false))}${capa('escudo')}</g>`
+      ? `<g class="hemi-brazo-escudo">${conEscudo()}</g>`
       : `<g class="hemi-brazo-i">${brazo(datosBrazo(b.i, b.gi, false, b.ai))}</g>`,
     `<g class="hemi-brazo-d">${brazo(derecho(b), capa('mano'))}</g>`,
   ];

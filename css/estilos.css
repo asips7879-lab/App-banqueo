@@ -938,6 +938,17 @@ svg.mascot {
 .mascot.vivo .bufanda-luz {
   animation: bufanda-luz 2.6s ease-in-out infinite;
 }
+/* Termómetro de racha: la llama se mueve desde el anillo y, con 7 días o más, las chispas laten */
+.mascot :is(.termo-llama, .termo-chispas) {
+  transform-box: view-box;
+  transform-origin: 27px 60px; /* el anillo de arriba (docs/hemi/recorte/termometro.py) */
+}
+.mascot.vivo .termo-llama {
+  animation: termo-llama 1.4s ease-in-out infinite;
+}
+.mascot.vivo .termo-chispas {
+  animation: termo-chispas 1.8s ease-in-out infinite;
+}
 /* Gorro de «¡Aprobé!»: una vez al ver una nota de 11 o más; en la tienda, sin parar */
 .mascot .gorro-aprobo {
   --veces: 1;
@@ -1596,6 +1607,24 @@ svg.mascot {
 @keyframes bufanda-luz {
   50% {
     opacity: 0.45;
+  }
+}
+@keyframes termo-llama {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: scale(0.95, 1.08) skewX(3deg);
+  }
+  65% {
+    transform: scale(1.04, 0.95) skewX(-3deg);
+  }
+}
+@keyframes termo-chispas {
+  50% {
+    opacity: 0.4;
+    transform: scale(0.9);
   }
 }
 @keyframes gorro-borla {
@@ -2524,6 +2553,71 @@ input[aria-invalid='true'] {
 }
 .mascot.vivo.anim-escudo .hemi-brazo-escudo {
   animation: escudo-empuja 6s ease-out infinite;
+}
+/* Termómetro de racha (4,8 s, como la secuencia de Jorge): sube de 1 a 7 días, suelta chispas y vuelve a bajar */
+.mascot.vivo.anim-termometro .hemi-todo {
+  animation: termo-salto 4.8s ease-in-out infinite;
+}
+.mascot.vivo.anim-termometro .termo-nivel {
+  animation: termo-nivel 4.8s ease-in-out infinite;
+}
+.mascot.vivo.anim-termometro .termo-contra {
+  animation: termo-contra 4.8s ease-in-out infinite;
+}
+.mascot.vivo.anim-termometro .termo-chispas {
+  animation: termo-estalla 4.8s ease-out infinite;
+}
+@keyframes termo-nivel {
+  0%,
+  8%,
+  100% {
+    transform: translateY(41.4px);
+  }
+  50%,
+  82% {
+    transform: none;
+  }
+}
+@keyframes termo-contra {
+  0%,
+  8%,
+  100% {
+    transform: translateY(-41.4px);
+  }
+  50%,
+  82% {
+    transform: none;
+  }
+}
+@keyframes termo-estalla {
+  0%,
+  48% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  56%,
+  74% {
+    opacity: 1;
+    transform: none;
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+@keyframes termo-salto {
+  0%,
+  50%,
+  62%,
+  74%,
+  100% {
+    transform: none;
+  }
+  56%,
+  68% {
+    transform: translateY(-7px);
+  }
 }
 /* Halo de célula madre (6 s, como las escenas del logro): se asombra, lo señala, llora de alegría y celebra */
 .mascot.vivo.anim-halo .hemi-ojos {

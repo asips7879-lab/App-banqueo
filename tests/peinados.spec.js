@@ -90,6 +90,7 @@ test('el detector de huecos ve blanco entre el pelo y la cabeza', async ({ app, 
 const VISIBLES = [
   'gorroAprobe',
   'bufandaMadrugada',
+  'termometroRacha',
   'copeteJefeGuardia',
   'rulosEsponjosos',
   'melenaAlViento',
@@ -137,8 +138,8 @@ test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
   };
   for (const giro of [0, -7, 13]) {
     const sinNada = await manoVisible([], giro);
-    // el escudo no entra: ese brazo lo sostiene y no saluda
-    for (const id of VISIBLES.filter((v) => v !== 'escudoFerritina'))
+    // el escudo y el termómetro no entran: ese brazo los sostiene y no saluda
+    for (const id of VISIBLES.filter((v) => v !== 'escudoFerritina' && v !== 'termometroRacha'))
       expect(await manoVisible([id], giro), `${id} ${giro}°`).toBeGreaterThanOrEqual(sinNada * 0.9);
   }
 });

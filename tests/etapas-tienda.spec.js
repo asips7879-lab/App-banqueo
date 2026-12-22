@@ -66,6 +66,7 @@ const CASOS = [
   ['capaSuperOxigenado', 35, {}, { motivo: 'etapa', etapa: 4, faltan: 1, fase: 4 }],
   ['gorroAprobe', 1, {}, null],
   ['bufandaMadrugada', 1, {}, null],
+  ['termometroRacha', 1, {}, null],
   ['poloYoHemoglobina', 1, {}, { motivo: 'taller', fase: 0 }],
   ['aureolaSantoGuardia', 36, {}, { motivo: 'taller', fase: 0 }],
   ['bataInterno', 12, {}, { motivo: 'prenda', etapa: 2, faltan: 8, fase: 2 }],
@@ -190,15 +191,15 @@ test('las imágenes de la pared existen, miden 383 px y son livianas', async ({ 
 // XP para llegar a cada nivel (xpDelNivel)
 const XP = { 8: 10750, 19: 102950, 36: 525600 };
 
-test('tienda de un cachimbo: los 83 accesorios, 11 a la venta y 72 bloqueados sin nombre ni dibujo', async ({
+test('tienda de un cachimbo: los 83 accesorios, 12 a la venta y 71 bloqueados sin nombre ni dibujo', async ({
   app,
   page,
 }) => {
   await app.abrir({ vista: 'tienda', estado: { coins: 0 } });
   await expect(page.locator('#view [data-item]')).toHaveCount(83);
-  await expect(page.locator('[data-acc]')).toHaveCount(11);
+  await expect(page.locator('[data-acc]')).toHaveCount(12);
   const bloqueados = page.locator('.item.bloqueado');
-  await expect(bloqueados).toHaveCount(72);
+  await expect(bloqueados).toHaveCount(71);
   await expect(bloqueados.locator('svg, h3, .rareza, button')).toHaveCount(0);
   await expect(page.locator('#view details', { hasText: 'más adelante' })).toHaveCount(0);
 });

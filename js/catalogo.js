@@ -1075,7 +1075,7 @@ const CATALOGO = [
     obtiene: 'Tienda',
     etapa: 0,
     texto: 'No mide fiebre: mide qué tan caliente está tu racha.',
-    hace: 'La pantalla marca tus días de racha y se pone roja al llegar a 7.',
+    hace: 'El líquido sube con cada día de racha: al llegar a 7 se llena y suelta chispas.',
   },
   {
     id: 'linternaPupilas',
