@@ -252,8 +252,11 @@ const LOG = [
     f: () => S.total >= 18000,
     progreso: () => [S.total, 18000, 'preguntas'], // [va, meta, unidad] para la tarjeta bloqueada de la tienda
     item: ['medallaPlatino', 'caraMewing'],
-    equipa: true, // el único logro que se pone sus premios
-    video: 'banco-sangre', // se celebra con video (js/vistas/celebracion.js) en vez del aviso chico
+    equipa: true, // Hemi se pone sus premios al ganarlo
+    video: 'video/banco-sangre.mp4', // se celebra a pantalla completa (js/vistas/celebracion.js), sin el aviso chico
+    describe: 'Hemi celebra con cara de mewing',
+    foto: 'img/logros/banco-sangre.webp',
+    alt: 'Hemi con la medalla de platino y cara de mewing',
     monedas: 300,
   },
   {
@@ -293,6 +296,11 @@ const LOG = [
     f: () => S.streak >= 240,
     progreso: () => [streakNow(), 240, 'días'], // racha viva: si se cortó, la grieta se cierra
     item: 'escudoFerritina',
+    equipa: true,
+    escenas: [1, 2, 3, 4].map((n) => `img/logros/escudo-ferritina-${n}.webp`), // como `video`, con ilustraciones
+    describe: 'Hemi adelanta el escudo de ferritina y bloquea un ataque',
+    foto: 'img/logros/escudo-ferritina-4.webp',
+    alt: 'Hemi con el escudo de ferritina y el pulgar arriba',
   },
   {
     id: 'celulaMadre',

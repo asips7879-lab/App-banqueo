@@ -30,9 +30,11 @@ const PEINADOS_IMG = {
 const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
-// Medalla de platino y cara de mewing, recortadas de los dibujos de Jorge (docs/hemi/recorte/medalla.py).
+// Medalla de platino, cara de mewing y escudo, recortados de los dibujos de Jorge (docs/hemi/recorte/medalla.py y
+// escudo.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
+const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
 const BOCA_MEWING = [115.2, 123.6]; // centro de la boca de la cara de mewing
 // Cara de mewing: cada ánimo con la suya, para no esconder los avisos de Hemi (pena, enojo, sueño, cansancio).
 // Con nota muy baja (obnubilado) no hay dibujo y vuelve la cara propia de Hemi.
@@ -263,7 +265,13 @@ function guante(x, y, ang, tipo = 'abierta', espejo = false) {
         ['-5.4 -18.4', '-5.4 -18.4', 7],
         ['0 -19.6', '0 -19.6', 7],
         ['5.2 -18.2', '5.2 -18.2', 6.6],
-      ].concat(tipo === 'indice' ? [['-5 -18', '-6 -33', 5.6]] : []);
+      ].concat(
+        tipo === 'indice'
+          ? [['-5 -18', '-6 -33', 5.6]]
+          : tipo === 'pulgar'
+            ? [['-3.4 -17', '-5 -28.5', 8.6]]
+            : [],
+      );
   const silueta =
     dedos.map(([a, b, w]) => capsula(a, b, w + 5, LINEA)).join('') +
     `<path d="${palma}" fill="${LINEA}" stroke="${LINEA}" stroke-width="5" stroke-linejoin="round"/>` +
@@ -273,12 +281,15 @@ function guante(x, y, ang, tipo = 'abierta', espejo = false) {
     ? trazo('M6.6 -5.6 C8.8 -9 8.8 -13.5 6 -17', GUANTE.sombra, 2.6) +
       trazo('M-3.6 -8 L-3.8 -13.5 M0 -8.4 L0.1 -14 M3.6 -8 L3.9 -13.2', GUANTE.linea, 1.15) +
       trazo('M-3.6 -18.4 L-3.2 -16.6 M1.6 -19 L1.9 -17', GUANTE.linea, 1.1)
-    : trazo('M7 -5.5 C9.4 -9 9.4 -14 6.8 -17', GUANTE.sombra, 2.8) +
-      trazo('M-2.7 -21.5 L-2.6 -16.5 M2.6 -21.4 L2.7 -16.2', GUANTE.linea, 1.2) +
-      // pulgar por delante del puño
-      capsula('-7.6 -7.6', '0.6 -11.6', 10.6, LINEA) +
-      capsula('-7.6 -7.6', '0.6 -11.6', 5.6, GUANTE.blanco) +
-      trazo('M-6 -5.6 L0.4 -9', GUANTE.sombra, 1.6);
+    : tipo === 'pulgar'
+      ? // los otros dedos, doblados de lado
+        trazo('M9 -16.6 H1.4 M9.4 -12.4 H0.6 M9 -8.2 H1.4', GUANTE.linea, 1.2)
+      : trazo('M7 -5.5 C9.4 -9 9.4 -14 6.8 -17', GUANTE.sombra, 2.8) +
+        trazo('M-2.7 -21.5 L-2.6 -16.5 M2.6 -21.4 L2.7 -16.2', GUANTE.linea, 1.2) +
+        // pulgar por delante del puño
+        capsula('-7.6 -7.6', '0.6 -11.6', 10.6, LINEA) +
+        capsula('-7.6 -7.6', '0.6 -11.6', 5.6, GUANTE.blanco) +
+        trazo('M-6 -5.6 L0.4 -9', GUANTE.sombra, 1.6);
   const puno =
     `<path d="M-8.6 -5.6 C-3 -7.6 3 -7.6 8.6 -5.6 L8.9 1.6 C3 3.4 -3 3.4 -8.9 1.6 Z" fill="${GUANTE.blanco}" stroke="${LINEA}" stroke-width="2.5" stroke-linejoin="round"/>` +
     trazo('M-8.6 -1.9 C-3 -0.2 3 -0.2 8.6 -1.9', GUANTE.linea, 1.2) +
@@ -468,6 +479,20 @@ const BRAZOS = {
     ],
     gi: 'abierta',
     gd: 'abierta',
+  },
+  pulgar: {
+    i: [
+      [55, 122],
+      [24, 134],
+      [48, 158],
+    ],
+    d: [
+      [181, 124],
+      [208, 150],
+      [214, 122],
+    ],
+    gi: 'puno',
+    gd: 'pulgar',
   },
   cintura: {
     i: [
@@ -1293,7 +1318,7 @@ const correaHemi = () =>
 
 // ---------- Accesorios (catálogo de Jorge, js/catalogo.js) ----------
 // Cada dibujo se pone en una capa: 'efecto' y 'capa' (detrás del cuerpo), 'cuerpo' (sobre el cuerpo),
-// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha), 'cabeza' y 'halo'
+// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha), 'escudo' (en el otro brazo), 'cabeza' y 'halo'
 // (encima de lo de la cabeza, para que el pelo o un gorro alto no lo tapen).
 // svg(c, v) recibe el contexto { animo, salud, etapa, mano: [x, y], zapatos, racha, hora, color, k }
 // y la variante. `variante(c)` (opcional) dice qué versión se dibuja; queda en data-variante.
@@ -2499,73 +2524,15 @@ const DIBUJO_ACC = {
           `<path d="M8 6 L7 10 L9.6 7 Z" fill="${LINEA}"/>`,
       ),
   },
-  // Ferritina: cáscara de subunidades con el hierro de reserva adentro; Hemi la agarra por el borde de arriba
+  // Escudo de ferritina: va en el brazo izquierdo, siempre el mismo sea cual sea la pose, por delante del guante
   escudoFerritina: {
-    capa: 'mano',
-    svg: (c) =>
-      enMano(
-        c,
-        `<g transform="translate(-11 15) scale(1.25)">` +
-          conVolumen(`ef${c.k}`, 'M-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z', '#2DD4BF', '#0F9488', {
-            dx: -2,
-            dy: -2,
-            borde: 2.2,
-          }) +
-          Array.from({ length: 12 }, (_, i) => {
-            const a = (i * Math.PI) / 6,
-              x = Math.cos(a),
-              y = Math.sin(a);
-            return `<path d="M${red1(10.4 * x)} ${red1(10.4 * y)} L${red1(15 * x)} ${red1(15 * y)}" stroke="${LINEA}" stroke-width="1" stroke-opacity=".45"/>`;
-          }).join('') +
-          `<circle r="9.6" fill="#C2410C" stroke="${LINEA}" stroke-width="1.6"/>` +
-          [
-            [-3.4, -2.6, 2.4],
-            [2.8, -3.4, 2],
-            [3.6, 2.6, 2.3],
-            [-2.6, 3.4, 2],
-            [0.2, -0.2, 1.7],
-          ]
-            .map(
-              ([x, y, r]) =>
-                `<circle cx="${x}" cy="${y}" r="${r}" fill="#7C2D12"/><circle cx="${red1(x - r * 0.35)}" cy="${red1(y - r * 0.35)}" r="${red1(r * 0.32)}" fill="#FDBA74" opacity=".8"/>`,
-            )
-            .join('') +
-          brilloD('M-11.6 -6.4 A13 13 0 0 1 -4 -12.6', 1.8, 0.8) +
-          `</g>`,
-      ),
-  },
-  // ----- Efecto -----
-  aura: {
-    capa: 'efecto',
-    svg: () =>
-      `<circle cx="118" cy="108" r="100" fill="#B3141B" opacity=".08"/><circle cx="118" cy="108" r="100" fill="none" stroke="#7A1014" stroke-width="2.4" stroke-dasharray="3 9" opacity=".55"/>` +
-      // gránulos de hierro (cuerpos de Pappenheimer) flotando alrededor
-      [
-        [22, 66],
-        [216, 150],
-        [26, 168],
-        [206, 22],
-        [118, 4],
-        [12, 116],
-        [64, 14],
-        [228, 100],
-      ]
-        .map(
-          ([x, y], i) =>
-            `<g class="hemi-burbuja" style="animation-delay:${-i * 0.37}s"><circle cx="${x}" cy="${y}" r="8" fill="#7A1014" opacity=".14"/>` +
-            [
-              [-2.6, -1.4, 2.6],
-              [2.4, -2, 1.9],
-              [0.6, 2.6, 2.2],
-            ]
-              .map(
-                ([dx, dy, r]) =>
-                  `<circle cx="${x + dx}" cy="${y + dy}" r="${r}" fill="#33243F" stroke="${LINEA}" stroke-width=".8"/><circle cx="${x + dx - r * 0.35}" cy="${y + dy - r * 0.35}" r="${red1(r * 0.3)}" fill="#fff" opacity=".55"/>`,
-              )
-              .join('') +
-            `</g>`,
-        )
-        .join(''),
+    capa: 'escudo',
+    brazo: [
+      [55, 122],
+      [34, 142],
+      [36, 128],
+    ],
+    svg: () => imagen('img/accesorios/escudo-ferritina.webp', ESCUDO_IMG),
   },
   // Célula madre: un glóbulo rojo, un glóbulo blanco y una plaqueta giran en un anillo sobre la cabeza.
   // La posición de cada célula está en su style: si no hay animación (reducir movimiento), queda ahí.
@@ -2681,12 +2648,20 @@ const POSE_TIENDA = {
     ],
     anim: 'anim-mewing',
   },
+  // Repite las 4 escenas del logro: en guardia, adelanta el escudo, bloquea el ataque y celebra con el pulgar arriba
   escudoFerritina: {
     animo: 'sonriente',
-    ojos: 'brillantes',
-    brazos: 'cintura',
+    ojos: 'enojados',
+    ojosFin: 'brillantes',
     piernas: 'abiertas',
-    anim: 'anim-presume',
+    quieta: 0,
+    fases: [
+      { brazos: 'cintura' },
+      { brazos: 'cintura', extra: 'empuje' },
+      { brazos: 'cintura', extra: 'impacto' },
+      { brazos: 'pulgar', extra: 'confeti' },
+    ],
+    anim: 'anim-escudo',
   },
   haloCelulaMadre: {
     animo: 'sonriente',
@@ -2810,6 +2785,18 @@ const EFECTOS = {
       `</g></g>`
     );
   },
+  // Escudo de ferritina (css: anim-escudo): líneas de velocidad al adelantarlo y los tres rayos que bloquea
+  empuje: () =>
+    trazo('M-4 84 Q-14 98 -14 116 M4 172 Q-6 164 -10 152', '#F5C542', 2.4) +
+    destello(-6, 72, 5, '#F5C542', '') +
+    destello(66, 176, 4.4, '#F5C542', ''),
+  impacto: () =>
+    ['M-16 86 L13 104', 'M-18 124 L9 124', 'M-16 162 L13 144']
+      .map((d) => trazo(d, '#F97316', 6.4) + trazo(d, '#FFE28A', 2.6))
+      .join('') +
+    destello(14, 104, 9, '#FFF3C4', '') +
+    destello(10, 124, 9, '#FFF3C4', '') +
+    destello(14, 144, 9, '#FFF3C4', ''),
   vapor: () =>
     `<g class="hemi-vapor">${nube(50, 36, 1)}</g><g class="hemi-vapor" style="animation-delay:-.6s">${nube(32, 56, 0.7)}</g>` +
     `<g transform="translate(70 58)">` +
@@ -2995,11 +2982,14 @@ function hemi({
   s += capa('cara') + capa('cuello');
   // Correa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   s += correaHemi();
+  const escudo = de('escudo')[0];
   const brazosDe = (b) => [
-    `<g class="hemi-brazo-i">${brazo(datosBrazo(b.i, b.gi, false, b.ai))}</g>`,
+    escudo
+      ? `<g class="hemi-brazo-escudo">${brazo(datosBrazo(DIBUJO_ACC[escudo].brazo, 'puno', false))}${capa('escudo')}</g>`
+      : `<g class="hemi-brazo-i">${brazo(datosBrazo(b.i, b.gi, false, b.ai))}</g>`,
     `<g class="hemi-brazo-d">${brazo(derecho(b), capa('mano'))}</g>`,
   ];
-  // Pose en fases (cara de mewing, medalla de platino): cada fase trae sus brazos y su efecto y el CSS las
+  // Pose en fases (cara de mewing, medalla de platino, escudo de ferritina): cada fase trae sus brazos y su efecto y el CSS las
   // alterna; sin animación se ve la fase `quieta`. Un brazo igual en todas las fases se dibuja una sola vez.
   const enFase = (i, svg) =>
     `<g class="hemi-fase hemi-fase-${i}"${i === a.quieta ? '' : ' opacity="0"'}>${svg}</g>`;

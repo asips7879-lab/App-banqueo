@@ -159,7 +159,7 @@ test('cada accesorio de la tienda tiene su propia pose', async ({ app, page }) =
   await expect(page.locator('[data-item="afroBolsillos"] svg .saca-1')).toHaveCount(1);
   await expect(page.locator('[data-item="medallaPlatino"] svg')).toHaveClass(/anim-medalla/);
   await expect(page.locator('[data-item="caraMewing"] svg')).toHaveClass(/anim-mewing/);
-  await expect(page.locator('[data-item="escudoFerritina"] svg')).toHaveClass(/anim-presume/);
+  await expect(page.locator('[data-item="escudoFerritina"] svg')).toHaveClass(/anim-escudo/);
   await expect(page.locator('[data-item="haloCelulaMadre"] svg')).toHaveClass(/anim-pecho/);
 });
 

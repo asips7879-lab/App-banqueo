@@ -251,19 +251,19 @@ test('Banco de sangre da 300 monedas, la medalla y la cara, y se las pone', asyn
   expect(s.owned.filter((id) => id === 'caraMewing')).toHaveLength(1);
 });
 
-test('ningún otro logro pone su accesorio', async ({ app }) => {
+test('un logro sin ventana propia no pone su accesorio', async ({ app }) => {
   await app.abrir({
     estado: {
-      logros: LOGROS.filter((l) => l !== 'ferritina'),
-      streak: 240,
+      logros: LOGROS.filter((l) => l !== 'celulaMadre'),
+      streak: 300,
       lastDay: dia(-1),
       owned: [],
       equip: [],
     },
   });
   const s = await app.estado();
-  expect(s.owned).toContain('escudoFerritina');
-  expect(s.equip).not.toContain('escudoFerritina');
+  expect(s.owned).toContain('haloCelulaMadre');
+  expect(s.equip).not.toContain('haloCelulaMadre');
 });
 
 test('partida vieja con el logro recibe la cara sin ponérsela', async ({ app }) => {

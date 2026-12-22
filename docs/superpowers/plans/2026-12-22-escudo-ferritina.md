@@ -14,24 +14,24 @@
 
 ## Tarea 1: imágenes (`docs/hemi/recorte/escudo.py`)
 
-- [ ] Prueba: existen `img/accesorios/escudo-ferritina.webp` y `img/logros/escudo-ferritina-{1..4}.webp` y pesan poco.
-- [ ] `escudo.py`: recorta el escudo de la vista 3/4 (sin sombra ni etiqueta) e imprime `ESCUDO_IMG`; lleva las 4 escenas
-  al mismo lienzo 3:4 (720 × 960), con Hemi a tamaño parejo. README.
+- [x] Prueba: existen `img/accesorios/escudo-ferritina.webp` y `img/logros/escudo-ferritina-{1..4}.webp` y pesan poco.
+- [x] `escudo.py`: recorta el escudo de la vista 3/4 (sin sombra ni etiqueta) e imprime `ESCUDO_IMG`; lleva las 4 escenas
+  al mismo lienzo 9:16 (720 × 1280, como el video), con Hemi a tamaño parejo. README.
 
 ## Tarea 2: Hemi con el escudo (`js/mascota.js`, `css/estilos.css`)
 
-- [ ] Pruebas: imagen dentro de `.hemi-brazo-escudo`; brazo derecho igual que sin escudo; nada importante tapado en los 14
+- [x] Pruebas: imagen dentro de `.hemi-brazo-escudo`; brazo derecho igual que sin escudo; nada importante tapado en los 14
   ánimos; la tarjeta de la tienda usa `anim-escudo` con 4 fases.
-- [ ] `DIBUJO_ACC.escudoFerritina`: capa `escudo` y `brazo` (puntos del brazo que lo lleva). `BRAZOS.pulgar` y guante
+- [x] `DIBUJO_ACC.escudoFerritina`: capa `escudo` y `brazo` (puntos del brazo que lo lleva). `BRAZOS.pulgar` y guante
   `pulgar`. `POSE_TIENDA.escudoFerritina` con fases y efectos `empuje`, `impacto`. CSS `anim-escudo` (8 s).
 
 ## Tarea 3: celebración (`js/reglas.js`, `js/vistas/celebracion.js`, `css/estilos.css`)
 
-- [ ] Pruebas: sale con las 4 escenas y sin toast; termina sola en el cierre; Saltar, Esc, movimiento reducido, escena
+- [x] Pruebas: sale con las 4 escenas y sin toast; termina sola en el cierre; Saltar, Esc, movimiento reducido, escena
   que no carga; «Hemi ya lo lleva puesto.»; los dos logros a la vez; se equipa y reemplaza lo de la mano.
-- [ ] Logro `ferritina`: `equipa: true` y `escenas: 4`, `foto` y `alt`; `bancoSangre`: `foto` y `alt`.
-  `checkLog` llama a `celebrar` si hay `video` o `escenas`.
+- [x] Logro `ferritina`: `equipa: true` y `escenas` (4 rutas), `foto`, `alt` y `describe`; `bancoSangre` igual.
+  `checkLog` llama a `celebrar` si hay `foto`.
 
 ## Cierre
 
-- [ ] SPEC (3.3, 3.9, 3.10, pendientes), las 829 pruebas más las nuevas, revisión de código y lámina para Jorge.
+- [x] SPEC (3.3, 3.9, 3.10, pendientes), las 829 pruebas más las nuevas, revisión de código y lámina para Jorge.
