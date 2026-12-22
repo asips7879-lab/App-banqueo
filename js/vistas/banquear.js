@@ -324,6 +324,7 @@ function renderResults() {
   // Celebra si subió de nivel; si no, reacciona a la nota. En la evolución a Especialista aparece el birrete.
   const animoR = r.subio ? 'celebrando' : reaccionNota(r.notaExacta);
   const extra = r.evoluciono === 4 ? ['birrete'] : [];
+  const charco = n >= 40 && S.equip.includes('botasJebe'); // salta con los dos pies, aunque el ánimo levante uno
   const evo =
     r.evoluciono >= 0
       ? `<p class="evo">¡${esc(S.name)} evolucionó a <b>${STAGES[r.evoluciono].n}</b>! Estrena: ${STAGES[r.evoluciono].prendas}.${avisoTienda(r.abrieron) && ' ' + avisoTienda(r.abrieron)}</p>`
@@ -331,7 +332,7 @@ function renderResults() {
         ? `<p class="evo">¡Subiste a nivel ${r.nivel}!</p>`
         : '';
   $('#view').innerHTML = `<div class="card" style="max-width:780px;margin:auto">
- <div class="row" style="gap:18px"><div style="width:150px" class="res-hemi${r.evoluciono >= 0 ? ' evoluciona' : ''}">${hemiAhora({ animo: animoR, extra, cls: 'hop vivo', pose: { ctx: { aprobo: r.notaExacta >= 11 } } })}</div>
+ <div class="row" style="gap:18px"><div style="width:150px" class="res-hemi${r.evoluciono >= 0 ? ' evoluciona' : ''}">${hemiAhora({ animo: animoR, extra, cls: 'hop vivo', pose: { ...(charco && { piernas: 'quieto' }), ctx: { aprobo: r.notaExacta >= 11, charco } } })}</div>
  <div><h1>${r.aciertos}/${n} correctas · ${pct}%</h1>
  <p class="nota">Nota: <b>${r.nota}</b> / 20${r.sinResponder ? ` <span class="small mute">(${r.sinResponder} sin responder)</span>` : ''}</p>
  <p class="mute" id="ganado">+${r.xp} XP · +${r.monedas + monedasLogros} monedas${monedasLogros ? ` (incluye +${monedasLogros} por logros)` : ''}${alRepaso ? ' · ' + alRepaso + ' preguntas pasan a tu repaso' : ''}</p>
