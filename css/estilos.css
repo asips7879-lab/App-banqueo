@@ -955,7 +955,7 @@ svg.mascot {
 /* Termómetro de racha: la llama se mueve desde el anillo y, con 7 días o más, las chispas laten */
 .mascot :is(.termo-llama, .termo-chispas) {
   transform-box: view-box;
-  transform-origin: 27px 60px; /* el anillo de arriba (docs/hemi/recorte/termometro.py) */
+  transform-origin: 24px 60px; /* el anillo de arriba (docs/hemi/recorte/termometro.py) */
 }
 .mascot.vivo .termo-llama {
   animation: termo-llama 1.4s ease-in-out infinite;
@@ -2611,7 +2611,7 @@ input[aria-invalid='true'] {
   0%,
   8%,
   100% {
-    transform: translateY(41.4px);
+    transform: translateY(46.2px);
   }
   50%,
   82% {
@@ -2622,7 +2622,7 @@ input[aria-invalid='true'] {
   0%,
   8%,
   100% {
-    transform: translateY(-41.4px);
+    transform: translateY(-46.2px);
   }
   50%,
   82% {

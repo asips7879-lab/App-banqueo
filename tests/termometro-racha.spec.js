@@ -24,13 +24,13 @@ test('el líquido sube un poco cada día y se queda lleno desde los 7', async ({
   const svgs = await page.evaluate(() =>
     [0, 1, 2, 3, 4, 5, 6, 7, 30].map((racha) => hemi({ equip: ['termometroRacha'], ctx: { racha } })),
   );
-  // Alto del líquido: filas de color cálido en el tubo, a la izquierda de las rayitas (x = 25,5; y de 66 a 108)
+  // Alto del líquido: filas de color cálido en el tubo, entre los dedos y el pulgar (x = 24,5; y de 66 a 120, donde acaba el tubo)
   const altos = await enPixeles(page, await fotos(page, svgs), (datos) =>
     datos.map((d) => {
       const e = d.width / 240;
       let n = 0;
-      for (let y = Math.round(66 * e); y < 108 * e; y++) {
-        const i = (y * d.width + Math.round(25.5 * e)) * 4;
+      for (let y = Math.round(66 * e); y < 120 * e; y++) {
+        const i = (y * d.width + Math.round(24.5 * e)) * 4;
         if (d.data[i] - d.data[i + 2] > 60) n++;
       }
       return n / e;
@@ -57,7 +57,7 @@ test('la llama se prende con el primer día de racha y las chispas salen a los 7
   ]);
 });
 
-test('Hemi lo lleva en el brazo izquierdo y el derecho sigue la pose', async ({ app, page }) => {
+test('Hemi lo rodea con la mano izquierda y el derecho sigue la pose', async ({ app, page }) => {
   await app.abrir();
   const r = await page.evaluate(() => {
     const dibujo = (equip) => {
@@ -69,12 +69,16 @@ test('Hemi lo lleva en el brazo izquierdo y el derecho sigue la pose', async ({ 
     const brazo = con.querySelector('.hemi-brazo-escudo');
     return {
       izquierdo: con.querySelectorAll('.hemi-brazo-i').length,
-      // el guante va encima: agarra el termómetro
-      guanteEncima: !brazo.lastElementChild.matches('[data-accesorio]'),
+      // la palma queda detrás del termómetro; los dedos y el pulgar, delante
+      orden: [...brazo.children]
+        .map((e) => (e.matches('[data-accesorio]') ? 'termometro' : e.matches('g') ? 'palma' : 'trazo'))
+        .join(' ')
+        .replace(/(trazo ?)+/g, 'trazos ')
+        .trim(),
       igual: con.querySelector('.hemi-brazo-d').innerHTML === sin.querySelector('.hemi-brazo-d').innerHTML,
     };
   });
-  expect(r).toEqual({ izquierdo: 0, guanteEncima: true, igual: true });
+  expect(r).toEqual({ izquierdo: 0, orden: 'trazos palma termometro trazos', igual: true });
 });
 
 test('en Inicio la llama se mueve; con reducir movimiento queda quieta', async ({ app, page }) => {
