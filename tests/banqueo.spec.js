@@ -595,8 +595,8 @@ for (const tema of ['light', 'dark'])
     app,
     page,
   }) => {
-    await page.emulateMedia({ colorScheme: tema });
     await app.abrir({ vista: 'banquear' });
+    await app.tema(tema);
     await page.selectOption('#f-mo', 'simulacro');
     const color = (sel, prop) => page.locator(sel).evaluate((el, p) => getComputedStyle(el)[p], prop);
     const rojo = await page.evaluate(() => {

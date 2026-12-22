@@ -50,7 +50,7 @@ Especificación técnica de la aplicación de banqueo de preguntas médicas. Re�
 | Respaldo | Texto JSON copiable | En Ajustes: botón Copiar y caja para pegar y restaurar. |
 | Tipografía | Google Fonts **Nunito** (400, 600, 800, 900) | Fallback `system-ui, sans-serif`. Es lo único que se carga desde fuera. |
 | Gráficos | SVG en línea generado por JS | Hemi por capas (`js/mascota.js`), íconos de navegación y logo. Sin imágenes externas. Las referencias de diseño de Jorge están en `docs/hemi/` (no las carga la app). |
-| Estilos | CSS propio con variables y `light-dark()` | Soporta tema claro y oscuro (también `data-theme="light"`/`"dark"` en `<html>`). |
+| Estilos | CSS propio con variables y `light-dark()` | Tema claro u oscuro según `data-theme` en `<html>`: empieza en claro, sin mirar el del equipo, y se cambia con el botón junto al "?" de Inicio. Se guarda por dispositivo en `localStorage['banqueo-jorg-tema']`, fuera de la partida. |
 | Navegación | Rutas por hash | `#inicio`, `#banquear`, `#repaso`, `#tienda`, `#progreso`, `#ajustes`. |
 | Hosting en línea | Artifact de claude.ai | Publicado desde los dos archivos (`index.html` + `preguntas.js`). Corre en un iframe con CSP: no permite `alert/confirm/prompt`, descargas, ni `fetch` a otros dominios. Por eso los diálogos están construidos dentro de la página y el respaldo es por texto copiable. |
 | Pruebas | Playwright (`@playwright/test` 1.63.0, solo para desarrollo) | Suite en `tests/` (`npm test`): 255 pruebas (28 de noviembre de 2026) por `http://` y por `file://`, con banco de prueba propio, fecha simulada y 0 errores de consola exigidos. Más capturas para revisión visual (`npm run capturas`). Ver sección 7. |
@@ -60,14 +60,15 @@ Especificación técnica de la aplicación de banqueo de preguntas médicas. Re�
 
 | Variable | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--bg` | `#f3f7f7` | `#0b1416` | Fondo |
+| `--bg` | `#F1F3F4` (blanco polar) | `#0A0910` (Ink Black) | Fondo |
 | `--card` | `#ffffff` | `#13201f` | Tarjetas |
 | `--ink` | `#10232a` | `#e4f0f0` | Texto |
 | `--mute` | `#5b6f74` | `#93a9ac` | Texto secundario |
 | `--line` | `#dbe6e7` | `#24393a` | Bordes |
 | `--teal` | `#0b6f78` | `#2bb0ba` | Color principal (verde quirófano) |
 | `--teal2` | `#0e8a95` | `#1d8790` | Botones y acentos |
-| `--hero` | `#CCE2E4` | `#1f3a3d` | Fondo del recuadro de Hemi en Inicio (antes un degradado verde) |
+| `--hero` | `#9CC6E0` (azul glaciar) | `#C9B6FF` (Soft Lilac) | Fondo del recuadro de Hemi en Inicio y de la cabecera de la guía |
+| `--sobre-hero` | `#10232a` | `#0a0910` | Texto sobre `--hero`, que es claro en los dos temas |
 | `--red` | `#e11d48` | `#e11d48` | Rojo hemoglobina (mascota, botón peligroso) |
 | `--gold` | `#e9a400` | `#e9a400` | Monedas, botones de recompensa |
 | `--ok` / `--okbg` | `#0b7a41` / `#e3f6ec` | `#38c47c` / `#123224` | Acierto (hasta el 21 de diciembre de 2026 el claro era `#0f8a4a`: no llegaba a 4,5:1) |
@@ -676,6 +677,10 @@ Las condiciones y los premios de los 12 logros, tal como están en la sección 3
 - **Tiempo del simulacro a gusto:** el ENAM, el examen de EsSalud y el Residentado duran 3 horas, pero cada estudiante elige el tiempo total de su simulacro en horas y minutos; si no lo elige, 70 s por pregunta. La Práctica no tiene reloj (sección 3.6).
 - **"Preinternado" pasa a llamarse "EsSalud"** en el filtro, las preguntas y el validador.
 - **El Cuaderno de errores va en Repaso**, en una tarjeta debajo del repaso del día, y sale de Ajustes. Las preguntas externas quedan como están: solo las ve el estudiante y no dan monedas ni XP (sección 3.14).
+
+### Pedido por Jorge (22 de diciembre de 2026)
+
+Colores nuevos de Inicio y botón de tema: claro (el original) con azul glaciar y blanco polar; oscuro con Soft Lilac e Ink Black (paleta, sección 2).
 
 ### Decisiones abiertas
 
