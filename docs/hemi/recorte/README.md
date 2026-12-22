@@ -51,15 +51,16 @@ Fabrica `img/grietas/`: el disco de tejido que tapa los accesorios que aún no s
 
 ## Medalla de platino y cara de mewing (`medalla.py`)
 
-Fabrica `img/logros/medalla-platino.webp` y las 16 caras `img/caras/mewing-<cara>-<salud>.webp` (cara normal,
-guiño, cansado y agotado, cada una en los 4 colores de `PIEL`) desde `docs/hemi/referencias/medalla-platino/`.
+Fabrica `img/logros/medalla-platino.webp` y las 28 caras `img/caras/mewing-<cara>-<salud>.webp` (cara normal,
+guiño, cansado, agotado, triste, enojado y dormido, cada una en los 4 colores de `PIEL`) desde `docs/hemi/referencias/medalla-platino/`.
 
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/medalla.py medalla` y `... medalla.py caras`. Imprimen
   `MEDALLA_IMG`, `CARA_IMG` y `BOCA_MEWING` para `js/mascota.js`.
-- **Caras (35, guiño del video, 56, 55):** se escalan como en el dibujo de Jorge (el ancho de su cuerpo pasa a los 140
+- **Caras (35, guiño del video, 56, 55, triste, enojado, dormido):** se escalan como en el dibujo de Jorge (el ancho de su cuerpo pasa a los 140
   de Hemi) con los ojos a la altura de los de Hemi; la máscara sigue el contorno de la cara (frente a barbilla) y se
   desvanece en 3 unidades. El guiño es la cara 35 con el ojo y la ceja del último cuadro del video. En la 56 se
-  borran la mano y la nube y se continúa la línea de la mandíbula.
+  borran la mano y la nube y se continúa la línea de la mandíbula. En la triste, la mejilla que tapaba la mano sale de la
+  dormida (calzan al píxel) y se completa la lágrima que cruzaba el dedo.
 - **Color:** cada píxel es piel·a + blanco·b + resto; la piel pasa al rojo de la depresión (`hondo`) y, en el borde,
   al color del cuerpo que queda debajo, así no se nota la unión. Ojos, líneas, sudor y el hueco de la boca no cambian.
 - **Medalla (39):** disco y asa colgando bajo el cuerpo (y 168–201, 30 de diámetro) y las dos tiras de la cinta

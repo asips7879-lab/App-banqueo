@@ -30,6 +30,11 @@ CARAS = {
     'guino': dict(ref='guino', ojos=((880, 383), (1062, 385))),  # cuadro de 1920 x 1080: otra escala
     'cansado': dict(ref='56', ojos=((615, 730), (825, 728))),
     'agotado': dict(ref='55', ojos=((615, 725), (828, 733))),
+    # Estas tres calzan píxel a píxel con la 35: mismos puntos (la enojada, 12 px más abajo para subir la cara: su
+    # barbilla es más larga y la línea se desvanecía)
+    'triste': dict(ref='triste', ojos=((617, 719), (818, 721))),
+    'enojado': dict(ref='enojado', ojos=((617, 731), (818, 733))),
+    'dormido': dict(ref='dormido', ojos=((617, 719), (818, 721))),
 }
 CAJA = (70, 50, 98, 124)  # x, y, ancho, alto de las caras en unidades
 # Contorno de la cara (frente, mejillas y mandíbula), en unidades: lo de fuera es cuerpo y se desvanece.
@@ -37,11 +42,23 @@ CONTORNO = [(118, 55), (98, 58), (84, 67), (77, 81), (75.5, 99), (78, 116), (83,
             (114, 168), (125, 167.5), (138, 159), (151, 146), (158, 129), (161.5, 111), (162, 94), (158.5, 77),
             (150, 65), (136, 58)]
 # Lo que no se recolorea (dentro de la boca abierta: dientes, lengua), en píxeles de la referencia.
-BOCA = {'cansado': (640, 905, 805, 1000), 'agotado': (615, 900, 800, 1090)}
+BOCA = {'cansado': (640, 905, 805, 1000), 'agotado': (615, 900, 800, 1090), 'enojado': (610, 870, 825, 1010)}
 # 56: la mano en la frente y la nube del resoplido se pintan con piel; la línea de la mandíbula que tapaba la
 # nube se continúa (en píxeles de la 56).
 MANO = np.array([(430, 500), (700, 500), (690, 600), (650, 628), (600, 640), (555, 662), (430, 700)])
 NUBE = (465, 935, 625, 1072)
+
+# triste: la mano que tapa la mejilla, la lágrima que salta y la gota de la mandíbula se cambian por el mismo trozo
+# de la dormida. La lágrima izquierda se vuelve a poner: el tramo bajo el dedo es el suyo (GOTA) y el que tapaba el
+# dedo une la fila de arriba con la de abajo (y, primera columna).
+MANO_TRISTE = np.array([(430, 700), (527, 700), (531, 767), (612, 767), (612, 812), (590, 822), (587, 915),
+                        (603, 935), (603, 1010), (430, 1010)])
+GOTA = np.array([(559, 811), (576, 811), (576, 828), (580, 843), (580, 855), (575, 862), (568, 861), (565, 850),
+                 (565, 838), (561, 826)])
+DEDO = ((763, 567), (812, 559))
+LAGRIMA = 19  # ancho de la lágrima con su línea
+# enojado: la vena chica de la sien queda en el borde de la cara y saldría cortada
+VENA = (596, 549, 638, 570)
 
 
 def leer(n):
@@ -117,6 +134,33 @@ def limpiar_56(im, piel):
     return im
 
 
+def limpiar_triste(im, piel):
+    def zona(pts, borde):
+        m = np.zeros(im.shape[:2], np.uint8)
+        cv2.fillPoly(m, [pts], 255)
+        return cv2.GaussianBlur(m, (0, 0), borde)[..., None] / 255.0
+
+    # aquí y no en sin_morado: el gris de las lágrimas cuenta como morado; solo la cinta es una mancha grande
+    hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
+    m = ((hsv[..., 0] >= 118) & (hsv[..., 0] <= 165) & (hsv[..., 1] > 45)).astype(np.uint8)
+    _, grupo, datos, _ = cv2.connectedComponentsWithStats(m)
+    cinta = (datos[:, cv2.CC_STAT_AREA] > 3000)[grupo] & (m > 0)
+    limpia = im.copy()
+    limpia[cv2.dilate(cinta.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0] = piel
+    a = zona(MANO_TRISTE, 1.5)
+    out = sin_morado(leer('dormido'), piel) * a + limpia * (1 - a)
+    a = zona(GOTA, 0.7)
+    out = im * a + out * (1 - a)
+    (y0, x0), (y1, x1) = DEDO
+    for y in range(y0, y1 + 1):
+        t = (y - y0) / (y1 - y0)
+        x = x0 * (1 - t) + x1 * t
+        fila = im[y0, x0:x0 + LAGRIMA] * (1 - t) + im[y1, x1:x1 + LAGRIMA] * t
+        xs = np.arange(int(np.ceil(x)), int(x) + LAGRIMA)
+        out[y, xs] = np.stack([np.interp(xs - x, np.arange(LAGRIMA), fila[:, k]) for k in range(3)], 1)
+    return out.astype(np.uint8)
+
+
 def cara_alineada(nombre):
     """Cara en la caja (BGR, piel de la referencia) y su color de piel."""
     cfg = CARAS[nombre]
@@ -139,7 +183,10 @@ def cara_alineada(nombre):
     piel = piel_de(im, (500, 600, 950, 1000))
     if nombre == 'cansado':
         im = limpiar_56(im, piel)
-    im = sin_morado(im, piel)
+    if nombre == 'enojado':
+        x0, y0, x1, y1 = VENA
+        im[y0:y1, x0:x1] = piel
+    im = limpiar_triste(im, piel) if nombre == 'triste' else sin_morado(im, piel)
     M = a_caja(CAJA, alinear(cfg['ojos'], ESC))
     c = cv2.warpAffine(im, M, (CAJA[2] * PX, CAJA[3] * PX), flags=cv2.INTER_AREA, borderValue=(255, 255, 255))
     return c, piel

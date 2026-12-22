@@ -6,7 +6,7 @@ const path = require('path');
 const { test, expect, dia, HOY, LOGROS } = require('./ayudantes');
 
 const RAIZ = path.join(__dirname, '..');
-const CARAS = ['normal', 'guino', 'cansado', 'agotado'];
+const CARAS = ['normal', 'guino', 'cansado', 'agotado', 'triste', 'enojado', 'dormido'];
 const SALUDES = ['normal', 'hierro', 'palido', 'blanco'];
 const IMAGENES = [
   'img/logros/medalla-platino.webp',
@@ -39,8 +39,14 @@ const CON_CARA = {
   pensando: 'normal',
   cansado: 'cansado',
   agotado: 'agotado',
+  triste: 'triste',
+  muy_triste: 'triste',
+  enojado: 'enojado',
+  dormido: 'dormido',
 };
-const SIN_CARA = ['triste', 'muy_triste', 'enojado', 'dormido', 'obnubilado'];
+const SIN_CARA = ['obnubilado'];
+// Indignado: quien está cansado, triste o enojado conserva su cara; los demás ponen la de enojo
+const INDIGNADO = { cansado: 'cansado', agotado: 'agotado', triste: 'triste', muy_triste: 'triste' };
 const HONDO = {
   normal: [0xd4, 0x21, 0x19],
   hierro: [0xa2, 0x12, 0x1a],
@@ -57,7 +63,7 @@ const BORDE = [
   [75.5, 99],
   [143, 61.5],
   [150, 65],
-  [160.25, 85.5],
+  [161.1, 89.5],
   [162, 94],
   [161.9, 98],
   [161.75, 102.5],
@@ -90,7 +96,7 @@ test('caraVisible decide qué cara se ve', async ({ app, page }) => {
   expect(t.length).toBe(Object.keys(CON_CARA).length + SIN_CARA.length);
   for (const [a, cara, indignado] of t) {
     expect(cara, a).toBe(CON_CARA[a] || null);
-    expect(indignado, a + ' indignado').toBeNull();
+    expect(indignado, a + ' indignado').toBe(SIN_CARA.includes(a) ? null : INDIGNADO[a] || 'enojado');
   }
 });
 
@@ -101,9 +107,8 @@ test('con la cara puesta se ve la imagen y no los ojos ni la boca de Hemi', asyn
       con: con.flatMap((animo) =>
         saludes.map((salud) => [animo, salud, hemi({ etapa: 3, animo, salud, equip: ['caraMewing'] })]),
       ),
-      sin: [...sin.map((animo) => [animo, hemi({ animo, equip: ['caraMewing'] })])].concat([
-        ['indignado', hemi({ animo: 'sonriente', indignado: true, equip: ['caraMewing'] })],
-      ]),
+      sin: sin.map((animo) => [animo, hemi({ animo, equip: ['caraMewing'] })]),
+      indignado: hemi({ animo: 'sonriente', indignado: true, equip: ['caraMewing'] }),
     }),
     [Object.keys(CON_CARA), SIN_CARA, SALUDES],
   );
@@ -116,9 +121,13 @@ test('con la cara puesta se ve la imagen y no los ojos ni la boca de Hemi', asyn
     expect(svg).not.toContain('hemi-pupilas');
     expect(svg).not.toContain('hemi-cejas');
     expect(svg, 'sin ojeras del residente').not.toContain('M82 108 Q94 113 106 108');
-    if (c !== 'normal')
-      expect(svg.indexOf('hemi-efecto'), 'sudor encima').toBeGreaterThan(svg.indexOf('img/caras'));
+    if (['cansado', 'agotado', 'enojado', 'dormido'].includes(c))
+      expect(svg.indexOf('hemi-efecto'), 'sudor, vapor o zzz encima').toBeGreaterThan(
+        svg.indexOf('img/caras'),
+      );
   }
+  expect(svgs.indignado).toContain('img/caras/mewing-enojado-normal.webp');
+  expect(svgs.indignado).not.toContain('hemi-cejas');
   for (const [animo, svg] of svgs.sin) {
     expect(svg, animo).not.toContain('img/caras');
     expect(svg, animo).toContain('hemi-boca');
@@ -128,7 +137,7 @@ test('con la cara puesta se ve la imagen y no los ojos ni la boca de Hemi', asyn
 test('la cara toma el color de Hemi sin costura', async ({ app, page }) => {
   await app.abrir();
   const casos = SALUDES.flatMap((salud) =>
-    ['sonriente', 'cansado', 'agotado'].map((animo) => [salud, animo]),
+    ['sonriente', 'cansado', 'agotado', 'triste', 'enojado', 'dormido'].map((animo) => [salud, animo]),
   );
   const svgs = await page.evaluate(
     (casos) => casos.map(([salud, animo]) => hemi({ animo, salud, equip: ['caraMewing'] })),
