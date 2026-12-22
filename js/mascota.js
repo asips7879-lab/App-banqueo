@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py y polo.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py y linterna.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -44,6 +44,11 @@ const PUNTAS_IMG = [52, 157, 50, 60];
 const POLO_IMG = [48, 124, 140, 62];
 const CORAZON_IMG = [118.13, 150.84, 22.18, 18.91];
 const MANGA_IMG = [-6, -11, 24, 22];
+// La linterna, desde donde la agarra; el haz y el destello, desde el foco (que está a FOCO de la mano)
+const LINTERNA_IMG = [-10.45, -34.96, 24.32, 68.78];
+const HAZ_IMG = [-12.92, -17.29, 25.84, 19];
+const DESTELLO_IMG = [-4.94, -3.33, 9.88, 9.88];
+const FOCO = 32.5;
 const BOCA_MEWING = [115.2, 123.6]; // centro de la boca de la cara de mewing
 // Cara de mewing: cada ánimo con la suya, para no esconder los avisos de Hemi (pena, enojo, sueño, cansancio).
 // Con nota muy baja (obnubilado) no hay dibujo y vuelve la cara propia de Hemi.
@@ -492,6 +497,11 @@ const BRAZOS = {
       [178, 134],
       [176, 164],
       [142, 148],
+    ],
+    dObjeto: [
+      [181, 132],
+      [212, 168],
+      [176, 162],
     ],
     gi: 'abierta',
     gd: 'abierta',
@@ -1052,10 +1062,11 @@ function ojosHemi(tipo, p, k, cejas) {
   if (cejas) C.cejas = cejas;
   const r = C.r || 3.6;
   const pupila = (o, [dx, dy]) =>
-    `<circle cx="${o.x + dx}" cy="${o.y + dy}" r="${r}" fill="#160E0E"/>` +
+    `<g class="hemi-pupila"><circle cx="${o.x + dx}" cy="${o.y + dy}" r="${r}" fill="#160E0E"/>` +
     (C.brillo
       ? `<circle cx="${o.x + dx - r * 0.35}" cy="${o.y + dy - r * 0.4}" r="${red1(r * 0.34)}" fill="#fff"/><circle cx="${o.x + dx + r * 0.4}" cy="${o.y + dy + r * 0.35}" r="${red1(r * 0.17)}" fill="#fff"/>`
-      : `<circle cx="${red1(o.x + dx + r * 0.38)}" cy="${red1(o.y + dy - r * 0.38)}" r="${red1(r * 0.3)}" fill="#fff"/>`);
+      : `<circle cx="${red1(o.x + dx + r * 0.38)}" cy="${red1(o.y + dy - r * 0.38)}" r="${red1(r * 0.3)}" fill="#fff"/>`) +
+    '</g>';
   const parpado = (o, i, [y1, y2]) =>
     dentro(
       i,
@@ -1335,7 +1346,7 @@ const correaHemi = () =>
 
 // ---------- Accesorios (catálogo de Jorge, js/catalogo.js) ----------
 // Cada dibujo se pone en una capa: 'efecto' y 'capa' (detrás del cuerpo), 'cuerpo' (sobre el cuerpo),
-// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha), 'escudo' (en el otro brazo), 'cabeza' y 'halo'
+// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha; con `zurda`, en la izquierda si está libre), 'escudo' (en el otro brazo), 'cabeza' y 'halo'
 // (encima de lo de la cabeza, para que el pelo o un gorro alto no lo tapen).
 // svg(c, v) recibe el contexto { animo, salud, etapa, mano: [x, y], zapatos, racha, hora, color, k }
 // y la variante. `variante(c)` (opcional) dice qué versión se dibuja; queda en data-variante.
@@ -2478,6 +2489,25 @@ const DIBUJO_ACC = {
     },
   },
   // ----- Mano (en la mano derecha; el guante se dibuja encima) -----
+  // Al saludar, cada cierto rato se apunta a los ojos: gira hacia el ojo, el haz se alarga y las pupilas se achican (css)
+  linternaPupilas: {
+    capa: 'mano',
+    zurda: true,
+    svg: (c) => {
+      const [x, y] = c.mano,
+        [ojo] = OJOS;
+      const apunta = c.zurda && y < ojo.y && ['sonriente', 'feliz'].includes(c.animo);
+      const giro = red1((Math.atan2(ojo.y - y, ojo.x - x) * 180) / Math.PI + 90);
+      const capa = (n, caja) => imagen(`img/accesorios/linterna${n}.webp`, caja);
+      return enMano(
+        c,
+        `<g class="linterna${apunta ? ` linterna-apunta" style="--giro:${giro}deg` : ''}" transform="rotate(${c.zurda ? -6 : 6})">` +
+          `<g transform="translate(0 ${-FOCO})"><g class="linterna-haz">${capa('-haz', HAZ_IMG)}</g></g>` +
+          capa('', LINTERNA_IMG) +
+          `<g transform="translate(0 ${-FOCO})"><g class="linterna-destello" opacity="0">${capa('-destello', DESTELLO_IMG)}</g></g></g>`,
+      );
+    },
+  },
   cafeGuardia: {
     capa: 'mano',
     svg: (c) =>
@@ -2759,6 +2789,7 @@ const POSE_TIENDA = {
   },
   zuecosQuirofano: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-camina' },
   zapatillasRacha: { animo: 'euforico', brazos: 'correr', piernas: 'correr', anim: 'anim-corre' },
+  linternaPupilas: { animo: 'sonriente' },
   cafeGuardia: {
     animo: 'sonriente',
     ojos: 'entrecerrados',
@@ -2961,8 +2992,15 @@ function hemi({
   const de = (capa) => puesto.filter((id) => DIBUJO_ACC[id].capa === capa);
   // Con algo en la mano, la derecha lo agarra con el puño
   const conObjeto = de('mano').length > 0;
+  // Lo zurdo (la linterna) va en la izquierda, salvo que lleve el escudo o se la ponga delante de la cara
+  const izquierdo = (b) => datosBrazo(b.i, 'puno', false, b.ai);
+  const [zx, zy] = izquierdo(brazos).palma;
+  const zurda =
+    de('mano').some((id) => DIBUJO_ACC[id].zurda) &&
+    !de('escudo').length &&
+    Math.hypot((zx - CU.x) / CU.rx, (zy - CU.y) / CU.ry) > 1;
   const derecho = (b) =>
-    conObjeto ? datosBrazo(b.dObjeto || b.d, 'puno', true) : datosBrazo(b.d, b.gd, true, b.ad);
+    conObjeto && !zurda ? datosBrazo(b.dObjeto || b.d, 'puno', true) : datosBrazo(b.d, b.gd, true, b.ad);
   const bd = derecho(brazos);
   const prenda = de('cuerpo')
     .map((id) => DIBUJO_ACC[id].manga)
@@ -2972,7 +3010,8 @@ function hemi({
     salud,
     etapa,
     k,
-    mano: bd.palma,
+    mano: zurda ? [zx, zy] : bd.palma,
+    zurda,
     zapatos: piernas.zapatos,
     racha: 0,
     hora: 12,
@@ -3054,8 +3093,8 @@ function hemi({
   const brazosDe = (b) => [
     escudo
       ? `<g class="hemi-brazo-escudo">${brazo(datosBrazo(DIBUJO_ACC[escudo].brazo, 'puno', false))}${capa('escudo')}</g>`
-      : `<g class="hemi-brazo-i">${brazo(datosBrazo(b.i, b.gi, false, b.ai))}</g>`,
-    `<g class="hemi-brazo-d">${brazo(derecho(b), capa('mano'))}</g>`,
+      : `<g class="hemi-brazo-i">${zurda ? brazo(izquierdo(b), capa('mano')) : brazo(datosBrazo(b.i, b.gi, false, b.ai))}</g>`,
+    `<g class="hemi-brazo-d">${brazo(derecho(b), zurda ? '' : capa('mano'))}</g>`,
   ];
   // Pose en fases (cara de mewing, medalla de platino, escudo, halo): cada fase trae sus brazos y su efecto y el CSS las alterna;
   // sin animación se ve la fase `quieta`. Un brazo igual en todas las fases se dibuja una sola vez.

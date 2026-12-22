@@ -1091,7 +1091,7 @@ const CATALOGO = [
     obtiene: 'Tienda',
     etapa: 0,
     texto: 'Para evaluar pupilas… y despertar a Hemi cuando se duerme.',
-    hace: 'Linterna tipo lapicero: al tocarla, Hemi se alumbra los ojos y parpadea.',
+    hace: 'Linterna tipo lapicero: cada cierto rato, Hemi se alumbra los ojos, se le achican las pupilas y parpadea.',
   },
   {
     id: 'historiaClinicaTuRacha',
