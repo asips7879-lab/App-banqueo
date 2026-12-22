@@ -501,6 +501,29 @@ test.describe('cuentas', () => {
     expect(nube.usuario(CORREO).password).toBe('clave-nueva-22');
   });
 
+  test('el enlace abre la app de cero: el progreso que llega de la nube no quita el formulario', async ({
+    app,
+    page,
+  }) => {
+    nube.crearUsuario(CORREO, CLAVE_OK, { datos: neutro({ total: 40, regaloBienvenida: true }) });
+    await app.abrir({ nube: true });
+    await page.getByRole('link', { name: '¿Olvidaste tu contraseña?' }).click();
+    await page.fill('#cu-correo', CORREO);
+    await page.locator('#cu-ok').click();
+    await expect(page.locator('h1')).toHaveText('Revisa tu correo');
+    const enlace = nube.correos.find((c) => c.tipo === 'recovery').enlace();
+    await page.goto('about:blank'); // como al abrirlo desde el correo: la página carga y sincroniza
+    await page.goto(enlace);
+    await page.fill('#cu-clave', 'clave-nueva-22');
+    await expect.poll(async () => (await progreso(page)).total).toBe(40); // ya llegó el progreso
+    await expect(page.locator('h1')).toHaveText('Crea una contraseña nueva');
+    await expect(page.locator('#cu-clave')).toHaveValue('clave-nueva-22'); // sin perder lo escrito
+    await page.fill('#cu-clave2', 'clave-nueva-22');
+    await page.locator('#cu-ok').click();
+    await expect(page.locator('#nav a')).toHaveCount(6);
+    expect(nube.usuario(CORREO).password).toBe('clave-nueva-22');
+  });
+
   test('un enlace vencido del correo lo explica', async ({ app, page }) => {
     await app.abrir({ nube: true });
     const url = page.url().split('#')[0];
