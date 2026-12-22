@@ -154,7 +154,12 @@ function hemiAhora(cambios = {}) {
     salud: salud(),
     animo: animo(),
     equip: S.equip,
-    ctx: { racha: streakNow(), hora: new Date().getHours(), color: S.colorEsteto },
+    ctx: {
+      racha: streakNow(),
+      hora: new Date().getHours(),
+      color: S.colorEsteto,
+      nota: ultimoExamen()?.nota,
+    },
     ...cambios,
   });
 }
@@ -641,10 +646,14 @@ const simNoCuentaHoy = (n, segundos) => {
 };
 
 // ---------- Mis bancos ----------
+// Los exámenes que se guardan en Mis bancos: práctica y simulacro con preguntas del banco (el repaso no)
+const vaAMisBancos = (q) => ['practica', 'simulacro'].includes(q.mode) && q.list.some((x) => !x.externa);
+// El más reciente. Va por hora y no por orden: al repetir un banco, este conserva su sitio en la lista
+const ultimoExamen = () => S.bancos.reduce((u, b) => (!u || (b.ts || 0) > (u.ts || 0) ? b : u), null);
 // Guarda el examen (solo práctica y simulacro) para poder repetirlo; si era una repetición, la actualiza.
 function guardarBanco(r) {
   const banco = Q.list.filter((x) => !x.externa);
-  if (!banco.length || !['practica', 'simulacro'].includes(Q.mode)) return;
+  if (!vaAMisBancos(Q)) return;
   const existente = Q.banco && S.bancos.find((b) => b.id === Q.banco);
   if (existente) {
     Object.assign(existente, {

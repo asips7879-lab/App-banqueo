@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py y mascarilla.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py e historia.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -70,6 +70,13 @@ const BURBUJAS_RAFAGA = [
   [17.53, 12.67, 162.44, 67.32],
   [31.05, 18.79, 140.5, 37.99],
 ];
+// Historia clínica, en píxeles del dibujo: el tablero los pasa a su escala
+const HISTORIA_IMG = {
+  tablero: [249, 148, 526, 744],
+  sello: [442, 564, 259, 126],
+  lapicero: [246, 182, 525, 655],
+  brillos: [130, 88, 580, 806],
+};
 // Gafas anti-Krebs, en su sitio
 const KREBS_IMG = {
   montura: [67.47, 71.09, 101.05, 40.95],
@@ -2772,6 +2779,44 @@ const DIBUJO_ACC = {
           `<g class="martillo-chispas" opacity="0" transform="translate(6.2 -52)">${imagen('img/accesorios/linterna-destello.webp', DESTELLO_IMG)}</g></g>`,
       ),
   },
+  // La nota del último examen (`nota`) y la racha. Con `escribe` (al terminar un examen, o la pose de la tienda) corre la
+  // secuencia de Jorge: css, .historia-escribe. La tapa blanca se corre para que la nota parezca escribirse.
+  historiaClinicaTuRacha: {
+    capa: 'mano',
+    zurda: true,
+    brazo: [
+      [58, 128],
+      [49, 169],
+      [30, 151.5],
+    ],
+    svg: (c) => {
+      const pieza = (n) => imagen(`img/accesorios/historia-${n}.webp`, HISTORIA_IMG[n]),
+        hay = Number.isFinite(c.nota),
+        aprobo = hay && c.nota >= 11,
+        nota = hay ? String(c.nota) : '—',
+        dias = `${c.racha} día${c.racha === 1 ? '' : 's'}`;
+      return enMano(
+        c,
+        `<g class="${c.escribe ? 'historia-escribe' : ''}" transform="${c.zurda ? 'rotate(-4) scale(0.102) translate(-535 -925)' : 'rotate(4) scale(0.085) translate(-292 -928)'}">` +
+          (c.escribe && aprobo && c.zurda
+            ? `<g class="historia-brillos" opacity="0">${pieza('brillos')}</g>`
+            : '') +
+          pieza('tablero') +
+          textoSvg(512, aprobo ? 568 : 605, nota, nota.length > 2 ? 160 : 190, '#1E3A8A') +
+          (c.escribe
+            ? '<rect class="historia-tapa" x="342" y="428" width="341" height="200" fill="#fff"/>'
+            : '') +
+          textoSvg(525, 779, dias, dias.length > 6 ? 56 : 66, '#B45309') +
+          (aprobo
+            ? `<g transform="translate(-140 -124) scale(1.22)"><g class="historia-sello">${pieza('sello')}</g></g>`
+            : '') +
+          (c.escribe
+            ? `<g transform="translate(360 540) rotate(-18) scale(0.62) translate(-266 -815)"><g class="historia-lapicero" opacity="0">${pieza('lapicero')}</g></g>`
+            : '') +
+          `</g>`,
+      );
+    },
+  },
   cafeGuardia: {
     capa: 'mano',
     svg: (c) =>
@@ -3131,6 +3176,7 @@ const POSE_TIENDA = {
   botasJebe: { animo: 'feliz', anim: 'anim-charco', ctx: { charco: true } },
   linternaPupilas: { animo: 'sonriente' },
   martilloReflejos: { animo: 'sonriente' },
+  historiaClinicaTuRacha: { animo: 'sonriente', ctx: { nota: 18, racha: 7, escribe: true } },
   cafeGuardia: {
     animo: 'sonriente',
     ojos: 'entrecerrados',
