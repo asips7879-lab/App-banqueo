@@ -305,6 +305,7 @@ test('sin animaciones: nada se despega y todo queda marcado', async ({ app, page
     'libro3Kilos',
     'martilloReflejos',
     'rulosEsponjosos',
+    'sombreroSerums',
     'zuecosQuirofano',
   ]);
 });
