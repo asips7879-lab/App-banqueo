@@ -302,6 +302,7 @@ test('sin animaciones: nada se despega y todo queda marcado', async ({ app, page
     'fotocheck',
     'libreta',
     'libro3Kilos',
+    'martilloReflejos',
     'rulosEsponjosos',
     'zuecosQuirofano',
   ]);
