@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py y sombrero.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py y gafas.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -62,6 +62,15 @@ const SERUMS_CHISPAS = [
   [55.88, -37.97, 113.6, 47.95],
   [53.46, -36.2, 121.65, 54.06],
 ];
+// Gafas anti-Krebs, en su sitio
+const KREBS_IMG = {
+  montura: [67.47, 71.09, 101.05, 40.95],
+  vaho: [77.81, 76.0, 80.39, 31.12],
+  brillo: [77.65, 75.79, 80.71, 31.29],
+  vapor: [73.56, 56.64, 88.75, 14.18],
+  chispas: [69.22, 55.36, 97.56, 55.81],
+  fiesta: [67.05, 51.02, 101.78, 75.73],
+};
 const TERMO_IMG = [-7, 56, 36, 107.25];
 const TERMO_LIQUIDO = [4.1, 64.7, 13.8, 55.8];
 const TERMO_LLAMA = [-2.8, 24.2, 27.6, 36.6];
@@ -2038,6 +2047,53 @@ const DIBUJO_ACC = {
       trazo(puente(2.6), LINEA, 4) +
       trazo(puente(2.6), '#231C1E', 1.8),
   },
+  // c.pregunta: segundos que lleva la pregunta en pantalla (se empañan a los VAHO_SEGUNDOS). c.limpia: se respondió con
+  // las gafas empañadas y siguen la secuencia de Jorge: vapor, brillo, chispas y vidrios limpios (css, .krebs-*)
+  gafasAntiKrebs: {
+    capa: 'ojos',
+    svg: (c) => {
+      const pieza = (n) => imagen(`img/accesorios/krebs-${n}.webp`, KREBS_IMG[n]);
+      const oculta = (n, dentro, mas = '') => `<g class="krebs-${n}" opacity="0"${mas}>${dentro}</g>`;
+      const empana = c.limpia || c.pregunta !== undefined;
+      return (
+        [94.4, 141.6]
+          .map(
+            (x) =>
+              `<rect x="${x - 18}" y="75" width="36" height="33" rx="14" fill="#7CCBF5" opacity=".16"/>` +
+              brilloD(`M${x - 11} 88 L${x - 3} 77`, 2.4, 0.7) +
+              brilloD(`M${x - 8} 93 L${x + 2} 79`, 1.2, 0.6) +
+              trazo(`M${x + 15} 93 Q${x + 13} 102 ${x + 5} 104`, '#6FD0FA', 1.4),
+          )
+          .join('') +
+        (empana
+          ? oculta(
+              'vaho',
+              pieza('vaho') + pieza('vapor'),
+              c.limpia ? '' : ` style="--falta:${red1(VAHO_SEGUNDOS - c.pregunta)}s"`,
+            )
+          : '') +
+        (c.limpia ? oculta('brillo', pieza('brillo')) : '') +
+        `<g class="krebs-montura">${pieza('montura')}</g>` +
+        (c.limpia
+          ? oculta('chispas', pieza('chispas')) +
+            oculta(
+              'fiesta',
+              pieza('fiesta') +
+                [
+                  [87, 82, 6.5],
+                  [134, 82, 6.5],
+                  [118, 87.5, 5],
+                ]
+                  .map(
+                    ([x, y, r]) =>
+                      `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z" fill="#fff"/>`,
+                  )
+                  .join(''),
+            )
+          : '')
+      );
+    },
+  },
   lentesMeFueBien: {
     capa: 'ojos',
     svg: (c) => {
@@ -2904,6 +2960,7 @@ const POSE_TIENDA = {
   birrete: { animo: 'celebrando', anim: 'anim-porra' },
   corona: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
   lentesRatonBiblioteca: { animo: 'sonriente', brazos: 'gafas', anim: 'anim-gafas' },
+  gafasAntiKrebs: { animo: 'sonriente', ctx: { limpia: true } },
   lentesMeFueBien: { animo: 'sonriente', boca: 'ladeada', brazos: 'cruzados', anim: 'anim-cool' },
   lupasCirujano: { animo: 'sonriente', ojos: 'brillantes', brazos: 'cirujano', anim: 'anim-cirujano' },
   lentesEsp: { animo: 'sonriente', brazos: 'gafas', anim: 'anim-gafas' },

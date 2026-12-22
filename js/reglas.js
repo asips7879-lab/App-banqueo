@@ -83,6 +83,8 @@ const REPASO_TOPE = 30;
 // Simulacro: segundos por pregunta cuando el estudiante no elige su tiempo; entonces el cronómetro total es
 // SIM_SEGUNDOS × las preguntas del examen. 70 s por pregunta (Jorge, 4 de diciembre de 2026): 45 preguntas = 52 min 30 s.
 const SIM_SEGUNDOS = 70;
+// Gafas anti-Krebs: segundos en una misma pregunta para que se empañen.
+const VAHO_SEGUNDOS = 60;
 
 // ---------- Racha semanal ----------
 // Cada 7 días seguidos por encima de tu máximo paga 20 monedas la primera semana y 5 más cada semana

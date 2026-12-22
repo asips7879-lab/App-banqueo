@@ -192,6 +192,7 @@ function startQuiz(list, mode, opciones = {}) {
     ).length,
     banco: opciones.banco || null, // si es una repetición desde "Mis bancos"
     segundos: (mode === 'simulacro' && opciones.segundos) || null, // tiempo elegido (null: SIM_SEGUNDOS por pregunta)
+    desde: Date.now(), // cuándo apareció la pregunta actual
     finished: false,
   };
   if (mode === 'simulacro') {
@@ -226,7 +227,7 @@ function renderQuiz() {
     sim = Q.mode === 'simulacro',
     dc = CLASE_DIF[q.dificultad] || 'M';
   $('#view').innerHTML = `<div class="card" style="max-width:780px;margin:auto">
- <div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><span class="mini-hemi">${hemiAhora({ animo: 'pensando', cls: 'vivo' })}</span><b>${{ repaso: 'Repaso', simulacro: 'Simulacro', cuaderno: 'Cuaderno' }[Q.mode] || 'Práctica'} · ${Q.i + 1}/${Q.list.length}</b></div>
+ <div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><span class="mini-hemi">${hemiAhora({ animo: 'pensando', cls: 'vivo', pose: { ctx: { pregunta: (Date.now() - Q.desde) / 1000 } } })}</span><b>${{ repaso: 'Repaso', simulacro: 'Simulacro', cuaderno: 'Cuaderno' }[Q.mode] || 'Práctica'} · ${Q.i + 1}/${Q.list.length}</b></div>
  ${sim ? `<span class="pill" style="background:var(--line)" id="timer">${clock(Q.end - Date.now())}</span>` : ''}
  <button class="btn alt" id="quit" style="min-height:38px;padding:6px 12px">Terminar</button></div>
  <div class="bar" style="margin:10px 0"><i style="width:${(Q.i / Q.list.length) * 100}%"></i></div>
@@ -272,13 +273,16 @@ function doConfirm() {
     if (b.dataset.l === q.correcta) b.classList.add('ok');
     else if (b.dataset.l === Q.sel) b.classList.add('bad');
   });
-  $('#fb').innerHTML = fbHtml(q, ok, Q.conf, true);
+  document.querySelector('.mini-hemi .krebs-vaho')?.remove();
+  $('#fb').innerHTML = fbHtml(q, ok, Q.conf, {
+    ctx: { limpia: Date.now() - Q.desde >= VAHO_SEGUNDOS * 1000 },
+  });
   $('#ok').textContent = Q.i + 1 < Q.list.length ? 'Siguiente' : 'Ver resultados';
   document.querySelector('.conf').style.visibility = 'hidden';
   header();
   $('#fb').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-// conHemi: muestra a la mascota reaccionando (al responder; no en la revisión de resultados).
+// conHemi: pose de la mascota que reacciona (al responder; en la revisión de resultados no sale).
 function fbHtml(q, ok, conf, conHemi) {
   const e = entradaDe(q),
     nota = e && e.nota,
@@ -292,7 +296,7 @@ function fbHtml(q, ok, conf, conHemi) {
       ? `<div class="oficial"><b>Explicación de la app</b><div>${esc(q.explicacion)}</div></div>`
       : `<div>${esc(q.explicacion)}</div>`;
   const hemi = conHemi
-    ? `<div class="fb-hemi">${hemiAhora({ animo: ok ? 'feliz' : 'serio', cls: ok ? 'hop vivo' : 'vivo' })}</div>`
+    ? `<div class="fb-hemi">${hemiAhora({ animo: ok ? 'feliz' : 'serio', cls: ok ? 'hop vivo' : 'vivo', pose: conHemi })}</div>`
     : '';
   return `<div class="fb ${ok ? 'ok' : 'bad'}">${hemi}<h3>${ok ? '¡Correcto!' : 'Incorrecto · la respuesta es ' + q.correcta}${peligro ? ' · error peligroso, irá primero a tu repaso' : ''}</h3>
  ${mia}${oficial}${q.perla ? `<div class="perla">Perla: ${esc(q.perla)}</div>` : ''}${q.fuente ? `<p class="small mute" style="margin:8px 0 0">Fuente: ${esc(q.fuente)}</p>` : ''}</div>`;
@@ -300,6 +304,7 @@ function fbHtml(q, ok, conf, conHemi) {
 function next() {
   if (Q.i + 1 < Q.list.length) {
     Q.i++;
+    Q.desde = Date.now();
     renderQuiz();
   } else finishQuiz();
 }

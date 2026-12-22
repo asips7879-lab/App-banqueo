@@ -122,6 +122,23 @@ for (const id of VISIBLES) {
   });
 }
 
+// Las cejas de enojo bajan hasta los ojos: ahí la montura cruza sus puntas, como en cualquier lente
+test('gafasAntiKrebs: dejan ver ojos, mochila y burbujas, y las cejas salvo al enojarse', async ({
+  app,
+  page,
+}) => {
+  await app.abrir();
+  const casos = await page.evaluate(
+    (caras) => caras.map((c) => [JSON.stringify(c), hemi({ ...c, equip: ['gafasAntiKrebs'] }), hemi(c)]),
+    CARAS,
+  );
+  for (const [cara, svg, sin] of casos) {
+    const tapado = await tapadosPx(page, svg, sin);
+    const enojo = /enojado|indignado/.test(cara);
+    expect.soft(enojo ? tapado.filter((t) => !t.startsWith('ceja')) : tapado, cara).toEqual([]);
+  }
+});
+
 // La mano que saluda (sonriente, feliz, saltando) queda a la izquierda, a la altura del pelo; se mira quieta y
 // en los extremos del saludo (hemi-saluda en css/estilos.css gira el brazo de -7° a 13°).
 test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {

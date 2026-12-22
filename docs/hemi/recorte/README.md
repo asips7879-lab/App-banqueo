@@ -178,3 +178,13 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Medidas:** el script imprime las cajas; si cambian, ajustar `SERUMS_*` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/sombrero.py`
 - **Comprobar:** `npx playwright test tests/sombrero-serums.spec.js --project=http --project=file`.
+
+## Gafas anti-Krebs (`gafas.py`)
+
+- **Entra:** `docs/hemi/referencias/gafas-anti-krebs/` (`gafas.webp`, `empanadas.webp` y `secuencia-1.webp` a `-3.webp`;
+  las demás son solo referencia).
+- **Sale:** `img/accesorios/krebs-*.webp`: montura (con el contorno reforzado), vidrios empañados (`vaho`) y al limpiarse
+  (`brillo`), y lo que las rodea (`vapor`, `chispas`, `fiesta`).
+- **Medidas:** el script imprime las cajas de `KREBS_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/gafas.py`
+- **Comprobar:** `npx playwright test tests/gafas-anti-krebs.spec.js --project=http --project=file`.
