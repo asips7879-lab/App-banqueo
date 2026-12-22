@@ -309,6 +309,11 @@ const LOG = [
     f: () => S.streak >= 300,
     progreso: () => [streakNow(), 300, 'días'], // racha viva: si se cortó, la grieta se cierra
     item: 'haloCelulaMadre',
+    equipa: true,
+    escenas: [1, 2, 3, 4].map((n) => `img/logros/celula-madre-${n}.webp`),
+    describe: 'Hemi descubre el halo de célula madre sobre su cabeza y salta de alegría',
+    foto: 'img/logros/celula-madre-4.webp',
+    alt: 'Hemi con el halo de célula madre y los brazos abiertos',
   },
   {
     id: 'transfusion',

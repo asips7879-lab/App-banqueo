@@ -85,3 +85,15 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Sale:** `img/accesorios/escudo-ferritina.webp` (e imprime `ESCUDO_IMG` para `js/mascota.js`) y las 4 escenas del
   logro en `img/logros/escudo-ferritina-1..4.webp`, a 720 × 1280.
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/escudo.py`
+
+## Halo de célula madre (`halo.py`)
+
+- **Entra:** `docs/hemi/referencias/halo-celula-madre/` (`plano-americano.webp` para el aro, el único sin células encima;
+  `halo-frente.webp` y `hemi-triste.webp` para las células; `escena-1..4.webp`; las demás vistas son solo referencia).
+- **Sale:** `img/accesorios/halo-aro.webp`, `halo-{rojo,blanco,plaqueta}.webp` y sus `-triste`, y las 4 escenas del logro
+  en `img/logros/celula-madre-1..4.webp`, a 720 × 1280.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/halo.py`
+- **Medidas:** si cambian `ARO` o `CELULA`, ajustar `HALO_IMG` y `CELULA_IMG` (`js/mascota.js`) y `halo-orbita`
+  (`css/estilos.css`).
+- **Punta derecha del aro:** la hoja la corta, y el script completa esas 2 unidades con el mismo color.
+- **Comprobar:** `npx playwright test tests/halo-celula-madre.spec.js --project=http --project=file`.
