@@ -927,6 +927,20 @@ svg.mascot {
 .mascot.vivo .halo-celula {
   animation: halo-orbita 9s linear infinite;
 }
+/* Polo «Yo ♥ la hemoglobina»: el corazón late y en dos latidos de cada tres le pasa un destello */
+.mascot .polo-corazon {
+  transform-box: view-box;
+  transform-origin: 129px 161px;
+}
+.mascot.vivo .polo-corazon {
+  animation: polo-late 1.4s ease-in-out infinite;
+}
+.mascot.vivo .polo-brillo-1 {
+  animation: polo-brillo 4.2s ease-in-out infinite;
+}
+.mascot.vivo .polo-brillo-2 {
+  animation: polo-brillo 4.2s ease-in-out 1.4s infinite;
+}
 /* Bufanda de madrugada: las puntas ondean desde el nudo; la luna y las estrellas laten, sin apagarse */
 .mascot .bufanda-puntas {
   transform-box: view-box;
@@ -1576,6 +1590,32 @@ svg.mascot {
   }
   91.67% {
     transform: translate(38.1px, -5.3px) scale(0.94);
+  }
+}
+@keyframes polo-late {
+  0%,
+  45%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.14);
+  }
+  22% {
+    transform: scale(1.02);
+  }
+  32% {
+    transform: scale(1.09);
+  }
+}
+@keyframes polo-brillo {
+  0%,
+  16%,
+  100% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
   }
 }
 @keyframes bufanda-ondea {
