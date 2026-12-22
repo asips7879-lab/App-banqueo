@@ -575,6 +575,34 @@ svg.mascot {
   min-height: 20px;
   flex: none;
 }
+/* Interruptor «Modo intenso» del repaso */
+.intenso {
+  min-height: 44px;
+  gap: 12px;
+  margin: 0 0 14px;
+  cursor: pointer;
+}
+.intenso input {
+  appearance: none;
+  width: 48px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--mute);
+  border-radius: 99px;
+  background: radial-gradient(circle at 12px 50%, var(--mute) 8px, transparent 9px);
+  cursor: pointer;
+}
+.intenso input:checked {
+  border-color: var(--teal);
+  background: radial-gradient(circle at 32px 50%, var(--sobre) 8px, var(--teal) 9px);
+}
+#timer {
+  background: var(--line);
+}
+#timer.apura {
+  background: var(--badbg);
+  color: var(--bad);
+}
 .mia {
   margin: 10px 0;
   padding: 10px 12px;

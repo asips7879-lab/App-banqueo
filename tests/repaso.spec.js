@@ -316,3 +316,165 @@ test('el Cuaderno de errores está en Repaso, debajo del repaso del día', async
   await page.getByRole('link', { name: '← Repaso' }).click();
   await expect(page).toHaveURL(/#repaso$/);
 });
+
+// ---------- Modo intenso: 30 segundos por pregunta ----------
+const dosPendientes = () =>
+  neutro({
+    srs: { f01: { box: 2, due: HOY, danger: false }, f05: { box: 2, due: HOY, danger: false } },
+  });
+const interruptor = (page) => page.getByRole('switch', { name: 'Modo intenso' });
+const intenso = async (app, page, estado = dosPendientes()) => {
+  await app.abrir({ reloj: true, vista: 'repaso', estado });
+  await interruptor(page).check();
+  await page.locator('#rgo').click();
+  await expect(page.locator('#timer')).toHaveText('0:30');
+};
+
+test('modo intenso: empieza apagado y, sin activarlo, el repaso no tiene reloj', async ({ app, page }) => {
+  await app.abrir({ vista: 'repaso', estado: dosPendientes() });
+  await expect(interruptor(page)).not.toBeChecked();
+  await page.locator('#rgo').click();
+  await expect(page.locator('.q')).toBeVisible();
+  await expect(page.locator('#timer')).toHaveCount(0);
+});
+
+test('modo intenso: se recuerda al cambiar de pantalla y no aparece sin pendientes', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ vista: 'repaso', estado: dosPendientes() });
+  await interruptor(page).check();
+  await app.ir('ajustes');
+  await app.ir('repaso');
+  await expect(interruptor(page)).toBeChecked();
+  await app.abrir({ vista: 'repaso', estado: neutro() });
+  await page.reload();
+  await expect(page.locator('#rgo')).toBeDisabled();
+  await expect(interruptor(page)).toHaveCount(0);
+});
+
+test('modo intenso: sin responder en 30 s cuenta como mala, muestra la explicación y espera', async ({
+  app,
+  page,
+}) => {
+  await intenso(app, page);
+  const q = await app.preguntaActual();
+  await page.locator('.conf button[data-c="seguro"]').click(); // sin opción marcada, no es error peligroso
+  await page.clock.runFor(29e3);
+  await expect(page.locator('#timer')).toHaveText('0:01');
+  await expect(page.locator('#fb')).toBeEmpty();
+  await page.clock.runFor(1000);
+  await expect(page.locator('#timer')).toHaveText('0:00');
+  await expect(page.locator('#fb h3')).toHaveText(`Se acabó el tiempo · la respuesta es ${q.correcta}`);
+  await expect(page.locator('#fb')).toContainText(q.explicacion);
+  await expect(app.toasts()).toContainText('Se acabó el tiempo');
+  await expect(page.locator(`.opt[data-l="${q.correcta}"]`)).toHaveClass(/ok/);
+  const s = await app.estado();
+  expect(s.srs[q.id]).toEqual({ box: 0, due: dia(1), danger: false });
+  expect(s.daily).toMatchObject({ n: 1, ok: 0, rev: 1 });
+  // El reloj espera a «Siguiente»: la otra pregunta no se gasta sola
+  await page.clock.runFor(120e3);
+  expect((await app.estado()).daily.n).toBe(1);
+  await app.siguiente();
+  await expect(page.getByText('Repaso · 2/2')).toBeVisible();
+  await expect(page.locator('#timer')).toHaveText('0:30');
+});
+
+test('modo intenso: el reloj vuelve a 30 al pasar de pregunta y se pone rojo a los 10 s', async ({
+  app,
+  page,
+}) => {
+  await intenso(app, page);
+  await page.clock.runFor(15e3);
+  await expect(page.locator('#timer')).toHaveText('0:15');
+  await expect(page.locator('#timer')).not.toHaveClass(/apura/);
+  await page.clock.runFor(5e3);
+  await expect(page.locator('#timer')).toHaveClass(/apura/);
+  await app.responder();
+  await app.siguiente();
+  await expect(page.locator('#timer')).toHaveText('0:30');
+  await expect(page.locator('#timer')).not.toHaveClass(/apura/);
+});
+
+test('modo intenso: si había una opción marcada sin confirmar, vale esa', async ({ app, page }) => {
+  await intenso(app, page);
+  const q = await app.preguntaActual();
+  await page.locator(`.opt[data-l="${q.correcta}"]`).click();
+  await page.clock.runFor(30e3);
+  await expect(page.locator('#fb h3')).toHaveText('¡Correcto!');
+  expect((await app.estado()).srs[q.id].box).toBe(3);
+});
+
+test('modo intenso: un toque a «Confirmar» justo al acabarse el tiempo no salta la explicación', async ({
+  app,
+  page,
+}) => {
+  await intenso(app, page);
+  await page.clock.runFor(30e3);
+  await page.locator('#ok').click();
+  await expect(page.locator('#fb h3')).toContainText('Se acabó el tiempo');
+  await page.clock.runFor(1000);
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Repaso · 2/2')).toBeVisible();
+});
+
+test('modo intenso: cambiar de pantalla no detiene ni reinicia el reloj', async ({ app, page }) => {
+  await intenso(app, page);
+  await page.clock.runFor(10e3);
+  await app.ir('ajustes');
+  await page.clock.runFor(5e3);
+  await app.ir('banquear');
+  await expect(page.locator('#timer')).toHaveText('0:15');
+  await app.ir('ajustes');
+  await page.clock.runFor(60e3);
+  await app.ir('banquear');
+  await expect(page.locator('#timer')).toHaveText('0:00');
+  await page.clock.runFor(1000);
+  await expect(page.locator('#fb h3')).toContainText('Se acabó el tiempo');
+  expect((await app.estado()).daily.n).toBe(1);
+});
+
+test('modo intenso: en los resultados, la pregunta sin responder lo dice y se puede guardar', async ({
+  app,
+  page,
+}) => {
+  await intenso(app, page, neutro({ srs: { f01: { box: 2, due: HOY, danger: false } } }));
+  await page.clock.runFor(31e3);
+  await page.clock.runFor(1000);
+  await app.siguiente();
+  await expect(page.locator('#view h1')).toHaveText('0/1 correctas · 0%');
+  await page.locator('.rev-item summary').click();
+  await expect(page.locator('.rev-item')).toContainText('Tu respuesta: sin responder');
+  await expect(page.locator('.rev-item')).not.toContainText('null');
+  await page.getByRole('button', { name: '¿Agregar al cuaderno de errores?' }).click();
+  expect((await app.estado()).cuaderno).toHaveLength(1);
+});
+
+test('modo intenso: cerrar un banqueo a medias también empieza con reloj', async ({ app, page }) => {
+  await app.abrir({ reloj: true, estado: neutro() });
+  await app.empezar({ curso: 'Pediatría' });
+  await page.evaluate(() => {
+    S.srs.f05 = { box: 0, due: today(), danger: false };
+    armarRepasoHoy();
+  });
+  await app.ir('repaso');
+  await interruptor(page).check();
+  await page.locator('#rgo').click();
+  await page.getByRole('button', { name: 'Cerrarlo y empezar' }).click();
+  await expect(page.locator('#timer')).toHaveText('0:30');
+});
+
+test('responder, ir a otra pantalla y volver muestra la misma respuesta y no la registra dos veces', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ vista: 'repaso', estado: dosPendientes() });
+  await page.locator('#rgo').click();
+  await app.responder();
+  await app.ir('ajustes');
+  await app.ir('banquear');
+  await expect(page.locator('#fb h3')).toHaveText('¡Correcto!');
+  await app.siguiente();
+  await expect(page.getByText('Repaso · 2/2')).toBeVisible();
+  expect((await app.estado()).daily.n).toBe(1);
+});

@@ -63,8 +63,13 @@ test('al responder después del minuto, las gafas se limpian; antes, no hay nada
   await responder(page);
   await expect(page.locator('.fb-hemi .krebs-montura')).toHaveCount(1);
   await expect(page.locator('.krebs-vaho')).toHaveCount(0); // leyendo la explicación ya no se empañan
+  await page.clock.setFixedTime(INICIO + 100e3);
+  await app.ir('inicio');
+  await app.ir('banquear');
+  await expect(page.locator('.fb-hemi .krebs-montura')).toHaveCount(1);
+  await expect(page.locator('.krebs-vaho')).toHaveCount(0); // ni al volver a verla un rato después
   await page.locator('#ok').click();
-  await page.clock.setFixedTime(INICIO + 120e3);
+  await page.clock.setFixedTime(INICIO + 160e3);
   await responder(page);
   await expect(page.locator('.mini-hemi .krebs-vaho')).toHaveCount(0);
   await expect(page.locator('.fb-hemi .krebs-fiesta')).toHaveCount(1);

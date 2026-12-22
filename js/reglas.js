@@ -85,6 +85,8 @@ const REPASO_TOPE = 30;
 const SIM_SEGUNDOS = 70;
 // Gafas anti-Krebs: segundos en una misma pregunta para que se empañen.
 const VAHO_SEGUNDOS = 60;
+// «Modo intenso» del repaso: segundos para responder cada pregunta (Jorge, 22 de diciembre de 2026).
+const INTENSO_SEGUNDOS = 30;
 
 // ---------- Racha semanal ----------
 // Cada 7 días seguidos por encima de tu máximo paga 20 monedas la primera semana y 5 más cada semana

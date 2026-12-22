@@ -1,5 +1,8 @@
 // Vista Repaso (#repaso): la lista de repaso del día (hasta REPASO_TOPE preguntas, por prioridad).
 
+// «Modo intenso» (INTENSO_SEGUNDOS por pregunta): se recuerda mientras la app está abierta.
+let modoIntenso = false;
+
 function vRepaso() {
   if (Q && Q.mode === 'repaso' && !Q.finished) {
     location.hash = '#banquear';
@@ -14,10 +17,12 @@ function vRepaso() {
   <div><div class="stat">${due.length}</div><span class="small mute">para hoy</span></div>
   <div><div class="stat" style="color:var(--bad)">${danger}</div><span class="small mute">errores peligrosos</span></div>
   <div><div class="stat">${all}</div><span class="small mute">en seguimiento</span></div></div>
+ ${due.length ? `<label class="chk intenso"><input type="checkbox" role="switch" id="r-intenso" aria-label="Modo intenso" aria-describedby="r-intenso-ayuda" ${modoIntenso ? 'checked' : ''}><span><b>Modo intenso</b><br><span class="small mute" id="r-intenso-ayuda">${INTENSO_SEGUNDOS} segundos por pregunta. Si no respondes, cuenta como mala.</span></span></label>` : ''}
  <button class="btn" id="rgo" style="width:100%" ${due.length ? '' : 'disabled'}>${due.length ? 'Repasar ahora' : 'Nada pendiente por hoy'}</button><div id="r-aviso"></div>
  ${due.length ? `<h3 class="sec">Pendientes</h3>${due.map((q) => `<div class="mission"><div class="t">${esc(q.enunciado.slice(0, 100))}…<br><span class="tag">${esc(q.curso)}</span>${S.srs[q.id].danger ? '<span class="tag D">Peligroso</span>' : ''}</div></div>`).join('')}` : ''}</div>
  ${tarjetaCuaderno(due.length > 0)}`;
-  $('#rgo').onclick = () => empezarConAviso(due, 'repaso', $('#r-aviso'));
+  if (due.length) $('#r-intenso').onchange = (e) => (modoIntenso = e.target.checked);
+  $('#rgo').onclick = () => empezarConAviso(due, 'repaso', $('#r-aviso'), { intenso: modoIntenso });
   const repasoCuaderno = listaRepasoCuaderno();
   if (!repasoCuaderno.length) $('#cu-repasar').disabled = true;
   $('#cu-repasar').onclick = () => empezarConAviso(shuffle(repasoCuaderno), 'cuaderno', $('#cu-aviso'));

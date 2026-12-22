@@ -9,7 +9,8 @@
 - **Pregunta de más de un minuto:** las gafas de la Hemi de arriba se empañan, con vapor y gotas. Salir y volver no
   reinicia el minuto; la pregunta siguiente sí.
 - **Al responderla:** la Hemi que reacciona sale con las gafas empañadas y se limpian una vez, como en la secuencia (vapor,
-  brillo, chispas y vidrios limpios), acierte o no. En simulacro no hay reacción: solo se empañan.
+  brillo, chispas y vidrios limpios), acierte o no. En simulacro no hay reacción: solo se empañan. En «Modo intenso»
+  nunca se empañan: da 30 segundos por pregunta.
 - **Tienda:** desde el nivel 8 por 213 monedas (precio de siempre), con la secuencia sin parar.
 - **Movimiento reducido:** se empañan igual (es un cambio de estado, no un movimiento) y al responder ya están limpias.
 - **Textos:** los de siempre; ya decían lo que hace.
