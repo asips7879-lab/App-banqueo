@@ -77,3 +77,11 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
   fondo de alrededor y se pega arriba a la derecha de Hemi.
 - **Sale:** 720 × 1280, H.264 CRF 24 + AAC 96k, `+faststart` (~1 MB), y la foto fija (último cuadro, `.webp`).
 - **Comprobar:** `npx playwright test tests/medalla-platino.spec.js --project=http --project=file`.
+
+## Escudo de ferritina (`escudo.py`)
+
+- **Entra:** `docs/hemi/referencias/escudo-ferritina/` (`tres-cuartos.webp` y `escena-1..4.webp`; las demás vistas son
+  solo referencia).
+- **Sale:** `img/accesorios/escudo-ferritina.webp` (e imprime `ESCUDO_IMG` para `js/mascota.js`) y las 4 escenas del
+  logro en `img/logros/escudo-ferritina-1..4.webp`, a 720 × 1280.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/escudo.py`

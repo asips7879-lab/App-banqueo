@@ -161,6 +161,8 @@ Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno
 
 **Cara de mewing y medalla de platino** (20 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-20-medalla-platino-mewing-design.md`). Son imágenes recortadas de las ilustraciones de Jorge, no dibujos nuevos: la medalla (`img/logros/medalla-platino.webp`) cuelga del cuello y la cara (`img/caras/`) reemplaza los ojos, la boca y las ojeras de Hemi, con el color de su salud (también pálido y blanco) y sin tapar mochila, burbujas ni lentes. Cada ánimo tiene la suya (`caraVisible()` en `js/mascota.js`): sonriente, feliz, saltando, eufórico, celebrando, serio y pensando llevan la cara de mewing; cansado, agotado, enojado y dormido, su propia versión; triste y muy triste, la triste (desde el 22 de diciembre de 2026, con tres ilustraciones más de Jorge). Indignado pone la enojada, salvo si está cansado, agotado o triste, que conserva la suya. Solo obnubilado vuelve a la cara de siempre. En Inicio, con la cara puesta y Hemi sonriente o feliz, **imita el video** (`poseInicio()`): hace «shh», se señala la mandíbula con un brillo y se despide guiñando con «¡BYE BYE!» (6 s, en fases que el CSS alterna de golpe); con `prefers-reduced-motion` queda quieto en la mandíbula. La cara manda sobre la melena.
 
+**Escudo de ferritina** (22 de diciembre de 2026). Es la vista 3/4 de Jorge (`img/accesorios/escudo-ferritina.webp`), en el brazo izquierdo de la pantalla y fijo en todos los ánimos; el otro brazo sigue la pose. Más chico que en las ilustraciones para no tapar ojos, boca, mochila ni burbujas. En la tienda Hemi repite las 4 escenas del logro. Con la cara de mewing puesta, ese brazo no hace los gestos.
+
 **Mirada que sigue al cursor** (`cls: 'mira'`, en Inicio y en la pantalla de cuenta): las pupilas siguen al puntero del mouse y Hemi inclina un poco el cuerpo hacia él (`js/mascota.js`, al final); a los 4 s sin mover el mouse vuelve a mirar al frente. No se activa con `prefers-reduced-motion`.
 
 **Caras de Inicio por color.** En rojo normal, Hemi está **sonriente** (ojos abiertos con brillo, cejas altas, mejillas rosadas y sonrisa con hoyuelos, saludando); en **Modo Hierro**, **eufórico** (ojos brillantes, boca abierta, brazos arriba y chispas).
@@ -355,13 +357,15 @@ Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `
 | Oxigenado | 4 semanas seguidas de racha semanal | Bandana de O₂ |
 | Eritropoyetina | 30 días seguidos cumpliendo el mínimo | 150 monedas |
 | Vida media: 120 días | 120 días seguidos cumpliendo el mínimo | Capa "Hemi veterano" |
-| Ferritina (Hierro de reserva) | 240 días seguidos cumpliendo el mínimo (unos 8 meses) | Escudo de ferritina |
+| Ferritina (Hierro de reserva) | 240 días seguidos cumpliendo el mínimo (unos 8 meses) | Escudo de ferritina (se lo pone) |
 | Célula madre | 300 días seguidos cumpliendo el mínimo (unos 10 meses) | Halo de célula madre |
 | Transfusión exitosa | Llevar a Hemi de blanco a rojo normal | 50 monedas |
 
 Se revisan después de cada respuesta, examen, cierre de día y cambio de salud. Los logros de la v1 (l1…l8) se descartan al migrar. Banco de sangre, Ferritina (Hierro de reserva) y Célula madre se sumaron el 19 de diciembre de 2026 para que haya metas después de los 6 meses; una vez ganados se quedan aunque la racha se corte (diseño en `docs/superpowers/specs/2026-12-19-logros-de-largo-aliento-design.md`). También se revisan al abrir la app: una partida vieja que ya cumple un logro lo gana aunque ese día ya estuviera cerrado.
 
 **Banco de sangre se celebra con video** (20 de diciembre de 2026; `js/vistas/celebracion.js`). En vez del aviso chico, al instante sale una ventana encima de todo, como una pausa de la app: el video vertical 9:16 de Jorge (`video/banco-sangre.mp4`, 4 s, con sonido) con «Saltar». Si el navegador no deja empezar con sonido, sigue sin sonido y ofrece «Activar sonido». Al terminar, con «Saltar» o con Esc (y el gesto «Atrás» de Android) pasa al cierre: la foto fija, «¡Logro: Banco de sangre!», el premio, «Hemi ya los lleva puestos.» y «Continuar», que devuelve el foco a donde estaba. Con `prefers-reduced-motion` o si el video no carga, va directo al cierre. Mientras está abierta, el reloj del simulacro no corre, el teclado del banqueo no responde y el cartel «Hora de repasar» espera. El video no se descarga hasta ganar el logro. Es el único logro que pone sus premios (`equipa: true`); los demás solo los dan. Una partida vieja que ya tenía el logro recibe la cara sin ponérsela.
+
+**Ferritina se celebra con 4 escenas** (22 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-22-escudo-ferritina-design.md`). La misma ventana, con las ilustraciones de Jorge en lugar de video (`img/logros/escudo-ferritina-1..4.webp`): Hemi en guardia, adelanta el escudo, bloquea el ataque y celebra. Duran 6 s, sin sonido, con «Saltar»; el cierre es la última escena. Con movimiento reducido, o si una no carga, va directo al cierre. Si se ganan los dos logros a la vez, sale una ventana y luego la otra.
 
 ### 3.10 Tienda (vista `#tienda`)
 
@@ -636,7 +640,7 @@ Las condiciones y los premios de los 12 logros, tal como están en la sección 3
 
 ### Decisiones abiertas
 
-- **Ilustraciones del escudo de ferritina y del halo de célula madre:** las hará Jorge (19 de diciembre de 2026): una imagen por accesorio en PNG con fondo transparente, de unos 800 px, y el halo en 4 piezas si las células deben girar. Hasta que lleguen se usa el dibujo provisional de `docs/hemi/logros-largos/`. La medalla de platino ya usa la ilustración de Jorge (20 de diciembre de 2026).
+- **Ilustración del halo de célula madre:** la hará Jorge (19 de diciembre de 2026): PNG con fondo transparente, de unos 800 px, en 4 piezas si las células deben girar. Hasta que llegue se usa el dibujo provisional de `docs/hemi/logros-largos/`. La medalla de platino (20 de diciembre) y el escudo de ferritina (22 de diciembre) ya usan las de Jorge.
 
 - **Qué va en el espacio de "Cómo ganas"** (Inicio): queda vacío por pedido de Jorge.
 
@@ -1186,6 +1190,7 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Logros de largo aliento (19 de diciembre de 2026).** Banco de sangre, Ferritina (Hierro de reserva) y Célula madre, con la medalla de platino, el escudo de ferritina y el halo de célula madre (secciones 3.9 y 3.10).
 - [x] **Medalla de platino y cara de mewing (20 de diciembre de 2026).** Ilustraciones de Jorge recortadas, la cara según el ánimo, el video de Banco de sangre como pausa de la app y Hemi que imita el video en la tienda y en Inicio (secciones 3.3, 3.9 y 3.10).
 - [x] **Tiempo a gusto, EsSalud y Cuaderno en Repaso (21 de diciembre de 2026).** En Simulacro cada estudiante elige el tiempo total (horas y minutos; si no, 70 s por pregunta) y Mis bancos lo recuerda; el cronómetro muestra horas; "Preinternado" pasa a "EsSalud"; el Cuaderno de errores pasa de Ajustes a Repaso (secciones 3.6, 3.7 y 3.14).
+- [x] **Escudo de ferritina (22 de diciembre de 2026).** Ilustración de Jorge en Hemi, 4 escenas al ganar el logro y pose que las repite en la tienda (secciones 3.3 y 3.9).
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto y borrar las preguntas de ejemplo.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
   - **Aviso del repaso con la app cerrada:** notificación en el celular o la PC cuando toca repasar (días 1, 3, 7 y 15). Necesita la app instalable y un envío programado desde Supabase. Dentro de la app ya existe el cartel "Hora de repasar" (sección 3.7).
