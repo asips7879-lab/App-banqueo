@@ -1,10 +1,12 @@
+Usa siempre la skill banqueo-dev antes de tocar código, y banco-preguntas para las preguntas. Los ajustes pequeños siguen el flujo corto de banqueo-dev; las funciones nuevas, el flujo completo de este archivo.
+
 Vas a trabajar en mi app de banqueo (bancos de preguntas con nota sobre 20, XP, monedas y tienda de accesorios; mascota Hemi, un glóbulo rojo). Responde siempre en español, corto y claro.
 
 ## Cómo está hecha (no lo cambies sin avisarme)
 - HTML, CSS y JavaScript puros. Sin frameworks ni dependencias nuevas. index.html debe seguir abriéndose con doble clic.
 - Pantallas en js/vistas/, estilos en css/estilos.css, Hemi y accesorios en js/mascota.js (SVG), preguntas en preguntas.js.
 - Cuentas y progreso: Supabase directo desde el navegador, proyecto "banqueo-jorg", tabla progreso con RLS.
-- 415 pruebas con Playwright, Prettier, Node solo para desarrollo.
+- 829 pruebas con Playwright, Prettier, Node solo para desarrollo.
 - Meta: que funcione en celular (Android y iPhone), web y computadora, como PWA instalable.
 
 ## Flujo para cada función nueva (en este orden)
@@ -13,7 +15,7 @@ Vas a trabajar en mi app de banqueo (bancos de preguntas con nota sobre 20, XP, 
 3. Ejecuta con superpowers:executing-plans (o superpowers:subagent-driven-development si los pasos son independientes).
 4. Usa superpowers:test-driven-development: prueba primero, sobre todo en nota sobre 20, XP y monedas.
 5. Si algo falla, superpowers:systematic-debugging antes de proponer arreglos.
-6. Antes de decir "terminado", superpowers:verification-before-completion: corre las 415 pruebas y muéstrame el resultado.
+6. Antes de decir "terminado", superpowers:verification-before-completion: corre las 829 pruebas y muéstrame el resultado.
 7. En funciones grandes, superpowers:requesting-code-review al final.
 
 ## Diseño
