@@ -36,7 +36,7 @@ const CATALOGO = [
     obtiene: 'Tienda',
     etapa: 0,
     texto: 'Para celebrar cada examen aprobado como si fuera tu cumpleaños.',
-    hace: 'Cono de cartón a rayas: al terminar un examen con 11 o más suelta confeti y suena una cornetita.',
+    hace: 'Birrete azul con laureles y un visto bueno: al terminar un examen con 11 o más, la estrella brilla, la borla se mueve y sale confeti.',
   },
   {
     id: 'copeteJefeGuardia',
