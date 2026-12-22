@@ -139,3 +139,14 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
   `FOCO` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/linterna.py`
 - **Comprobar:** `npx playwright test tests/linterna-pupilas.spec.js --project=http --project=file`.
+
+## Termómetro de racha (`termometro.py`)
+
+- **Entra:** `docs/hemi/referencias/termometro-racha/` (`termometro.webp` y `secuencia-3.webp`, que calza al píxel con
+  él; las demás son solo referencia).
+- **Sale:** `img/accesorios/termometro.webp` (con el tubo vacío y las rayitas rehechas) y sus piezas `-liquido` (lleno),
+  `-llama` y `-chispas`.
+- **Medidas:** el script imprime las cajas; si cambian, ajustar `TERMO_*` (`js/mascota.js`) y el eje de `.termo-llama`
+  (`css/estilos.css`). `TERMO_DIA` × 6 es también lo que baja el líquido en `termo-nivel` y `termo-contra`.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/termometro.py`
+- **Comprobar:** `npx playwright test tests/termometro-racha.spec.js --project=http --project=file`.
