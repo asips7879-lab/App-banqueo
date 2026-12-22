@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, termometro.py y martillo.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py y martillo.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -49,6 +49,7 @@ const LINTERNA_IMG = [-10.45, -34.96, 24.32, 68.78];
 const HAZ_IMG = [-12.92, -17.29, 25.84, 19];
 const DESTELLO_IMG = [-4.94, -3.33, 9.88, 9.88];
 const FOCO = 32.5;
+const BOTA_IMG = [-13.27, -33.97, 32.39, 45.03]; // en coordenadas del zapato
 // El martillo y las chispas, desde donde lo agarra; la estrella del golpe, desde su centro
 const MARTILLO_IMG = [-32.94, -65.64, 55.14, 94.18];
 const MARTILLO_CHISPAS = [-45.99, -69.42, 81.98, 42.7];
@@ -926,6 +927,24 @@ const PIERNAS = {
   },
 };
 
+// Piernas para botas de caña alta: la pierna baja hasta la boca de la bota, a `cana` del tobillo. El pie que está en el
+// aire se estira un poco y la bota se inclina hacia la cadera, para que la pierna no salga por un costado.
+function conBotas({ i, d, zapatos }, cana) {
+  const pies = [i, d].map(([cadera], n) => {
+    let [x, y, ang, dir] = zapatos[n];
+    if (y < 199) {
+      const [dx, dy] = [x - cadera[0], y - cadera[1]],
+        estira = 1 + 7 / Math.hypot(dx, dy);
+      [x, y] = [red1(cadera[0] + dx * estira), red1(cadera[1] + dy * estira)];
+      ang = red1((Math.atan2(-dx, dy) * 90) / Math.PI);
+    }
+    const r = (ang * Math.PI) / 180;
+    const eje = (h) => [x + h * Math.sin(r), y - h * Math.cos(r)];
+    return { pierna: [cadera, eje(cana + 9), eje(cana)], zapato: [x, y, ang, dir] };
+  });
+  return { i: pies[0].pierna, d: pies[1].pierna, zapatos: pies.map((p) => p.zapato) };
+}
+
 // Muñeca, giro del guante y centro de la palma (donde se sostienen los objetos).
 function datosBrazo(ps, tipo, espejo, giro = 0) {
   const fin = ps.at(-1),
@@ -1512,6 +1531,37 @@ const zapatillaSVG =
     (luces
       ? [-3, 3, 9, 15].map((x) => `<circle cx="${x}" cy="8.2" r="1.2" fill="#fff" opacity=".95"/>`).join('')
       : '');
+
+// Charco de las botas de jebe, en el piso y detrás de Hemi, con lo que salpica en cada salto.
+const charcoSVG = () => {
+  const gota = ([x, y, ang, s]) =>
+    `<g transform="translate(${x} ${y}) rotate(${ang}) scale(${s})"><path d="M0 -6 C1.6 -2.6 4 -0.6 4 2.2 A4 4 0 0 1 -4 2.2 C-4 -0.6 -1.6 -2.6 0 -6 Z" fill="#93D0EE" stroke="${LINEA}" stroke-width="1.7" stroke-linejoin="round"/>${brilloD('M-1.8 2.4 C-1.8 1 -1 0 -0.4 -1', 1.1, 0.9)}</g>`;
+  const corona = `<path d="M66 206 C58 205 51 201 47 195 C53 195 57 197 60 199 C56 193 55 185 56 178 C62 184 67 193 69 203 Z" fill="#93D0EE" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>${brilloD('M59 186 C60 192 62 197 65 201', 1.4, 0.9)}`;
+  return (
+    `<path d="M62 205 C62 197.5 88 196 118 197 C148 196 174 197.5 174 205 C174 213.5 148 215.5 118 214.5 C88 215.5 62 213.5 62 205 Z" fill="#93D0EE" stroke="${LINEA}" stroke-width="2.2"/>` +
+    `<ellipse cx="118" cy="206" rx="44" ry="5.8" fill="#7BBFE9"/>` +
+    brilloD('M80 209.6 C91 210.8 103 211 113 210.6 M126 210.6 C137 211 148 210.6 157 209.4', 1.5, 0.9) +
+    `<g class="botas-chapuzon" opacity="0">${corona}<g transform="translate(236 0) scale(-1 1)">${corona}</g>` +
+    [
+      [47, 166, -24, 1.1],
+      [36, 186, -34, 0.9],
+      [55, 150, -16, 0.8],
+      [189, 166, 24, 1.1],
+      [202, 184, 34, 0.9],
+      [118, 187, 0, 0.8],
+    ]
+      .map(gota)
+      .join('') +
+    [
+      [32, 158, 6],
+      [44, 138, 4.4],
+      [205, 160, 6],
+    ]
+      .map(([x, y, r]) => destello(x, y, r, '#FFD95E', ''))
+      .join('') +
+    '</g>'
+  );
+};
 
 // Bigotes, mascarilla y lo que va al cuello se dibujaron alrededor de la boca; este corrimiento los
 // alinea con la cara de frente (boca más arriba y centrada). Un accesorio puede tener su propio `corrido`.
@@ -2497,6 +2547,17 @@ const DIBUJO_ACC = {
       return enPies(c, zapatillaSVG('#273244', '#151C28', color, color, '#E5E7EB', true));
     },
   },
+  // Caña alta (`cana`, ver conBotas): la pierna va entre la bota y su frente. Con `charco` (examen de 40 preguntas o más,
+  // o la pose de la tienda) salta en el agua como en la secuencia de Jorge: css, .botas-charco.
+  botasJebe: {
+    capa: 'pies',
+    cana: 21,
+    svg: (c) => {
+      const pieza = (n) => enPies(c, () => imagen(`img/accesorios/bota-jebe${n}.webp`, BOTA_IMG));
+      return pieza('') + c.piernas + pieza('-frente');
+    },
+    suelo: (c) => (c.charco ? charcoSVG() : ''),
+  },
   // ----- Mano (en la mano derecha; el guante se dibuja encima) -----
   // Al saludar, cada cierto rato se apunta a los ojos: gira hacia el ojo, el haz se alarga y las pupilas se achican (css)
   linternaPupilas: {
@@ -2873,6 +2934,7 @@ const POSE_TIENDA = {
   },
   zuecosQuirofano: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-camina' },
   zapatillasRacha: { animo: 'euforico', brazos: 'correr', piernas: 'correr', anim: 'anim-corre' },
+  botasJebe: { animo: 'feliz', anim: 'anim-charco', ctx: { charco: true } },
   linternaPupilas: { animo: 'sonriente' },
   martilloReflejos: { animo: 'sonriente' },
   cafeGuardia: {
@@ -3137,6 +3199,12 @@ function hemi({
 
   let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}"${indignado ? ' data-indignado="1"' : ''}>`;
   s += `<ellipse class="hemi-sombra" cx="118" cy="206" rx="52" ry="6" fill="rgba(0,0,0,.16)"/>`;
+  // Lo que queda en el piso cuando Hemi salta (el charco)
+  s += puesto
+    .map((id) => DIBUJO_ACC[id].suelo?.(c))
+    .filter(Boolean)
+    .map((svg) => `<g class="botas-charco">${svg}</g>`)
+    .join('');
   s += `<g class="hemi-inclina"><g class="hemi-todo">`;
   s += capa('efecto') + capa('capa');
   // Parte de atrás de un accesorio (la melena): detrás del cuerpo y de la mochila
@@ -3155,12 +3223,12 @@ function hemi({
   s += `<g class="hemi-mochila">${mochilaHemi(salud, k)}${pelo ? '' : burbujas}</g>`;
   // Piernas y calzado (el de la tienda reemplaza a los zapatos)
   s += '<g class="hemi-piernas">';
-  const dePie = ({ i, d, zapatos }) => {
+  const { cana } = DIBUJO_ACC[de('pies')[0]] || {};
+  const dePie = (postura) => {
+    const { i, d, zapatos } = cana ? conBotas(postura, cana) : postura;
     c.zapatos = zapatos;
-    return (
-      [i, d].map((ps) => extremidad(ps, 7.8, 6.6, p.cuerpo, p.sombra)).join('') +
-      (capa('pies') || enPies(c, (c, i) => zapatoHemi(k, i)))
-    );
+    c.piernas = [i, d].map((ps) => extremidad(ps, 7.8, 6.6, p.cuerpo, p.sombra)).join('');
+    return cana ? capa('pies') : c.piernas + (capa('pies') || enPies(c, (c, i) => zapatoHemi(k, i)));
   };
   if (golpe) {
     const patada = { ...piernas, i: golpe.pierna, zapatos: [golpe.zapato, piernas.zapatos[1]] };
