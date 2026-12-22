@@ -1592,6 +1592,96 @@ svg.mascot {
     transform: translate(38.1px, -5.3px) scale(0.94);
   }
 }
+@keyframes linterna-haz {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes linterna-destello {
+  0%,
+  42%,
+  58%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes linterna-brazo {
+  0%,
+  28%,
+  100% {
+    transform: rotate(0deg);
+  }
+  6%,
+  18% {
+    transform: rotate(9deg);
+  }
+  12%,
+  24% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes linterna-gira {
+  0%,
+  36%,
+  82%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  44%,
+  74% {
+    transform: rotate(var(--giro));
+  }
+}
+@keyframes linterna-alumbra {
+  0%,
+  30%,
+  46%,
+  74%,
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  15%,
+  90% {
+    opacity: 0.55;
+  }
+  50%,
+  70% {
+    opacity: 1;
+    transform: scaleY(2.6);
+  }
+}
+@keyframes linterna-pupila {
+  0%,
+  49%,
+  82%,
+  100% {
+    transform: scale(1);
+  }
+  53%,
+  72% {
+    transform: scale(0.45);
+  }
+}
+@keyframes linterna-parpadeo {
+  0%,
+  14%,
+  18%,
+  59%,
+  62%,
+  65%,
+  100% {
+    transform: scaleY(0);
+  }
+  16%,
+  60.5%,
+  63.5% {
+    transform: scaleY(1);
+  }
+}
 @keyframes polo-late {
   0%,
   45%,
@@ -2275,6 +2365,36 @@ input[aria-invalid='true'] {
 }
 .mascot.vivo.anim-peina .hemi-brazo-d {
   animation: tienda-vaiven 1.3s var(--suave) infinite;
+}
+/* Linterna de pupilas: el haz sube y baja y brilla el foco. Al saludar, en cada vuelta de 9 s se apunta a los ojos:
+   el brazo se detiene, el haz llega al ojo, las dos pupilas se achican y parpadea */
+.mascot .hemi-pupila {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot.vivo .linterna-haz {
+  animation: linterna-haz 3s var(--suave) infinite;
+}
+.mascot.vivo .linterna-destello {
+  animation: linterna-destello 4.5s ease-in-out infinite;
+}
+.mascot.vivo .linterna-apunta {
+  animation: linterna-gira 9s var(--suave) infinite;
+}
+.mascot.vivo .linterna-apunta .linterna-haz {
+  animation: linterna-alumbra 9s var(--suave) infinite;
+}
+.mascot.vivo:has(.linterna-apunta) .hemi-brazo-i {
+  animation: linterna-brazo 9s var(--suave) infinite;
+}
+.mascot.vivo:has(.linterna-apunta) .hemi-pupilas {
+  animation: none;
+}
+.mascot.vivo:has(.linterna-apunta) .hemi-pupila {
+  animation: linterna-pupila 9s ease-out infinite;
+}
+.mascot.vivo:has(.linterna-apunta) .hemi-parpado {
+  animation: linterna-parpadeo 9s infinite;
 }
 /* Melena: se pasa la mano por el pelo (gira desde el hombro), posa y guiña al final de cada pasada.
    Los ojos cambian de golpe (steps) para que nunca se vean dos caras a la vez. */
