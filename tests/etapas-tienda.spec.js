@@ -301,6 +301,7 @@ test('sin animaciones: nada se despega y todo queda marcado', async ({ app, page
     'botasJebe',
     'corbataCasoClinico',
     'fotocheck',
+    'gafasAntiKrebs',
     'libreta',
     'libro3Kilos',
     'martilloReflejos',

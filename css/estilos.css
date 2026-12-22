@@ -1007,6 +1007,31 @@ svg.mascot {
 .mascot.tienda:has(.botas-charco) {
   --veces: infinite;
 }
+/* Gafas anti-Krebs: se empañan al minuto de la pregunta (el retraso va en el style). Es un cambio de estado y no un
+   movimiento: por eso también pasa con movimiento reducido (sin .vivo y con !important) */
+.mascot .krebs-vaho[style] {
+  animation: krebs-empana 3s ease-out var(--falta) both !important;
+}
+/* Al responder se limpian una vez; en la tienda, sin parar */
+.mascot :is(.krebs-chispas, .krebs-fiesta) {
+  transform-box: view-box;
+  transform-origin: 118px 90px;
+}
+.mascot.vivo .krebs-vaho:not([style]) {
+  animation: krebs-vaho 7s ease-in-out var(--veces, 1);
+}
+.mascot.vivo .krebs-brillo {
+  animation: krebs-brillo 7s ease-in-out var(--veces, 1);
+}
+.mascot.vivo .krebs-chispas {
+  animation: krebs-chispas 7s ease-out var(--veces, 1);
+}
+.mascot.vivo .krebs-fiesta {
+  animation: krebs-fiesta 7s ease-out var(--veces, 1);
+}
+.mascot.tienda:has(.krebs-fiesta) {
+  --veces: infinite;
+}
 /* Gorro de «¡Aprobé!»: una vez al ver una nota de 11 o más; en la tienda, sin parar */
 .mascot .gorro-aprobo {
   --veces: 1;
@@ -1332,6 +1357,69 @@ svg.mascot {
 }
 .mascot.vivo:has(.botas-charco):is(*, [data-animo]) :is(.hemi-sombra, .hemi-piernas) {
   animation: none;
+}
+@keyframes krebs-empana {
+  to {
+    opacity: 0.92;
+  }
+}
+@keyframes krebs-vaho {
+  6%,
+  36% {
+    opacity: 0.92;
+  }
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes krebs-brillo {
+  0%,
+  34% {
+    opacity: 0;
+  }
+  42%,
+  48% {
+    opacity: 0.92;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes krebs-chispas {
+  0%,
+  36% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  44%,
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+  56%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes krebs-fiesta {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  57%,
+  72% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
 }
 @keyframes botas-salto {
   0%,
