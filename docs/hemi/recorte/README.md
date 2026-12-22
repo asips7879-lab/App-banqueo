@@ -225,3 +225,12 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Medidas:** el script imprime las cajas de `HISTORIA_IMG` (`js/mascota.js`), en píxeles del dibujo.
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/historia.py`
 - **Comprobar:** `npx playwright test tests/historia-clinica.spec.js --project=http --project=file`.
+
+## Moño de concentración (`mono.py`)
+
+- **Entra:** `docs/hemi/referencias/mono-concentracion/` (`atado.webp`, `suelto-adelante.webp`, `suelto-atras.webp` y
+  `secuencia-1.webp` a `-3.webp`, con su propia transparencia; `hemi-*.webp` son solo referencia).
+- **Sale:** `img/accesorios/mono-{atado,afloja,cae,flequillo,melena,brillos}.webp`.
+- **Medidas:** el script imprime las cajas de `MONO_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/mono.py`
+- **Comprobar:** `npx playwright test tests/mono-concentracion.spec.js --project=http --project=file`.

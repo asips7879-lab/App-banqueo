@@ -99,6 +99,7 @@ const VISIBLES = [
   'mascarillaBurbujas',
   'sombreroSerums',
   'gorraModoMaraton',
+  'monoConcentracion',
   'corbatinPediatra',
   'copeteJefeGuardia',
   'rulosEsponjosos',
@@ -330,6 +331,7 @@ const DE_IMAGEN = [
   ['melenaAlViento', ['melena', 'melena-atras']],
   ['rulosEsponjosos', ['rulos']],
   ['afroBolsillos', ['afro']],
+  ['monoConcentracion', []], // sus imágenes están en img/accesorios (tests/mono-concentracion.spec.js)
 ];
 
 // La melena va en dos imágenes: delante (sobre la cabeza) y atrás. A lo largo del borde de arriba de la de delante,
@@ -401,6 +403,7 @@ test('el servidor de desarrollo manda las imágenes de los peinados como image/w
 test('los peinados usan el dibujo de su referencia y la imagen carga', async ({ app, page }) => {
   await app.abrir();
   for (const [id, archivos] of DE_IMAGEN) {
+    if (!archivos.length) continue;
     const r = await page.evaluate(async (id) => {
       const d = document.createElement('div');
       d.innerHTML = hemi({ equip: [id] });

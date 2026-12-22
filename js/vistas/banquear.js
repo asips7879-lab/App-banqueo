@@ -229,7 +229,7 @@ function renderQuiz() {
     sim = Q.mode === 'simulacro',
     dc = CLASE_DIF[q.dificultad] || 'M';
   $('#view').innerHTML = `<div class="card" style="max-width:780px;margin:auto">
- <div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><span class="mini-hemi">${hemiAhora({ animo: 'pensando', cls: 'vivo', pose: { ctx: { pregunta: (Date.now() - Q.desde) / 1000 } } })}</span><b>${{ repaso: 'Repaso', simulacro: 'Simulacro', cuaderno: 'Cuaderno' }[Q.mode] || 'Práctica'} · ${Q.i + 1}/${Q.list.length}</b></div>
+ <div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><span class="mini-hemi">${hemiAhora({ animo: 'pensando', cls: 'vivo', pose: { ctx: { pregunta: (Date.now() - Q.desde) / 1000, examen: true, recoge: !Q.i } } })}</span><b>${{ repaso: 'Repaso', simulacro: 'Simulacro', cuaderno: 'Cuaderno' }[Q.mode] || 'Práctica'} · ${Q.i + 1}/${Q.list.length}</b></div>
  ${sim || Q.intenso ? `<span class="pill" id="timer">${clock(Math.max(0, Q.end - Date.now()))}</span>` : ''}
  <button class="btn alt" id="quit" style="min-height:38px;padding:6px 12px">Terminar</button></div>
  <div class="bar" style="margin:10px 0"><i style="width:${(Q.i / Q.list.length) * 100}%"></i></div>
@@ -298,7 +298,7 @@ function mostrarRespuesta() {
     else if (b.dataset.l === sel) b.classList.add('bad');
   });
   document.querySelector('.mini-hemi .krebs-vaho')?.remove();
-  $('#fb').innerHTML = fbHtml(q, ok, conf, { ctx: { limpia: Q.empano, gira: Q.giro === Q.i } });
+  $('#fb').innerHTML = fbHtml(q, ok, conf, { ctx: { limpia: Q.empano, gira: Q.giro === Q.i, examen: true } });
   $('#ok').disabled = false;
   $('#ok').textContent = Q.i + 1 < Q.list.length ? 'Siguiente' : 'Ver resultados';
   document.querySelector('.conf').style.visibility = 'hidden';
@@ -362,7 +362,7 @@ function renderResults() {
         ? `<p class="evo">¡Subiste a nivel ${r.nivel}!</p>`
         : '';
   $('#view').innerHTML = `<div class="card" style="max-width:780px;margin:auto">
- <div class="row" style="gap:18px"><div style="width:150px" class="res-hemi${r.evoluciono >= 0 ? ' evoluciona' : ''}">${hemiAhora({ animo: animoR, extra, cls: 'hop vivo', pose: { ...(charco && { piernas: 'quieto' }), ctx: { aprobo: r.notaExacta >= 11, charco, gira: Q.giro >= 0, escribe: vaAMisBancos(Q) } } })}</div>
+ <div class="row" style="gap:18px"><div style="width:150px" class="res-hemi${r.evoluciono >= 0 ? ' evoluciona' : ''}">${hemiAhora({ animo: animoR, extra, cls: 'hop vivo', pose: { ...(charco && { piernas: 'quieto' }), ctx: { aprobo: r.notaExacta >= 11, charco, gira: Q.giro >= 0, suelta: true, escribe: vaAMisBancos(Q) } } })}</div>
  <div><h1>${r.aciertos}/${n} correctas · ${pct}%</h1>
  <p class="nota">Nota: <b>${r.nota}</b> / 20${r.sinResponder ? ` <span class="small mute">(${r.sinResponder} sin responder)</span>` : ''}</p>
  <p class="mute" id="ganado">+${r.xp} XP · +${r.monedas + monedasLogros} monedas${monedasLogros ? ` (incluye +${monedasLogros} por logros)` : ''}${alRepaso ? ' · ' + alRepaso + ' preguntas pasan a tu repaso' : ''}</p>
