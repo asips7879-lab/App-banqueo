@@ -1,4 +1,4 @@
-// Ventana del logro con video («Banco de sangre») o escenas («Ferritina»): sale al instante, encima de todo, como
+// Ventana del logro con video («Banco de sangre») o escenas («Ferritina», «Célula madre»): sale al instante, encima de todo, como
 // una pausa de la app. «Saltar» o Esc pasan al cierre (foto fija, premio y «Continuar»). Con movimiento reducido o
 // si algo no carga, va directo al cierre. Mientras está abierta, el reloj del simulacro no corre.
 
@@ -18,7 +18,7 @@ function celebrar(l, premio) {
       ? ''
       : (l.video
           ? `<video src="${l.video}" playsinline preload="auto" aria-label="${esc(l.describe)}"></video>`
-          : `<div class="celebra-escenas" role="img" aria-label="${esc(l.describe)}">${l.escenas.map((f) => `<img src="${f}" alt="">`).join('')}</div>`) +
+          : `<div class="celebra-escenas" data-logro="${l.id}" role="img" aria-label="${esc(l.describe)}">${l.escenas.map((f) => `<img src="${f}" alt="">`).join('')}</div>`) +
         `<button type="button" class="celebra-btn celebra-saltar">Saltar</button>
   <button type="button" class="celebra-btn celebra-sonido" hidden>Activar sonido</button>`
   }

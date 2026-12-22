@@ -254,16 +254,16 @@ test('Banco de sangre da 300 monedas, la medalla y la cara, y se las pone', asyn
 test('un logro sin ventana propia no pone su accesorio', async ({ app }) => {
   await app.abrir({
     estado: {
-      logros: LOGROS.filter((l) => l !== 'celulaMadre'),
-      streak: 300,
+      logros: LOGROS.filter((l) => l !== 'vidaMedia'),
+      streak: 120,
       lastDay: dia(-1),
       owned: [],
       equip: [],
     },
   });
   const s = await app.estado();
-  expect(s.owned).toContain('haloCelulaMadre');
-  expect(s.equip).not.toContain('haloCelulaMadre');
+  expect(s.owned).toContain('capa');
+  expect(s.equip).not.toContain('capa');
 });
 
 test('partida vieja con el logro recibe la cara sin ponérsela', async ({ app }) => {

@@ -30,11 +30,13 @@ const PEINADOS_IMG = {
 const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
-// Medalla de platino, cara de mewing y escudo, recortados de los dibujos de Jorge (docs/hemi/recorte/medalla.py y
-// escudo.py).
+// Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
+// medalla.py, escudo.py y halo.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
+const HALO_IMG = [-55, -21, 110, 42]; // desde el centro del aro
+const CELULA_IMG = [-9.5, -9.5, 19, 19];
 const BOCA_MEWING = [115.2, 123.6]; // centro de la boca de la cara de mewing
 // Cara de mewing: cada ánimo con la suya, para no esconder los avisos de Hemi (pena, enojo, sueño, cansancio).
 // Con nota muy baja (obnubilado) no hay dibujo y vuelve la cara propia de Hemi.
@@ -804,6 +806,7 @@ Object.assign(BRAZOS, {
     gi: 'indice',
     ai: -25,
   },
+  indiceArriba: { ...BRAZOS.punoArriba, gi: 'indice' },
 });
 // zapatos: [x, y, giro, dirección de la punta (1 derecha, −1 izquierda)]
 const PIERNAS = {
@@ -2534,37 +2537,23 @@ const DIBUJO_ACC = {
     ],
     svg: () => imagen('img/accesorios/escudo-ferritina.webp', ESCUDO_IMG),
   },
-  // Célula madre: un glóbulo rojo, un glóbulo blanco y una plaqueta giran en un anillo sobre la cabeza.
-  // La posición de cada célula está en su style: si no hay animación (reducir movimiento), queda ahí.
+  // Célula madre: las tres células de la ilustración de Jorge giran en su aro sobre la cabeza, y con Hemi triste
+  // ponen cara triste. La posición de cada célula está en su style: si no hay animación (reducir movimiento),
+  // queda ahí.
   haloCelulaMadre: {
     capa: 'halo',
-    svg: () =>
-      `<g transform="translate(118 22)">` +
-      `<ellipse rx="40" ry="8" fill="none" stroke="${LINEA}" stroke-width="4.4" opacity=".6"/>` +
-      `<ellipse rx="40" ry="8" fill="none" stroke="#F0ABFC" stroke-width="2.4"/>` +
+    variante: (c) => (c.animo === 'triste' || c.animo === 'muy_triste' ? 'triste' : ''),
+    svg: (c, v) =>
+      `<g transform="translate(118 20)">` +
+      imagen('img/accesorios/halo-aro.webp', HALO_IMG) +
       [
-        [
-          0,
-          8,
-          -2.25,
-          `<ellipse rx="6.4" ry="4.6" fill="#E11D48" stroke="${LINEA}" stroke-width="1.2"/><ellipse rx="3" ry="1.8" fill="#9F1239" opacity=".6"/><ellipse cx="-2.6" cy="-2" rx="1.4" ry=".8" fill="#fff" opacity=".7"/>`,
-        ],
-        [
-          -34.64,
-          -4,
-          -5.25,
-          `<circle r="5.6" fill="#EDE9FE" stroke="${LINEA}" stroke-width="1.2"/><circle cx="-1.8" cy=".6" r="1.6" fill="#7C3AED"/><circle cx="1.6" cy="-.8" r="1.6" fill="#7C3AED"/><circle cx=".6" cy="2" r="1.3" fill="#7C3AED"/>`,
-        ],
-        [
-          34.64,
-          -4,
-          -8.25,
-          `<path d="M-3.8 -.6 C-3.4 -3.4 1 -4 3 -2.2 C4.8 -.6 3.6 2.8 .6 3.2 C-2 3.6 -4.2 1.8 -3.8 -.6 Z" fill="#FBBF24" stroke="${LINEA}" stroke-width="1.1"/><circle cx="-.8" cy="-.4" r=".8" fill="#B45309"/><circle cx="1.4" cy=".8" r=".7" fill="#B45309"/>`,
-        ],
+        ['rojo', -38.1, -5.25, -5.25],
+        ['blanco', 38.1, -5.25, -8.25],
+        ['plaqueta', 0, 10.5, -2.25],
       ]
         .map(
-          ([x, y, d, celula]) =>
-            `<g class="halo-celula" style="transform:translate(${x}px,${y}px);animation-delay:${d}s">${celula}</g>`,
+          ([n, x, y, d]) =>
+            `<g class="halo-celula" style="transform:translate(${x}px,${y}px);animation-delay:${d}s">${imagen(`img/accesorios/halo-${n}${v && '-' + v}.webp`, CELULA_IMG)}</g>`,
         )
         .join('') +
       `</g>`,
@@ -2665,10 +2654,17 @@ const POSE_TIENDA = {
   },
   haloCelulaMadre: {
     animo: 'sonriente',
-    ojos: 'sonrientes',
-    boca: 'sonrisa',
-    brazos: 'pecho',
-    anim: 'anim-pecho',
+    ojos: 'arriba',
+    ojosFin: 'emocionado',
+    boca: 'abierta',
+    quieta: 1,
+    fases: [
+      { brazos: 'boca' },
+      { brazos: 'indiceArriba' },
+      { brazos: 'punoArriba' },
+      { brazos: 'arriba', extra: 'confeti' },
+    ],
+    anim: 'anim-halo',
   },
   bataInterno: { animo: 'sonriente', brazos: 'cintura', anim: 'anim-presume' },
   bataLarga: { animo: 'sonriente', piernas: 'paso', anim: 'anim-camina' },
@@ -2989,8 +2985,8 @@ function hemi({
       : `<g class="hemi-brazo-i">${brazo(datosBrazo(b.i, b.gi, false, b.ai))}</g>`,
     `<g class="hemi-brazo-d">${brazo(derecho(b), capa('mano'))}</g>`,
   ];
-  // Pose en fases (cara de mewing, medalla de platino, escudo de ferritina): cada fase trae sus brazos y su efecto y el CSS las
-  // alterna; sin animación se ve la fase `quieta`. Un brazo igual en todas las fases se dibuja una sola vez.
+  // Pose en fases (cara de mewing, medalla de platino, escudo, halo): cada fase trae sus brazos y su efecto y el CSS las alterna;
+  // sin animación se ve la fase `quieta`. Un brazo igual en todas las fases se dibuja una sola vez.
   const enFase = (i, svg) =>
     `<g class="hemi-fase hemi-fase-${i}"${i === a.quieta ? '' : ' opacity="0"'}>${svg}</g>`;
   let brazosSvg = brazosDe(brazos).join('');

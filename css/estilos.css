@@ -1500,31 +1500,44 @@ svg.mascot {
     transform: translate(-2px, 0.6px);
   }
 }
+/* La elipse del aro, cada 30°: con menos puntos los tramos rectos juntan las células */
 @keyframes halo-orbita {
   0%,
   100% {
-    transform: translate(40px, 0) scale(1);
+    transform: translate(44px, 0) scale(0.98);
   }
-  12.5% {
-    transform: translate(28.3px, 5.7px) scale(1.06);
+  8.33% {
+    transform: translate(38.1px, 5.2px) scale(1.02);
+  }
+  16.67% {
+    transform: translate(22px, 9.1px) scale(1.05);
   }
   25% {
-    transform: translate(0, 8px) scale(1.1);
+    transform: translate(0, 10.5px) scale(1.06);
   }
-  37.5% {
-    transform: translate(-28.3px, 5.7px) scale(1.06);
+  33.33% {
+    transform: translate(-22px, 9.1px) scale(1.05);
+  }
+  41.67% {
+    transform: translate(-38.1px, 5.2px) scale(1.02);
   }
   50% {
-    transform: translate(-40px, 0) scale(1);
+    transform: translate(-44px, 0) scale(0.98);
   }
-  62.5% {
-    transform: translate(-28.3px, -5.7px) scale(0.92);
+  58.33% {
+    transform: translate(-38.1px, -5.3px) scale(0.94);
+  }
+  66.67% {
+    transform: translate(-22px, -9.1px) scale(0.91);
   }
   75% {
-    transform: translate(0, -8px) scale(0.86);
+    transform: translate(0, -10.5px) scale(0.9);
   }
-  87.5% {
-    transform: translate(28.3px, -5.7px) scale(0.92);
+  83.33% {
+    transform: translate(22px, -9.1px) scale(0.91);
+  }
+  91.67% {
+    transform: translate(38.1px, -5.3px) scale(0.94);
   }
 }
 @keyframes hemi-burbuja {
@@ -2337,7 +2350,7 @@ input[aria-invalid='true'] {
 /* Poses en fases (js/mascota.js: pose.fases). Cada fase cambia de golpe (steps): nunca se ven dos a la vez.
    Cara de mewing (6 s, imita el video): «shh», señala la mandíbula con un brillo que la recorre y saluda
    guiñando con «¡Bye bye!» (el guiño, .hemi-ojos-fin, va con la última fase). */
-.mascot.vivo:is(.anim-mewing, .anim-medalla, .anim-escudo) :is(.hemi-brazo-i, .hemi-brazo-d) {
+.mascot.vivo:is(.anim-mewing, .anim-medalla, .anim-escudo, .anim-halo) :is(.hemi-brazo-i, .hemi-brazo-d) {
   animation: none;
 }
 .mascot.vivo.anim-mewing .hemi-fase-0 {
@@ -2372,16 +2385,17 @@ input[aria-invalid='true'] {
   animation: tienda-posa 2s var(--suave) infinite;
 }
 /* Escudo de ferritina (6 s, como las escenas del logro): en guardia, lo adelanta, bloquea temblando y celebra */
-.mascot.vivo.anim-escudo .hemi-fase-0 {
+.mascot.vivo:is(.anim-escudo, .anim-halo) .hemi-fase-0 {
   animation: un-cuarto 6s steps(1) infinite;
 }
-.mascot.vivo.anim-escudo .hemi-fase-1 {
+.mascot.vivo:is(.anim-escudo, .anim-halo) .hemi-fase-1 {
   animation: un-cuarto 6s steps(1) -4.5s infinite;
 }
-.mascot.vivo.anim-escudo .hemi-fase-2 {
+.mascot.vivo:is(.anim-escudo, .anim-halo) .hemi-fase-2 {
   animation: un-cuarto 6s steps(1) -3s infinite;
 }
-.mascot.vivo.anim-escudo :is(.hemi-fase-3, .hemi-ojos-fin) {
+.mascot.vivo:is(.anim-escudo, .anim-halo) .hemi-fase-3,
+.mascot.vivo.anim-escudo .hemi-ojos-fin {
   animation: un-cuarto 6s steps(1) -1.5s infinite;
 }
 .mascot.vivo.anim-escudo .hemi-ojos {
@@ -2389,6 +2403,34 @@ input[aria-invalid='true'] {
 }
 .mascot.vivo.anim-escudo .hemi-brazo-escudo {
   animation: escudo-empuja 6s ease-out infinite;
+}
+/* Halo de célula madre (6 s, como las escenas del logro): se asombra, lo señala, llora de alegría y celebra */
+.mascot.vivo.anim-halo .hemi-ojos {
+  animation: la-mitad 6s steps(1) infinite;
+}
+.mascot.vivo.anim-halo .hemi-ojos-fin {
+  animation: la-mitad 6s steps(1) -3s infinite;
+}
+.mascot.vivo.anim-halo .hemi-todo {
+  animation: halo-saltos 6s ease-in-out infinite;
+}
+@keyframes halo-saltos {
+  0%,
+  25%,
+  37%,
+  50%,
+  62%,
+  75%,
+  87%,
+  100% {
+    transform: none;
+  }
+  31%,
+  56%,
+  81%,
+  93% {
+    transform: translateY(-6px);
+  }
 }
 @keyframes un-cuarto {
   0% {
@@ -2860,7 +2902,7 @@ input[aria-invalid='true'] {
   }
 }
 
-/* ---------- Logro con video («Banco de sangre») o escenas («Ferritina»): pausa de la app, 9:16 ---------- */
+/* ---------- Logro con video («Banco de sangre») o escenas («Ferritina», «Célula madre»): pausa de la app, 9:16 ---------- */
 .celebra[open] {
   display: grid;
   place-items: center;
@@ -2921,6 +2963,27 @@ input[aria-invalid='true'] {
 }
 .celebra-escenas.corre img:nth-child(4) {
   animation: escena-festejo 2s 4s ease-out forwards;
+}
+/* Las del halo crecen desde abajo (el halo sube) y dan un salto cada una, en vez del empuje del escudo */
+.celebra-escenas.corre[data-logro='celulaMadre'] img {
+  transform-origin: 50% 100%;
+}
+.celebra-escenas.corre[data-logro='celulaMadre'] img:nth-child(n + 2) {
+  animation-name: escena-salto;
+}
+@keyframes escena-salto {
+  from {
+    visibility: visible;
+    transform: scale(1.01);
+  }
+  30% {
+    transform: scale(1.05);
+  }
+  60%,
+  to {
+    visibility: visible;
+    transform: none;
+  }
 }
 @keyframes escena-guardia {
   to {
