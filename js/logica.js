@@ -159,6 +159,7 @@ function hemiAhora(cambios = {}) {
       hora: new Date().getHours(),
       color: S.colorEsteto,
       nota: ultimoExamen()?.nota,
+      hoy: S.dias[today()] || 0,
     },
     ...cambios,
   });

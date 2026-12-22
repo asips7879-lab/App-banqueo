@@ -1,6 +1,6 @@
 # Historia clínica de tu racha: ilustración de Jorge
 
-**Qué y por qué.** Duodécimo accesorio que sale del taller, con las ilustraciones de Jorge
+**Qué y por qué.** Decimotercer accesorio que sale del taller, con las ilustraciones de Jorge
 (`docs/hemi/referencias/historia-clinica/`). Muestra algo real del estudiante: la nota de su último examen y sus días
 de racha. Aprobado el 22 de diciembre de 2026.
 

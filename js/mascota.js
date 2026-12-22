@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py e historia.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py e historia.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -54,6 +54,15 @@ const BOTA_IMG = [-13.27, -33.97, 32.39, 45.03]; // en coordenadas del zapato
 const MARTILLO_IMG = [-32.94, -65.64, 55.14, 94.18];
 const MARTILLO_CHISPAS = [-45.99, -69.42, 81.98, 42.7];
 const MARTILLO_ESTRELLA = [-12.6, -12.6, 25.5, 25.5];
+// Gorra «Modo Maratón»: los cuadros del giro, en orden, y lo que salta con el «clic»
+const GORRA_IMG = {
+  adelante: [72.05, -5.65, 84.9, 64.8],
+  lado: [69.5, -1.15, 109.65, 58.65],
+  casi: [62.75, 2.1, 104.7, 56.85],
+  atras: [75.8, 5.35, 77.4, 51.9],
+  clic: [61.85, -10.1, 105.3, 59.4],
+  fiesta: [59.0, -9.05, 111.3, 59.1],
+};
 // Sombrero de SERUMS y sus chispas, en su sitio; la mariposa, desde el centro de su cuerpo
 const SERUMS_IMG = [53.85, -2.26, 118.31, 59];
 const SERUMS_ABIERTA = [-18.8, -12.55, 37.6, 25.7];
@@ -1626,6 +1635,24 @@ const DIBUJO_ACC = {
   },
   // Con racha de 7 días o más, la mariposa de Jorge llega, vuela por encima y se posa (css, .serums-vuelo). Sin
   // animación queda posada, con las alas cerradas
+  // Desde MARATON_PREGUNTAS en el día (`c.hoy`) va con la visera atrás. Con `c.gira` se la ve girar, con «clic» y
+  // fiesta (css, .gorra-*).
+  gorraModoMaraton: {
+    capa: 'cabeza',
+    svg: (c) => {
+      const cuadro = (n, o = 0) =>
+        `<g class="gorra-${n}" data-cuadro="${n}" opacity="${o}">${imagen(`img/accesorios/gorra-${n}.webp`, GORRA_IMG[n])}</g>`;
+      const salta = (n, mas = '') =>
+        `<g class="gorra-${n}" opacity="0">${imagen(`img/accesorios/gorra-${n}.webp`, GORRA_IMG[n])}${mas}</g>`;
+      if (!c.gira) return cuadro(c.hoy >= MARATON_PREGUNTAS ? 'atras' : 'adelante', 1);
+      return (
+        `<g class="gorra-gira">${salta('fiesta')}<g class="gorra-golpe">` +
+        ['adelante', 'lado', 'casi'].map((n) => cuadro(n)).join('') +
+        cuadro('atras', 1) +
+        `</g>${salta('clic', brillito(113, 7.6, 7) + brillito(117, 51, 8))}</g>`
+      );
+    },
+  },
   sombreroSerums: {
     capa: 'cabeza',
     svg: (c) => {
@@ -3043,6 +3070,7 @@ const POSE_TIENDA = {
     anim: 'anim-porra',
     ctx: { aprobo: true },
   },
+  gorraModoMaraton: { animo: 'feliz', ctx: { gira: true } },
   sombreroSerums: { animo: 'sonriente', ctx: { racha: 7 } },
   pelitoSuerte: { animo: 'sonriente', ojos: 'brillantes', brazos: 'senala', anim: 'anim-senala' },
   copeteJefeGuardia: {
