@@ -2800,6 +2800,38 @@ const DIBUJO_ACC = {
       );
     },
   },
+  aura: {
+    capa: 'efecto',
+    svg: () =>
+      `<circle cx="118" cy="108" r="100" fill="#B3141B" opacity=".08"/><circle cx="118" cy="108" r="100" fill="none" stroke="#7A1014" stroke-width="2.4" stroke-dasharray="3 9" opacity=".55"/>` +
+      // gránulos de hierro (cuerpos de Pappenheimer) flotando alrededor
+      [
+        [22, 66],
+        [216, 150],
+        [26, 168],
+        [206, 22],
+        [118, 4],
+        [12, 116],
+        [64, 14],
+        [228, 100],
+      ]
+        .map(
+          ([x, y], i) =>
+            `<g class="hemi-burbuja" style="animation-delay:${-i * 0.37}s"><circle cx="${x}" cy="${y}" r="8" fill="#7A1014" opacity=".14"/>` +
+            [
+              [-2.6, -1.4, 2.6],
+              [2.4, -2, 1.9],
+              [0.6, 2.6, 2.2],
+            ]
+              .map(
+                ([dx, dy, r]) =>
+                  `<circle cx="${x + dx}" cy="${y + dy}" r="${r}" fill="#33243F" stroke="${LINEA}" stroke-width=".8"/><circle cx="${x + dx - r * 0.35}" cy="${y + dy - r * 0.35}" r="${red1(r * 0.3)}" fill="#fff" opacity=".55"/>`,
+              )
+              .join('') +
+            `</g>`,
+        )
+        .join(''),
+  },
   // Célula madre: las tres células de la ilustración de Jorge giran en su aro sobre la cabeza, y con Hemi triste
   // ponen cara triste. La posición de cada célula está en su style: si no hay animación (reducir movimiento),
   // queda ahí.
