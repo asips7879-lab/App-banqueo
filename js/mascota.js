@@ -44,10 +44,10 @@ const PUNTAS_IMG = [52, 157, 50, 60];
 const POLO_IMG = [48, 124, 140, 62];
 const CORAZON_IMG = [118.13, 150.84, 22.18, 18.91];
 const MANGA_IMG = [-6, -11, 24, 22];
-const TERMO_IMG = [6, 56, 36, 107.25];
-const TERMO_LIQUIDO = [17.1, 64.7, 13.8, 55.8];
-const TERMO_LLAMA = [10.2, 24.2, 27.6, 36.6];
-const TERMO_CHISPAS = [-14.4, 24.2, 78, 60];
+const TERMO_IMG = [-7, 56, 36, 107.25];
+const TERMO_LIQUIDO = [4.1, 64.7, 13.8, 55.8];
+const TERMO_LLAMA = [-2.8, 24.2, 27.6, 36.6];
+const TERMO_CHISPAS = [-27.4, 24.2, 78, 60];
 const TERMO_DIA = 7.7; // lo que sube el líquido por cada día de racha, hasta 7
 const BOCA_MEWING = [115.2, 123.6]; // centro de la boca de la cara de mewing
 // Cara de mewing: cada ánimo con la suya, para no esconder los avisos de Hemi (pena, enojo, sueño, cansancio).
@@ -2607,14 +2607,14 @@ const DIBUJO_ACC = {
   termometroRacha: {
     capa: 'escudo',
     brazo: [
-      [60, 124],
-      [54, 132],
-      [46, 114.5],
+      [55, 123],
+      [46, 134],
+      [33, 115],
     ],
-    giro: -48,
+    giro: -40,
     // La palma queda detrás del tubo; por delante asoman tres dedos por un lado y el pulgar por el otro
     dedos: () =>
-      ['M13.6 115.2 H18', 'M12.8 109 H18.6', 'M13.6 102.8 H18.4']
+      ['M0.6 115.2 H5', 'M-0.2 109 H5.6', 'M0.6 102.8 H5.4']
         .map(
           (d) =>
             trazo(d, LINEA, 9.4) +
@@ -2622,9 +2622,9 @@ const DIBUJO_ACC = {
             trazo(d, GUANTE.sombra, 1, 'transform="translate(0 1.7)"'),
         )
         .join('') +
-      `<path d="M28.4 109 C25 106 29.6 99.8 35.4 99.6 C41 99.4 43 104 42.4 109 L41.4 117.6 Q37.4 119.6 33.6 118 L33.8 109.4 C32.4 109.4 30.6 110.4 28.4 109 Z" fill="${GUANTE.blanco}" stroke="${LINEA}" stroke-width="2.4" stroke-linejoin="round"/>` +
-      trazo('M33.8 109.4 C35.6 109 36.8 107.8 37.4 106', LINEA, 1.8) +
-      trazo('M40.4 107 L39.4 116', GUANTE.sombra, 1.8),
+      `<path d="M15.4 109 C12 106 16.6 99.8 22.4 99.6 C28 99.4 30 104 29.4 109 L28.4 117.6 Q24.4 119.6 20.6 118 L20.8 109.4 C19.4 109.4 17.6 110.4 15.4 109 Z" fill="${GUANTE.blanco}" stroke="${LINEA}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      trazo('M20.8 109.4 C22.6 109 23.8 107.8 24.4 106', LINEA, 1.8) +
+      trazo('M27.4 107 L26.4 116', GUANTE.sombra, 1.8),
     svg: (c) => {
       const pieza = (n, caja) => imagen(`img/accesorios/termometro${n}.webp`, caja),
         baja = red1(TERMO_DIA * (7 - Math.min(c.racha, 7))),

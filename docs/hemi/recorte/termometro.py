@@ -9,7 +9,7 @@ import numpy as np
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 REF = os.path.join(RAIZ, 'docs/hemi/referencias/termometro-racha')
 K = 0.15  # unidades de Hemi por píxel, como en hemi.webp
-EJE, EN_HEMI = (512, 700), (24, 122)  # el anillo de abajo, en el dibujo y en Hemi
+EJE, EN_HEMI = (512, 700), (11, 122)  # el anillo de abajo, en el dibujo y en Hemi
 PX = 5  # píxeles por unidad
 # Cajas en el dibujo: x0, y0, x1, y1. Los cuadros de la secuencia calzan al píxel con el termómetro
 TERMOMETRO = (392, 260, 632, 975)

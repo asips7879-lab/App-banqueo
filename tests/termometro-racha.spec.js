@@ -24,13 +24,13 @@ test('el líquido sube un poco cada día y se queda lleno desde los 7', async ({
   const svgs = await page.evaluate(() =>
     [0, 1, 2, 3, 4, 5, 6, 7, 30].map((racha) => hemi({ equip: ['termometroRacha'], ctx: { racha } })),
   );
-  // Alto del líquido: filas de color cálido en el tubo, entre los dedos y el pulgar (x = 24,5; y de 66 a 120, donde acaba el tubo)
+  // Alto del líquido: filas de color cálido en el tubo, entre los dedos y el pulgar (x = 11,5; y de 66 a 120, donde acaba el tubo)
   const altos = await enPixeles(page, await fotos(page, svgs), (datos) =>
     datos.map((d) => {
       const e = d.width / 240;
       let n = 0;
       for (let y = Math.round(66 * e); y < 120 * e; y++) {
-        const i = (y * d.width + Math.round(24.5 * e)) * 4;
+        const i = (y * d.width + Math.round(11.5 * e)) * 4;
         if (d.data[i] - d.data[i + 2] > 60) n++;
       }
       return n / e;
@@ -75,10 +75,12 @@ test('Hemi lo rodea con la mano izquierda y el derecho sigue la pose', async ({ 
         .join(' ')
         .replace(/(trazo ?)+/g, 'trazos ')
         .trim(),
+      // de la muñeca al borde del cuerpo: se ve el brazo
+      brazoLibre: CU.x - CU.rx - DIBUJO_ACC.termometroRacha.brazo.at(-1)[0] > 10,
       igual: con.querySelector('.hemi-brazo-d').innerHTML === sin.querySelector('.hemi-brazo-d').innerHTML,
     };
   });
-  expect(r).toEqual({ izquierdo: 0, orden: 'trazos palma termometro trazos', igual: true });
+  expect(r).toEqual({ izquierdo: 0, orden: 'trazos palma termometro trazos', brazoLibre: true, igual: true });
 });
 
 test('en Inicio la llama se mueve; con reducir movimiento queda quieta', async ({ app, page }) => {
