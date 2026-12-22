@@ -1212,6 +1212,7 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Termómetro de racha (22 de diciembre de 2026).** Quinto accesorio que sale "del taller": ilustración de Jorge cuyo líquido sube con los días de racha (secciones 3.3 y 3.10).
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto y borrar las preguntas de ejemplo.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
+  - **Cloudflare (22 de diciembre de 2026):** `wrangler.jsonc` publica la app tal cual, sin compilar, y `.assetsignore` dice qué archivos quedan públicos. Una carpeta nueva que use la app se agrega ahí.
   - **Aviso del repaso con la app cerrada:** notificación en el celular o la PC cuando toca repasar (días 1, 3, 7 y 15). Necesita la app instalable y un envío programado desde Supabase. Dentro de la app ya existe el cartel "Hora de repasar" (sección 3.7).
   Notas para la app instalable (PWA), anotadas el 4 de diciembre de 2026; se hace al final, cuando la app esté completa:
   - Solo se instala desde una dirección https. La versión con doble clic (`file://`) debe seguir funcionando, aunque no se pueda instalar.

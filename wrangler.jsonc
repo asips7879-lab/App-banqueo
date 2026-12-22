@@ -1,0 +1,6 @@
+// Publicación en Cloudflare: página estática, sin compilar. Qué archivos quedan públicos lo decide .assetsignore.
+{
+  "name": "banqueo-withhemi",
+  "compatibility_date": "2026-12-17",
+  "assets": { "directory": "." }
+}
