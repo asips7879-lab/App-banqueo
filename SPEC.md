@@ -475,7 +475,7 @@ Espacio **personal** de cada estudiante, distinto de lo que hace el moderador: e
 - Con la nube configurada, sin sesión solo se ve la pantalla de cuenta (sin navegación ni monedas).
 - **Crear cuenta:** nombre de usuario (2 a 30 caracteres), correo, contraseña (mínimo 8, escrita dos veces) y aceptar el **aviso de privacidad** (Ley 29733; el correo de contacto del responsable está por confirmar). Si Supabase pide confirmar el correo, la app avisa "Revisa tu correo"; el enlace del correo vuelve a la app con la sesión iniciada.
 - **Entrar** con correo y contraseña. Se entra con el correo (no con el nombre de usuario) para no exponer a quién pertenece cada correo.
-- **Recuperar contraseña:** envía un enlace; al abrirlo, la app pide la contraseña nueva dos veces. Un enlace vencido o usado se explica.
+- **Recuperar contraseña:** envía un enlace; al abrirlo, la app pide la contraseña nueva dos veces y el formulario sigue ahí hasta guardarla, aunque mientras tanto llegue el progreso de la nube. Un enlace vencido o usado se explica.
 - La sesión se renueva sola; si ya no sirve (por ejemplo, se cerró en otro lado), la app vuelve a pedir entrar.
 - Los errores de Supabase se muestran en español (contraseña incorrecta, correo sin confirmar, cuenta ya existente, demasiados intentos, sin conexión…).
 

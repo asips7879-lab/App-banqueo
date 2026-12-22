@@ -35,6 +35,8 @@ function route() {
   if (retorno) return atenderRetorno(retorno);
   // Con la nube configurada, sin sesión solo se ve la pantalla de cuenta (js/vistas/cuenta.js)
   if (Nube.activa() && !Nube.sesion()) return vCuenta();
+  // Falta guardar la contraseña nueva: el progreso que llega de la nube no debe tapar el formulario
+  if (Nube.activa() && document.body.classList.contains('sin-sesion')) return;
   document.body.classList.remove('sin-sesion');
   const view = vistaActual();
   // Los resultados de una sesión terminada se cierran al ir a otra vista: al volver, Banquear empieza de cero.
