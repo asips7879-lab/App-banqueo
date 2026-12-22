@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py y gorro.py).
+// medalla.py, escudo.py, halo.py, gorro.py y bufanda.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -39,6 +39,8 @@ const HALO_IMG = [-55, -21, 110, 42]; // desde el centro del aro
 const CELULA_IMG = [-9.5, -9.5, 19, 19];
 const GORRO_IMG = [73.3, 2.26, 89.4, 60.39];
 const BORLA_IMG = [146.8, 26.33, 10.74, 35.46];
+const BUFANDA_IMG = [42, 100, 152, 78];
+const PUNTAS_IMG = [52, 157, 50, 60];
 const BOCA_MEWING = [115.2, 123.6]; // centro de la boca de la cara de mewing
 // Cara de mewing: cada ánimo con la suya, para no esconder los avisos de Hemi (pena, enojo, sueño, cansancio).
 // Con nota muy baja (obnubilado) no hay dibujo y vuelve la cara propia de Hemi.
@@ -2140,6 +2142,21 @@ const DIBUJO_ACC = {
       ),
   },
   // ----- Cuello -----
+  // De madrugada (hora de dormir de Hemi) se encienden la luna y las estrellas; las puntas ondean siempre (css)
+  bufandaMadrugada: {
+    capa: 'cuello',
+    corrido: [0, 0],
+    variante: (c) => (c.hora < 5 ? 'luna' : 'normal'),
+    svg: (c, v) => {
+      const capa = (n, caja) => imagen(`img/accesorios/bufanda${n}.webp`, caja);
+      const luz = (n, caja) => (v === 'luna' ? `<g class="bufanda-luz">${capa(n, caja)}</g>` : '');
+      return (
+        `<g class="bufanda-puntas">${capa('-puntas', PUNTAS_IMG)}${luz('-puntas-brillo', PUNTAS_IMG)}</g>` +
+        capa('', BUFANDA_IMG) +
+        luz('-brillo', BUFANDA_IMG)
+      );
+    },
+  },
   corbataCasoClinico: {
     capa: 'cuello',
     svg: (c) =>
@@ -2584,7 +2601,13 @@ const DIBUJO_ACC = {
 //   animo: cara y ánimo de base; brazos/piernas/ojos/boca/extra: lo que cambia (extra '' quita el efecto);
 //   anim: animación propia (css/estilos.css, "Tienda: animaciones por accesorio").
 const POSE_TIENDA = {
-  gorroAprobe: { animo: 'celebrando', ojos: 'sonrientes', extra: '', aprobo: true, anim: 'anim-porra' },
+  gorroAprobe: {
+    animo: 'celebrando',
+    ojos: 'sonrientes',
+    extra: '',
+    anim: 'anim-porra',
+    ctx: { aprobo: true },
+  },
   pelitoSuerte: { animo: 'sonriente', ojos: 'brillantes', brazos: 'senala', anim: 'anim-senala' },
   copeteJefeGuardia: {
     animo: 'sonriente',
@@ -2627,6 +2650,7 @@ const POSE_TIENDA = {
   bigoteDoctorCabecera: { animo: 'sonriente', brazos: 'menton', anim: 'anim-piensa' },
   bigoteProfeFisiologia: { animo: 'pensando', anim: 'anim-piensa' },
   barbaJefeServicio: { animo: 'sonriente', ojos: 'entrecerrados', brazos: 'menton', anim: 'anim-piensa' },
+  bufandaMadrugada: { animo: 'sonriente', piernas: 'paso', anim: 'anim-camina', ctx: { hora: 0 } },
   corbataCasoClinico: { animo: 'sonriente', brazos: 'pecho', anim: 'anim-pecho' },
   estetoscopioArcoiris: { animo: 'pensando', boca: 'sonrisa', brazos: 'pecho', anim: 'anim-escucha' },
   estetoscopio: { animo: 'pensando', boca: 'sonrisa', brazos: 'pecho', anim: 'anim-escucha' },
@@ -2893,7 +2917,7 @@ function hemi({
   ctx = {},
   cls = '',
   nombre = S.name,
-  pose = null, // { brazos, piernas, ojos, boca, extra, anim, aprobo }: cambia la postura (tarjetas de la tienda)
+  pose = null, // { brazos, piernas, ojos, boca, extra, anim, ctx }: cambia la postura (tarjetas de la tienda) y ctx
   indignado = false, // capa "indignado" sobre el ánimo (ver caraIndignada)
 } = {}) {
   const k = ++hemiSerie;
@@ -2924,11 +2948,11 @@ function hemi({
     k,
     mano: bd.palma,
     zapatos: piernas.zapatos,
-    aprobo: a.aprobo,
     racha: 0,
     hora: 12,
     color: 'rosado',
     ...ctx,
+    ...(pose || {}).ctx,
   };
   const capa = (nombre) =>
     de(nombre)

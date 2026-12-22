@@ -74,7 +74,10 @@ test('con reducir movimiento el gorro se queda quieto aunque apruebe', async ({ 
 test('la secuencia no tapa ojos, cejas, mochila ni burbujas', async ({ app, page }) => {
   await app.abrir();
   const [con, sin] = await page.evaluate(() => [
-    hemi({ animo: 'feliz', equip: ['gorroAprobe'], pose: { aprobo: true } }).replaceAll(' opacity="0"', ''),
+    hemi({ animo: 'feliz', equip: ['gorroAprobe'], pose: { ctx: { aprobo: true } } }).replaceAll(
+      ' opacity="0"',
+      '',
+    ),
     hemi({ animo: 'feliz' }),
   ]);
   expect(await tapadosPx(page, con, sin)).toEqual([]);

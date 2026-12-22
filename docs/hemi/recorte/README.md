@@ -107,3 +107,14 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
   `js/mascota.js` y el eje de la borla para `css/estilos.css`.
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/gorro.py`
 - **Comprobar:** `npx playwright test tests/gorro-aprobe.spec.js --project=http --project=file`.
+
+## Bufanda de madrugada (`bufanda.py`)
+
+- **Entra:** `docs/hemi/referencias/bufanda-madrugada/` (`bufanda.webp` y `secuencia-2` y `-3.webp`, que calzan al píxel
+  con ella; las demás son solo referencia).
+- **Sale:** `img/accesorios/bufanda.webp` (banda y nudo), `bufanda-puntas.webp` y los brillos de cada una (`-brillo`).
+  La banda se aplana y se corta en el borde del cuerpo; debajo del nudo se rehace lisa, y las puntas se acortan.
+- **Medidas:** si cambian `BUFANDA`, `PUNTAS` o `NUDO`, ajustar `BUFANDA_IMG` y `PUNTAS_IMG` (`js/mascota.js`) y el eje
+  de `.bufanda-puntas` (`css/estilos.css`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/bufanda.py`
+- **Comprobar:** `npx playwright test tests/bufanda-madrugada.spec.js --project=http --project=file`.
