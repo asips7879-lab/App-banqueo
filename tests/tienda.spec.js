@@ -94,7 +94,7 @@ test('filtrar la tienda por espacio', async ({ app, page }) => {
   await expect(page.locator('.shop [data-item]')).toHaveCount(6);
   await expect(page.locator('.chip', { hasText: 'Pies' })).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.chip', { hasText: 'Todos' }).click();
-  await expect(page.locator('[data-acc]')).toHaveCount(13);
+  await expect(page.locator('[data-acc]')).toHaveCount(14);
 });
 
 test('en el celular, los filtros de la tienda miden 44 px o más de alto', async ({ app, page }) => {

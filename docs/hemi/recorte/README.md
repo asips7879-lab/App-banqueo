@@ -130,6 +130,16 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/polo.py`
 - **Comprobar:** `npx playwright test tests/polo-hemoglobina.spec.js --project=http --project=file`.
 
+## Linterna de pupilas (`linterna.py`)
+
+- **Entra:** `docs/hemi/referencias/linterna-pupilas/` (`linterna.webp` y `secuencia-3.webp`, que calza al píxel con
+  ella; las demás son solo referencia).
+- **Sale:** `img/accesorios/linterna.webp` (con el contorno reforzado), `linterna-haz.webp` y `linterna-destello.webp`.
+- **Medidas:** si cambian `ESCALA`, `AGARRE`, `FOCO` o las cajas, ajustar `LINTERNA_IMG`, `HAZ_IMG`, `DESTELLO_IMG` y
+  `FOCO` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/linterna.py`
+- **Comprobar:** `npx playwright test tests/linterna-pupilas.spec.js --project=http --project=file`.
+
 ## Termómetro de racha (`termometro.py`)
 
 - **Entra:** `docs/hemi/referencias/termometro-racha/` (`termometro.webp` y `secuencia-3.webp`, que calza al píxel con
