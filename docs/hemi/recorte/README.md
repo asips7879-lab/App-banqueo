@@ -189,6 +189,16 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/gafas.py`
 - **Comprobar:** `npx playwright test tests/gafas-anti-krebs.spec.js --project=http --project=file`.
 
+## Mascarilla de burbujas (`mascarilla.py`)
+
+- **Entra:** `docs/hemi/referencias/mascarilla-burbujas/` (`celeste.webp`, `gris.webp` y `secuencia-1.webp` a `-4.webp`;
+  `hemi.webp` es solo referencia).
+- **Sale:** `img/accesorios/mascarilla-celeste.webp` y `-gris.webp` (sin las asas: las tiras se dibujan en
+  `js/mascota.js`) y `mascarilla-rafaga-1.webp` a `-4.webp`.
+- **Medidas:** el script imprime las cajas; si cambian, ajustar `BURBUJAS_IMG` y `BURBUJAS_RAFAGA` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/mascarilla.py`
+- **Comprobar:** `npx playwright test tests/mascarilla-burbujas.spec.js --project=http --project=file`.
+
 ## Corbatín de pediatra (`corbatin.py`)
 
 - **Entra:** `docs/hemi/referencias/corbatin-pediatra/` (`corbatin.webp` y, para lo que salta alrededor,

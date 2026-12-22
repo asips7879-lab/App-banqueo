@@ -1,6 +1,6 @@
 # Corbatín de pediatra: ilustración de Jorge
 
-**Qué y por qué.** Décimo accesorio que sale del taller, con las ilustraciones de Jorge
+**Qué y por qué.** Undécimo accesorio que sale del taller, con las ilustraciones de Jorge
 (`docs/hemi/referencias/corbatin-pediatra/`), del 22 de diciembre de 2026.
 
 ## Qué se ve

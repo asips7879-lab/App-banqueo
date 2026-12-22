@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py y corbatin.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py y mascarilla.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -61,6 +61,14 @@ const SERUMS_CERRADA = [-9.45, -13.8, 23.25, 26.25];
 const SERUMS_CHISPAS = [
   [55.88, -37.97, 113.6, 47.95],
   [53.46, -36.2, 121.65, 54.06],
+];
+// Mascarilla de burbujas y los 4 cuadros de su ráfaga, en su sitio
+const BURBUJAS_IMG = [68.42, 107.36, 99.6, 45.58];
+const BURBUJAS_RAFAGA = [
+  [23.39, 34.86, 39.78, 39.27],
+  [36.91, 33.83, 124.7, 33.91],
+  [17.53, 12.67, 162.44, 67.32],
+  [31.05, 18.79, 140.5, 37.99],
 ];
 // Gafas anti-Krebs, en su sitio
 const KREBS_IMG = {
@@ -1589,6 +1597,8 @@ const charcoSVG = () => {
 // alinea con la cara de frente (boca más arriba y centrada). Un accesorio puede tener su propio `corrido`.
 const CORRIDO = { cara: [-5, -13], cuello: [-5, -10] };
 
+const sinOxigeno = (c) => c.salud === 'palido' || c.salud === 'blanco';
+
 const DIBUJO_ACC = {
   // ----- Cabeza -----
   // Con `aprobo` (nota de 11 o más, o la pose de la tienda) corre la secuencia de Jorge: css, .gorro-aprobo.
@@ -2227,6 +2237,37 @@ const DIBUJO_ACC = {
         brilloD('M76 118 C92 112.5 106 111.5 116 111.5', 1.8, 0.6)
       );
     },
+  },
+  // Burbujas celestes; grises (CO₂) si Hemi está pálido. La ráfaga sale por detrás del cuerpo (css, .burbujas-*):
+  // sano suelta los cuadros 2 a 4, pálido el 1 y en la tienda (c.muestra) corren los cuatro, de gris a celeste
+  mascarillaBurbujas: {
+    capa: 'cara',
+    tapaBoca: true,
+    corrido: [0, 0],
+    svg: (c) => {
+      const pieza = (n) => imagen(`img/accesorios/mascarilla-${n}.webp`, BURBUJAS_IMG);
+      // Las tiras van de las esquinas al borde del cuerpo, como si se amarraran por detrás
+      const tiras = [
+        'M84.4 117 C76 113 60 108 44 100',
+        'M86.6 145 C82 150 70 150 52 142',
+        'M151.6 117 C162 113 176 108 192 100',
+        'M149.4 145 C156 150 166 150 184 142',
+      ];
+      const mascarilla = c.muestra
+        ? pieza('gris') + `<g class="burbujas-celeste">${pieza('celeste')}</g>`
+        : pieza(sinOxigeno(c) ? 'gris' : 'celeste');
+      return (
+        `<clipPath id="tiras${c.k}"><ellipse cx="${CU.x}" cy="${CU.y}" rx="${CU.rx + 1.4}" ry="${CU.ry + 1.4}"/></clipPath>` +
+        `<g clip-path="url(#tiras${c.k})">${tiras.map((d) => cordel(d, '#F8FAFC', 2.6)).join('')}</g>` +
+        mascarilla
+      );
+    },
+    atras: (c) =>
+      BURBUJAS_RAFAGA.map((caja, i) =>
+        c.muestra || sinOxigeno(c) === (i === 0)
+          ? `<g class="burbujas-${i + 1}" opacity="0">${imagen(`img/accesorios/mascarilla-rafaga-${i + 1}.webp`, caja)}</g>`
+          : '',
+      ).join(''),
   },
   bigoteDoctorCabecera: {
     capa: 'cara',
@@ -2997,6 +3038,7 @@ const POSE_TIENDA = {
   lentesMeFueBien: { animo: 'sonriente', boca: 'ladeada', brazos: 'cruzados', anim: 'anim-cool' },
   lupasCirujano: { animo: 'sonriente', ojos: 'brillantes', brazos: 'cirujano', anim: 'anim-cirujano' },
   lentesEsp: { animo: 'sonriente', brazos: 'gafas', anim: 'anim-gafas' },
+  mascarillaBurbujas: { animo: 'sonriente', ctx: { muestra: true } },
   mascarillaTurno: { animo: 'sonriente', brazos: 'cirujano', anim: 'anim-cirujano' },
   bigoteDoctorCabecera: { animo: 'sonriente', brazos: 'menton', anim: 'anim-piensa' },
   bigoteProfeFisiologia: { animo: 'pensando', anim: 'anim-piensa' },

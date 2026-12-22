@@ -1875,6 +1875,83 @@ svg.mascot {
     transform: translate(38.1px, -5.3px) scale(0.94);
   }
 }
+@keyframes burbujas-1 {
+  0%,
+  3% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  8%,
+  17% {
+    opacity: 1;
+  }
+  24%,
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes burbujas-2 {
+  0%,
+  22% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  28%,
+  31% {
+    opacity: 1;
+  }
+  36%,
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes burbujas-3 {
+  0%,
+  31% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  36%,
+  52% {
+    opacity: 1;
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+@keyframes burbujas-4 {
+  0%,
+  52% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  57%,
+  64% {
+    opacity: 1;
+  }
+  74%,
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+@keyframes burbujas-celeste {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  28%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 @keyframes serums-vuelo {
   0% {
     transform: translate(-75px, -10px) rotate(18deg);
@@ -2920,6 +2997,24 @@ input[aria-invalid='true'] {
 }
 .mascot.vivo .martillo-golpea .martillo-chispas {
   animation: martillo-chispas 8s ease-out infinite;
+}
+/* Mascarilla de burbujas: en cada vuelta de 10 s la ráfaga crece desde el cuerpo, por detrás de Hemi. En la tienda
+   empieza gris y se pone celeste */
+.mascot.vivo :is(.burbujas-1, .burbujas-2, .burbujas-3, .burbujas-4) {
+  transform-origin: 118px 106px;
+  animation: burbujas-1 10s ease-out infinite;
+}
+.mascot.vivo .burbujas-2 {
+  animation-name: burbujas-2;
+}
+.mascot.vivo .burbujas-3 {
+  animation-name: burbujas-3;
+}
+.mascot.vivo .burbujas-4 {
+  animation-name: burbujas-4;
+}
+.mascot.vivo .burbujas-celeste {
+  animation: burbujas-celeste 10s linear infinite;
 }
 /* Sombrero de SERUMS: en cada vuelta de 12 s la mariposa llega por la izquierda, vuela por encima, se posa con las
    chispas, abre y cierra las alas y sale a dar otra vuelta. Las alas cambian de golpe: nunca se ven dos mariposas */
