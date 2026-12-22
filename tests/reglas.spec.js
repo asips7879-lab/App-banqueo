@@ -153,7 +153,7 @@ test.describe('niveles, etapas y celebración', () => {
       S.xp = xpDelNivel(8) - 10;
       return [gain(0, xpDelNivel(20) - S.xp).abrieron, avisoTienda(0), avisoTienda(1)];
     });
-    expect(r).toEqual([13, '', 'Se abrió 1 accesorio en la tienda.']);
+    expect(r).toEqual([14, '', 'Se abrió 1 accesorio en la tienda.']);
   });
 
   test('subir de nivel: aviso y Hemi celebra en los resultados', async ({ app, page }) => {

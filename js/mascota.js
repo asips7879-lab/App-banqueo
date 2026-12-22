@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py y martillo.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py y sombrero.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -54,6 +54,14 @@ const BOTA_IMG = [-13.27, -33.97, 32.39, 45.03]; // en coordenadas del zapato
 const MARTILLO_IMG = [-32.94, -65.64, 55.14, 94.18];
 const MARTILLO_CHISPAS = [-45.99, -69.42, 81.98, 42.7];
 const MARTILLO_ESTRELLA = [-12.6, -12.6, 25.5, 25.5];
+// Sombrero de SERUMS y sus chispas, en su sitio; la mariposa, desde el centro de su cuerpo
+const SERUMS_IMG = [53.85, -2.26, 118.31, 59];
+const SERUMS_ABIERTA = [-18.8, -12.55, 37.6, 25.7];
+const SERUMS_CERRADA = [-9.45, -13.8, 23.25, 26.25];
+const SERUMS_CHISPAS = [
+  [55.88, -37.97, 113.6, 47.95],
+  [53.46, -36.2, 121.65, 54.06],
+];
 const TERMO_IMG = [-7, 56, 36, 107.25];
 const TERMO_LIQUIDO = [4.1, 64.7, 13.8, 55.8];
 const TERMO_LLAMA = [-2.8, 24.2, 27.6, 36.6];
@@ -1585,6 +1593,26 @@ const DIBUJO_ACC = {
         .join('')}</g>`;
     },
   },
+  // Con racha de 7 días o más, la mariposa de Jorge llega, vuela por encima y se posa (css, .serums-vuelo). Sin
+  // animación queda posada, con las alas cerradas
+  sombreroSerums: {
+    capa: 'cabeza',
+    svg: (c) => {
+      const pieza = (n, caja) => imagen(`img/accesorios/${n}.webp`, caja);
+      const sombrero = pieza('sombrero-serums', SERUMS_IMG);
+      if (c.racha < 7) return sombrero;
+      return (
+        sombrero +
+        SERUMS_CHISPAS.map(
+          (caja, i) =>
+            `<g class="serums-chispas-${i + 1}" opacity="0">${pieza(`sombrero-chispas-${i + 1}`, caja)}</g>`,
+        ).join('') +
+        `<g transform="translate(141.6 0.5)"><g class="serums-vuelo">` +
+        `<g class="serums-abierta" opacity="0">${pieza('mariposa-abierta', SERUMS_ABIERTA)}</g>` +
+        `<g class="serums-cerrada">${pieza('mariposa-cerrada', SERUMS_CERRADA)}</g></g></g>`
+      );
+    },
+  },
   pelitoSuerte: {
     capa: 'cabeza',
     variante: (c) =>
@@ -2840,6 +2868,7 @@ const POSE_TIENDA = {
     anim: 'anim-porra',
     ctx: { aprobo: true },
   },
+  sombreroSerums: { animo: 'sonriente', ctx: { racha: 7 } },
   pelitoSuerte: { animo: 'sonriente', ojos: 'brillantes', brazos: 'senala', anim: 'anim-senala' },
   copeteJefeGuardia: {
     animo: 'sonriente',

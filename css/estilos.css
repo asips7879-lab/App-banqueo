@@ -1687,6 +1687,125 @@ svg.mascot {
     transform: translate(38.1px, -5.3px) scale(0.94);
   }
 }
+@keyframes serums-vuelo {
+  0% {
+    transform: translate(-75px, -10px) rotate(18deg);
+    animation-timing-function: linear;
+  }
+  6% {
+    transform: translate(-58px, -21px) rotate(18deg);
+    animation-timing-function: linear;
+  }
+  12% {
+    transform: translate(-27px, -23px) rotate(14deg);
+    animation-timing-function: linear;
+  }
+  19%,
+  27% {
+    transform: translate(0, -1px) rotate(14deg);
+  }
+  30%,
+  88% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  93% {
+    transform: translate(-28px, -23px) rotate(-12deg);
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: translate(-75px, -10px) rotate(-12deg);
+  }
+}
+@keyframes serums-abierta {
+  0%,
+  4%,
+  8%,
+  12%,
+  16%,
+  48%,
+  64%,
+  68%,
+  88%,
+  92%,
+  96% {
+    opacity: 1;
+  }
+  2%,
+  6%,
+  10%,
+  14%,
+  30%,
+  50%,
+  66%,
+  70%,
+  90%,
+  94%,
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+/* Al llegar vuela hacia la derecha: el dibujo cerrado mira a la izquierda, así que se voltea */
+@keyframes serums-cerrada {
+  0%,
+  4%,
+  8%,
+  12%,
+  16%,
+  48%,
+  64%,
+  68%,
+  88%,
+  92%,
+  96% {
+    opacity: 0;
+  }
+  2%,
+  6%,
+  10%,
+  14%,
+  30%,
+  50%,
+  66%,
+  70%,
+  90%,
+  94%,
+  98%,
+  100% {
+    opacity: 1;
+  }
+  0% {
+    transform: scaleX(-1);
+  }
+  30%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes serums-chispas-1 {
+  0%,
+  5%,
+  19%,
+  100% {
+    opacity: 0;
+  }
+  9%,
+  14% {
+    opacity: 1;
+  }
+}
+@keyframes serums-chispas-2 {
+  0%,
+  17%,
+  33%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  27% {
+    opacity: 1;
+  }
+}
 @keyframes martillo-alto {
   0%,
   6%,
@@ -2613,6 +2732,23 @@ input[aria-invalid='true'] {
 }
 .mascot.vivo .martillo-golpea .martillo-chispas {
   animation: martillo-chispas 8s ease-out infinite;
+}
+/* Sombrero de SERUMS: en cada vuelta de 12 s la mariposa llega por la izquierda, vuela por encima, se posa con las
+   chispas, abre y cierra las alas y sale a dar otra vuelta. Las alas cambian de golpe: nunca se ven dos mariposas */
+.mascot.vivo .serums-vuelo {
+  animation: serums-vuelo 12s var(--suave) infinite;
+}
+.mascot.vivo .serums-abierta {
+  animation: serums-abierta 12s step-end infinite;
+}
+.mascot.vivo .serums-cerrada {
+  animation: serums-cerrada 12s step-end infinite;
+}
+.mascot.vivo .serums-chispas-1 {
+  animation: serums-chispas-1 12s ease-out infinite;
+}
+.mascot.vivo .serums-chispas-2 {
+  animation: serums-chispas-2 12s ease-out infinite;
 }
 /* Melena: se pasa la mano por el pelo (gira desde el hombro), posa y guiña al final de cada pasada.
    Los ojos cambian de golpe (steps) para que nunca se vean dos caras a la vez. */
