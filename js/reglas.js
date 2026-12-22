@@ -29,6 +29,8 @@ const STAGES = [
   { min: 28, n: 'Residente', prendas: 'estetoscopio de residente' },
   { min: 36, n: 'Especialista', prendas: 'bata larga "Dr. Hemi" y birrete' },
 ];
+// La mochila es de estudiante: desde Interno solo la lleva quien la activa en Ajustes (S.mochila)
+const ETAPA_SIN_MOCHILA = 2;
 const stageOf = (l) => {
   let i = 0;
   STAGES.forEach((s, k) => {

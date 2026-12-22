@@ -17,7 +17,7 @@ function vRepaso() {
   <div><div class="stat">${due.length}</div><span class="small mute">para hoy</span></div>
   <div><div class="stat" style="color:var(--bad)">${danger}</div><span class="small mute">errores peligrosos</span></div>
   <div><div class="stat">${all}</div><span class="small mute">en seguimiento</span></div></div>
- ${due.length ? `<label class="chk intenso"><input type="checkbox" role="switch" id="r-intenso" aria-label="Modo intenso" aria-describedby="r-intenso-ayuda" ${modoIntenso ? 'checked' : ''}><span><b>Modo intenso</b><br><span class="small mute" id="r-intenso-ayuda">${INTENSO_SEGUNDOS} segundos por pregunta. Si no respondes, cuenta como mala.</span></span></label>` : ''}
+ ${due.length ? `<label class="chk interruptor"><input type="checkbox" role="switch" id="r-intenso" aria-label="Modo intenso" aria-describedby="r-intenso-ayuda" ${modoIntenso ? 'checked' : ''}><span><b>Modo intenso</b><br><span class="small mute" id="r-intenso-ayuda">${INTENSO_SEGUNDOS} segundos por pregunta. Si no respondes, cuenta como mala.</span></span></label>` : ''}
  <button class="btn" id="rgo" style="width:100%" ${due.length ? '' : 'disabled'}>${due.length ? 'Repasar ahora' : 'Nada pendiente por hoy'}</button><div id="r-aviso"></div>
  ${due.length ? `<h3 class="sec">Pendientes</h3>${due.map((q) => `<div class="mission"><div class="t">${esc(q.enunciado.slice(0, 100))}…<br><span class="tag">${esc(q.curso)}</span>${S.srs[q.id].danger ? '<span class="tag D">Peligroso</span>' : ''}</div></div>`).join('')}` : ''}</div>
  ${tarjetaCuaderno(due.length > 0)}`;

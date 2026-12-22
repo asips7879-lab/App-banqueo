@@ -147,8 +147,10 @@ const reaccionNota = (nota) =>
 
 // Hemi tal como está ahora (etapa, salud, ánimo, accesorios). `cambios` permite forzar algo.
 function hemiAhora(cambios = {}) {
+  const etapa = stageOf(levelInfo(S.xp).l);
   return hemi({
-    etapa: stageOf(levelInfo(S.xp).l),
+    etapa,
+    mochila: etapa < ETAPA_SIN_MOCHILA || S.mochila,
     salud: salud(),
     animo: animo(),
     equip: S.equip,
