@@ -850,7 +850,8 @@ svg.mascot {
 .mascot .hemi-sombra {
   transform-origin: 118px 206px;
 }
-.mascot .hemi-brazo-i {
+.mascot :is(.hemi-brazo-i, .hemi-brazo-martillo, .martillo-alto) {
+  transform-box: view-box;
   transform-origin: 55px 123px;
 }
 .mascot .hemi-brazo-d {
@@ -1601,6 +1602,84 @@ svg.mascot {
   }
   91.67% {
     transform: translate(38.1px, -5.3px) scale(0.94);
+  }
+}
+@keyframes martillo-alto {
+  0%,
+  6%,
+  32%,
+  100% {
+    opacity: 1;
+    transform: rotate(0deg);
+  }
+  14%,
+  17% {
+    transform: rotate(12deg);
+  }
+  19.9% {
+    opacity: 1;
+    transform: rotate(-45deg);
+  }
+  20%,
+  26% {
+    opacity: 0;
+    transform: rotate(-45deg);
+  }
+  26.1% {
+    opacity: 1;
+    transform: rotate(-45deg);
+  }
+  66% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes martillo-golpe {
+  0%,
+  26% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+@keyframes martillo-estrella {
+  0%,
+  20% {
+    transform: scale(0.4);
+  }
+  22%,
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes martillo-patada {
+  0%,
+  37% {
+    opacity: 0;
+  }
+  23% {
+    opacity: 1;
+  }
+}
+@keyframes martillo-de-pie {
+  0%,
+  37% {
+    opacity: 1;
+  }
+  23% {
+    opacity: 0;
+  }
+}
+@keyframes martillo-chispas {
+  0%,
+  27%,
+  52%,
+  100% {
+    opacity: 0;
+  }
+  32%,
+  45% {
+    opacity: 1;
   }
 }
 @keyframes linterna-haz {
@@ -2424,6 +2503,33 @@ input[aria-invalid='true'] {
 }
 .mascot.vivo:has(.linterna-apunta) .hemi-parpado {
   animation: linterna-parpadeo 9s infinite;
+}
+/* Martillo de reflejos: en cada vuelta de 8 s toma impulso, golpea la rodilla, la pierna patea y vuelve arriba con las
+   chispas. Los cuadros cambian de golpe (sin fundido) para que nunca se vean dos brazos o dos piernas a la vez */
+.mascot .martillo-estrella {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot.vivo .hemi-brazo-martillo:not(.martillo-golpea) {
+  animation: hemi-brazo-suelto-i 4.2s var(--suave) infinite;
+}
+.mascot.vivo .martillo-golpea .martillo-alto {
+  animation: martillo-alto 8s var(--suave) infinite;
+}
+.mascot.vivo .martillo-golpe {
+  animation: martillo-golpe 8s step-end infinite;
+}
+.mascot.vivo .martillo-estrella {
+  animation: martillo-estrella 8s ease-out infinite;
+}
+.mascot.vivo .martillo-patada {
+  animation: martillo-patada 8s step-end infinite;
+}
+.mascot.vivo .martillo-de-pie {
+  animation: martillo-de-pie 8s step-end infinite;
+}
+.mascot.vivo .martillo-golpea .martillo-chispas {
+  animation: martillo-chispas 8s ease-out infinite;
 }
 /* Melena: se pasa la mano por el pelo (gira desde el hombro), posa y guiña al final de cada pasada.
    Los ojos cambian de golpe (steps) para que nunca se vean dos caras a la vez. */

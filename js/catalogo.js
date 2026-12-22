@@ -1139,7 +1139,7 @@ const CATALOGO = [
     obtiene: 'Tienda',
     etapa: 1,
     texto: 'Toc en la rodilla: si patea, está vivo. Si aciertas, también.',
-    hace: 'Martillo con cabeza naranja: al tocar a Hemi, se golpea la rodilla y patea.',
+    hace: 'Martillo con cabeza morada: cada cierto rato, Hemi se golpea la rodilla y patea.',
   },
   {
     id: 'jeringaB12',

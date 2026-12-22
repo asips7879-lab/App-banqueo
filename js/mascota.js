@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py y termometro.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, termometro.py y martillo.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -49,6 +49,10 @@ const LINTERNA_IMG = [-10.45, -34.96, 24.32, 68.78];
 const HAZ_IMG = [-12.92, -17.29, 25.84, 19];
 const DESTELLO_IMG = [-4.94, -3.33, 9.88, 9.88];
 const FOCO = 32.5;
+// El martillo y las chispas, desde donde lo agarra; la estrella del golpe, desde su centro
+const MARTILLO_IMG = [-32.94, -65.64, 55.14, 94.18];
+const MARTILLO_CHISPAS = [-45.99, -69.42, 81.98, 42.7];
+const MARTILLO_ESTRELLA = [-12.6, -12.6, 25.5, 25.5];
 const TERMO_IMG = [-7, 56, 36, 107.25];
 const TERMO_LIQUIDO = [4.1, 64.7, 13.8, 55.8];
 const TERMO_LLAMA = [-2.8, 24.2, 27.6, 36.6];
@@ -1351,7 +1355,7 @@ const correaHemi = () =>
 
 // ---------- Accesorios (catálogo de Jorge, js/catalogo.js) ----------
 // Cada dibujo se pone en una capa: 'efecto' y 'capa' (detrás del cuerpo), 'cuerpo' (sobre el cuerpo),
-// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha; con `zurda`, en la izquierda si está libre), 'escudo' (en el otro brazo; con `dedos`, delante del guante y rodeado por ellos), 'cabeza' y 'halo'
+// 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha; con `zurda`, en la izquierda si está libre; con `brazo`, en esa postura y sin saludar), 'escudo' (en el otro brazo; con `dedos`, delante del guante y rodeado por ellos), 'cabeza' y 'halo'
 // (encima de lo de la cabeza, para que el pelo o un gorro alto no lo tapen).
 // svg(c, v) recibe el contexto { animo, salud, etapa, mano: [x, y], zapatos, racha, hora, color, k }
 // y la variante. `variante(c)` (opcional) dice qué versión se dibuja; queda en data-variante.
@@ -2513,6 +2517,42 @@ const DIBUJO_ACC = {
       );
     },
   },
+  // Sonriente o feliz, cada cierto rato: toma impulso, golpea la rodilla (`golpe`), la pierna patea y vuelve arriba con
+  // las chispas. Cada cuadro se dibuja aparte y el CSS los alterna; quieto, se ve el martillo arriba
+  martilloReflejos: {
+    capa: 'mano',
+    zurda: true,
+    brazo: [
+      [55, 122],
+      [40, 140],
+      [24, 118],
+    ],
+    golpe: {
+      brazo: [
+        [55, 122],
+        [20, 116],
+        [35, 130],
+      ],
+      pierna: [
+        [99, 160],
+        [86, 177],
+        [64, 176],
+      ],
+      zapato: [62, 176, 22, -1],
+      svg: (c) =>
+        enMano(c, `<g transform="rotate(-196)">${imagen('img/accesorios/martillo.webp', MARTILLO_IMG)}</g>`),
+      estrella: () =>
+        `<g transform="translate(93 179)"><g class="martillo-estrella">${imagen('img/accesorios/martillo-estrella.webp', MARTILLO_ESTRELLA)}</g></g>`,
+    },
+    svg: (c) =>
+      enMano(
+        c,
+        `<g transform="${c.zurda ? 'rotate(-4)' : 'rotate(6) scale(-0.86 0.86)'}">` +
+          `<g class="martillo-chispas" opacity="0">${imagen('img/accesorios/martillo-chispas.webp', MARTILLO_CHISPAS)}</g>` +
+          imagen('img/accesorios/martillo.webp', MARTILLO_IMG) +
+          `<g class="martillo-chispas" opacity="0" transform="translate(6.2 -52)">${imagen('img/accesorios/linterna-destello.webp', DESTELLO_IMG)}</g></g>`,
+      ),
+  },
   cafeGuardia: {
     capa: 'mano',
     svg: (c) =>
@@ -2834,6 +2874,7 @@ const POSE_TIENDA = {
   zuecosQuirofano: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-camina' },
   zapatillasRacha: { animo: 'euforico', brazos: 'correr', piernas: 'correr', anim: 'anim-corre' },
   linternaPupilas: { animo: 'sonriente' },
+  martilloReflejos: { animo: 'sonriente' },
   cafeGuardia: {
     animo: 'sonriente',
     ojos: 'entrecerrados',
@@ -3045,13 +3086,19 @@ function hemi({
   const de = (capa) => puesto.filter((id) => DIBUJO_ACC[id].capa === capa);
   // Con algo en la mano, la derecha lo agarra con el puño
   const conObjeto = de('mano').length > 0;
-  // Lo zurdo (la linterna) va en la izquierda, salvo que lleve el escudo o se la ponga delante de la cara
-  const izquierdo = (b) => datosBrazo(b.i, 'puno', false, b.ai);
+  // Lo zurdo (la linterna, el martillo) va en la izquierda, salvo que lleve el escudo o se la ponga delante de la cara
+  const propio = de('mano')
+    .map((id) => DIBUJO_ACC[id])
+    .find((d) => d.brazo);
+  const izquierdo = (b) =>
+    propio ? datosBrazo(propio.brazo, 'puno', false) : datosBrazo(b.i, 'puno', false, b.ai);
   const [zx, zy] = izquierdo(brazos).palma;
   const zurda =
     de('mano').some((id) => DIBUJO_ACC[id].zurda) &&
     !de('escudo').length &&
     Math.hypot((zx - CU.x) / CU.rx, (zy - CU.y) / CU.ry) > 1;
+  const golpe =
+    propio && zurda && !a.piernas && !a.fases && ['sonriente', 'feliz'].includes(animo) && propio.golpe;
   const derecho = (b) =>
     conObjeto && !zurda ? datosBrazo(b.dObjeto || b.d, 'puno', true) : datosBrazo(b.d, b.gd, true, b.ad);
   const bd = derecho(brazos);
@@ -3108,8 +3155,18 @@ function hemi({
   s += `<g class="hemi-mochila">${mochilaHemi(salud, k)}${pelo ? '' : burbujas}</g>`;
   // Piernas y calzado (el de la tienda reemplaza a los zapatos)
   s += '<g class="hemi-piernas">';
-  s += [piernas.i, piernas.d].map((ps) => extremidad(ps, 7.8, 6.6, p.cuerpo, p.sombra)).join('');
-  s += (capa('pies') || enPies(c, (c, i) => zapatoHemi(k, i))) + '</g>';
+  const dePie = ({ i, d, zapatos }) => {
+    c.zapatos = zapatos;
+    return (
+      [i, d].map((ps) => extremidad(ps, 7.8, 6.6, p.cuerpo, p.sombra)).join('') +
+      (capa('pies') || enPies(c, (c, i) => zapatoHemi(k, i)))
+    );
+  };
+  if (golpe) {
+    const patada = { ...piernas, i: golpe.pierna, zapatos: [golpe.zapato, piernas.zapatos[1]] };
+    s += `<g class="martillo-patada" opacity="0">${dePie(patada)}</g><g class="martillo-de-pie">${dePie(piernas)}</g>`;
+  } else s += dePie(piernas);
+  s += '</g>';
   // Cuerpo bicóncavo, ropa y ojeras del residente
   s += cuerpoHemi(p, k, salud);
   s += capa('cuerpo');
@@ -3147,10 +3204,21 @@ function hemi({
     const { brazo: ps, giro, dedos } = DIBUJO_ACC[escudo];
     return brazo(datosBrazo(ps, 'puno', false, giro)) + capa('escudo') + (dedos ? dedos() : '');
   };
+  const conMartillo = (b) => {
+    const alto = brazo(izquierdo(b), capa('mano'));
+    if (!golpe) return `<g class="hemi-brazo-martillo">${alto}</g>`;
+    const g = datosBrazo(golpe.brazo, 'puno', false);
+    return (
+      `<g class="hemi-brazo-martillo martillo-golpea"><g class="martillo-alto">${alto}</g>` +
+      `<g class="martillo-golpe" opacity="0">${brazo(g, golpe.svg({ mano: g.palma }))}${golpe.estrella()}</g></g>`
+    );
+  };
   const brazosDe = (b) => [
     escudo
       ? `<g class="hemi-brazo-escudo">${conEscudo()}</g>`
-      : `<g class="hemi-brazo-i">${zurda ? brazo(izquierdo(b), capa('mano')) : brazo(datosBrazo(b.i, b.gi, false, b.ai))}</g>`,
+      : propio && zurda
+        ? conMartillo(b)
+        : `<g class="hemi-brazo-i">${zurda ? brazo(izquierdo(b), capa('mano')) : brazo(datosBrazo(b.i, b.gi, false, b.ai))}</g>`,
     `<g class="hemi-brazo-d">${brazo(derecho(b), zurda ? '' : capa('mano'))}</g>`,
   ];
   // Pose en fases (cara de mewing, medalla de platino, escudo, halo): cada fase trae sus brazos y su efecto y el CSS las alterna;
