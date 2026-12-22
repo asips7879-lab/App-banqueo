@@ -1030,6 +1030,30 @@ svg.mascot {
 .mascot.tienda:has(.krebs-fiesta) {
   --veces: infinite;
 }
+/* Linterna de guardia nocturna: se enciende una vez y queda así; en la tienda prende y apaga sin parar */
+.mascot.vivo .guardia-enciende [data-cuadro] {
+  animation: guardia-apagada 5s step-end var(--veces, 1) alternate;
+}
+.mascot.vivo .guardia-enciende .guardia-parpadeo {
+  animation-name: guardia-parpadeo;
+}
+.mascot.vivo .guardia-enciende .guardia-prende {
+  animation-name: guardia-prende;
+}
+.mascot.vivo .guardia-enciende .guardia-encendida {
+  animation-name: guardia-encendida;
+}
+.mascot.vivo .guardia-noche {
+  animation: guardia-noche 5s ease-in-out var(--veces, 1) alternate;
+}
+.mascot.vivo .guardia-polilla {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: guardia-polilla 3.6s ease-in-out infinite;
+}
+.mascot.tienda .guardia-enciende {
+  --veces: infinite;
+}
 /* Moño de concentración: en los resultados se suelta una vez; en la tienda se suelta y se recoge sin parar. Los brillos
    duran el doble, para que no salgan también a la vuelta */
 .mascot.vivo .mono-suelta [data-cuadro] {
@@ -1471,6 +1495,73 @@ svg.mascot {
 }
 .mascot.vivo:has(.botas-charco):is(*, [data-animo]) :is(.hemi-sombra, .hemi-piernas) {
   animation: none;
+}
+@keyframes guardia-apagada {
+  0%,
+  20% {
+    opacity: 1;
+  }
+  16%,
+  26%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes guardia-parpadeo {
+  16%,
+  26% {
+    opacity: 1;
+  }
+  0%,
+  20%,
+  31%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes guardia-prende {
+  31% {
+    opacity: 1;
+  }
+  0%,
+  38%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes guardia-encendida {
+  38%,
+  100% {
+    opacity: 1;
+  }
+  0% {
+    opacity: 0;
+  }
+}
+@keyframes guardia-noche {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  52%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes guardia-polilla {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translate(-6px, -4px) rotate(-14deg) scaleX(0.82);
+  }
+  50% {
+    transform: translate(-9px, 3px) rotate(8deg);
+  }
+  75% {
+    transform: translate(-3px, 5px) rotate(16deg) scaleX(0.82);
+  }
 }
 @keyframes mono-atado {
   0% {

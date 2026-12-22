@@ -100,6 +100,7 @@ const VISIBLES = [
   'sombreroSerums',
   'gorraModoMaraton',
   'monoConcentracion',
+  'linternaGuardiaNocturna',
   'corbatinPediatra',
   'copeteJefeGuardia',
   'rulosEsponjosos',

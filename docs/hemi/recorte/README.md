@@ -234,3 +234,12 @@ Pasa el video de Jorge (1920 Ã— 1080) a vertical 9:16 para el cartel del logro Â
 - **Medidas:** el script imprime las cajas de `MONO_IMG` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/mono.py`
 - **Comprobar:** `npx playwright test tests/mono-concentracion.spec.js --project=http --project=file`.
+
+## Linterna de guardia nocturna (`guardia.py`)
+
+- **Entra:** `docs/hemi/referencias/linterna-guardia/` (`apagada.webp`, `encendida.webp`, `haz.webp` y
+  `secuencia-1.webp` a `-3.webp`, con su propia transparencia; `hemi-*.webp` son solo referencia).
+- **Sale:** `img/accesorios/guardia-{apagada,parpadeo,prende,encendida,haz,polilla,noche}.webp`.
+- **Medidas:** el script imprime las cajas de `GUARDIA_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/guardia.py`
+- **Comprobar:** `npx playwright test tests/linterna-guardia.spec.js --project=http --project=file`.
