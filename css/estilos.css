@@ -1287,6 +1287,13 @@ svg.mascot {
 .mascot.tienda:has(.corbatin-fiesta) {
   --veces: infinite;
 }
+/* Bata manchada de café: al terminar un examen la mancha crece con un rebote; en la tienda pasan las cuatro, en 8 s */
+.mascot.vivo .cafe-crece {
+  animation: cafe-crece 0.9s 0.5s ease-out both;
+}
+.mascot.vivo .cafe-turno {
+  animation: cafe-turno 8s calc(var(--turno) * 2s - 8s) infinite;
+}
 /* Historia clínica: el lapicero escribe la nota (la tapa blanca se corre) y cae el sello con los brillos. Una vez al
    terminar un examen; en la tienda, sin parar. Las distancias van en píxeles del dibujo */
 .mascot .historia-tapa {
@@ -3240,6 +3247,41 @@ svg.mascot {
   100% {
     opacity: 0;
     transform: translate(330px, -220px);
+  }
+}
+@keyframes cafe-crece {
+  0% {
+    transform: scale(0.45);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  78% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes cafe-turno {
+  0% {
+    opacity: 1;
+    transform: scale(0.45);
+  }
+  6% {
+    transform: scale(1.18);
+  }
+  9% {
+    transform: scale(0.94);
+  }
+  12%,
+  24.9% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  25%,
+  100% {
+    opacity: 0;
   }
 }
 @keyframes historia-tapa {

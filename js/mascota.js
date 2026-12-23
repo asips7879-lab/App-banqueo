@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py y lentes_profesor.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py y bata_cafe.py).
 // medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py y suero.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
@@ -43,6 +43,14 @@ const BORLA_IMG = [146.8, 26.33, 10.74, 35.46];
 const BUFANDA_IMG = [42, 100, 152, 78];
 const PUNTAS_IMG = [52, 157, 50, 60];
 const POLO_IMG = [48, 124, 140, 62];
+const BATA_CAFE_IMG = [46, 120, 144, 66];
+// Las cuatro manchas de café, de la gotita a la enorme, desde su centro
+const MANCHAS_IMG = [
+  [-2.52, -2.27, 5, 4.62],
+  [-4.83, -4.28, 9.53, 8.74],
+  [-11.21, -8.99, 22.81, 17.56],
+  [-15.79, -13.23, 32.8, 30.91],
+];
 const CORAZON_IMG = [118.13, 150.84, 22.18, 18.91];
 const MANGA_IMG = [-6, -11, 24, 22];
 // La linterna, desde donde la agarra; el haz y el destello, desde el foco (que está a FOCO de la mano)
@@ -2695,6 +2703,27 @@ const DIBUJO_ACC = {
       );
     },
   },
+  // c.examenes: los terminados hoy. c.escribe: acaba de terminar uno y la mancha crece (css, .cafe-crece).
+  // c.crece: en la tienda pasan las cuatro, una tras otra
+  bataManchadaCafe: {
+    capa: 'cuerpo',
+    manga: { img: 'img/accesorios/bata-cafe-manga.webp' },
+    svg: (c) => {
+      const n = c.crece ? 3 : Math.min(c.examenes || 0, 3);
+      const mancha = (i, clase = '', mas = '') =>
+        `<g class="cafe-mancha${clase}"${mas}>${imagen(`img/accesorios/cafe-mancha-${i + 1}.webp`, MANCHAS_IMG[i])}</g>`;
+      return (
+        imagen('img/accesorios/bata-cafe.webp', BATA_CAFE_IMG) +
+        '<g transform="translate(145 160)">' +
+        (c.crece
+          ? [0, 1, 2, 3]
+              .map((i) => mancha(i, ' cafe-turno', ` style="--turno:${i}"${i < 3 ? ' opacity="0"' : ''}`))
+              .join('')
+          : mancha(n, c.escribe && c.examenes <= 3 ? ' cafe-crece' : '')) +
+        '</g>'
+      );
+    },
+  },
   bataInterno: {
     capa: 'cuerpo',
     manga: { color: '#FFFFFF', sombra: '#D5DEE6', largo: 0.55 },
@@ -3378,6 +3407,7 @@ const POSE_TIENDA = {
     anim: 'anim-halo',
   },
   poloYoHemoglobina: { animo: 'feliz', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
+  bataManchadaCafe: { animo: 'sonriente', brazos: 'cintura', anim: 'anim-presume', ctx: { crece: true } },
   bataInterno: { animo: 'sonriente', brazos: 'cintura', anim: 'anim-presume' },
   bataLarga: { animo: 'sonriente', piernas: 'paso', anim: 'anim-camina' },
   amboInterno: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },

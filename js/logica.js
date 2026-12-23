@@ -160,6 +160,7 @@ function hemiAhora(cambios = {}) {
       color: S.colorEsteto,
       nota: ultimoExamen()?.nota,
       hoy: S.dias[today()] || 0,
+      examenes: S.bancos.filter((b) => b.fecha === today()).length,
     },
     ...cambios,
   });
