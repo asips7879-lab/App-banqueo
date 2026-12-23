@@ -361,7 +361,8 @@ function manga(ps, { color, sombra, largo, img }) {
 }
 
 // Guante blanco de caricatura. Coordenadas locales: la muñeca en (0, 0) y los dedos hacia arriba (−y).
-// tipo: 'abierta' (palma, tres dedos y pulgar), 'puno' o 'indice' (puño con el índice estirado).
+// tipo: 'abierta' (palma, tres dedos y pulgar), 'puno', 'indice' (puño con el índice estirado) o 'pinza' (tres dedos
+// juntos sobre un borde, como el ala de un sombrero; el pulgar va por detrás: `pulgarPinza`).
 const GUANTE = { blanco: '#FFFFFF', sombra: '#D3DBE5', linea: '#8C98A8' };
 const ESCALA_GUANTE = 0.9;
 function guante(x, y, ang, tipo = 'abierta', espejo = false) {
@@ -379,17 +380,23 @@ function guante(x, y, ang, tipo = 'abierta', espejo = false) {
         ['3.8 -18', '6.6 -28.5', 5.6],
         ['6.2 -9.5', '13.5 -15', 5.6],
       ]
-    : [
-        ['-5.4 -18.4', '-5.4 -18.4', 7],
-        ['0 -19.6', '0 -19.6', 7],
-        ['5.2 -18.2', '5.2 -18.2', 6.6],
-      ].concat(
-        tipo === 'indice'
-          ? [['-5 -18', '-6 -33', 5.6]]
-          : tipo === 'pulgar'
-            ? [['-3.4 -17', '-5 -28.5', 8.6]]
-            : [],
-      );
+    : tipo === 'pinza'
+      ? [
+          ['-6.2 -15', '-6.4 -25', 5],
+          ['6.2 -15', '6.4 -25', 5],
+          ['0 -15', '0 -27.5', 5],
+        ]
+      : [
+          ['-5.4 -18.4', '-5.4 -18.4', 7],
+          ['0 -19.6', '0 -19.6', 7],
+          ['5.2 -18.2', '5.2 -18.2', 6.6],
+        ].concat(
+          tipo === 'indice'
+            ? [['-5 -18', '-6 -33', 5.6]]
+            : tipo === 'pulgar'
+              ? [['-3.4 -17', '-5 -28.5', 8.6]]
+              : [],
+        );
   const silueta =
     dedos.map(([a, b, w]) => capsula(a, b, w + 5, LINEA)).join('') +
     `<path d="${palma}" fill="${LINEA}" stroke="${LINEA}" stroke-width="5" stroke-linejoin="round"/>` +
@@ -399,15 +406,19 @@ function guante(x, y, ang, tipo = 'abierta', espejo = false) {
     ? trazo('M6.6 -5.6 C8.8 -9 8.8 -13.5 6 -17', GUANTE.sombra, 2.6) +
       trazo('M-3.6 -8 L-3.8 -13.5 M0 -8.4 L0.1 -14 M3.6 -8 L3.9 -13.2', GUANTE.linea, 1.15) +
       trazo('M-3.6 -18.4 L-3.2 -16.6 M1.6 -19 L1.9 -17', GUANTE.linea, 1.1)
-    : tipo === 'pulgar'
-      ? // los otros dedos, doblados de lado
-        trazo('M9 -16.6 H1.4 M9.4 -12.4 H0.6 M9 -8.2 H1.4', GUANTE.linea, 1.2)
-      : trazo('M7 -5.5 C9.4 -9 9.4 -14 6.8 -17', GUANTE.sombra, 2.8) +
-        trazo('M-2.7 -21.5 L-2.6 -16.5 M2.6 -21.4 L2.7 -16.2', GUANTE.linea, 1.2) +
-        // pulgar por delante del puño
-        capsula('-7.6 -7.6', '0.6 -11.6', 10.6, LINEA) +
-        capsula('-7.6 -7.6', '0.6 -11.6', 5.6, GUANTE.blanco) +
-        trazo('M-6 -5.6 L0.4 -9', GUANTE.sombra, 1.6);
+    : tipo === 'pinza'
+      ? trazo('M-3 -14.5 V-23.5 M3 -14.5 V-23.5', LINEA, 1.6) +
+        trazo('M-3.2 -7 V-11.5 M0.4 -7 V-12', GUANTE.linea, 1.2) +
+        trazo('M7 -5.5 C8.6 -8 8.6 -11 7.4 -14', GUANTE.sombra, 2.4)
+      : tipo === 'pulgar'
+        ? // los otros dedos, doblados de lado
+          trazo('M9 -16.6 H1.4 M9.4 -12.4 H0.6 M9 -8.2 H1.4', GUANTE.linea, 1.2)
+        : trazo('M7 -5.5 C9.4 -9 9.4 -14 6.8 -17', GUANTE.sombra, 2.8) +
+          trazo('M-2.7 -21.5 L-2.6 -16.5 M2.6 -21.4 L2.7 -16.2', GUANTE.linea, 1.2) +
+          // pulgar por delante del puño
+          capsula('-7.6 -7.6', '0.6 -11.6', 10.6, LINEA) +
+          capsula('-7.6 -7.6', '0.6 -11.6', 5.6, GUANTE.blanco) +
+          trazo('M-6 -5.6 L0.4 -9', GUANTE.sombra, 1.6);
   const puno =
     `<path d="M-8.6 -5.6 C-3 -7.6 3 -7.6 8.6 -5.6 L8.9 1.6 C3 3.4 -3 3.4 -8.9 1.6 Z" fill="${GUANTE.blanco}" stroke="${LINEA}" stroke-width="2.5" stroke-linejoin="round"/>` +
     trazo('M-8.6 -1.9 C-3 -0.2 3 -0.2 8.6 -1.9', GUANTE.linea, 1.2) +
@@ -910,31 +921,37 @@ for (const [id, i, ai] of [
     'chalanAgarra',
     [
       [55, 122],
-      [8, 92],
-      [39, 50],
+      [6, 84],
+      [37, 48.5],
     ],
-    12,
+    45,
   ],
   [
     'chalanAlto',
     [
       [55, 121],
-      [14, 78],
-      [62, 36],
+      [20, 72],
+      [71, 29],
     ],
-    -70,
+    -115,
   ],
   [
     'chalanPecho',
     [
       [55, 122],
-      [14, 124],
-      [36, 142],
+      [16, 116],
+      [36.5, 142.5],
     ],
-    -60,
+    -36,
   ],
 ])
-  BRAZOS[id] = { ...BRAZOS.saludo, i, ai, gi: 'puno' };
+  BRAZOS[id] = { ...BRAZOS.saludo, i, ai, gi: 'pinza' };
+// El pulgar de la 'pinza': se dibuja antes que el sombrero para que el ala quede entre él y los dedos
+const pulgarPinza = (id) => {
+  const { i, ai } = BRAZOS[id],
+    d = 'M5 -8 L11.5 -19';
+  return `<g transform="translate(${i.at(-1)}) rotate(${red1(datosBrazo(i, 'pinza', false, ai).ang)}) scale(${ESCALA_GUANTE})">${trazo(d, LINEA, 10.6) + trazo(d, GUANTE.blanco, 5.6)}</g>`;
+};
 // Cara de mewing (imita el video): el índice izquierdo hace «shh» en la boca de la cara y luego señala la
 // mandíbula; la mano derecha queda en la correa, como en el saludo.
 Object.assign(BRAZOS, {
@@ -1841,9 +1858,9 @@ const DIBUJO_ACC = {
     svg: (c) => {
       const puesto = imagen('img/accesorios/chalan-puesto.webp', CHALAN_IMG.puesto);
       return c.saluda
-        ? `<g class="chalan-puesto">${puesto}</g>` +
-            `<g class="hemi-fase-2" opacity="0">${imagen('img/accesorios/chalan-alto.webp', CHALAN_IMG.alto)}</g>` +
-            `<g class="hemi-fase-3" opacity="0"><g transform="translate(97 150) rotate(14) scale(.85) translate(-107 -38)">${puesto}</g></g>`
+        ? `<g class="hemi-fase-1" opacity="0">${pulgarPinza('chalanAgarra')}</g><g class="chalan-puesto">${puesto}</g>` +
+            `<g class="hemi-fase-2" opacity="0">${pulgarPinza('chalanAlto')}${imagen('img/accesorios/chalan-alto.webp', CHALAN_IMG.alto)}</g>` +
+            `<g class="hemi-fase-3" opacity="0">${pulgarPinza('chalanPecho')}<g transform="translate(97 150) rotate(14) scale(.85) translate(-107 -38)">${puesto}</g></g>`
         : puesto;
     },
   },

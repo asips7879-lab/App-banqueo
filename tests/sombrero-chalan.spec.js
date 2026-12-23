@@ -93,6 +93,34 @@ test('al abrir la app Hemi agarra el sombrero, lo levanta y hace la venia, una s
   await expect(page.locator(`${HERO} [data-accesorio="${ID}"] image`)).toHaveCount(1);
 });
 
+test('la mano sostiene el sombrero: el ala va entre el pulgar y los dedos, y se mueven juntos', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: con() });
+  const r = await page.locator(HERO).evaluate((svg) => {
+    const l = svg.getAnimations({ subtree: true }).filter((a) => /^chalan-/.test(a.animationName));
+    l.forEach((a) => a.pause());
+    const acc = svg.querySelector('[data-accesorio="sombreroChalan"]');
+    // en cada fase: el pulgar, luego el sombrero y encima el guante
+    const orden = [1, 2, 3].map((n) => {
+      const pulgar = acc.querySelector(`.hemi-fase-${n} path`),
+        ala = acc.querySelector(n === 1 ? '.chalan-puesto image' : `.hemi-fase-${n} image`),
+        mano = svg.querySelector(`.hemi-fase-${n} .hemi-brazo-i`),
+        antes = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return antes(pulgar, ala) && antes(ala, mano);
+    });
+    const giro = (e) => getComputedStyle(e).transform;
+    const juntos = [600, 800, 950, 4100, 4300].map((ms) => {
+      l.forEach((a) => (a.currentTime = ms));
+      const piezas = [acc.querySelector('.chalan-puesto'), ...svg.querySelectorAll('.hemi-fase-1')].map(giro);
+      return new Set(piezas).size;
+    });
+    return { orden, juntos };
+  });
+  expect(r).toEqual({ orden: [true, true, true], juntos: [1, 1, 1, 1, 1] });
+});
+
 test('si el Inicio se vuelve a dibujar a medio saludo, sigue donde iba', async ({ app, page }) => {
   await app.abrir({ estado: con() });
   const ms = await page.evaluate(() => {

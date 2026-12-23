@@ -4348,11 +4348,8 @@ input[aria-invalid='true'] {
 }
 /* Sombrero de chalán (5 s): saluda, agarra el ala, levanta el sombrero y hace la venia. En el Inicio, una vez al abrir la
    app (--saludo: cuánto va); en la tienda, sin parar. El brazo y el sombrero giran juntos desde el hombro */
-.mascot.anim-chalan :is(.hemi-fase-2, .hemi-fase-3) {
+.mascot.anim-chalan :is(.chalan-puesto, .hemi-fase-1, .hemi-fase-2, .hemi-fase-3) {
   transform-origin: 55px 121px;
-}
-.mascot.anim-chalan .chalan-puesto {
-  transform-origin: 160px 50px;
 }
 @media (min-width: 641px) and (max-width: 1023px) {
   .hero .mascot:has([data-accesorio='sombreroChalan']) {
@@ -4370,7 +4367,9 @@ input[aria-invalid='true'] {
   animation: chalan-reposo 5s step-end var(--saludo, 0s) var(--veces, 1);
 }
 .mascot.vivo.anim-chalan .hemi-fase-1 {
-  animation: chalan-agarra 5s step-end var(--saludo, 0s) var(--veces, 1);
+  animation:
+    chalan-agarra 5s step-end var(--saludo, 0s) var(--veces, 1),
+    chalan-ladea 5s var(--suave) var(--saludo, 0s) var(--veces, 1);
 }
 .mascot.vivo.anim-chalan .hemi-fase-2 {
   animation:
@@ -4461,7 +4460,7 @@ input[aria-invalid='true'] {
 @keyframes chalan-alza {
   0%,
   20% {
-    transform: rotate(34deg);
+    transform: rotate(10deg);
   }
   27% {
     transform: rotate(-5deg);
@@ -4505,7 +4504,7 @@ input[aria-invalid='true'] {
   }
   20%,
   80% {
-    transform: rotate(3deg);
+    transform: rotate(-12deg);
   }
 }
 @keyframes chalan-venia {

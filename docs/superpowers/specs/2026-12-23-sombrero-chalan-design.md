@@ -15,7 +15,9 @@
 
 ## Decisiones
 
-- La mano que agarra el ala y la sonrisa se rehicieron (pedido de Jorge): el puño y la boca `grande` que Hemi ya tiene.
+- La mano que agarra el ala y la sonrisa se rehicieron (pedido de Jorge): la boca `grande` que Hemi ya tiene y un guante
+  nuevo, la `pinza`: tres dedos sobre el ala, el pulgar por debajo y la muñeca fuera del borde. La mano y el sombrero giran
+  juntos desde el hombro.
 - Va más arriba que en la ilustración, para no tapar las cejas, y el ala llega justo hasta las burbujas.
 - Si el Inicio se vuelve a dibujar a medio saludo (llegan los datos de la nube), el saludo sigue donde iba (`--saludo`).
 - De 641 a 1023 px Hemi se corre 17 px a la derecha, para que el sombrero en alto no pise el texto.
