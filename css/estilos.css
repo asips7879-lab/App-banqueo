@@ -4,8 +4,8 @@
    COLOUR and TYPE: verde quirófano + rojo hemoglobina + oro de monedas; Nunito
    LAYOUT: portada con mascota, misiones debajo; banqueo a pantalla limpia */
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#f3f7f7, #0b1416);
+  color-scheme: light; /* el oscuro se elige con el botón del Inicio (data-theme en <html>) */
+  --bg: light-dark(#f1f3f4, #0a0910);
   --card: light-dark(#ffffff, #13201f);
   --ink: light-dark(#10232a, #e4f0f0);
   --mute: light-dark(#5b6f74, #93a9ac);
@@ -18,12 +18,10 @@
   --okbg: light-dark(#e3f6ec, #123224);
   --bad: light-dark(#c62828, #ff6b6b);
   --badbg: light-dark(#fde8e8, #3a1717);
-  --hero: light-dark(#cce2e4, #1f3a3d);
+  --hero: light-dark(#9cc6e0, #c9b6ff);
+  --sobre-hero: light-dark(#10232a, #0a0910); /* texto sobre --hero: es claro en los dos temas */
   --sobre: light-dark(#fff, #0b1416); /* texto sobre rellenos teal, ok y bad: en oscuro son claros */
   --ancho: 1680px; /* ancho máximo del contenido */
-}
-:root[data-theme='light'] {
-  color-scheme: light;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -168,7 +166,7 @@ main {
   gap: 20px;
   align-items: center;
   background: var(--hero);
-  color: var(--ink);
+  color: var(--sobre-hero);
   border-radius: 24px;
   padding: clamp(18px, 3vw, 32px);
   margin-bottom: 18px;
@@ -183,6 +181,9 @@ main {
    el indignado (.hemi-zona) no salta y no lo lleva */
 .hero > .mascot {
   margin-top: 30px;
+}
+.hero :focus-visible {
+  outline-color: var(--sobre-hero); /* el dorado no se distingue sobre este fondo */
 }
 .hero p {
   margin: 0.2em 0 0.8em;
@@ -548,9 +549,6 @@ svg.mascot {
     max-width: 230px;
     order: -1;
   }
-  .hero > .mascot {
-    margin-top: 20px;
-  }
   .hide-s {
     display: none;
   }
@@ -759,7 +757,7 @@ svg.mascot {
   margin: 2px 0 10px;
   padding: 3px 12px;
   border-radius: 99px;
-  background: light-dark(rgba(255, 255, 255, 0.65), rgba(0, 0, 0, 0.28));
+  background: rgba(255, 255, 255, 0.65);
   font-size: 14px;
 }
 .salud-hierro {
@@ -3216,7 +3214,7 @@ body.sin-sesion header .pill {
   margin-top: 12px;
 }
 
-/* ---------- Inicio: botón de ayuda y espacio libre ---------- */
+/* ---------- Inicio: botones de ayuda y de tema, y espacio libre ---------- */
 .ayuda-btn {
   position: absolute;
   top: 14px;
@@ -3237,6 +3235,11 @@ body.sin-sesion header .pill {
 }
 .ayuda-btn:hover {
   transform: scale(1.08);
+}
+#tema-btn {
+  right: 70px; /* al costado del "?" */
+  display: grid;
+  place-items: center;
 }
 .espacio-libre {
   min-height: 120px;
@@ -3294,6 +3297,7 @@ input[aria-invalid='true'] {
   align-items: center;
   padding: 16px 64px 16px 18px;
   background: var(--hero);
+  color: var(--sobre-hero);
   border-bottom: 1px solid var(--line);
 }
 .gu-cabecera h2 {
@@ -3472,11 +3476,6 @@ input[aria-invalid='true'] {
 :root[data-theme='dark'] .item.bloqueado .disco {
   filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5)) brightness(0.78);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .item.bloqueado .disco {
-    filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5)) brightness(0.78);
-  }
-}
 /* "?" de vidrio: relleno translúcido y borde oscuro, para que la herida del centro se vea a través */
 :is(.item.bloqueado, .despegue) .pregunta {
   position: relative;
@@ -3560,11 +3559,6 @@ input[aria-invalid='true'] {
 }
 :root[data-theme='dark'] .despegue {
   filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5)) brightness(0.78);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .despegue {
-    filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5)) brightness(0.78);
-  }
 }
 /* Texto solo para lectores de pantalla */
 .solo-lector {
@@ -4776,7 +4770,11 @@ input[aria-invalid='true'] {
   .hero .hemi-zona .mascot {
     order: 0; /* la nube va arriba, Hemi debajo */
   }
-  .hero .nube-hemi {
-    max-width: calc(100% - 132px); /* deja libre el botón "?" de la esquina */
+}
+/* en celular y tableta, Hemi (o su nube) va debajo de los botones de la esquina */
+@media (max-width: 1023px) {
+  .hero > .mascot,
+  .hero .hemi-zona {
+    margin-top: 50px;
   }
 }

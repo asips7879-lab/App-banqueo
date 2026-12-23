@@ -88,8 +88,9 @@ for (const [ancho, alto] of [
 for (const tema of ['light', 'dark']) {
   test(`tienda por etapas en nivel 10 (${tema})`, async ({ app, page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await app.abrir({ estado: { ...ESTADO, xp: 19450 }, vista: 'tienda' });
+    await app.tema(tema);
     await page.evaluate(() => document.fonts.ready);
     // los discos de tejido son fondos CSS: espera a que carguen
     await page.evaluate(() =>
@@ -151,9 +152,9 @@ for (const [caso, dias] of [
 }
 
 test('modo oscuro', async ({ app, page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 390, height: 844 });
   await app.abrir({ estado: ESTADO });
+  await page.click('#tema-btn');
   await page.evaluate(() => document.fonts.ready);
   await foto(page, 'oscuro-inicio');
   await app.empezar({ curso: 'Cardiología', dificultad: 'Fácil' });

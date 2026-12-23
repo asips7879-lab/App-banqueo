@@ -122,7 +122,7 @@ test('los accesorios puestos se ven en la mascota del inicio', async ({ app, pag
     'cafeGuardia',
   ];
   await app.abrir({ estado: { owned: puestos, equip: puestos } });
-  await expect(page.locator('.hero svg')).toHaveAttribute('data-equip', puestos.join(' '));
+  await expect(page.locator('.hero svg.mascot')).toHaveAttribute('data-equip', puestos.join(' '));
 });
 
 test('un accesorio por espacio: ponerse otro de la cabeza quita el anterior', async ({ app, page }) => {

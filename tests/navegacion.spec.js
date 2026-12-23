@@ -56,7 +56,7 @@ for (const [xp, nivel, etapa, i] of [
   test(`${xp} XP → nivel ${nivel}, etapa ${etapa}`, async ({ app, page }) => {
     await app.abrir({ estado: { xp } });
     await expect(page.locator('.hero .small').first()).toHaveText(`${etapa} · Nivel ${nivel}`);
-    const hemi = page.locator('.hero svg');
+    const hemi = page.locator('.hero svg.mascot');
     await expect(hemi).toHaveAttribute('data-etapa', String(i));
     // Las prendas de la etapa se ganan y se ponen solas (Cachimbo: solo la mochila)
     await expect(hemi).toHaveAttribute('data-equip', PRENDAS[i]);
@@ -65,7 +65,7 @@ for (const [xp, nivel, etapa, i] of [
 
 test('las etapas cambian la ropa, nunca el color: el color es la salud', async ({ app, page }) => {
   await app.abrir({ estado: { xp: 525600 } });
-  await expect(page.locator('.hero svg')).toHaveAttribute('data-salud', 'normal');
+  await expect(page.locator('.hero svg.mascot')).toHaveAttribute('data-salud', 'normal');
 });
 
 test('en móvil la navegación va abajo y ninguna vista se desborda a lo ancho', async ({ app, page }) => {
@@ -361,14 +361,59 @@ test('con la melena, las pupilas de las dos caras siguen al cursor', async ({ ap
   for (const t of mirar) expect(t).toMatch(/^translate\(-[\d.]+px/);
 });
 
+// Tema claro (el de siempre) y oscuro, con el botón junto al "?" del Inicio.
+test('el botón de tema cambia entre claro y oscuro, y se recuerda', async ({ app, page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' }); // aunque el equipo esté en oscuro, la app empieza en claro
+  await app.abrir();
+  const colores = () =>
+    page.evaluate(() =>
+      ['.hero', 'body'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor),
+    );
+  const claro = ['rgb(156, 198, 224)', 'rgb(241, 243, 244)'], // #9CC6E0 y #F1F3F4
+    oscuro = ['rgb(201, 182, 255)', 'rgb(10, 9, 16)']; // #C9B6FF y #0A0910
+  expect(await colores()).toEqual(claro);
+
+  await page.getByRole('button', { name: 'Cambiar a tema oscuro' }).click();
+  expect(await colores()).toEqual(oscuro);
+  await page.reload();
+  expect(await colores()).toEqual(oscuro);
+
+  await page.getByRole('button', { name: 'Cambiar a tema claro' }).click();
+  expect(await colores()).toEqual(claro);
+  await expect(page.getByRole('button', { name: 'Cambiar a tema oscuro' })).toBeFocused();
+});
+
+for (const ancho of [320, 390, 768, 1280])
+  test(`los botones de tema y de ayuda no se pisan entre sí ni con la nube de Hemi (${ancho} px)`, async ({
+    app,
+    page,
+  }) => {
+    await page.setViewportSize({ width: ancho, height: 844 });
+    await app.abrir();
+    await page.evaluate(() => {
+      document.querySelector('.hero > .mascot').outerHTML =
+        `<div class="hemi-zona"><p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>${hemi({ indignado: true })}</div>`;
+    });
+    const caja = (s) => page.locator(s).boundingBox();
+    const [tema, ayuda, nube] = [await caja('#tema-btn'), await caja('#ayuda-btn'), await caja('.nube-hemi')];
+    const separados = (a, b) =>
+      a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+    expect(tema.width).toBeGreaterThanOrEqual(44);
+    expect(tema.height).toBeGreaterThanOrEqual(44);
+    expect(tema.y).toBe(ayuda.y); // al costado
+    expect(separados(tema, ayuda)).toBe(true);
+    expect(separados(tema, nube)).toBe(true);
+    expect(separados(ayuda, nube)).toBe(true);
+  });
+
 // Contraste WCAG del chip "Salud: …" del Inicio (su fondo es semitransparente sobre el recuadro de Hemi).
 for (const tema of ['light', 'dark'])
   test(`el chip de salud del Inicio se lee en modo ${tema === 'dark' ? 'oscuro' : 'claro'}`, async ({
     app,
     page,
   }) => {
-    await page.emulateMedia({ colorScheme: tema });
     await app.abrir();
+    await app.tema(tema);
     const ratio = await page.locator('.hero .salud').evaluate((el) => {
       const rgba = (c) => c.match(/[\d.]+/g).map(Number);
       const [r, g, b, a = 1] = rgba(getComputedStyle(el).backgroundColor),
@@ -417,16 +462,22 @@ for (const tema of ['light', 'dark'])
     app,
     page,
   }) => {
-    await page.emulateMedia({ colorScheme: tema });
     await page.setViewportSize({ width: 1280, height: 800 });
     await app.abrir();
+    await app.tema(tema);
     const medidas = {
       logo: await contraste(page.locator('header .logo')),
       nivel: await contraste(page.locator('#h-lvl')),
       'pestaña sin marcar': await contraste(page.locator('nav a:not(.on)'), 'header'),
       ayuda: await contraste(page.locator('#ayuda-btn')),
+      'etapa y nivel': await contraste(page.locator('.hero .small')),
+      'nombre de Hemi': await contraste(page.locator('.hero h1')),
+      'mensaje de Hemi': await contraste(page.locator('#mensaje')),
+      'botón Repaso': await contraste(page.locator('.hero .btn.alt')),
+      'texto secundario': await contraste(page.locator('#meta .mute')),
     };
     await page.click('#ayuda-btn');
+    medidas['título de la guía'] = await contraste(page.locator('#ayuda-titulo'));
     medidas['número de la guía'] = await contraste(page.locator('.gu-num'));
     for (const d of ['F', 'M', 'D', 'MD'])
       medidas['etiqueta ' + d] = await contraste(page.locator(`.gu-chips .tag.${d}`));
