@@ -687,6 +687,12 @@ const PARTITURAS = {
     ],
   },
 };
+// Con el porta-suero solo respira: si saltara o se inclinara, las ruedas se despegarían del piso. Los pasos, en `pasos`
+PARTITURAS.suero = {
+  dur: 4.4,
+  y: [[0, 0]],
+  d: PARTITURAS.calma.d.map(([t, ...v]) => [t * 0.88, ...v]),
+};
 PARTITURAS.feliz = { ...PARTITURAS.sonriente, cerrada: null };
 
 // ---------- Curvas ----------
@@ -796,6 +802,7 @@ function armarHemi(svg) {
   let part =
     (!svg.querySelector('.martillo-golpea, .linterna-apunta') && PARTITURAS[svg.dataset.mueve]) ||
     PARTITURAS.calma;
+  if (svg.querySelector('.suero-inclina')) part = PARTITURAS.suero;
   // brazos cruzados: no cuelgan ni se separan
   if (svg.dataset.indignado) part = { ...part, i: PARTITURAS.indignado.i, d: PARTITURAS.indignado.d };
   const suelta = (nombre, v = 0) => pista(part[nombre]?.length ? part[nombre] : [[0, v]], part.dur);
@@ -837,6 +844,13 @@ function armarHemi(svg) {
     boca,
     cerrada,
     cejas: svg.querySelectorAll('.hemi-cejas'),
+    // porta-suero: las dos piernas y el cuerpo de perfil
+    inclina: svg.querySelector('.suero-paseo') && de('inclina'),
+    zancadas: [...svg.querySelectorAll('.suero-zancada')].map((g) => ({
+      trazos: [...g.querySelector('.hemi-pierna').children],
+      pie: g.querySelector('.hemi-pie'),
+    })),
+    perfil: svg.querySelector('.suero-cuerpo'),
   };
 }
 
@@ -849,6 +863,36 @@ function doblar(cadera, tobillo, a, b, lado) {
     alto = Math.sqrt(Math.max(0, a * a - m * m)) * lado,
     k = d > a + b ? (d * a) / (a + b) : m;
   return [cadera[0] + (dx * k - dy * alto) / d, cadera[1] + (dy * k + dx * alto) / d];
+}
+// Una pierna de perfil en el momento t (0 a 1) de su ciclo: medio apoyada (el pie va hacia atrás) y medio en el aire.
+// w: 1 caminando, 0 de pie
+function zancada(t, w) {
+  const aire = t >= 0.5,
+    s = aire ? t * 2 - 1 : t * 2;
+  const giro =
+      w *
+      (aire
+        ? 26 - 42 * s * s * (3 - 2 * s)
+        : s < 0.25
+          ? 64 * s - 16
+          : s > 0.65
+            ? 26 * ((s - 0.65) / 0.35) ** 2
+            : 0),
+    x = 103 + 24 * w * (aire ? -Math.cos(Math.PI * s) : 1 - 2 * s) + (1 - w) * (t < 0.5 ? -3 : 5),
+    sube = (aire ? 9 * w * Math.sin(Math.PI * s) : 0) + Math.sin(Math.abs(giro) * RAD) * (giro > 0 ? 14 : 5);
+  const cadera = [104, 158 + 1.6 * w * Math.cos(4 * Math.PI * t)],
+    tobillo = [x, SUELO - 1 - sube];
+  return { ps: [cadera, doblar(cadera, tobillo, 26, 27, -1), tobillo], zapato: [x, SUELO - sube, giro, 1] };
+}
+// Pasos del paseo con el porta-suero (css, suero-pasea: 12 s; camina del 12 al 42 % y del 56 al 86 %): en qué parte
+// del ciclo va (0,9 s) y con cuánta fuerza
+function pasos(h) {
+  h.paseo ||= h.inclina?.getAnimations().find((a) => a.animationName === 'suero-pasea');
+  if (!h.paseo) return { t: 0, w: 0 };
+  const u = (h.paseo.currentTime % 12000) / 12000,
+    de = u < 0.5 ? 0.12 : 0.56,
+    w = Math.max(0, Math.min(1, (u - de) / 0.02, (de + 0.3 - u) / 0.02));
+  return { t: (((u - de) * 12) / 0.9 + 100) % 1, w: w * w * (3 - 2 * w) };
 }
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const mezcla = (a, b, w) => a.map((v, i) => v + (b[i] - v) * w);
@@ -884,18 +928,25 @@ function moverHemi(h, t) {
     inv.push(-(inv[0] * m[4] + inv[2] * (m[5] - baja)), -(inv[1] * m[4] + inv[3] * (m[5] - baja)));
     h.grupoPiernas.style.transform = `matrix(${inv.map((v) => v.toFixed(4)).join(',')})`;
   }
+  const andar = pasos(h);
   if (h.piernas) {
     const pata = c('pata'),
       punta = c('punta');
     ['i', 'd'].forEach((lado, n) => {
       const [c0, k0, t0] = h.piso[lado],
         z = h.piso.zapatos[n];
+      // de frente con el porta-suero: levanta un pie y luego el otro
+      const paso = andar.w * Math.max(0, Math.sin(2 * Math.PI * (andar.t + n / 2)));
       const cadera = mover(c0),
-        tobillo = [t0[0], t0[1] + sube];
+        tobillo = [t0[0] + (n ? 5 : -5) * paso, t0[1] + sube - 11 * paso];
       const signo =
         Math.sign((t0[0] - c0[0]) * (k0[1] - c0[1]) - (t0[1] - c0[1]) * (k0[0] - c0[0])) || (n ? -1 : 1);
       let ps = [cadera, doblar(cadera, tobillo, dist(c0, k0), dist(k0, t0), signo), tobillo],
-        zapato = [z[0], z[1] + sube, z[2] - (n ? punta : 0)];
+        zapato = [
+          z[0] + (n ? 5 : -5) * paso,
+          z[1] + sube - 11 * paso,
+          z[2] + (n ? -punta : 0) + (n ? 16 : -16) * paso,
+        ];
       if (aire > 0) {
         const ang = (n ? -pata : pata) * RAD,
           base = h.aire[lado][0];
@@ -916,6 +967,14 @@ function moverHemi(h, t) {
       for (let i = n; i < h.pies.length; i += 2) h.pies[i].setAttribute('transform', pie);
     });
   }
+  h.zancadas.forEach((g, n) => {
+    const z = zancada((andar.t + (n ? 0 : 0.5)) % 1, andar.w),
+      d = trazoPierna(z.ps);
+    g.trazos.forEach((e) => e.setAttribute('d', d));
+    g.pie.setAttribute('transform', enPie(...z.zapato));
+  });
+  if (h.perfil)
+    h.perfil.style.transform = `translateY(${(1.6 * andar.w * Math.cos(4 * Math.PI * andar.t)).toFixed(2)}px)`;
   const alto = Math.max(0, -c('pies')) / 21;
   h.sombra.style.transform = `translate(${118 + x * 0.5}px,218px) scale(${1 - alto * 0.3 + Math.max(0, y) * 0.004}) translate(-118px,-218px)`;
   h.sombra.style.opacity = 1 - alto * 0.45;
