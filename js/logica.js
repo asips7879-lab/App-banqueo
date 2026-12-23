@@ -160,6 +160,7 @@ function hemiAhora(cambios = {}) {
       color: S.colorEsteto,
       nota: ultimoExamen()?.nota,
       hoy: S.dias[today()] || 0,
+      examenes: examenesHoy(),
     },
     ...cambios,
   });
@@ -651,6 +652,7 @@ const simNoCuentaHoy = (n, segundos) => {
 const vaAMisBancos = (q) => ['practica', 'simulacro'].includes(q.mode) && q.list.some((x) => !x.externa);
 // El más reciente. Va por hora y no por orden: al repetir un banco, este conserva su sitio en la lista
 const ultimoExamen = () => S.bancos.reduce((u, b) => (!u || (b.ts || 0) > (u.ts || 0) ? b : u), null);
+const examenesHoy = () => S.bancos.filter((b) => b.fecha === today()).length;
 // Guarda el examen (solo práctica y simulacro) para poder repetirlo; si era una repetición, la actualiza.
 function guardarBanco(r) {
   const banco = Q.list.filter((x) => !x.externa);

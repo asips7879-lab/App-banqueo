@@ -1,6 +1,6 @@
 # Sombrero de chalán: ilustración de Jorge
 
-**Qué y por qué.** Decimoctavo accesorio que sale del taller, con las ilustraciones de Jorge
+**Qué y por qué.** Decimonoveno accesorio que sale del taller, con las ilustraciones de Jorge
 (`docs/hemi/referencias/sombrero-chalan/`), del 23 de diciembre de 2026.
 
 ## Qué se ve
