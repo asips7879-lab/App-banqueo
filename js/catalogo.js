@@ -521,22 +521,6 @@ const CATALOGO = [
     hace: 'Bigote con las puntas enrolladas: Hemi se lo retuerce pensativo mientras respondes.',
   },
   {
-    id: 'barbaResidente',
-    n: 'Barba de residente',
-    espacio: 'cara',
-    rareza: 'Común',
-    c: 289,
-    dias: {
-      regular: 19,
-      casual: 37,
-      intenso: 6,
-    },
-    obtiene: 'Tienda',
-    etapa: 2,
-    texto: 'No es estilo: es que no hay tiempo de afeitarse.',
-    hace: 'Barba que crece un poquito por cada día de racha y se recorta sola si la racha se rompe.',
-  },
-  {
     id: 'escudoAntiPreguntasTrampa',
     n: 'Escudo anti-preguntas trampa',
     espacio: 'cara',

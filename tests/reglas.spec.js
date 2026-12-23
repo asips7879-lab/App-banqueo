@@ -139,9 +139,9 @@ test.describe('niveles, etapas y celebración', () => {
     await app.responder();
     await app.siguiente();
     await expect(app.toasts()).toContainText(
-      '¡Hemi evolucionó a Interno! Se abrieron 6 accesorios en la tienda.',
+      '¡Hemi evolucionó a Interno! Se abrieron 7 accesorios en la tienda.',
     );
-    await expect(page.locator('#view .evo')).toContainText('Se abrieron 6 accesorios en la tienda.');
+    await expect(page.locator('#view .evo')).toContainText('Se abrieron 7 accesorios en la tienda.');
   });
 
   test('si se saltan dos etapas, se cuentan las dos; el aviso dice singular y nada con 0', async ({
@@ -153,7 +153,7 @@ test.describe('niveles, etapas y celebración', () => {
       S.xp = xpDelNivel(8) - 10;
       return [gain(0, xpDelNivel(20) - S.xp).abrieron, avisoTienda(0), avisoTienda(1)];
     });
-    expect(r).toEqual([20, '', 'Se abrió 1 accesorio en la tienda.']);
+    expect(r).toEqual([21, '', 'Se abrió 1 accesorio en la tienda.']);
   });
 
   test('subir de nivel: aviso y Hemi celebra en los resultados', async ({ app, page }) => {
@@ -189,7 +189,7 @@ test.describe('niveles, etapas y celebración', () => {
     await expect(svg).toHaveAttribute('data-etapa', '4');
     await expect(svg).toHaveAttribute('data-equip', /birrete/);
     await app.ir('inicio');
-    await expect(page.locator('.hero svg')).toHaveAttribute('data-equip', /bataLarga.*birrete/);
+    await expect(page.locator('.hero svg.mascot')).toHaveAttribute('data-equip', /bataLarga.*birrete/);
     expect((await app.estado()).owned).toEqual(expect.arrayContaining(['bataLarga', 'birrete']));
   });
 
@@ -311,7 +311,7 @@ test.describe('racha semanal', () => {
       }),
     });
     expect((await app.estado()).rachaSem).toMatchObject({ dias: 0, rota: HOY });
-    await expect(page.locator('.hero svg')).toHaveAttribute('data-animo', 'enojado');
+    await expect(page.locator('.hero svg.mascot')).toHaveAttribute('data-animo', 'enojado');
     await expect(page.locator('#mensaje')).toContainText('Se rompió nuestra racha semanal');
   });
 
@@ -329,7 +329,7 @@ test.describe('racha semanal', () => {
 
 test.describe('salud (color) y ánimo', () => {
   const sano = (extra) => neutro({ inicio: dia(-20), ultimaApertura: dia(-1), ...extra });
-  const hemiHero = (page) => page.locator('.hero svg');
+  const hemiHero = (page) => page.locator('.hero svg.mascot');
 
   for (const [caso, dias, salud] of [
     ['ayer cumplió el mínimo', { [dia(-1)]: 25 }, 'normal'],
@@ -484,10 +484,10 @@ test.describe('consumibles', () => {
         inventario: { guardia: 0, sulfato: 1 },
       }),
     });
-    await expect(page.locator('.hero svg')).toHaveAttribute('data-salud', 'blanco');
+    await expect(page.locator('.hero svg.mascot')).toHaveAttribute('data-salud', 'blanco');
     await page.getByRole('button', { name: 'Tomar pastilla' }).click();
     await expect(app.toasts()).toContainText('Tratamiento completo');
-    await expect(page.locator('.hero svg')).toHaveAttribute('data-salud', 'normal');
+    await expect(page.locator('.hero svg.mascot')).toHaveAttribute('data-salud', 'normal');
     expect(await app.estado()).toMatchObject({ alta: HOY, inventario: { sulfato: 0 } });
   });
 
@@ -700,5 +700,5 @@ test.describe('metas diarias por etapa', () => {
 test('el desfibrilador de rachas reanima a Hemi al volver tras 2 o más días', async ({ app, page }) => {
   const equipo = { owned: ['desfibriladorRachas'], equip: ['desfibriladorRachas'] };
   await app.abrir({ estado: neutro({ inicio: dia(-20), ultimaApertura: dia(-4), ...equipo }) });
-  await expect(page.locator('.hero svg')).toHaveAttribute('data-animo', 'feliz');
+  await expect(page.locator('.hero svg.mascot')).toHaveAttribute('data-animo', 'feliz');
 });

@@ -50,7 +50,7 @@ Especificación técnica de la aplicación de banqueo de preguntas médicas. Re�
 | Respaldo | Texto JSON copiable | En Ajustes: botón Copiar y caja para pegar y restaurar. |
 | Tipografía | Google Fonts **Nunito** (400, 600, 800, 900) | Fallback `system-ui, sans-serif`. Es lo único que se carga desde fuera. |
 | Gráficos | SVG en línea generado por JS | Hemi por capas (`js/mascota.js`), íconos de navegación y logo. Sin imágenes externas. Las referencias de diseño de Jorge están en `docs/hemi/` (no las carga la app). |
-| Estilos | CSS propio con variables y `light-dark()` | Soporta tema claro y oscuro (también `data-theme="light"`/`"dark"` en `<html>`). |
+| Estilos | CSS propio con variables y `light-dark()` | Tema claro u oscuro según `data-theme` en `<html>`: empieza en claro, sin mirar el del equipo, y se cambia con el botón junto al "?" de Inicio. Se guarda por dispositivo en `localStorage['banqueo-jorg-tema']`, fuera de la partida. |
 | Navegación | Rutas por hash | `#inicio`, `#banquear`, `#repaso`, `#tienda`, `#progreso`, `#ajustes`. |
 | Hosting en línea | Artifact de claude.ai | Publicado desde los dos archivos (`index.html` + `preguntas.js`). Corre en un iframe con CSP: no permite `alert/confirm/prompt`, descargas, ni `fetch` a otros dominios. Por eso los diálogos están construidos dentro de la página y el respaldo es por texto copiable. |
 | Pruebas | Playwright (`@playwright/test` 1.63.0, solo para desarrollo) | Suite en `tests/` (`npm test`): 255 pruebas (28 de noviembre de 2026) por `http://` y por `file://`, con banco de prueba propio, fecha simulada y 0 errores de consola exigidos. Más capturas para revisión visual (`npm run capturas`). Ver sección 7. |
@@ -60,14 +60,15 @@ Especificación técnica de la aplicación de banqueo de preguntas médicas. Re�
 
 | Variable | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--bg` | `#f3f7f7` | `#0b1416` | Fondo |
+| `--bg` | `#F1F3F4` (blanco polar) | `#0A0910` (Ink Black) | Fondo |
 | `--card` | `#ffffff` | `#13201f` | Tarjetas |
 | `--ink` | `#10232a` | `#e4f0f0` | Texto |
 | `--mute` | `#5b6f74` | `#93a9ac` | Texto secundario |
 | `--line` | `#dbe6e7` | `#24393a` | Bordes |
 | `--teal` | `#0b6f78` | `#2bb0ba` | Color principal (verde quirófano) |
 | `--teal2` | `#0e8a95` | `#1d8790` | Botones y acentos |
-| `--hero` | `#CCE2E4` | `#1f3a3d` | Fondo del recuadro de Hemi en Inicio (antes un degradado verde) |
+| `--hero` | `#9CC6E0` (azul glaciar) | `#C9B6FF` (Soft Lilac) | Fondo del recuadro de Hemi en Inicio y de la cabecera de la guía |
+| `--sobre-hero` | `#10232a` | `#0a0910` | Texto sobre `--hero`, que es claro en los dos temas |
 | `--red` | `#e11d48` | `#e11d48` | Rojo hemoglobina (mascota, botón peligroso) |
 | `--gold` | `#e9a400` | `#e9a400` | Monedas, botones de recompensa |
 | `--ok` / `--okbg` | `#0b7a41` / `#e3f6ec` | `#38c47c` / `#123224` | Acierto (hasta el 21 de diciembre de 2026 el claro era `#0f8a4a`: no llegaba a 4,5:1) |
@@ -194,6 +195,8 @@ Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno
 **Historia clínica de tu racha** (22 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-22-historia-clinica-design.md`). La ilustración de Jorge (`img/accesorios/historia-*.webp`) va en la mano izquierda; con el escudo o el termómetro, en la derecha y más pequeña. Muestra la nota del último examen de práctica o simulacro (`ultimoExamen()`, sale de «Mis bancos»; «—» si no hay) y los días de racha; con 11 o más lleva el sello «APROBADO». Al terminar un examen y en la tienda (ejemplo: 18 y 7 días) el lapicero escribe la nota y cae el sello con brillos. El repaso no la cambia. Con movimiento reducido, todo aparece ya puesto.
 
 **Moño de concentración** (22 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-22-mono-concentracion-design.md`). La ilustración de Jorge (`img/accesorios/mono-*.webp`): Hemi lleva el pelo suelto y, durante las preguntas de cualquier sesión (práctica, simulacro, repaso o cuaderno), el moño atado con el lapicero. En los resultados se suelta con brillos. En la tienda se suelta y se recoge sin parar. Con movimiento reducido no se ve el cambio: resultados con el pelo suelto y tienda con el moño.
+
+**Linterna de guardia nocturna** (22 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-22-linterna-guardia-design.md`). La ilustración de Jorge (`img/accesorios/guardia-*.webp`): de 7 p. m. a 6 a. m., según la hora del aparato, parpadea dos veces, prende y queda encendida, con el haz hacia la izquierda, la luna, las estrellas y una polilla. El resto del día va apagada. Durante las preguntas de noche ya está encendida, con el haz y sin nada que se mueva. En la tienda prende y apaga sin parar, a cualquier hora. Con movimiento reducido aparece ya encendida.
 
 **Mirada que sigue al cursor** (`cls: 'mira'`, en Inicio y en la pantalla de cuenta): las pupilas siguen al puntero del mouse y Hemi inclina un poco el cuerpo hacia él (`js/mascota.js`, al final); a los 4 s sin mover el mouse vuelve a mirar al frente. No se activa con `prefers-reduced-motion`.
 
@@ -416,8 +419,8 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 - Historial: últimos 10 canjes.
 - Premios de ejemplo por defecto: "Un episodio de mi serie" (150) y "Mi postre favorito" (300).
 
-**Catálogo de Jorge** (Excel «Tienda de Hemi · catálogo y precios», que conserva Jorge; convertido a `js/catalogo.js`): 79 accesorios, más 4 premios de los logros largos (83 en total), con espacio, rareza (Básico, Común, Raro, Épico, Exclusivo), precio, días estimados para comprarlos (casual, regular, intenso), cómo se obtienen, etapa en que se abren (`etapa`, de 0 = Cachimbo a 4 = Especialista; reemplazó a la "fase" del Excel), texto de la tienda y qué hacen en Hemi.
-- **Con precio: 66, todos en la tienda desde el primer día.** Por etapa: Cachimbo 14, Externo 17, Interno 9, Residente 17 y Especialista 9. Tienen dibujo 46 (entre ellos la melena al viento, en Interno, y el afro de bolsillos, en Residente); los otros 20 salen como "Todavía en el taller · Llega pronto", sin grietas, en cualquier nivel.
+**Catálogo de Jorge** (Excel «Tienda de Hemi · catálogo y precios», que conserva Jorge; convertido a `js/catalogo.js`): 78 accesorios (la «Barba de residente» del Excel se quitó el 22 de diciembre de 2026 a pedido de Jorge), más 4 premios de los logros largos (82 en total), con espacio, rareza (Básico, Común, Raro, Épico, Exclusivo), precio, días estimados para comprarlos (casual, regular, intenso), cómo se obtienen, etapa en que se abren (`etapa`, de 0 = Cachimbo a 4 = Especialista; reemplazó a la "fase" del Excel), texto de la tienda y qué hacen en Hemi.
+- **Con precio: 65, todos en la tienda desde el primer día.** Por etapa: Cachimbo 14, Externo 17, Interno 8, Residente 17 y Especialista 9. Tienen dibujo 47 (entre ellos la melena al viento, en Interno, y el afro de bolsillos, en Residente); los otros 18 salen como "Todavía en el taller · Llega pronto", sin grietas, en cualquier nivel.
 - **Exclusivos: 17.** Por logros: corona SatO₂ 100 %, lentes de especialista, bandana de O₂ (cuello), medallas de plata, oro y platino, cara de mewing (cara; se quita como cualquier accesorio y Hemi vuelve a su cara con la medalla), aura de hierro (efecto), capa «Hemi veterano» (cuerpo), escudo de ferritina (mano) y halo de célula madre (efecto: sección 3.3). Por etapas, gratis: fotocheck, libreta, bata de interno, estetoscopio de residente, bata larga y birrete. Hasta ganarlos se ven cerrados, como los de abajo.
 - **Tienda por etapas** (15 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-13-tienda-por-etapas-design.md`). Lo que aún no te toca sale como un disco de tejido (`img/grietas/`) con un "?" de vidrio que flota, sin nombre ni precio, y tres líneas: "Se abre en / Interno · nivel 20 / Faltan 3 niveles" (las prendas: "Llega gratis en"; los premios de logro: "Se gana con el logro / «Oxigenado» / Vas 2 de 4 semanas"). Un lector de pantalla oye antes "Accesorio bloqueado.".
   - **Se agrieta de a pocos**, en 4 fases, a medida que te acercas (`GRIETAS` en `js/reglas.js`; niveles en que aparece cada fase: Externo 1-3-5-7, Interno 8-12-16-19, Residente 20-23-25-27, Especialista 28-31-33-35; empieza en la etapa anterior y llega a la fase 4 un nivel antes de abrirse). Los premios de logro se agrietan con tu avance real en el logro (20, 40, 60 y 80 %); si la racha se corta, las grietas se cierran.
@@ -533,7 +536,7 @@ app-banqueo/
 ├── css/estilos.css       ← todos los estilos (empieza con la dirección de diseño: VOICE / IDEA / …)
 ├── js/
 │   ├── utilidades.js     ← $, esc, fechas (today, addDays, fmt), shuffle, LET, clock, toast, nuevoId
-│   ├── catalogo.js       ← CATALOGO: los 79 accesorios del Excel de Jorge y los 3 de los logros largos (datos)
+│   ├── catalogo.js       ← CATALOGO: 78 accesorios del Excel de Jorge y los 4 de los logros largos (datos)
 │   ├── reglas.js         ← curva de niveles, STAGES, META, XP y bonus de examen, racha semanal, EXCLUSIVOS, GRIETAS (fases del "?" de la tienda), CONSUMIBLES, MIS, LOG
 │   ├── config.js         ← NUBE_CONFIG: dirección y clave pública de Supabase (vacío = modo local)
 │   ├── estado.js         ← KEY, def(), cargarEstado() + migrar(), guardarLocal(), save(), progresoNuevo(), allQ(), Q
@@ -679,13 +682,17 @@ Las condiciones y los premios de los 12 logros, tal como están en la sección 3
 - **"Preinternado" pasa a llamarse "EsSalud"** en el filtro, las preguntas y el validador.
 - **El Cuaderno de errores va en Repaso**, en una tarjeta debajo del repaso del día, y sale de Ajustes. Las preguntas externas quedan como están: solo las ve el estudiante y no dan monedas ni XP (sección 3.14).
 
+### Pedido por Jorge (22 de diciembre de 2026)
+
+Colores nuevos de Inicio y botón de tema: claro (el original) con azul glaciar y blanco polar; oscuro con Soft Lilac e Ink Black (paleta, sección 2).
+
 ### Decisiones abiertas
 
 
 - **Qué va en el espacio de "Cómo ganas"** (Inicio): queda vacío por pedido de Jorge.
 
 - **Proyecto de Supabase de Jorge.** Creado el 1 de diciembre de 2026: **banqueo-jorg**, región São Paulo (sa-east-1), plan gratuito, con el esquema aplicado y conectado en `js/config.js`. Falta que Jorge configure en el panel la URL de la app y el largo mínimo de la contraseña (paso 3 de `supabase/LEEME.md`) y, antes de publicar, el correo propio (paso 4). Se eligió Supabase en São Paulo y no un servidor propio en Lima: ningún proveedor grande tiene una región completa en el Perú (AWS solo tiene una "Local Zone" con servidores básicos), y la Ley 29733 con su reglamento (D.S. 016-2024-JUS) permite el flujo transfronterizo con las garantías que fija; el aviso de privacidad lo informa. Si más adelante se quiere tener los datos en el Perú, Supabase se puede instalar en un servidor propio sin cambiar la app (solo `js/config.js`). Condiciones del plan gratuito revisadas el 30 de noviembre de 2026: hasta 50 000 usuarios activos al mes y 500 MB de base de datos; el proyecto se pausa tras 7 días sin actividad; el correo incluido envía unos 2 correos por hora y solo a la propia organización, así que **antes de publicar hace falta un SMTP propio** (por ejemplo, Brevo o Resend) para la confirmación y la recuperación de contraseña.
-- **Comportamientos animados del catálogo** (sonidos y animaciones de "Qué hace") y dibujar los 20 accesorios que siguen "en el taller".
+- **Comportamientos animados del catálogo** (sonidos y animaciones de "Qué hace") y dibujar los 18 accesorios que siguen "en el taller".
 - **Aviso de privacidad.** Al guardar correos y progreso de personas en Perú aplica la Ley 29733 de Protección de Datos Personales. Hay un borrador en la pantalla de crear cuenta (`AVISO_PRIVACIDAD` en `js/vistas/cuenta.js`); falta el correo de contacto del responsable, los términos de uso y revisarlo antes de publicar (fase 7).
 
 ---
@@ -1246,6 +1253,7 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Gorra «Modo Maratón» (22 de diciembre de 2026).** Duodécimo accesorio que sale "del taller", con la ilustración de Jorge (secciones 3.3 y 3.10).
 - [x] **Historia clínica de tu racha (22 de diciembre de 2026).** Decimotercer accesorio que sale "del taller", con la ilustración de Jorge (secciones 3.3 y 3.10).
 - [x] **Moño de concentración (22 de diciembre de 2026).** Decimocuarto accesorio que sale "del taller", con la ilustración de Jorge (secciones 3.3 y 3.10).
+- [x] **Linterna de guardia nocturna (22 de diciembre de 2026).** Decimoquinto accesorio que sale "del taller", con la ilustración de Jorge (secciones 3.3 y 3.10).
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto y borrar las preguntas de ejemplo.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
   - **Dirección pública (22 de diciembre de 2026):** https://banqueo-withhemi.asips7879.workers.dev (Cloudflare Workers). Se actualiza sola con cada cambio en `main`. `wrangler.jsonc` limita lo publicado a la app; una carpeta nueva que la app cargue se agrega ahí (lo vigila `tests/publicacion.spec.js`).
