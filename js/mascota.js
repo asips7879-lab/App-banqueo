@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py y guardia.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py y suero.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -54,6 +54,15 @@ const BOTA_IMG = [-13.27, -33.97, 32.39, 45.03]; // en coordenadas del zapato
 const MARTILLO_IMG = [-32.94, -65.64, 55.14, 94.18];
 const MARTILLO_CHISPAS = [-45.99, -69.42, 81.98, 42.7];
 const MARTILLO_ESTRELLA = [-12.6, -12.6, 25.5, 25.5];
+// Porta-suero: soporte, bolsa, bolsa con carita, gota, rayitas del goteo rápido y corazones
+const SUERO_IMG = {
+  soporte: [-26.74, 32.49, 69.47, 174.51],
+  bolsa: [-41.71, 40.6, 38.69, 133.95],
+  feliz: [-38.38, 40.6, 35.36, 54.5],
+  gota: [-23.82, 105.91, 6.24, 9.36],
+  rapido: [-36.3, 97.18, 31.62, 23.92],
+  alegria: [-57.73, 33.94, 104.42, 81.54],
+};
 // Linterna de guardia nocturna: sus cuatro cuadros, el haz, la polilla y la noche (luna y estrellas)
 const GUARDIA_IMG = {
   apagada: [58.52, 34.01, 117.75, 37.13],
@@ -3024,6 +3033,44 @@ const DIBUJO_ACC = {
   },
   // Termómetro de racha: en el mismo brazo que el escudo, con la mano alrededor del tubo. El dibujo del líquido está lleno y
   // quieto; lo que baja es su recorte (termo-nivel), y termo-contra devuelve el dibujo a su sitio.
+  // Gotea lento y Hemi lo pasea (css, .suero-*); en las preguntas (`c.examen`) se queda quieto y gotea rápido. Con Hemi
+  // feliz la bolsa sonríe. En la tienda (`c.muestra`) se turnan las tres cosas.
+  portaSueroCompanero: {
+    capa: 'escudo',
+    brazo: [
+      [55, 121],
+      [42, 127],
+      [27, 118],
+    ],
+    giro: -31,
+    // La palma queda detrás del tubo; los dedos lo rodean por delante y el pulgar cierra por arriba
+    dedos: () =>
+      ['M5.4 124.4 H14', 'M4.2 118.2 H14.4', 'M4.8 112 H14']
+        .map(
+          (d) =>
+            trazo(d, LINEA, 9.2) +
+            trazo(d, GUANTE.blanco, 5) +
+            trazo(d, GUANTE.sombra, 1, 'transform="translate(0 1.7)"'),
+        )
+        .join('') +
+      trazo('M20 109.4 L10.4 106.6', LINEA, 9.6) +
+      trazo('M20 109.4 L10.4 106.6', GUANTE.blanco, 5.2),
+    svg: (c) => {
+      const pieza = (n) => imagen(`img/accesorios/suero-${n}.webp`, SUERO_IMG[n]),
+        gota = `<g class="suero-gota">${pieza('gota')}</g>`,
+        rapido = c.examen || c.muestra,
+        feliz = !c.examen && ['feliz', 'euforico', 'saltando', 'celebrando'].includes(c.animo);
+      return (
+        `<g class="suero-inclina${c.examen ? '' : ' suero-paseo'}">${pieza('soporte')}<g class="suero-bolsa">${pieza('bolsa')}` +
+        (feliz ? `<g class="suero-feliz">${pieza('feliz')}</g>` : '') +
+        (c.examen ? '' : `<g class="suero-lento">${gota}</g>`) +
+        (rapido
+          ? `<g class="suero-rapido"${c.muestra ? ' opacity="0"' : ''}>${pieza('rapido')}${gota}${gota}</g>`
+          : '') +
+        `</g>${feliz ? `<g class="suero-alegria">${pieza('alegria')}</g>` : ''}</g>`
+      );
+    },
+  },
   termometroRacha: {
     capa: 'escudo',
     brazo: [
@@ -3129,6 +3176,7 @@ const POSE_TIENDA = {
     anim: 'anim-porra',
     ctx: { aprobo: true },
   },
+  portaSueroCompanero: { animo: 'feliz', ctx: { muestra: true } },
   linternaGuardiaNocturna: { animo: 'feliz', ctx: { hora: 22 } },
   monoConcentracion: { animo: 'feliz', ctx: { suelta: true } },
   gorraModoMaraton: { animo: 'feliz', ctx: { gira: true } },
