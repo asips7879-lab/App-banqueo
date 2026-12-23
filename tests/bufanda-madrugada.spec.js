@@ -55,8 +55,8 @@ test('la bufanda no tapa la boca en ningún ánimo', async ({ app, page }) => {
   await app.abrir();
   const casos = await page.evaluate(() =>
     Object.keys(ANIMOS)
-      // la baba del obnubilado sí cae sobre la bufanda; su boca queda más arriba
-      .filter((a) => a !== 'obnubilado')
+      // la baba del obnubilado cae sobre la bufanda y las carcajadas llegan hasta ella
+      .filter((a) => !['obnubilado', 'euforico', 'celebrando'].includes(a))
       .map((animo) => [animo, hemi({ animo, equip: ['bufandaMadrugada'] }), hemi({ animo })]),
   );
   for (const [animo, con, sin] of casos) {

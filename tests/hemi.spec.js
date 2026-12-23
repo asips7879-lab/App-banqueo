@@ -15,7 +15,8 @@ test('Hemi lleva sus dos guantes blancos en todos los ánimos, posturas y colore
     return casos.filter((c) => {
       caja.innerHTML = hemi(c);
       return ['i', 'd'].some(
-        (lado) => !caja.querySelector(`.hemi-brazo-${lado} > g:last-child [fill="${GUANTE.blanco}"]`),
+        (lado) =>
+          !caja.querySelector(`.hemi-brazo-${lado} .hemi-mano > g:last-child [fill="${GUANTE.blanco}"]`),
       );
     });
   });
@@ -38,40 +39,103 @@ test('los lentes y la mascarilla llegan al borde del cuerpo sin salirse', async 
   }
 });
 
-test('al agacharse se doblan las rodillas y los pies no se mueven; con reducir movimiento, no', async ({
+// Mueve a Hemi al segundo t de su partitura (js/movimiento.js) y mide, en unidades del dibujo
+const cuadros = (page, op, ts) =>
+  page.evaluate(
+    ([op, ts]) => {
+      document.querySelector('#view').innerHTML = hemi(op);
+      const svg = document.querySelector('#view svg');
+      svg.classList.add('fluido');
+      const h = armarHemi(svg);
+      const en = (e, x, y) => {
+        const q = new DOMPoint(x, y).matrixTransform(svg.getCTM().inverse().multiply(e.getCTM()));
+        return [q.x, q.y];
+      };
+      return ts.map((t) => {
+        moverHemi(h, t);
+        const mano = svg.querySelector('.hemi-brazo-i .hemi-mano > g:last-child');
+        return {
+          cuerpo: en(svg.querySelector('.hemi-todo'), 118, 110)[1],
+          pies: [...svg.querySelectorAll('.hemi-pie')].map((p) => en(p, 0, 0)),
+          rodillas: [...svg.querySelectorAll('.hemi-pierna path:last-child')].map(
+            (p) =>
+              en(
+                p,
+                ...p
+                  .getAttribute('d')
+                  .match(/Q(\S+) (\S+)/)
+                  .slice(1)
+                  .map(Number),
+              )[0],
+          ),
+          mano: en(mano, 0, 0),
+        };
+      });
+    },
+    [op, ts],
+  );
+
+test('salta con las rodillas: al agacharse se doblan y los pies no se mueven; en el aire se despegan', async ({
   app,
   page,
 }) => {
   await app.abrir();
-  // Cuánto sale la rodilla y cuánto se mueve el tobillo, en unidades de Hemi, de cada pierna
-  const medir = () =>
-    page.evaluate(() => {
+  const [pie, abajo, aire] = await cuadros(page, { animo: 'sonriente' }, [5.4, 5.82, 6.33]);
+  expect(abajo.cuerpo - pie.cuerpo).toBeGreaterThan(8);
+  expect(pie.rodillas[0] - abajo.rodillas[0]).toBeGreaterThan(6);
+  expect(abajo.rodillas[1] - pie.rodillas[1]).toBeGreaterThan(6);
+  abajo.pies.forEach(([x, y], i) => {
+    expect(Math.abs(x - pie.pies[i][0])).toBeLessThan(0.5);
+    expect(Math.abs(y - pie.pies[i][1])).toBeLessThan(0.5);
+  });
+  expect(pie.cuerpo - aire.cuerpo).toBeGreaterThan(20);
+  aire.pies.forEach(([, y], i) => expect(pie.pies[i][1] - y).toBeGreaterThan(12));
+});
+
+test('se mueve fluido: ningún ánimo da saltos de un cuadro al siguiente ni al volver a empezar', async ({
+  app,
+  page,
+}) => {
+  await app.abrir();
+  const partes = await page.evaluate(() =>
+    [...Object.keys(ANIMOS), 'indignado'].map((a) => [a, (PARTITURAS[a] || PARTITURAS.calma).dur]),
+  );
+  for (const [animo, dur] of partes) {
+    const op = animo === 'indignado' ? { animo: 'feliz', indignado: true } : { animo };
+    const n = Math.round(dur * 60);
+    const c = await cuadros(
+      page,
+      op,
+      Array.from({ length: n + 2 }, (_, i) => i / 60),
+    );
+    const paso = (f) =>
+      Math.max(...c.slice(1).map((q, i) => Math.hypot(...f(q).map((v, j) => v - f(c[i])[j]))));
+    expect(
+      paso((q) => [q.cuerpo]),
+      `${animo}: cuerpo`,
+    ).toBeLessThan(4);
+    expect(
+      paso((q) => q.mano),
+      `${animo}: mano`,
+    ).toBeLessThan(11);
+    expect(
+      paso((q) => q.pies[0]),
+      `${animo}: pie`,
+    ).toBeLessThan(9); // la patada del salto, lo más rápido
+  }
+});
+
+test('con «reducir movimiento» Hemi se queda quieto; sin él, el reloj lo mueve', async ({ app, page }) => {
+  await app.abrir();
+  const cambia = () =>
+    page.evaluate(async () => {
       document.querySelector('#view').innerHTML = hemi({ animo: 'sonriente', cls: 'vivo' });
-      const svg = document.querySelector('#view svg');
-      svg.getAnimations({ subtree: true }).forEach((a) => {
-        a.pause();
-        a.currentTime = a.effect.getComputedTiming().duration * 0.92;
-      });
-      // cada pierna va dos veces: contorno y color
-      const canillas = [...svg.querySelectorAll('.hemi-canilla')].filter((_, i) => i % 2);
-      const piernas = svg.querySelector('.hemi-piernas').getCTM().inverse();
-      return canillas.map((g, i) => {
-        const [, rodilla, tobillo] = PIERNAS.quieto[i ? 'd' : 'i'];
-        const m = piernas.multiply(g.getCTM());
-        const mueve = ([x, y]) => {
-          const q = new DOMPoint(x, y).matrixTransform(m);
-          return [q.x - x, q.y - y].map(Math.round);
-        };
-        return { rodilla: mueve(rodilla)[0], tobillo: mueve(tobillo).map(Math.abs) };
-      });
+      const svg = document.querySelector('#view svg'),
+        antes = svg.outerHTML;
+      await new Promise((r) => setTimeout(r, 300));
+      return svg.outerHTML !== antes;
     });
-  const [i, d] = await medir();
-  expect(i.rodilla).toBeLessThan(-8);
-  expect(d.rodilla).toBeGreaterThan(8);
-  expect([i.tobillo, d.tobillo]).toEqual([
-    [0, 0],
-    [0, 0],
-  ]);
+  expect(await cambia()).toBe(true);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect((await medir()).map((p) => Math.abs(p.rodilla))).toEqual([0, 0]);
+  expect(await cambia()).toBe(false);
 });

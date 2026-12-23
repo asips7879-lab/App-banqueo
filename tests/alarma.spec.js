@@ -185,14 +185,14 @@ test.describe('Hemi indignado', () => {
         ].map((a) => [a, caraIndignada(a)]),
       ),
     );
-    const enojo = { ojos: 'entrecerrados', boca: 'recta', brazos: 'cruzados' };
+    const enojo = { ojos: 'indignados', boca: 'indignada', brazos: 'cruzados', extra: 'indignacion' };
     expect(caras).toEqual({
       sonriente: enojo,
       feliz: enojo,
       euforico: enojo,
       serio: enojo,
       dormido: enojo,
-      cansado: { ojos: 'cansados', boca: 'recta', brazos: 'cruzados', extra: 'sudor' },
+      cansado: { ojos: 'cansados', boca: 'triste', brazos: 'cruzados', extra: 'sudor' },
       agotado: { ojos: 'cansados', boca: 'triste', brazos: 'cruzados', extra: 'sudor' },
       triste: { ojos: 'tristes', boca: 'triste', brazos: 'cruzados' },
       muy_triste: { ojos: 'llorosos', boca: 'llanto', brazos: 'cruzados' },
@@ -209,10 +209,10 @@ test.describe('Hemi indignado', () => {
       page,
     }) => {
       await app.abrir({ estado: atrasado(ultima) });
-      const anim = await page
-        .locator('.hero svg.mascot .hemi-piernas')
-        .evaluate((g) => getComputedStyle(g).animationName);
-      expect(anim === 'hemi-zapateo').toBe(zapatea);
+      // su partitura (js/movimiento.js): la del indignado levanta la punta del pie; las demás conservan la suya
+      const mueve = await page.locator('.hero svg.mascot').getAttribute('data-mueve');
+      expect(mueve).toBe(zapatea ? 'indignado' : animo);
+      expect(await page.evaluate((m) => !!PARTITURAS[m].punta, mueve)).toBe(zapatea);
     });
 
   test('primero Hemi indignado y a los 2 segundos el cartel', async ({ app, page }) => {

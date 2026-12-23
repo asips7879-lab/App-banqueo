@@ -17,12 +17,22 @@ que todos los accesorios encajen.
   los accesorios sigan sirviendo. La vista 3/4 se logra corriendo la cara y lo que lleva en ella (`GIRO`).
 - **Guantes blancos** (`MANOS`): abierta, suelta, puño, índice y pulgar. No están en las láminas; los pidió Jorge.
 - **Mochila** pequeña, vino, con asa por delante; las burbujas van junto al hombro (`BURBUJAS`).
-- **Piernas** 8 unidades más largas, con rodilla redondeada. De pie se dibujan como muslo y canilla que giran desde el tobillo
-  (`pierna()`), para flexionarse con CSS sin mover los pies. Con botas de caña alta no se flexionan.
+- **Piernas** 8 unidades más largas, con rodilla redondeada. Con botas de caña alta no se doblan.
 - **Rojo intenso:** tono intermedio entre los dos de las láminas; en el más oscuro no se leían las caras.
 - **Cara de mewing:** las 28 imágenes se rehicieron con los colores nuevos (`docs/hemi/recorte/medalla.py`) y el cuerpo va
   liso debajo.
 - **Fuera de alcance:** las vistas de espalda, perfil, contrapicado y cenital; la app no las usa.
+
+## Expresiones y movimiento (23 de diciembre de 2026)
+
+Jorge pidió caras lo más exactas posible a sus láminas y un cuerpo menos rígido; mandó 9 láminas y 3 videos (sin usar
+su audio).
+
+- **Caras** (`MIRADAS`, `CEJAS`, `bocaHemi`): cada una con sus párpados, cejas, pupilas y boca. Las cejas bajas cortan el ojo.
+- **Movimiento** (`js/movimiento.js`): se eligió calcular cada cuadro y no afinar el CSS, porque el CSS solo gira un brazo
+  entero, sin doblarlo, y frena en cada pose. Una pista por parte (`PARTITURAS`), curvas sin frenado y retraso en muñeca,
+  mano, mochila y gorro.
+- **Pendiente de su opinión:** las poses de la tienda (`anim-…`) siguen con CSS.
 
 ## Pruebas
 

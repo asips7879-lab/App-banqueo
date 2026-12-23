@@ -15,7 +15,7 @@
 //   ctx    datos que cambian algunos accesorios: { racha, hora, color }
 //   cls    clases del <svg>; con 'vivo' Hemi se mueve (respira, parpadea, saluda…: css/estilos.css)
 
-const LINEA = '#2A1A1A';
+const LINEA = '#1F1112';
 // Colores del pelo, medidos en las referencias de docs/hemi/referencias/ (los usa el mechón del copete).
 const PELO = { base: '#47362F', claro: '#7B675E' };
 // Peinados recortados de las referencias (img/peinados/, hechos con docs/hemi/recorte/): x, y, ancho y alto en
@@ -184,16 +184,16 @@ const ANIMOS = {
   // sonriente: el Hemi de todos los días en rojo normal (cara amigable); feliz: meta cumplida
   sonriente: { ojos: 'sonrientes', boca: 'sonrisa', brazos: 'saludo' },
   feliz: { ojos: 'sonrientes', boca: 'abierta', brazos: 'saludo' },
-  euforico: { ojos: 'brillantes', boca: 'grande', brazos: 'arriba', piernas: 'correr', extra: 'chispas' },
+  euforico: { ojos: 'euforicos', boca: 'euforia', brazos: 'euforia', piernas: 'correr', extra: 'euforia' },
   saltando: { ojos: 'normal', boca: 'abierta', brazos: 'saludo', piernas: 'correr' },
-  serio: { ojos: 'entrecerrados', boca: 'recta', brazos: 'cruzados' },
+  serio: { ojos: 'serios', boca: 'recta', brazos: 'cintura' },
   pensando: { ojos: 'arriba', boca: 'cerrada', brazos: 'menton' },
   triste: { ojos: 'tristes', boca: 'triste', brazos: 'caidos', piernas: 'flojas' },
   muy_triste: { ojos: 'llorosos', boca: 'llanto', brazos: 'boca', piernas: 'juntas' },
   enojado: { ojos: 'enojados', boca: 'grito', brazos: 'cintura', piernas: 'plantado', extra: 'vapor' },
-  celebrando: { ojos: 'cerrados', boca: 'grande', brazos: 'arriba', piernas: 'correr', extra: 'confeti' },
+  celebrando: { ojos: 'cerrados', boca: 'risa', brazos: 'punoCorrea', piernas: 'correr', extra: 'confeti' },
   obnubilado: { ojos: 'espiral', boca: 'baba', brazos: 'desmayo', piernas: 'correr', extra: 'estrellas' },
-  cansado: { ojos: 'cansados', boca: 'recta', brazos: 'caidos', extra: 'sudor' },
+  cansado: { ojos: 'cansados', boca: 'triste', brazos: 'caidos', extra: 'sudor' },
   agotado: { ojos: 'cansados', boca: 'triste', brazos: 'desmayo', extra: 'sudor' },
   dormido: { ojos: 'dormidos', boca: 'dormida', brazos: 'caidos', extra: 'zzz' },
 };
@@ -203,7 +203,8 @@ const ANIMOS = {
 // de enojo, porque una sonrisa con la ceja indignada no se entendería.
 const CARA_PROPIA = ['cansado', 'agotado', 'triste', 'muy_triste', 'enojado'];
 function caraIndignada(animo) {
-  if (!CARA_PROPIA.includes(animo)) return { ojos: 'entrecerrados', boca: 'recta', brazos: 'cruzados' };
+  if (!CARA_PROPIA.includes(animo))
+    return { ojos: 'indignados', boca: 'indignada', brazos: 'cruzados', extra: 'indignacion' };
   const { ojos, boca, extra } = ANIMOS[animo];
   return { ojos, boca, brazos: 'cruzados', extra };
 }
@@ -325,6 +326,15 @@ const CUERPO_D = curvaSuave(
 // Brazo o pierna de "fideo": fino y parejo, con el contorno abierto en la base (así parece que nace del cuerpo)
 // y una línea de sombra del lado de abajo a la derecha.
 function extremidad(ps, w, color, sombra) {
+  const [relleno, pliegue, borde] = trazosExtremidad(ps, w);
+  return (
+    `<path d="${relleno}" fill="${color}"/>` +
+    trazo(pliegue, sombra, 2.2, 'stroke-opacity=".75"') +
+    trazo(borde, LINEA, 2.4)
+  );
+}
+// Los tres trazos (relleno, sombra y contorno): js/movimiento.js los vuelve a calcular al doblar el brazo
+function trazosExtremidad(ps, w) {
   const pts = muestrearCurva(ps);
   const { izq, der } = bordesConGrosor(pts, () => w);
   const m = Math.floor(pts.length / 2);
@@ -333,22 +343,32 @@ function extremidad(ps, w, color, sombra) {
     pts[i][0] + (q[0] - pts[i][0]) * 0.55,
     pts[i][1] + (q[1] - pts[i][1]) * 0.55,
   ]);
-  return (
-    `<path d="M${polilinea(izq)} L${polilinea([...der].reverse())} Z" fill="${color}"/>` +
-    trazo(`M${polilinea(sombraPts)}`, sombra, 2.2, 'stroke-opacity=".75"') +
-    trazo(`M${polilinea(izq)} M${polilinea(der)}`, LINEA, 2.4)
-  );
+  return [
+    `M${polilinea(izq)} L${polilinea([...der].reverse())} Z`,
+    `M${polilinea(sombraPts)}`,
+    `M${polilinea(izq)} M${polilinea(der)}`,
+  ];
 }
 
 // Manga de la prenda puesta, sobre la primera parte del brazo.
 function manga(ps, { color, sombra, largo, img }) {
-  // Manga de imagen: sale del hombro hacia donde va el brazo (la izquierda, en espejo)
-  if (img) {
-    const [x, y] = ps[0],
-      [a, b] = muestrearCurva(ps).find((q) => Math.hypot(q[0] - x, q[1] - y) >= 13);
-    const giro = red1((Math.atan2(b - y, a - x) * 180) / Math.PI);
-    return `<g class="hemi-manga" transform="translate(${x} ${y + 2}) rotate(${giro}) scale(1 ${a < x ? -1 : 1})">${imagen(img, MANGA_IMG)}</g>`;
-  }
+  if (img) return `<g class="hemi-manga" transform="${giroManga(ps)}">${imagen(img, MANGA_IMG)}</g>`;
+  const [relleno, pliegue, borde] = trazosManga(ps, largo);
+  return (
+    `<g class="hemi-manga" data-largo="${largo}"><path d="${relleno}" fill="${color}"/>` +
+    trazo(pliegue, sombra, 3.2) +
+    trazo(borde, LINEA, 2.6, 'stroke-linejoin="round"') +
+    '</g>'
+  );
+}
+// Manga de imagen: sale del hombro hacia donde va el brazo (la izquierda, en espejo)
+function giroManga(ps) {
+  const [x, y] = ps[0],
+    [a, b] = muestrearCurva(ps).find((q) => Math.hypot(q[0] - x, q[1] - y) >= 13);
+  const giro = red1((Math.atan2(b - y, a - x) * 180) / Math.PI);
+  return `translate(${red1(x)} ${red1(y + 2)}) rotate(${giro}) scale(1 ${a < x ? -1 : 1})`;
+}
+function trazosManga(ps, largo) {
   const pts = muestrearCurva(ps).slice(0, Math.round(20 * largo) + 1);
   const { izq, der } = bordesConGrosor(pts, (t) => 13 - 2.5 * t);
   const ida = polilinea(izq),
@@ -358,11 +378,7 @@ function manga(ps, { color, sombra, largo, img }) {
   const pliegue = lado
     .map((q, i) => [pts[i][0] + (q[0] - pts[i][0]) * 0.45, pts[i][1] + (q[1] - pts[i][1]) * 0.45])
     .slice(2, -1);
-  return (
-    `<path d="M${ida} L${vuelta} Z" fill="${color}"/>` +
-    trazo(`M${polilinea(pliegue)}`, sombra, 3.2) +
-    trazo(`M${ida} L${vuelta}`, LINEA, 2.6, 'stroke-linejoin="round"')
-  );
+  return [`M${ida} L${vuelta} Z`, `M${polilinea(pliegue)}`, `M${ida} L${vuelta}`];
 }
 
 // Guante blanco de caricatura, con el puño enrollado. Coordenadas locales: la muñeca en (0, 0) y los dedos hacia
@@ -440,11 +456,12 @@ const zapatoHemi = (color) =>
   `<path d="M-7.6 2 C0 5 12 4.4 21 3.4 C21.6 5.6 20.4 6.8 18.6 7 C12 8 0 8 -5.6 6.4 C-7 5.4 -7.6 3.8 -7.6 2 Z" fill="#000" fill-opacity=".22"/>` +
   trazo(ZAPATO_D, LINEA, 3);
 // Pone un dibujo de calzado (en coordenadas del zapato) en cada pie.
+const enPie = (x, y, ang, dir) =>
+  `translate(${red1(x)} ${red1(y)}) rotate(${red1(ang)}) scale(${dir * 0.82} 0.82)`;
 const enPies = (c, dibujo) =>
   c.zapatos
     .map(
-      ([x, y, ang, dir], i) =>
-        `<g transform="translate(${x} ${y}) rotate(${ang}) scale(${dir * 0.82} 0.82)">${dibujo(c, i)}</g>`,
+      ([x, y, ang, dir], i) => `<g class="hemi-pie" transform="${enPie(x, y, ang, dir)}">${dibujo(c, i)}</g>`,
     )
     .join('');
 
@@ -953,6 +970,23 @@ Object.assign(BRAZOS, {
     ai: -25,
   },
   indiceArriba: { ...BRAZOS.punoArriba, gi: 'indice' },
+  // Eufórico: los dos brazos abiertos hacia arriba
+  euforia: {
+    i: [
+      [54, 110],
+      [36, 98],
+      [20, 62],
+    ],
+    d: [
+      [181, 112],
+      [202, 100],
+      [220, 64],
+    ],
+    gi: 'abierta',
+    gd: 'abierta',
+  },
+  // Celebrando: puño arriba y la otra mano en la correa
+  punoCorrea: { ...BRAZOS.saludo, i: BRAZOS.punoArriba.i, gi: 'puno' },
 });
 // zapatos: [x, y, giro, dirección de la punta (1 derecha, −1 izquierda)]
 // i, d: cadera, rodilla y tobillo de cada pierna; zapatos: dónde va cada uno (y), su giro y hacia dónde apunta
@@ -1090,36 +1124,19 @@ const PIERNAS = {
   },
 };
 
-// Pierna de cadera, rodilla y tobillo: primero todo el contorno y encima el color, para que la unión no se marque.
-// Con `flexiona` (de pie), la rodilla se dobla hacia afuera al agacharse (css, .hemi-canilla): todo gira desde el tobillo,
-// así el pie no se mueve y la cadera baja detrás del cuerpo.
-function pierna([cadera, rodilla, tobillo], p, lado, flexiona) {
-  const linea = (d) =>
-    [
-      [LINEA, 9.8],
-      [p.hondo, 4.9],
-    ].map(
-      ([color, w]) =>
-        `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`,
-    );
-  if (!flexiona) {
-    // La curva de la rodilla empieza a 12 de ella
-    const cerca = ([x, y]) => {
-      const [dx, dy] = [x - rodilla[0], y - rodilla[1]],
-        t = Math.min(0.5, 12 / Math.hypot(dx, dy));
-      return pxy([rodilla[0] + dx * t, rodilla[1] + dy * t]);
-    };
-    return linea(
-      `M${pxy(cadera)} L${cerca(cadera)} Q${pxy(rodilla)} ${cerca(tobillo)} L${pxy(tobillo)}`,
-    ).join('');
-  }
-  const gira = (cls, [x, y], svg) =>
-    `<g class="${cls}" style="--lado:${lado};transform-origin:${x}px ${y}px">${svg}</g>`;
-  const muslo = linea(`M${pxy(cadera)} L${pxy(rodilla)}`),
-    canilla = linea(`M${pxy(rodilla)} L${pxy(tobillo)}`);
-  return [0, 1]
-    .map((n) => gira('hemi-canilla', tobillo, canilla[n] + gira('hemi-muslo', rodilla, muslo[n])))
-    .join('');
+// Pierna de cadera, rodilla (redondeada) y tobillo: el contorno y encima el color. js/movimiento.js la dobla.
+const pierna = (ps, p) =>
+  `<g class="hemi-pierna">` +
+  trazo(trazoPierna(ps), LINEA, 9.8) +
+  trazo(trazoPierna(ps), p.hondo, 4.9) +
+  '</g>';
+function trazoPierna([cadera, rodilla, tobillo]) {
+  const cerca = ([x, y]) => {
+    const [dx, dy] = [x - rodilla[0], y - rodilla[1]],
+      t = Math.min(0.6, 14 / (Math.hypot(dx, dy) || 1));
+    return pxy([rodilla[0] + dx * t, rodilla[1] + dy * t]);
+  };
+  return `M${pxy(cadera)} L${cerca(cadera)} Q${pxy(rodilla)} ${cerca(tobillo)} L${pxy(tobillo)}`;
 }
 
 // Piernas para botas de caña alta: la pierna baja hasta la boca de la bota, a `cana` del tobillo. El pie que está en el
@@ -1236,271 +1253,421 @@ const SOMBRA_SUELO =
   '</g>';
 
 // ---------- Cara ----------
-// Por tipo: pupilas [dx, dy] (pi, pd) y su radio r, párpado de arriba [borde izquierdo, borde derecho] (lidI,
-// lidD), párpado de abajo, cejas, ojeras y lágrimas.
+// Calcadas de las láminas de Jorge, en coordenadas del dibujo. Cada mirada: ojos [x, y, rx, ry] y pupilas [x, y, r]
+// (izquierda y derecha; por defecto, OJOS y las de `sonrientes`); `abajo` y `arriba`: borde del párpado de cada ojo;
+// `cejas`: nombre en CEJAS; `arrugas`: ojeras y patas de gallo; `pupila`: 'brillo', 'aros', 'asterisco' o la de siempre.
 const MIRADAS = {
-  sonrientes: { pi: [5, 0.6], pd: [2.4, 0.2], cejas: 'altas' },
-  // brillantes: pupilas grandes con brillos (eufórico)
-  brillantes: { pi: [3.4, 0], pd: [1.4, -0.2], r: 6.4, brillo: true, cejas: 'altas' },
-  normal: { pi: [5, 0.6], pd: [2.4, 0.2] },
-  arriba: { pi: [-6.4, -3.4], pd: [-5.6, -2.6], r: 4, cejas: 'altas' },
-  entrecerrados: { pi: [2, 0.8], pd: [1, 0.8], lidI: [-6.6, -6.6], lidD: [-6.6, -6.6], cejas: 'planas' },
-  cansados: {
-    pi: [1.4, 6],
-    pd: [0, 6],
-    lidI: [1.6, 0.2],
-    lidD: [0.2, 1.6],
-    cejas: 'flojas',
-    bolsas: true,
+  sonrientes: { cejas: 'altas' },
+  normal: { cejas: 'altas' },
+  serios: {
+    pupilas: [
+      [97.4, 90.4, 3.7],
+      [142.8, 90.4, 3.7],
+    ],
+    cejas: 'rectas',
   },
-  enojados: { pi: [2, 1.8], pd: [-2, 1.8], lidI: [-11, 0], lidD: [0, -11], abajo: true, cejas: 'enojo' },
-  tristes: { pi: [0.6, 7.2], pd: [-2, 7.2], r: 4, lidI: [-3.4, -13], lidD: [-13, -3.4], cejas: 'pena' },
+  // brillantes: pupilas grandes con brillos
+  brillantes: {
+    pupilas: [
+      [96.6, 90, 6.8],
+      [143, 90, 6.8],
+    ],
+    pupila: 'brillo',
+    cejas: 'altas',
+  },
+  // euforicos: ojos blancos desorbitados, pupilas en asterisco y los cachetes empujando el párpado
+  euforicos: {
+    ojos: [
+      [94, 88.6, 14.8, 14.8],
+      [142, 90.4, 15.6, 15],
+    ],
+    pupilas: [
+      [91, 87.4, 1],
+      [143, 89.6, 1],
+    ],
+    pupila: 'asterisco',
+    blanco: '#FFFFFF',
+    abajo: ['M76 97 Q91 94 104 102.6', 'M127 102.8 Q141 96.8 160 100'],
+    cejas: 'arqueadas',
+    rubor: [
+      [79, 103.4],
+      [154.6, 105],
+    ],
+  },
+  arriba: {
+    pupilas: [
+      [86, 88.6, 4],
+      [133.6, 88.6, 4],
+    ],
+    cejas: 'curiosas',
+  },
+  entrecerrados: {
+    pupilas: [
+      [96, 90.8, 3.7],
+      [143, 90.8, 3.7],
+    ],
+    arriba: ['M74 83.4 L114 83.4', 'M122 83.4 L162 83.4'],
+    cejas: 'planas',
+  },
+  cansados: {
+    pupilas: [
+      [95.6, 92, 3.9],
+      [141.4, 92, 3.9],
+    ],
+    arriba: ['M74 90.4 Q94 88.6 114 89.4', 'M122 89.4 Q142 88.6 162 90.4'],
+    cejas: 'flojas',
+    arrugas: 'M85 109.6 Q94 113.4 103 109 M133 109 Q142 113.4 151 109.6',
+  },
+  enojados: {
+    pupilas: [
+      [96.6, 88.5, 3.5],
+      [136.4, 89.4, 3.5],
+    ],
+    abajo: ['M76 91.8 Q94 90.6 111 97.6', 'M125 98 Q141 90.4 160 91'],
+    cejas: 'enojo',
+  },
+  // indignados: de reojo, con rubor y ojeras
+  indignados: {
+    pupilas: [
+      [102.8, 91, 3.7],
+      [152, 89.4, 3.7],
+    ],
+    abajo: ['M76 95.6 Q93 93.4 111 99.4', 'M125 99.4 Q142 93 160 94.6'],
+    cejas: 'reojo',
+    brillos: true,
+    arrugas: 'M96 109.4 Q101.6 108.4 104.6 104.4 M130.6 104.6 Q134.4 108.8 139.4 109.2',
+    rubor: [
+      [79, 109],
+      [151.6, 109],
+    ],
+  },
+  tristes: {
+    pupilas: [
+      [92.3, 97, 4.2],
+      [136.8, 96.6, 4.2],
+    ],
+    cejas: 'pena',
+  },
   llorosos: {
-    pi: [1.4, 0.4],
-    pd: [-1, 0.4],
-    r: 8.8,
-    brillo: true,
-    lidI: [-5.4, -15],
-    lidD: [-15, -5.4],
+    pupilas: [
+      [94, 93.6, 9],
+      [140, 92.8, 9],
+    ],
+    pupila: 'brillo',
+    abajo: ['M76 105 Q92 101 111 103.4', 'M125 103 Q143 101 160 105.4'],
     cejas: 'pena',
     lagrimas: true,
+    arrugas: 'M95 109.6 Q103 109 108.6 104.6 M127.4 104.4 Q133.4 109.4 142.6 108.6',
   },
-  espiral: { pi: [-4, 0.4], pd: [4.4, 1.6], espiral: true, cejas: 'altas' },
-  guino: { pi: [5, 0.6], pd: [0, 0], cejas: 'altas', guino: true },
+  // mareados: un ojo más grande, con aros, y el otro perdido hacia afuera
+  espiral: {
+    ojos: [
+      [94, 90, 16.4, 16.4],
+      [142, 91, 15.6, 15.6],
+    ],
+    pupilas: [
+      [85.6, 90, 4.7],
+      [147.4, 88.8, 4.7],
+    ],
+    pupila: 'aros',
+    cejas: 'perdidas',
+  },
+  guino: { cejas: 'altas', guino: true },
+};
+// Cejas, de afuera hacia adentro (Bézier) y su grosor. tapa: la ceja es también el borde del párpado y corta el ojo;
+// gancho: el pliegue del ceño, al final de cada una.
+const CEJAS = {
+  altas: ['84.6 70 88 64.6 97 64.4 102.6 68.4', '151.6 70 148 64.6 139.4 64.4 133.8 68', 3],
+  curiosas: ['83.6 71.4 87 65 95 62.4 102 64.6', '152 69.6 148.4 64 140.6 61.6 133.6 64.8', 3],
+  arqueadas: ['85.4 69 89 61.6 96 60 103 63.2', '155 70.4 151.6 63.4 145.6 61.2 138.6 63.6', 3.2],
+  perdidas: ['85.4 67 89 60.4 95.6 58.6 102.6 59.6', '153.6 66.4 149.4 60.4 143 58 136 58.6', 3.8],
+  rectas: ['83.6 69.4 90 68.4 99 68.6 106.4 69.2', '151.8 69.2 145 68.4 137 68.6 130 69.2', 4],
+  planas: ['77.4 82.6 88 81.6 100 81.8 110.4 82.6', '158.6 82.6 148 81.6 136 81.8 125.6 82.6', 4],
+  flojas: ['82 70.6 87 66.6 93 63.2 100 63.6', '154 70.6 149 66.6 143 63.2 136 63.6', 3.2],
+  enojo: [
+    '81.6 70.4 91.6 71.4 97.6 83.4 109.4 82.8',
+    '157.4 71 147 71 139 83.4 126.4 82.8',
+    4.6,
+    {
+      tapa: true,
+      gancho: 'M109 82.8 Q113 82 112 77.6 M126.8 82.8 Q122.8 82 123.8 77.4 M119.6 76.6 Q118.6 79.8 119.8 83',
+    },
+  ],
+  reojo: [
+    '78.6 75 88 73.4 97 84.6 108 85.4',
+    '157.4 73.6 147 73.4 137.6 85 126 85.6',
+    4.8,
+    {
+      tapa: true,
+      gancho: 'M107.6 85.4 Q112.4 84.6 111 79.8 M126.4 85.6 Q121.6 84.8 123 80 M118.8 78 Q117 82 119.4 85.6',
+    },
+  ],
+  pena: ['77 83.8 89 82.4 96.6 77 100.6 69.6', '159.4 83.6 147 82 138.6 77 134 69.6', 4, { tapa: true }],
+  // Sobre una cara que conserva la suya (caraIndignada): la izquierda levantada en arco y la derecha baja hacia el centro
+  indignada: ['79 69 84 58 98 56 106 65', '159 69 147 77 137 80 127 83', 4.8],
 };
 // cejas: reemplaza las cejas propias del tipo de ojos (p. ej. 'indignada').
 function ojosHemi(tipo, p, k, cejas) {
-  const [I, D] = OJOS;
-  const arcos = (d, w) => OJOS.map((o) => trazo(d(o), LINEA, w)).join('');
+  const fina = (d, w = 2.6) => trazo(d, LINEA, w);
   if (tipo === 'cerrados' || tipo === 'emocionado')
     return (
-      arcos((o) => `M${o.x - 12} ${o.y + 5} Q${o.x} ${o.y - 12} ${o.x + 12} ${o.y + 5}`, 2.8) +
-      (tipo === 'emocionado' ? lagrimasCaen() : '')
+      `<g class="hemi-ojos-cerrados">` +
+      // risa: arcos apretados con patas de gallo
+      gruesa('82 88 87 78 98.6 80 104 94', 4.4) +
+      gruesa('154 93 148.6 83 137.4 82.6 130 95', 4.4) +
+      fina(
+        'M101.6 83.6 Q105.4 88 104.4 94 Q100.4 91 95.6 91.4 M133.6 85 Q129.4 89.6 129.6 95.2 Q133.4 93.4 138.4 94',
+        1.8,
+      ) +
+      '</g>' +
+      rubores([
+        [79, 99],
+        [156, 102],
+      ]) +
+      `<g class="hemi-cejas">${cejasSvg('arqueadas')}</g>` +
+      (tipo === 'emocionado' ? lagrimasCaen() : lagrimasDeRisa())
     );
-  const fina = (ps) => `<path d="${formaAhusada(ps, huso(3.4, 1.2), 12)}" fill="${p.oscuro}"/>`; // del color de la piel
   if (tipo === 'dormidos')
     return (
-      arcos((o) => `M${o.x - 11} ${o.y + 2} Q${o.x} ${o.y + 10} ${o.x + 11} ${o.y + 2}`, 2.6) +
-      OJOS.map((o) =>
-        fina([
-          [o.x - 8, o.y - 14],
-          [o.x, o.y - 18],
-          [o.x + 8, o.y - 14],
-        ]),
-      ).join('')
+      fina('M82.6 91 Q86 98.6 95 98 Q103 97 105.4 89.6 M130.6 89.6 Q133 97 141 98 Q150 98.6 153.4 91', 2.8) +
+      `<g class="hemi-cejas">${cejasSvg('flojas')}</g>`
     );
 
   const C = MIRADAS[tipo] || MIRADAS.normal;
-  const r = C.r || 3.7;
-  const abiertos = C.guino ? [I] : OJOS;
-  const cada = (f) => abiertos.map(f).join('');
-  const dentro = (i, svg) => `<g clip-path="url(#ho${i}${k})">${svg}</g>`;
-  const ojo = (o, extra) => `<circle cx="${o.x}" cy="${o.y}" r="${o.r}" ${extra}/>`;
-  const pupila = (o, [dx, dy]) => {
-    const [x, y] = [o.x + dx, o.y + dy];
-    const punto = (a, b, q, color = '#fff') =>
-      `<circle cx="${red1(x + a)}" cy="${red1(y + b)}" r="${red1(q)}" fill="${color}"/>`;
-    if (C.espiral)
-      return `<g class="hemi-espiral">${trazo(`M${x} ${y} m-1 0 a1.5 1.5 0 1 1 3 0 a3.4 3.4 0 1 1 -6.8 0 a5.2 5.2 0 1 1 10.4 0 a6.8 6.8 0 0 1 -6 6.7`, '#1A0E0E', 1.5)}</g>`;
-    return (
-      `<g class="hemi-pupila">${punto(0, 0, r, '#1A0E0E')}` +
-      (C.brillo
-        ? punto(-r * 0.28, -r * 0.34, r * 0.36) + punto(r * 0.4, r * 0.24, r * 0.2)
-        : punto(r * 0.28, -r * 0.36, r * 0.3)) +
-      '</g>'
-    );
+  const forma = (C.ojos || OJOS.map(({ x, y, r }) => [x, y, r, r])).slice(0, C.guino ? 1 : 2);
+  const cada = (f) => forma.map(f).join('');
+  const elipse = ([x, y, rx, ry], extra) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${extra}/>`;
+  const dentro = (svg) => `<g clip-path="url(#ho${k})">${svg}</g>`;
+  const punto = (x, y, r, color = '#fff') =>
+    `<circle cx="${red1(x)}" cy="${red1(y)}" r="${red1(r)}" fill="${color}"/>`;
+  const pupila = ([x, y, r], i) => {
+    let svg;
+    if (C.pupila === 'asterisco')
+      svg = trazo(
+        `M${x} ${y - 2.6} V${y + 2.6} M${x - 2.4} ${y - 1.4} L${x + 2.4} ${y + 1.4} M${x - 2.4} ${y + 1.4} L${x + 2.4} ${y - 1.4}`,
+        LINEA,
+        1.7,
+      );
+    else if (C.pupila === 'aros' && !i)
+      svg =
+        punto(x, y, r, LINEA) +
+        [3.4, 1.5]
+          .map((q) => `<circle cx="${x}" cy="${y}" r="${q}" fill="none" stroke="#FFF9E4" stroke-width=".9"/>`)
+          .join('');
+    else
+      svg =
+        punto(x, y, r, '#120A0A') +
+        (C.pupila === 'brillo'
+          ? punto(x - r * 0.3, y - r * 0.34, r * 0.35) + punto(x + r * 0.42, y + r * 0.16, r * 0.2)
+          : punto(x + r * 0.32, y - r * 0.36, r * 0.29));
+    return `<g class="hemi-pupila${C.pupila === 'aros' && !i ? ' hemi-espiral' : ''}">${svg}</g>`;
   };
-  // Párpado fijo: tapa el ojo desde arriba hasta la línea que va de y1 a y2
-  const parpado = (o, i, [y1, y2]) =>
+  // Lo que queda del lado de afuera del párpado se rellena con piel; `hacia`: 20 (abajo) o 120 (arriba)
+  const parpado = (ds, y) =>
     dentro(
-      i,
-      `<path d="M${o.x - 18} ${o.y - 20} H${o.x + 18} V${o.y + y2} L${o.x - 18} ${o.y + y1} Z" fill="${p.hondo}"/>` +
-        trazo(`M${o.x - 18} ${o.y + y1} L${o.x + 18} ${o.y + y2}`, LINEA, 2.2),
+      ds
+        .slice(0, forma.length)
+        .map((d) => {
+          const n = d.match(/-?[\d.]+/g);
+          return `<path d="${d} V${y} H${n[0]} Z" fill="${p.hondo}"/>` + trazo(d, LINEA, 2.3);
+        })
+        .join(''),
     );
-  const franja = (o, i, y, comba, color, w) =>
-    dentro(
-      i,
-      `<path d="M${o.x - 18} ${o.y + y} Q${o.x} ${o.y + y + comba} ${o.x + 18} ${o.y + y} V${o.y + 20} H${o.x - 18} Z" fill="${color}" stroke="${LINEA}" stroke-width="${w}"/>`,
-    );
+  const cual = CEJAS[cejas || C.cejas];
+  const tapa = cual?.[3]?.tapa;
 
-  let s = abiertos.map((o, i) => `<clipPath id="ho${i}${k}">${ojo(o, '')}</clipPath>`).join('');
-  s += cada(
-    (o, i) =>
-      ojo(o, 'fill="#E9DDB4"') +
-      dentro(i, `<circle cx="${o.x - 1.4}" cy="${o.y - 1.8}" r="${o.r}" fill="#FCF5D8"/>`),
+  let s = `<clipPath id="ho${k}">${cada((o) => elipse(o, ''))}</clipPath>`;
+  if (tapa) s += `<clipPath id="hp${k}"><path d="${cual.slice(0, 2).map(bajoCeja).join(' ')}"/></clipPath>`;
+  if (C.rubor) s += rubores(C.rubor);
+  s += tapa ? `<g clip-path="url(#hp${k})">` : '<g>';
+  // sombra que deja el ojo sobre la cara, y el ojo
+  s += cada(([x, y, rx, ry]) =>
+    elipse([x + 0.6, y + 2.8, rx + 0.8, ry + 0.4], `fill="${p.sombra}" fill-opacity=".6"`),
   );
-  if (C.lagrimas) s += cada((o, i) => franja(o, i, 8.6, 4.4, '#9CCBE4', 1.2));
-  s += `<g class="hemi-mirar"><g class="hemi-pupilas">${cada((o, i) => pupila(o, i ? C.pd : C.pi))}</g></g>`;
-  if (C.lidI) s += parpado(I, 0, C.lidI) + parpado(D, 1, C.lidD);
-  if (C.abajo) s += cada((o, i) => franja(o, i, 5, 4, p.hondo, 1.8));
+  s += cada((o) => elipse(o, `fill="${C.blanco || '#FDF2D2'}"`));
+  if (C.brillos)
+    s += dentro(
+      '<ellipse cx="83.4" cy="89" rx="1.8" ry="5.4" fill="#fff" transform="rotate(14 83.4 89)"/><ellipse cx="131" cy="91.6" rx="1.6" ry="4" fill="#fff"/>',
+    );
+  s += `<g class="hemi-mirar"><g class="hemi-pupilas">${(C.pupilas || PUPILAS).slice(0, forma.length).map(pupila).join('')}</g></g>`;
+  if (C.arriba) s += parpado(C.arriba, 60);
+  if (C.abajo) s += parpado(C.abajo, 120);
+  if (C.lagrimas)
+    s += dentro(
+      '<path d="M76 101.6 C83 97.4 87 100 93 98.6 C100 97.4 105 98.6 112 101 V103.6 Q92 101 76 105.4 Z M160 101.6 C153 97.4 149 100 143 98.4 C136 97 131 98.4 124 101 V103.4 Q143 101 160 105.8 Z" ' +
+        `fill="#A5D2EA" stroke="${LINEA}" stroke-width="1.5"/>` +
+        trazo('M82.6 101.4 L86.6 100.4 M91 100.2 h2.4 M144 100 h-2.4 M153.4 101.4 L149.4 100.4', '#fff', 1.5),
+    );
   // Párpado que baja al parpadear: escalado a 0 queda abierto; css/estilos.css lo anima en Hemi "vivo"
-  s += cada(
-    (o, i) =>
-      dentro(
-        i,
-        `<rect class="hemi-parpado" x="${o.x - o.r - 2}" y="${o.y - o.r - 1}" width="${2 * o.r + 4}" height="${2 * o.r + 2}" fill="${p.hondo}" stroke="${LINEA}" stroke-width="1.5" transform="scale(1 0)"/>`,
-      ) + ojo(o, `fill="none" stroke="${LINEA}" stroke-width="1.9"`),
+  s += dentro(
+    cada(
+      ([x, y, rx, ry]) =>
+        `<rect class="hemi-parpado" x="${red1(x - rx - 2)}" y="${red1(y - ry - 1)}" width="${2 * rx + 4}" height="${2 * ry + 2}" fill="${p.hondo}" stroke="${LINEA}" stroke-width="1.5" transform="scale(1 0)"/>`,
+    ),
   );
-  if (C.guino) s += trazo(`M${D.x - 12} ${D.y + 4} Q${D.x} ${D.y - 9} ${D.x + 12} ${D.y + 4}`, LINEA, 2.8);
-  if (C.bolsas)
-    s += OJOS.map((o) =>
-      trazo(
-        `M${o.x - 10} ${o.y + 19} Q${o.x} ${o.y + 23.4} ${o.x + 10} ${o.y + 19}`,
-        p.oscuro,
-        1.8,
-        'stroke-opacity=".7"',
-      ),
-    ).join('');
-
-  const gruesa = (ps, w) =>
-    `<path d="${formaAhusada(ps, huso(w, 1.4), 12)}" fill="${LINEA}" stroke="${LINEA}" stroke-width="1" stroke-linejoin="round"/>`;
-  // Cejas del ojo izquierdo, desde el centro del ojo; las del derecho, en espejo
-  const par = (dibuja, ps, w) =>
-    dibuja(
-      ps.map(([x, y]) => [I.x + x, I.y + y]),
-      w,
-    ) +
-    dibuja(
-      ps.map(([x, y]) => [D.x - x, D.y + y]),
-      w,
-    );
-  const cual = cejas || C.cejas;
-  s += '<g class="hemi-cejas">';
-  if (cual === 'altas')
-    s += par(fina, [
-      [-9, -21],
-      [0, -26],
-      [9, -21.4],
-    ]);
-  if (cual === 'flojas')
-    s += par(fina, [
-      [-10, -18],
-      [-2, -23],
-      [8, -22.4],
-    ]);
-  if (cual === 'planas')
-    s += OJOS.map((o) => trazo(`M${o.x - 16.4} ${o.y - 7.8} L${o.x + 16.4} ${o.y - 8.2}`, LINEA, 3.8)).join(
-      '',
-    );
-  if (cual === 'enojo')
-    s +=
-      par(
-        gruesa,
-        [
-          [-18, -20],
-          [-4, -13],
-          [15, -3.6],
-        ],
-        4.8,
-      ) + trazo(`M${I.x + 19.6} ${I.y - 11} v6.4 M${D.x - 19.6} ${D.y - 11} v6.4`, LINEA, 1.4);
-  if (cual === 'pena')
-    s += par(
-      gruesa,
-      [
-        [-19, -6],
-        [-2, -13],
-        [9, -24],
-      ],
-      3,
-    );
-  // Indignada (como en el Hemi pixelado): la izquierda levantada en arco y la derecha baja hacia el centro
-  if (cual === 'indignada')
-    s +=
-      '<g class="hemi-ceja-indignada">' +
-      gruesa(
-        [
-          [I.x - 15, I.y - 21],
-          [I.x - 2, I.y - 32],
-          [I.x + 12, I.y - 25],
-        ],
-        4.8,
-      ) +
-      gruesa(
-        [
-          [D.x - 15, D.y - 7],
-          [D.x + 1, D.y - 13],
-          [D.x + 17, D.y - 21],
-        ],
-        4.8,
-      ) +
-      '</g>';
-  s += '</g>';
+  s += cada((o) => elipse(o, `fill="none" stroke="${LINEA}" stroke-width="2.5"`)) + '</g>';
+  if (C.guino) s += gruesa('130 93 135 83.6 148 83.6 154 93', 4);
+  if (C.arrugas) s += trazo(C.arrugas, p.oscuro, 1.5);
+  s +=
+    `<g class="hemi-cejas">` +
+    ((cejas || C.cejas) === 'indignada' || C.cejas === 'reojo'
+      ? `<g class="hemi-ceja-indignada">${cejasSvg(cejas || C.cejas)}</g>`
+      : cual
+        ? cejasSvg(cejas || C.cejas)
+        : '') +
+    '</g>';
   if (C.lagrimas) s += lagrimasCaen();
   return s;
 }
-// Lágrimas al costado de los ojos (llorosos; emocionado: de alegría)
-function lagrimasCaen() {
-  const [I, D] = OJOS;
-  return [
-    [I.x - 15, I.y + 22],
-    [D.x + 14, D.y + 22],
-  ]
+const PUPILAS = [
+  [99.2, 90.4, 3.5],
+  [142.6, 90.4, 3.5],
+];
+const puntosDe = (d) =>
+  d.split(' ').reduce((ps, n, i) => (i % 2 ? ps.at(-1).push(+n) : ps.push([+n]), ps), []);
+// Trazo de tinta: grueso al medio y afinado en las puntas
+const gruesa = (d, w) =>
+  `<path d="${formaAhusada(puntosDe(d), huso(w, w * 0.45), 14)}" fill="${LINEA}" stroke="${LINEA}" stroke-width="1" stroke-linejoin="round"/>`;
+const cejasSvg = (tipo) => {
+  const [i, d, w, { gancho } = {}] = CEJAS[tipo];
+  // el gancho va con el izquierdo: el ceño es uno solo
+  return `<g class="hemi-ceja-i">${gruesa(i, w)}</g><g class="hemi-ceja-d">${gruesa(d, w)}</g>${gancho ? trazo(gancho, LINEA, 2) : ''}`;
+};
+// Zona del ojo que queda por debajo de la ceja; si la ceja sube hacia el centro (pena), ahí el ojo queda entero
+function bajoCeja(d) {
+  const ps = puntosDe(d),
+    [a, , , b] = ps,
+    borde = a[0] < 118 ? 60 : 176;
+  return `M${borde} ${a[1]} L${pxy(a)} C${ps.slice(1).map(pxy).join(' ')} V${b[1] < a[1] ? 60 : b[1]} H118 V130 H${borde} Z`;
+}
+const rubores = (puntos) =>
+  puntos
     .map(
-      ([x, y], i) =>
-        `<path class="hemi-lagrima" style="animation-delay:${-i * 0.6}s" d="M${x} ${y - 7} C${x + 5} ${y} ${x + 4.4} ${y + 6} ${x} ${y + 6} C${x - 4.4} ${y + 6} ${x - 5} ${y} ${x} ${y - 7} Z" fill="#9CCBE4" stroke="${LINEA}" stroke-width="1.5"/>`,
+      ([x, y]) =>
+        `<ellipse cx="${x}" cy="${y}" rx="9.4" ry="5" fill="#FF9C94" fill-opacity=".5"/>` +
+        trazo(
+          `M${x - 5.6} ${y + 2} l4 -4 M${x - 1.4} ${y + 2.4} l4 -4.4 M${x + 2.8} ${y + 2} l3.4 -3.8`,
+          '#7E1012',
+          1.1,
+        ),
     )
     .join('');
-}
+const AGUA = '#A5D2EA';
+// Lágrimas al costado de los ojos (llorosos; emocionado: de alegría)
+const lagrimasCaen = () =>
+  [
+    'M82 106.4 C83.6 112 83 120 79.4 120.2 C75.4 120.2 75.8 113 82 106.4 Z',
+    'M153 104.6 C159 110.4 159.6 118 156 118.4 C151.8 118.6 151.4 111 153 104.6 Z',
+  ]
+    .map(
+      (d, i) =>
+        `<g class="hemi-lagrima" style="animation-delay:${-i * 0.6}s"><path d="${d}" fill="${AGUA}" stroke="${LINEA}" stroke-width="1.7" stroke-linejoin="round"/>${trazo(i ? 'M155.4 113 v2' : 'M79 114.6 v2', '#fff', 1.4)}</g>`,
+    )
+    .join('');
+const lagrimasDeRisa = () =>
+  `<g class="hemi-risa-agua"><path d="M75 84.6 C70.6 80.6 67 79 65.4 81 C64.6 83.4 69.6 85.4 75 84.6 Z M71.6 89.6 C66 88 61 88.6 60.8 91.4 C61.6 94.4 67.4 92.6 71.6 89.6 Z M161.6 92 C166 87.4 170 86 171.4 88 C172 90.6 167 92.4 161.6 92 Z M163.4 96.6 C169 96 173.4 98 172.8 100.6 C171.4 103 166.4 100.4 163.4 96.6 Z" fill="${AGUA}" stroke="${LINEA}" stroke-width="1.4" stroke-linejoin="round"/></g>`;
 
 function bocaHemi(tipo, k) {
-  const diente = (x, y, h = 4.6, w = 6.3) =>
-    `<path d="M${x} ${y - 6} V${red1(y + h - 2.6)} Q${x} ${y + h} ${x + w / 2} ${y + h} Q${x + w} ${y + h} ${x + w} ${red1(y + h - 2.6)} V${y - 6} Z" fill="#FFFBEF" stroke="${LINEA}" stroke-width="1.3"/>`;
-  const lengua = (cx, cy, rx, ry, giro = 0) =>
-    `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#C9707B" stroke="${LINEA}" stroke-width="1.3" transform="rotate(${giro} ${cx} ${cy})"/>`;
+  // Diente que cuelga del labio: [x izquierda, x derecha, y de la punta]
+  const dientes = (...ds) =>
+    ds
+      .map(([a, b, y], i) => {
+        const m = red1((b - a) * 0.22);
+        return `<path d="M${a} ${y - 9} V${y - 2.6} Q${a + m} ${y} ${red1((a + b) / 2)} ${y} Q${red1(b - m * 0.6)} ${y} ${b} ${red1(y - 3.4 + (i % 2) * 0.6)} V${y - 9} Z" fill="#FFF9EA" stroke="${LINEA}" stroke-width="1.7"/>`;
+      })
+      .join('');
+  const lengua = (d) =>
+    `<path d="${d}" fill="#D9757B" stroke="${LINEA}" stroke-width="1.7" stroke-linejoin="round"/>`;
   const forma = (d, interior = '') =>
-    `<clipPath id="hb${k}"><path d="${d}"/></clipPath><path d="${d}" fill="#56262B"/><g clip-path="url(#hb${k})">${interior}</g>` +
-    `<path d="${d}" fill="none" stroke="${LINEA}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    `<clipPath id="hb${k}"><path d="${d}"/></clipPath><path d="${d}" fill="#551A20"/><g clip-path="url(#hb${k})">${interior}</g>` +
+    `<path d="${d}" fill="none" stroke="${LINEA}" stroke-width="2.8" stroke-linejoin="round"/>`;
+  // Risa abierta: dientes de arriba y abajo, campanilla y lengua
+  const carcajada = (d, arriba, comisuras) =>
+    forma(
+      d,
+      '<path d="M116.6 127 C115 119.4 122 116.4 126 119.4 C127.8 121 126.4 124 128.4 125 C130.6 125 129.6 120.6 132.4 119 C138.6 117 142.4 122.4 141 131 Z" fill="#2B0E10"/>' +
+        lengua('M102 142 C103 130 114 126.4 120.6 130 C127 126 138 128.4 142 135 L136 150 H104 Z') +
+        trazo('M116.4 134.4 Q117.6 131.4 121.6 129.8', LINEA, 1.5) +
+        `<path d="M94 137 Q97.6 132.6 100.4 138.8 Q105 134.6 109.4 141 Q114 136.6 119.4 141 Q124 135.6 129.4 139 L128 152 H96 Z ${arriba}" fill="#FFF9EA" stroke="${LINEA}" stroke-width="1.7" stroke-linejoin="round"/>`,
+    ) + trazo(comisuras, LINEA, 2);
+  const LLANTO =
+    'M95.8 124 C96.4 115.6 104.4 109.8 118 109.6 C132 109.6 142 116.4 141.6 126 C141 131.4 134.6 131.2 128 129 C121 126.6 115 126.2 109.4 128.8 C104 131.2 98.6 132.2 96.8 129.2 C95.8 127.6 95.6 126 95.8 124 Z';
   switch (tipo) {
+    case 'euforia':
+      return carcajada(
+        'M87.4 107.4 C95 111 106 114 118.4 114 C131.4 114 142 111.6 149.4 107.6 C151 124 141 145.4 118 145.8 C96 145.4 86.4 126 87.4 107.4 Z',
+        'M94.6 108 V113 Q96.4 118.6 101 118 Q104.4 117.4 105.4 115 Q107.6 120.4 112.4 119.8 Q115.6 119 116.2 116.4 Q118 121 122.4 120.2 Q126.4 119.4 127.4 116 Q130 119.6 134 117.6 Q138.6 115 139.6 108 Z',
+        'M85 111.6 Q87.4 106.4 92.6 105.8 M143.6 106 Q149.6 106.4 152 113',
+      );
+    case 'risa':
     case 'grande':
-      return forma(
-        'M95 107.4 C101 106.4 105 112.8 116 113.2 C127 113.4 131 107.8 137 107.6 C143 107.6 145 113 142.6 119.4 C138.6 130.4 129 137.4 117.8 137.2 C105.6 137 95.4 129 91.4 117.8 C89.4 112.2 90.4 108.2 95 107.4 Z',
-        lengua(121, 137.6, 13, 7.6, -6) + diente(108.6, 113, 5.4, 6.9) + diente(116.2, 113.2, 5.6, 6.9),
+      return carcajada(
+        'M88 104.6 C90.4 103 95 104.6 99 106.4 C111 111 127 111 139.6 106.4 C144 105.2 147.8 109 147 115 C145.4 130 134 143.4 116 143.8 C98 143.4 86.2 128 85.6 113 C85.4 108.4 86 105.8 88 104.6 Z',
+        'M93.6 100 V107 Q95 113.6 98.6 113.2 Q101.6 112.6 102.4 111 Q105 117 109.4 116.4 Q112.8 115.6 113.4 113.6 Q116 118.4 120.4 117.4 Q125 116.4 126.4 113.4 Q129.6 117 133.4 115.4 Q137.4 113 138.6 106 V100 Z',
+        'M137.6 104.6 Q146.4 105 149.4 115.4',
       );
     case 'recta':
-      return trazo('M100 123.6 C110 122.4 126 122.6 137 124', LINEA, 2.6);
-    case 'cerrada': // sonrisa pensativa
+      return trazo('M102 117 C112 115.7 126 115.9 136 117.3', LINEA, 2.6);
+    case 'indignada': // puchero, con el labio de abajo y el hoyuelo
       return (
-        trazo('M99 115.4 C104 126.4 124 128 134 113', LINEA, 2.6) +
-        trazo('M96.6 116 q2 -1.8 4.4 -1.2 M131.6 112 q2.4 -0.6 4 1.2', LINEA, 1.8)
+        gruesa('102.6 119.4 107.4 106.4 127 105.4 135 121', 3.6) +
+        trazo('M112 118.6 Q117 114 121.8 118.4', LINEA, 2) +
+        trazo('M138.6 120.6 Q139.6 126.4 133.6 125', LINEA, 2)
+      );
+    case 'cerrada': // sonrisa pensativa, más subida de un lado
+      return (
+        gruesa('101 113.6 106 123.6 124 122.6 133.4 111.4', 3.4) +
+        trazo('M98.8 114.6 Q100 112.4 102.4 112.4 M131.4 110 Q134.4 109.8 135.6 112.4', LINEA, 1.8)
       );
     case 'triste':
       return forma(
-        'M101.6 132.4 C103 124.6 110 119.8 118 119.8 C126 119.8 132.4 124.6 134 132.4 C134.4 135 131.4 135 129 133.2 C122 129 113 129 106.4 133.4 C103.6 135.2 101.2 135 101.6 132.4 Z',
-        diente(111.6, 121) + diente(118.2, 121),
+        'M104.2 122 C105 116 111 111.2 119 111.2 C127.4 111.2 134 117 134.8 122.2 C135 125 131.4 125 129 123.4 C122.6 119.8 115.6 119.8 110 123.4 C107.4 125 104 125.2 104.2 122 Z',
+        dientes([110.8, 117, 116.6], [119.8, 127, 116.2]),
       );
     case 'llanto':
+      return (
+        forma(
+          LLANTO,
+          lengua('M119 127 C123.6 120.4 134 120.2 141 127.6 L138 134 H122 Z') +
+            dientes([106, 115.4, 117], [118.8, 128.8, 116.6]),
+        ) + trazo('M93.4 127.6 Q94.4 133 99 134.4 M144.2 126.6 Q143.4 132.8 137.6 134', LINEA, 1.6)
+      );
     case 'grito':
       return forma(
-        'M96 130 C94.6 119 104 113 117 112.8 C131 112.6 146 117 147.4 125.6 C148.2 131.8 141 135 134 133.2 C126 131.4 119 131.4 110 134 C102 136 96.6 135.2 96 130 Z',
-        lengua(134, 132, 11, 5.6, 6) + diente(110.2, 114, 6, 7.2) + diente(118, 113.8, 6, 7.2),
+        'M94.4 121.4 C95.2 112.4 104 107.2 118 107.2 C133.4 107.2 143.8 113.4 143.6 123.6 C143 129.4 138 129.8 132 128.2 C124 125.8 120 125 113 126 C106 127.2 101 129.2 97 127 C94.6 125.4 94 123.8 94.4 121.4 Z',
+        lengua('M116.6 125.6 C121.6 117.4 135.4 117.4 142.6 125.6 L140 131 H118 Z') +
+          dientes([107, 115.8, 113.6], [119, 128.4, 114]),
       );
     case 'baba':
       return (
         forma(
-          'M97 121.4 C101 115.4 110 117.4 117 116.8 C125 116 133 115.6 134 120.6 C134.6 125.4 127.6 126 123 128.6 C117 132.6 107 134 101 130.4 C96.6 127.8 94.6 125 97 121.4 Z',
-          lengua(120, 129.6, 9, 4.4, -14) + diente(107.6, 118) + diente(114.4, 117.8),
+          'M102.2 123.4 C102.8 116.8 111 113.4 120.6 113.2 C130 113.2 137.8 118 137.6 123 C137.4 127.8 133 128 128.6 127.2 C121 126.2 117 127.6 112 128.6 C106 129.6 102 128.6 102.2 123.4 Z',
+          lengua('M119.6 128 C123 122 127.4 121.4 129.6 122.6 C132.6 120 137 121 137.6 124 L134 130 H121 Z') +
+            dientes([110.8, 118, 119.6], [119.4, 126.8, 119]),
         ) +
-        `<path d="M119 128 C124 126 128 127 128.4 130 L127.8 140 C127.4 143 124.6 143 124.4 140 L124 134 C122.8 135.6 120.6 134.6 120.4 132.4 Z" fill="#D9E9F2" stroke="${LINEA}" stroke-width="1.4" stroke-linejoin="round"/>`
+        `<path class="hemi-baba" d="M129.6 126.4 C130.4 130 129.2 133 131 135 C132.6 136.2 134.6 135 134.4 132.4 L134.6 126.4 Z" fill="${AGUA}" stroke="${LINEA}" stroke-width="1.6" stroke-linejoin="round"/>`
       );
     case 'dormida':
       return (
-        forma('M113 118 C116 115 122 115 124 119 C125 123 121 125.5 118 125.5 C114 125.5 112 122 113 118 Z') +
-        `<g class="hemi-globo"><circle cx="130" cy="121" r="5.5" fill="#CFEAFB" fill-opacity=".75" stroke="#4B8FC7" stroke-width="1.4"/><path d="M127.6 118.6 a3 3 0 0 1 3 -1.6" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></g>`
+        forma('M113 117 C116 114 122 114 124 118 C125 122 121 124.5 118 124.5 C114 124.5 112 121 113 117 Z') +
+        `<g class="hemi-globo"><circle cx="130" cy="120" r="5.5" fill="#CFEAFB" fill-opacity=".75" stroke="#4B8FC7" stroke-width="1.4"/><path d="M127.6 117.6 a3 3 0 0 1 3 -1.6" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></g>`
       );
     case 'bostezo': // boca muy abierta, alta
       return forma(
         'M118 107 C130 107 136.4 117 135.4 126 C134.4 136 127 141.6 118 141.6 C109 141.6 101.6 136 100.6 126 C99.6 117 106 107 118 107 Z',
-        lengua(118, 140, 11, 6.5) + diente(111.4, 107.6, 4.8) + diente(118.2, 107.6, 4.8),
+        lengua('M106 142 C107 132 114 131 118.4 133.6 C123 131 129.6 132.6 131 142 Z') +
+          dientes([110.6, 117.4, 113.6], [118.6, 125.8, 113.2]),
       );
     case 'ladeada': // sonrisa de lado (cancherita)
       return (
-        trazo('M103 121.5 C113 125.5 126 124.5 137 115.5', LINEA, 2.8) +
-        trazo('M137 115.5 l2.6 -0.4 M101.6 119.6 q-1.2 1.6 0 3.4', LINEA, 1.8)
+        gruesa('102.6 117.4 113 122.6 127 121.6 137.4 111.4', 3.6) +
+        trazo('M135.4 110 Q138.4 110 139.4 113 M101.6 115.4 Q100.2 117.4 101.8 119.4', LINEA, 1.8)
       );
-    default: // sonrisa y abierta: ancha, con el labio de arriba en curva y los dos dientes
+    default: // sonrisa y abierta: el labio de arriba en curva, los dos dientes y la lengua a un lado
       return forma(
-        'M98 111 C103 110 107 116.8 116 117.2 C125 117.4 129 111.6 134.4 111.4 C139.4 111.4 141 116 139 121 C135.6 129.6 127 134.4 117.8 134.2 C107 134 98.4 128 95 119.4 C93 114.8 94 111.6 98 111 Z',
-        lengua(122, 135, 10.5, 5.6, -8) + diente(109.4, 117) + diente(116.2, 117.2),
+        'M99.6 110 C104.6 109.4 110 114.4 118 114.4 C126 114.4 131 109.8 136.8 109.8 C141.6 110 141.6 116 139.8 120.2 C136 127.4 128 131 119 130.8 C109 130.4 101 124.2 97.8 116.2 C96.4 112.2 97 110.2 99.6 110 Z',
+        lengua('M113.4 129.6 C118.4 120.8 129 120.4 135.4 125.4 L130 134 H114 Z') +
+          dientes([110, 117.2, 118.4], [118.4, 125.8, 118.6]),
       );
   }
 }
@@ -1568,7 +1735,20 @@ function mochilaHemi(salud, k) {
 }
 function burbujasHemi(salud) {
   const tipos = TIPOS_BURBUJA[salud] || TIPOS_BURBUJA.normal;
-  return BURBUJAS.map((b, i) => burbujaHemi(b, tipos[i], i)).join('');
+  // las chiquitas que suben sin parar (css); quietas no se ven
+  const color = tipos[1] === 'o2' ? ['#A9D3E8', '#14344A'] : ['#CFCFCF', '#3A3A3A'];
+  const suben = [
+    [192, 58, 3.4],
+    [206, 74, 4.4],
+    [214, 88, 2.8],
+    [198, 66, 2.4],
+  ]
+    .map(
+      ([x, y, r], i) =>
+        `<circle class="hemi-sube" opacity="0" style="animation-delay:${-i * 0.95}s" cx="${x}" cy="${y}" r="${r}" fill="${color[0]}" stroke="${color[1]}" stroke-width="1.5"/>`,
+    )
+    .join('');
+  return suben + BURBUJAS.map((b, i) => burbujaHemi(b, tipos[i], i)).join('');
 }
 // Asa por delante del cuerpo: el brazo derecho pasa por ella
 const ASA_D = 'M193 103 C178 101 168 114 166.6 130 C165.6 143 169 154 177 157';
@@ -2809,8 +2989,9 @@ const DIBUJO_ACC = {
         .join('') +
       // luna en el bolsillo
       `<path d="M72 150 L92 148 L91.4 163 C84 166 76 165.6 72.4 163.4 Z" fill="#FBCFE0" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>` +
-      `<path d="M84.6 152 A5 5 0 1 0 86.6 161 A4 4 0 1 1 84.6 152 Z" fill="#F5C542" stroke="${LINEA}" stroke-width="1"/>` +
-      // pantuflas (tapan los zapatos)
+      `<path d="M84.6 152 A5 5 0 1 0 86.6 161 A4 4 0 1 1 84.6 152 Z" fill="#F5C542" stroke="${LINEA}" stroke-width="1"/>`,
+    // van sobre los zapatos, con las piernas
+    pantuflas: (c) =>
       enPies(
         c,
         (c, i) =>
@@ -3488,6 +3669,20 @@ const EFECTOS = {
           `<g class="hemi-chispa" style="animation-delay:${-i * 0.35}s">${destello(x, y, r, c, '')}</g>`,
       )
       .join(''),
+  // Eufórico: chispas, sudor y rayas de movimiento
+  euforia: () =>
+    EFECTOS.chispas() +
+    trazo('M150 26 L153 17 M160 30 L168 20 M170 38 L178 33', LINEA, 1.8) +
+    trazo('M12 108 L24 112 M4 124 L20 124 M14 144 L26 137', LINEA, 1.8),
+  // Indignado: vapor y venas de caricatura
+  indignacion: () =>
+    EFECTOS.vapor() +
+    trazo(
+      'M80 26 q4 1 5 -5 M90 21 q0 5 6 5 M96 32 q-6 0 -5 5 M86 37 q-1 -6 -6 -5 M152 58 q4 1 5 -5 M162 53 q0 5 6 5 M168 64 q-6 0 -5 5 M158 69 q-1 -6 -6 -5',
+      LINEA,
+      2,
+      'class="hemi-venas"',
+    ),
   // Lo que Hemi saca del afro (pose del afro, css: anim-afro): un lapicero, un caramelo y una ficha de repaso,
   // asomando del puño izquierdo (mismo giro que el guante); el CSS muestra uno por vez.
   saca: () => {
@@ -3554,7 +3749,7 @@ const EFECTOS = {
     ]
       .map(
         ([x, y], i) =>
-          `<g class="hemi-chispa" style="animation-delay:${-i * 0.45}s"><path d="${ESTRELLA_D}" fill="#9FE3DD" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round" transform="translate(${x} ${y})"/></g>`,
+          `<g class="hemi-chispa" style="animation-delay:${-i * 0.45}s"><path d="${ESTRELLA_D}" fill="${i ? '#FFF3CF' : '#86C5EA'}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round" transform="translate(${x} ${y})"/></g>`,
       )
       .join('') +
     `<g class="hemi-giro">${trazo('M136 18 m-1 0 a2 2 0 1 1 4 0 a4.6 4.6 0 1 1 -9.2 0 a7 7 0 1 1 14 0', LINEA, 2)}</g>` +
@@ -3613,7 +3808,9 @@ function hemi({
   if (pose && pose.anim) cls += ' ' + pose.anim;
   // Al saludar, la mano derecha sujeta la correa; sin mochila, el brazo cae suelto
   const postura = (id) =>
-    mochila || id !== 'saludo' ? BRAZOS[id] : { ...BRAZOS.saludo, d: BRAZOS.caidos.d, gd: BRAZOS.caidos.gd };
+    mochila || !['saludo', 'punoCorrea'].includes(id)
+      ? BRAZOS[id]
+      : { ...BRAZOS[id], d: BRAZOS.caidos.d, gd: BRAZOS.caidos.gd };
   const brazos = postura(a.brazos);
   const piernas = PIERNAS[a.piernas || 'quieto'];
   // Lo que sale solo esta vez toma el sitio de lo que llevaba ahí (el birrete no va encima de otro gorro)
@@ -3668,10 +3865,11 @@ function hemi({
   const brazo = (b, item = '') =>
     extremidad(b.ps, 6.4, p.hondo, p.sombra) +
     (prenda ? manga(b.ps, prenda) : '') +
-    item +
-    guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo);
+    `<g class="hemi-mano" data-brazo="${b.ps.flat().join(' ')}" data-giro="${red1(b.ang)}">${item}` +
+    guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo) +
+    '</g>';
 
-  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}"${indignado ? ' data-indignado="1"' : ''}>`;
+  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
   s += SOMBRA_SUELO;
   // Lo que queda en el piso cuando Hemi salta (el charco)
   s += puesto
@@ -3701,12 +3899,11 @@ function hemi({
   const dePie = (postura) => {
     const { i, d, zapatos } = cana ? conBotas(postura, cana) : postura;
     c.zapatos = zapatos;
-    c.piernas = [i, d]
-      .map((ps, n) =>
-        cana ? extremidad(ps, 7.2, p.hondo, p.sombra) : pierna(ps, p, n * 2 - 1, postura === PIERNAS.quieto),
-      )
-      .join('');
-    return cana ? capa('pies') : c.piernas + (capa('pies') || enPies(c, () => zapatoHemi(p.zapato)));
+    c.piernas = [i, d].map((ps) => (cana ? extremidad(ps, 7.2, p.hondo, p.sombra) : pierna(ps, p))).join('');
+    const encima = puesto.map((id) => DIBUJO_ACC[id].pantuflas?.(c) || '').join('');
+    return (
+      (cana ? capa('pies') : c.piernas + (capa('pies') || enPies(c, () => zapatoHemi(p.zapato)))) + encima
+    );
   };
   if (golpe) {
     const patada = { ...piernas, i: golpe.pierna, zapatos: [golpe.zapato, piernas.zapatos[1]] };
@@ -3728,7 +3925,7 @@ function hemi({
       ),
     ).join('');
   // Cara
-  const cejas = indignado ? 'indignada' : undefined;
+  const cejas = indignado && CARA_PROPIA.includes(animo) ? 'indignada' : undefined;
   // ojosFin: un segundo juego de ojos (con sus propios ids) que el CSS alterna con el primero (el guiño de la melena)
   const cara = (c) => imagen(`img/caras/mewing-${c}-${salud}.webp`, CARA_IMG);
   if (mewing)

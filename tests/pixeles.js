@@ -18,7 +18,7 @@ const MOCHILA = [
   [215, 105],
   [204, 60],
   [184, 46],
-  [196, 103],
+  [197, 113],
   [203, 148],
 ];
 
@@ -79,7 +79,8 @@ function enPixeles(page, pngs, f, arg) {
   );
 }
 // Puntos de ojos, cejas, mochila y burbujas de `sin` que cambian de color al poner el accesorio (`con`).
-async function tapadosPx(page, con, sin) {
+// umbral: 36 distingue el pelo castaño de una ceja; con lentes de cristal teñido, 48.
+async function tapadosPx(page, con, sin, umbral = 36) {
   const pngs = await fotos(page, [con, sin]);
   // puntos en píxeles del cuadro, medidos sobre el Hemi sin accesorio
   const puntos = await page.evaluate(
@@ -107,14 +108,14 @@ async function tapadosPx(page, con, sin) {
   return enPixeles(
     page,
     pngs,
-    ([a, b], puntos) =>
+    ([a, b], { puntos, umbral }) =>
       puntos
         .filter(([x, y]) => {
           const i = (y * a.width + x) * 4;
-          return Math.max(...[0, 1, 2].map((k) => Math.abs(a.data[i + k] - b.data[i + k]))) > 48;
+          return Math.max(...[0, 1, 2].map((k) => Math.abs(a.data[i + k] - b.data[i + k]))) > umbral;
         })
         .map((p) => p[2]),
-    puntos,
+    { puntos, umbral },
   );
 }
 

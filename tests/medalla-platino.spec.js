@@ -546,7 +546,7 @@ test('el dedo del shh queda en la boca de la cara', async ({ app, page }) => {
       pose: { brazos: 'shh' },
     });
     const s = document.querySelector('#view svg'),
-      g = s.querySelector('.hemi-brazo-i > g:last-child'),
+      g = s.querySelector('.hemi-brazo-i .hemi-mano > g:last-child'),
       m = s.getScreenCTM().inverse().multiply(g.getScreenCTM()),
       p = new DOMPoint(-6, -33).matrixTransform(m); // punta del índice del guante
     return Math.hypot(p.x - BOCA_MEWING[0], p.y - BOCA_MEWING[1]);

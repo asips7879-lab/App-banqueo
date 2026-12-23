@@ -129,7 +129,7 @@ for (const id of VISIBLES) {
 }
 
 // Las cejas de enojo bajan hasta los ojos: ahí la montura cruza sus puntas, como en cualquier lente
-test('gafasAntiKrebs: dejan ver ojos, mochila y burbujas, y las cejas salvo al enojarse', async ({
+test('gafasAntiKrebs: dejan ver ojos, mochila y burbujas, y las cejas salvo al enojarse o en la pena', async ({
   app,
   page,
 }) => {
@@ -139,8 +139,8 @@ test('gafasAntiKrebs: dejan ver ojos, mochila y burbujas, y las cejas salvo al e
     CARAS,
   );
   for (const [cara, svg, sin] of casos) {
-    const tapado = await tapadosPx(page, svg, sin);
-    const enojo = /enojado|indignado/.test(cara);
+    const tapado = await tapadosPx(page, svg, sin, 48);
+    const enojo = /enojado|indignado|triste/.test(cara); // cejas bajas, sobre los ojos: se ven por el cristal
     expect.soft(enojo ? tapado.filter((t) => !t.startsWith('ceja')) : tapado, cara).toEqual([]);
   }
 });
@@ -156,7 +156,7 @@ test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
       const brazo = document.querySelector('.hemi-brazo-i');
       brazo.style.transformOrigin = '55px 123px';
       brazo.style.transform = `rotate(${giro}deg)`;
-      const g = brazo.querySelector(':scope > g:last-child'); // el guante
+      const g = brazo.querySelector('.hemi-mano > g:last-child'); // el guante
       const r = g.getBoundingClientRect();
       let n = 0;
       for (let x = r.left; x < r.right; x += 2)
@@ -319,7 +319,7 @@ test('el pelo no tapa las manos levantadas (celebrando, eufórico)', async ({ ap
         page,
         con,
         sin,
-        '.hemi-brazo-i > g:last-child, .hemi-brazo-d > g:last-child',
+        '.hemi-brazo-i .hemi-mano > g:last-child, .hemi-brazo-d .hemi-mano > g:last-child',
       );
       expect(total, `${id} ${animo}`).toBeGreaterThan(100);
       expect(cambian, `${id} ${animo}`).toBe(0);
@@ -634,7 +634,7 @@ test('la melena guiña al final de cada pasada de la mano', async ({ app, page }
     })}</div>`;
     const svg = document.querySelector('#view svg'),
       brazo = svg.querySelector('.hemi-brazo-i'),
-      guante = brazo.querySelector(':scope > g:last-child'),
+      guante = brazo.querySelector('.hemi-mano > g:last-child'),
       dur = brazo.getAnimations()[0].effect.getComputedTiming().duration,
       anims = svg.getAnimations({ subtree: true }),
       op = (sel) => +getComputedStyle(svg.querySelector(sel)).opacity;
@@ -684,7 +684,7 @@ test('el pelo no tapa la mano que se arregla la melena', async ({ app, page }) =
         ),
       t,
     );
-    const [cambian, total] = await cambianDentro(page, con, sin, '.hemi-brazo-i > g:last-child');
+    const [cambian, total] = await cambianDentro(page, con, sin, '.hemi-brazo-i .hemi-mano > g:last-child');
     expect(total, t).toBeGreaterThan(100);
     expect(cambian, t).toBe(0);
   }
