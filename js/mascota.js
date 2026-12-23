@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py y lentes_profesor.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py y bata_cafe.py).
 // medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py y suero.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
@@ -43,6 +43,14 @@ const BORLA_IMG = [146.8, 26.33, 10.74, 35.46];
 const BUFANDA_IMG = [42, 100, 152, 78];
 const PUNTAS_IMG = [52, 157, 50, 60];
 const POLO_IMG = [48, 124, 140, 62];
+const BATA_CAFE_IMG = [46, 120, 144, 66];
+// Las cuatro manchas de café, de la gotita a la enorme, desde su centro
+const MANCHAS_IMG = [
+  [-2.52, -2.27, 5, 4.62],
+  [-4.83, -4.28, 9.53, 8.74],
+  [-11.21, -8.99, 22.81, 17.56],
+  [-15.79, -13.23, 32.8, 30.91],
+];
 const CORAZON_IMG = [118.13, 150.84, 22.18, 18.91];
 const MANGA_IMG = [-6, -11, 24, 22];
 // La linterna, desde donde la agarra; el haz y el destello, desde el foco (que está a FOCO de la mano)
@@ -1156,6 +1164,11 @@ function ojosHemi(tipo, p, k, cejas) {
     arriba: { pi: [2.4, -7], pd: [1.4, -7.4], cejas: 'altas' },
     entrecerrados: { pi: [0.5, 5], pd: [-1, 5], lidI: [-1.5, -1.5], lidD: [-1.5, -1.5] },
     cansados: { pi: [0.5, 7], pd: [-0.5, 7], r: 3.2, lidI: [3, 1.5], lidD: [1.5, 3], bolsas: true },
+    // asombro0 a 3: mira la mancha de café, cada vez con los ojos más abiertos y la pupila más chica
+    asombro0: { pi: [4, 6], pd: [2.5, 6.5], r: 4, cejas: 'altas', sube: 2 },
+    asombro1: { pi: [4, 5], pd: [2.5, 5.5], r: 3.7, cejas: 'altas', sube: 5 },
+    asombro2: { pi: [1, 0.5], pd: [-1, 0.5], r: 3.2, cejas: 'altas', sube: 7 },
+    asombro3: { pi: [0.5, 0], pd: [-0.5, 0], r: 2.5, cejas: 'altas', sube: 9 },
     // sospecha: mira por encima de los lentes de profesor
     sospecha: {
       pi: [1, -1.5],
@@ -1239,7 +1252,7 @@ function ojosHemi(tipo, p, k, cejas) {
   s += '<g class="hemi-cejas">';
   // Cejas suaves en el borde de la depresión (como en la lámina de frente)
   if (C.cejas === 'suaves' || C.cejas === 'altas') {
-    const sube = C.cejas === 'altas' ? 4 : 0;
+    const sube = C.sube ?? (C.cejas === 'altas' ? 4 : 0);
     s += OJOS.map((o) => {
       const y = o.y - o.r - 5 - sube;
       return trazo(
@@ -1323,6 +1336,15 @@ function bocaHemi(tipo, k) {
     `<path d="${d}" fill="none" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/>`;
   const dienteAbajo = (x, y, w = 6, h = 5) =>
     `<path d="M${x} ${y + 5} V${y - h + 2} Q${x} ${y - h} ${x + 2} ${y - h} H${x + w - 2} Q${x + w} ${y - h} ${x + w} ${y - h + 2} V${y + 5} Z" fill="#FFFDF4" stroke="${LINEA}" stroke-width="1.4"/>`;
+  // asombro0 a 3: una «o» que crece
+  const o = { asombro0: [4.5, 5], asombro1: [7, 8.5], asombro2: [10.5, 13], asombro3: [15, 17.5] }[tipo];
+  if (o) {
+    const [rx, ry] = o;
+    return forma(
+      `M${118 - rx} 122 A${rx} ${ry} 0 1 1 ${118 + rx} 122 A${rx} ${ry} 0 1 1 ${118 - rx} 122 Z`,
+      lengua(118, 122 + ry, rx * 0.7, ry * 0.4),
+    );
+  }
   switch (tipo) {
     case 'grande':
       return forma(
@@ -2695,6 +2717,27 @@ const DIBUJO_ACC = {
       );
     },
   },
+  // c.examenes: los terminados hoy. c.escribe: acaba de terminar uno y la mancha crece (css, .cafe-crece).
+  // c.crece: en la tienda pasan las cuatro, una tras otra
+  bataManchadaCafe: {
+    capa: 'cuerpo',
+    manga: { img: 'img/accesorios/bata-cafe-manga.webp' },
+    svg: (c) => {
+      const n = c.crece ? 3 : Math.min(c.examenes || 0, 3);
+      const mancha = (i, clase = '', mas = '') =>
+        `<g class="cafe-mancha${clase}"${mas}>${imagen(`img/accesorios/cafe-mancha-${i + 1}.webp`, MANCHAS_IMG[i])}</g>`;
+      return (
+        imagen('img/accesorios/bata-cafe.webp', BATA_CAFE_IMG) +
+        '<g transform="translate(145 160)">' +
+        (c.crece
+          ? [0, 1, 2, 3]
+              .map((i) => mancha(i, ' cafe-turno', ` style="--turno:${i}"${i < 3 ? ' opacity="0"' : ''}`))
+              .join('')
+          : mancha(n, c.escribe && c.examenes <= 3 ? ' cafe-crece' : '')) +
+        '</g>'
+      );
+    },
+  },
   bataInterno: {
     capa: 'cuerpo',
     manga: { color: '#FFFFFF', sombra: '#D5DEE6', largo: 0.55 },
@@ -3378,6 +3421,7 @@ const POSE_TIENDA = {
     anim: 'anim-halo',
   },
   poloYoHemoglobina: { animo: 'feliz', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
+  bataManchadaCafe: { animo: 'sonriente', brazos: 'cintura', asombro: [0, 1, 2, 3], ctx: { crece: true } },
   bataInterno: { animo: 'sonriente', brazos: 'cintura', anim: 'anim-presume' },
   bataLarga: { animo: 'sonriente', piernas: 'paso', anim: 'anim-camina' },
   amboInterno: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
@@ -3870,18 +3914,33 @@ function hemi({
   const cejas = indignado ? 'indignada' : undefined;
   // ojosFin: un segundo juego de ojos (con sus propios ids) que el CSS alterna con el primero (el guiño de la melena)
   const cara = (c) => imagen(`img/caras/mewing-${c}-${salud}.webp`, CARA_IMG);
+  const tapaBoca = puesto.some((id) => DIBUJO_ACC[id].tapaBoca);
+  const boca = (tipo, k) => (tapaBoca ? '' : `<g class="hemi-boca">${bocaHemi(tipo, k)}</g>`);
   if (mewing)
     s +=
       `<g data-accesorio="caraMewing" class="hemi-ojos">${cara(mewing)}</g>` +
       (a.ojosFin
         ? `<g data-accesorio="caraMewing" class="hemi-ojos-fin" opacity="0">${cara(mewing === 'normal' ? 'guino' : mewing)}</g>`
         : '');
-  else
+  else if (a.asombro) {
+    // Niveles de sorpresa (bata manchada de café). Uno: sale mientras la mancha crece y vuelve su cara (css, .cafe-susto).
+    // Varios: se turnan sin parar (.cafe-cara) y, sin animación, queda el último
+    const varios = a.asombro.length > 1;
+    if (!varios) s += `<g class="cafe-calma">${ojosHemi(a.ojos, p, k, cejas)}${boca(a.boca, k)}</g>`;
+    s += a.asombro
+      .map((n) => {
+        const abre = 1 + n * 0.045;
+        return (
+          `<g class="cafe-asombro ${varios ? 'cafe-cara' : 'cafe-susto'}" data-nivel="${n}" style="--turno:${n}"${varios && n === a.asombro.at(-1) ? '' : ' opacity="0"'}>` +
+          `<g transform="translate(118 87) scale(${abre}) translate(-118 -87)">${ojosHemi('asombro' + n, p, `${k}s${n}`)}</g>${boca('asombro' + n, `${k}s${n}`)}</g>`
+        );
+      })
+      .join('');
+  } else
     s += a.ojosFin
       ? `<g class="hemi-ojos">${ojosHemi(a.ojos, p, k, cejas)}</g><g class="hemi-ojos-fin" opacity="0">${ojosHemi(a.ojosFin, p, k + 'f', cejas)}</g>`
       : ojosHemi(a.ojos, p, k, cejas);
-  if (!mewing && !puesto.some((id) => DIBUJO_ACC[id].tapaBoca))
-    s += `<g class="hemi-boca">${bocaHemi(a.boca, k)}</g>`;
+  if (!mewing && !a.asombro) s += boca(a.boca, k);
   if (dePerfil) s += '</g>';
   s += capa('cara') + capa('cuello');
   // Correa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
