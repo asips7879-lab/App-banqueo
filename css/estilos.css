@@ -3738,53 +3738,38 @@ input[aria-invalid='true'] {
   }
 }
 /* Sombrero de chalán (5 s): saluda, agarra el ala, levanta el sombrero y hace la venia. En el Inicio, una vez al abrir la
-   app (--saludo: cuánto va); en la tienda, sin parar. El brazo y el sombrero giran juntos desde el hombro */
-.mascot.anim-chalan :is(.chalan-puesto, .hemi-fase-1, .hemi-fase-2, .hemi-fase-3) {
-  transform-origin: 55px 121px;
-}
+   app (--saludo: cuánto va); en la tienda, sin parar. Aquí solo cambian los dibujos: el
+   brazo, el cuerpo y el sombrero los mueve js/movimiento.js */
 @media (min-width: 641px) and (max-width: 1023px) {
   .hero .mascot:has([data-accesorio='sombreroChalan']) {
-    translate: 17px; /* para que el sombrero en alto no pise el texto */
+    translate: 22px; /* para que el sombrero en alto no pise el texto */
   }
 }
 .mascot.anim-chalan.tienda {
   --veces: infinite;
 }
-.mascot.vivo.anim-chalan :is(.hemi-fase-1, .hemi-fase-2, .hemi-fase-3) .hemi-brazo-i,
-.mascot.vivo.anim-chalan :is(.hemi-cabeza, .hemi-todo, .hemi-piernas, .hemi-sombra) {
-  animation: none;
-}
 .mascot.vivo.anim-chalan .hemi-fase-0 {
   animation: chalan-reposo 5s step-end var(--saludo, 0s) var(--veces, 1);
 }
 .mascot.vivo.anim-chalan .hemi-fase-1 {
-  animation:
-    chalan-agarra 5s step-end var(--saludo, 0s) var(--veces, 1),
-    chalan-ladea 5s var(--suave) var(--saludo, 0s) var(--veces, 1);
+  animation: chalan-agarra 5s step-end var(--saludo, 0s) var(--veces, 1);
 }
 .mascot.vivo.anim-chalan .hemi-fase-2 {
-  animation:
-    chalan-alto 5s step-end var(--saludo, 0s) var(--veces, 1),
-    chalan-alza 5s var(--suave) var(--saludo, 0s) var(--veces, 1);
+  animation: chalan-alto 5s step-end var(--saludo, 0s) var(--veces, 1);
 }
 .mascot.vivo.anim-chalan .hemi-boca-fin {
   animation: chalan-alto 5s step-end var(--saludo, 0s) var(--veces, 1);
 }
-.mascot.vivo.anim-chalan .hemi-boca {
-  animation: chalan-boca 5s step-end var(--saludo, 0s) var(--veces, 1);
+@media (prefers-reduced-motion: no-preference) {
+  .mascot.vivo.anim-chalan .hemi-boca {
+    animation: chalan-boca 5s step-end var(--saludo, 0s) var(--veces, 1) !important;
+  }
 }
 .mascot.vivo.anim-chalan .hemi-fase-3 {
-  animation:
-    chalan-pecho 5s step-end var(--saludo, 0s) var(--veces, 1),
-    chalan-baja 5s ease-out var(--saludo, 0s) var(--veces, 1);
+  animation: chalan-pecho 5s step-end var(--saludo, 0s) var(--veces, 1);
 }
 .mascot.vivo.anim-chalan .chalan-puesto {
-  animation:
-    chalan-puesto 5s step-end var(--saludo, 0s) var(--veces, 1),
-    chalan-ladea 5s var(--suave) var(--saludo, 0s) var(--veces, 1);
-}
-.mascot.vivo.anim-chalan .hemi-inclina {
-  animation: chalan-venia 5s var(--suave) var(--saludo, 0s) var(--veces, 1);
+  animation: chalan-puesto 5s step-end var(--saludo, 0s) var(--veces, 1);
 }
 @keyframes chalan-reposo {
   0%,
@@ -3846,68 +3831,6 @@ input[aria-invalid='true'] {
   }
   20% {
     opacity: 0;
-  }
-}
-@keyframes chalan-alza {
-  0%,
-  20% {
-    transform: rotate(10deg);
-  }
-  27% {
-    transform: rotate(-5deg);
-  }
-  31%,
-  42% {
-    transform: none;
-  }
-  35%,
-  46% {
-    transform: rotate(-4deg);
-  }
-  39% {
-    transform: rotate(4deg);
-  }
-  50%,
-  100% {
-    transform: rotate(-4deg);
-  }
-}
-@keyframes chalan-baja {
-  0%,
-  50% {
-    transform: rotate(24deg);
-  }
-  56%,
-  76% {
-    transform: none;
-  }
-  80%,
-  100% {
-    transform: rotate(24deg);
-  }
-}
-@keyframes chalan-ladea {
-  0%,
-  13%,
-  87%,
-  100% {
-    transform: none;
-  }
-  20%,
-  80% {
-    transform: rotate(-8deg);
-  }
-}
-@keyframes chalan-venia {
-  0%,
-  52%,
-  78%,
-  100% {
-    rotate: 0deg;
-  }
-  60%,
-  71% {
-    rotate: 7deg;
   }
 }
 /* Medalla de platino (4 s): puño arriba con ojos brillantes; luego brazos arriba con lágrimas de alegría */

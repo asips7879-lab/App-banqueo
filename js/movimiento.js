@@ -1043,6 +1043,20 @@ const POSES_FLUIDAS = {
     cejas: [[0, 0], [1.86, 1.4], [3.1, 2], [4.3, 1], [4.9, -4], [5.6, -2]],
     boca: [[0, 0.9], [1.86, 1.1], [3.1, 0.75], [4.2, 0.8], [4.9, 1.15], [5.6, 1]],
   },
+  // Sombrero de chalán: agarra el ala, lo levanta, hace la venia y se lo pone. sombrero: su centro desde la muñeca, giro y
+  // tamaño, mientras lo tiene en la mano (enMano)
+  chalan: {
+    dur: 5,
+    y: [[0, 0], [0.6, 0], [0.84, 0], [1, 3], [1.34, -3], [1.8, -1.4], [2.3, -2], [3, 4], [3.55, 4], [4.1, 0], [4.42, 0], [4.7, -1]],
+    r: [[0, 0], [0.84, 0], [1.34, 2], [1.8, 1], [2.3, 2], [3, 8], [3.55, 8], [4.1, 0], [4.42, 0]],
+    i: [[0, 'abajo'], [0.34, 0], [0.64, 1], [0.8, 1], [0.9, 1, -5], [1.3, 2, 2], [1.55, 2, -4], [1.8, 2, 4], [2.05, 2, -4], [2.3, 2], [2.58, 'afuera'], [2.88, 3], [3.6, 3], [3.9, 'afuera'], [4.2, 1], [4.38, 1], [4.7, 0]],
+    d: alCompas(5),
+    enMano: [0.72, 4.3],
+    sombrero: [[0.8, [70, -10.6, 0, 1]], [0.92, [70, -14, -8, 1]], [1.04, [18, -20, -16, 0.92]], [1.24, [-41, -9, -26, 0.85]], [1.55, [-41.5, -6.1, -30, 0.85]], [1.8, [-40.3, -11.9, -22, 0.85]],
+      [2.05, [-41.5, -6.1, -30, 0.85]], [2.3, [-41, -9, -26, 0.85]], [2.58, [8, -22, -50, 0.85]], [2.88, [60.5, 7.5, 14, 0.85]], [3.6, [60.5, 7.5, 14, 0.85]], [3.9, [14, -28, -50, 0.88]], [4.2, [70, -10.6, 0, 1]], [4.38, [70, -10.6, 0, 1]]],
+    cejas: [[0, 0], [0.7, 1], [1.3, -4], [2.3, -3.4], [3, 0.6], [3.55, 0.6], [4.2, -2.4], [4.8, 0]],
+    boca: [[0, 1], [2.5, 1], [3, 0.8], [3.6, 0.9], [4.2, 1.1], [4.8, 1]],
+  },
   halo: {
     dur: 6,
     ...brincos([[1.86, 6], [3.36, 6], [4.8, 8], [5.34, 6]]),
@@ -1215,6 +1229,7 @@ function armarHemi(svg, calmado) {
         .concat([
           ['boca', suelta('boca', 1)],
           ['escudo', suelta('escudo', [0, 0, 1])],
+          ['sombrero', suelta('sombrero')],
         ]),
     ),
     // Las poses de correr no pisan: si la partitura no salta, van siempre en el aire
@@ -1243,13 +1258,17 @@ function armarHemi(svg, calmado) {
       const izq = lado === 'i',
         gs = [...svg.querySelectorAll('.hemi-brazo-' + lado)],
         escenas = gs.map((g) => dibujado(g, izq));
-      return gs.map((g) => armarBrazo(g, izq, part, escenas));
+      return gs.map((g, n) => ({
+        ...armarBrazo(g, izq, part, escenas),
+        // lo que saca del afro y el pulgar que sostiene el sombrero van con la mano
+        lleva: izq ? svg.querySelector(`.hemi-efecto:has(.saca-1), .hemi-fase-${n} > .chalan-pulgar`) : null,
+      }));
     }),
     escudo: de('brazo-escudo'),
     mochila: de('mochila'),
-    cabeza: svg.querySelector('.hemi-cabeza:not(.hemi-pelo)'),
+    cabeza: !part.enMano && svg.querySelector('.hemi-cabeza:not(.hemi-pelo)'),
     boca,
-    efecto: svg.querySelector('.hemi-efecto:has(.saca-1)'),
+    sombreros: part.enMano && [...svg.querySelectorAll('[data-centro]')],
     cerrada,
     cejas: svg.querySelectorAll('.hemi-cejas'),
     // porta-suero: las dos piernas y el cuerpo de perfil
@@ -1409,6 +1428,7 @@ function moverHemi(h, t) {
   h.sombra.style.transform = `translate(${118 + x * 0.5}px,218px) scale(${1 - alto * 0.3 + Math.max(0, y) * 0.004}) translate(-118px,-218px)`;
   h.sombra.style.opacity = 1 - alto * 0.45;
 
+  let muneca;
   // Brazos: el codo va a tiempo, la muñeca llega 0,05 s después y la mano se queda atrás al barrer
   for (const b of h.brazos) {
     const v = b.curva(t),
@@ -1430,12 +1450,27 @@ function moverHemi(h, t) {
     const [mx, my] = b.muneca;
     const lleva = `translate(${ps[3][0].toFixed(2)} ${ps[3][1].toFixed(2)}) rotate(${(giro - b.giro0).toFixed(2)}) translate(${-mx} ${-my})`;
     b.mano.setAttribute('transform', lleva);
-    if (b.izq) h.efecto?.setAttribute('transform', lleva); // lo que saca del afro va con el puño
+    b.lleva?.setAttribute('transform', lleva);
+    if (b.izq) muneca = ps[3];
     if (b.guantes) {
       const u = ((t % h.part.dur) + h.part.dur) % h.part.dur,
         tipo = b.guantes.findLast(([desde]) => desde <= u)[1];
       b.propios.forEach((e) => (e.style.display = tipo === 'R' ? '' : 'none'));
       for (const id in b.otros) b.otros[id].style.display = id === tipo ? '' : 'none';
+    }
+  }
+
+  if (h.sombreros) {
+    const u = t % h.part.dur,
+      [desde, hasta] = h.part.enMano,
+      [dx, dy, giro, tam] = h.curvas.sombrero(t);
+    for (const e of h.sombreros) {
+      const [cx, cy, suGiro, suTam] = numeros(e.dataset.centro);
+      const [x, y, g, k] =
+        u > desde && u < hasta
+          ? [muneca[0] + dx, muneca[1] + dy, giro - suGiro, tam / suTam]
+          : [118, 41.4, 0, 1];
+      e.setAttribute('transform', `translate(${x} ${y}) rotate(${g}) scale(${k}) translate(${-cx} ${-cy})`);
     }
   }
 
@@ -1512,7 +1547,10 @@ function calmar(antes, svg) {
     for (const svg of document.querySelectorAll('svg.mascot.vivo')) {
       if (!hemis.has(svg)) {
         svg.classList.add('fluido');
-        hemis.set(svg, { h: armarHemi(svg), desde: performance.now(), visible: true });
+        // si el Inicio se vuelve a dibujar a medio saludo, el del sombrero sigue donde iba (--saludo, en ms)
+        const va =
+          animDe(svg) === 'chalan' ? parseFloat(getComputedStyle(svg).getPropertyValue('--saludo')) || 0 : 0;
+        hemis.set(svg, { h: armarHemi(svg), desde: performance.now() + va, visible: true });
         visibles.observe(svg);
       } else if (hemis.get(svg).pausa)
         // a la par del css, que empieza de nuevo

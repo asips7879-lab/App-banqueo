@@ -1014,7 +1014,7 @@ for (const [id, i, ai] of [
 const pulgarPinza = (id) => {
   const { i, ai } = BRAZOS[id],
     d = 'M5 -8 L11.5 -19';
-  return `<g transform="translate(${i.at(-1)}) rotate(${red1(datosBrazo(i, 'pinza', false, ai).ang)}) scale(${ESCALA_GUANTE})">${trazo(d, LINEA, 10.6) + trazo(d, GUANTE.blanco, 5.6)}</g>`;
+  return `<g class="chalan-pulgar"><g transform="translate(${i.at(-1)}) rotate(${red1(datosBrazo(i, 'pinza', false, ai).ang)}) scale(${ESCALA_GUANTE})">${trazo(d, LINEA, 10.6) + trazo(d, GUANTE.blanco, 5.6)}</g></g>`;
 };
 // Cara de mewing (imita el video): el índice izquierdo hace «shh» en la boca de la cara y luego señala la
 // mandíbula; la mano derecha queda en la correa, como en el saludo.
@@ -2193,17 +2193,18 @@ const DIBUJO_ACC = {
       );
     },
   },
-  // Sombrero de chalán: al saludar (`c.saluda`, POSE_TIENDA y poseInicio) trae sus tres sitios y el CSS los turna con
-  // las fases de la pose (anim-chalan): en la cabeza, en alto y contra el pecho.
+  // Sombrero de chalán: al saludar (`c.saluda`, POSE_TIENDA y poseInicio) trae sus tres dibujos y el CSS los turna con
+  // las fases de la pose (anim-chalan): en la cabeza, en alto y contra el pecho. js/movimiento.js lleva el pulgar con la
+  // mano y el sombrero de un sitio al otro (data-centro: centro, giro y tamaño de cada dibujo).
   sombreroChalan: {
     capa: 'cabeza',
     perfil: { encima: imagen('img/accesorios/chalan-perfil.webp', CHALAN_IMG.perfil) },
     svg: (c) => {
       const puesto = imagen('img/accesorios/chalan-puesto.webp', CHALAN_IMG.puesto);
       return c.saluda
-        ? `<g class="hemi-fase-1" opacity="0">${pulgarPinza('chalanAgarra')}</g><g class="chalan-puesto">${puesto}</g>` +
-            `<g class="hemi-fase-2" opacity="0">${pulgarPinza('chalanAlto')}${imagen('img/accesorios/chalan-alto.webp', CHALAN_IMG.alto)}</g>` +
-            `<g class="hemi-fase-3" opacity="0">${pulgarPinza('chalanPecho')}<g transform="translate(97 150) rotate(14) scale(.85) translate(-118 -41.4)">${puesto}</g></g>`
+        ? `<g class="hemi-fase-1" opacity="0">${pulgarPinza('chalanAgarra')}</g><g class="chalan-puesto" data-centro="118 41.4 0 1">${puesto}</g>` +
+            `<g class="hemi-fase-2" opacity="0">${pulgarPinza('chalanAlto')}<g data-centro="30 20 -26 .85">${imagen('img/accesorios/chalan-alto.webp', CHALAN_IMG.alto)}</g></g>` +
+            `<g class="hemi-fase-3" opacity="0">${pulgarPinza('chalanPecho')}<g data-centro="118 41.4 0 1" transform="translate(97 150) rotate(14) scale(.85) translate(-118 -41.4)">${puesto}</g></g>`
         : puesto;
     },
   },
