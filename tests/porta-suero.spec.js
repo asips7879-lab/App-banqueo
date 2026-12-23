@@ -86,38 +86,74 @@ test('no tapa ojos, cejas ni burbujas', async ({ app, page }) => {
   }
 });
 
-test('en Inicio Hemi lo pasea sin salirse; con reducir movimiento queda quieto', async ({ app, page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await app.abrir({ estado: PUESTO });
-  expect(await animaciones(page, '.hero')).toEqual([
-    'suero-gota',
-    'suero-inclina',
-    'suero-mece',
-    'suero-pasea',
-    'suero-pasos',
-  ]);
-  // En ningún momento del paseo el soporte ni la bolsa salen de la pantalla
-  for (const width of [320, 360, 600, 700, 800, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 640 });
-    const [izq, der] = await page.locator('.hero svg.mascot').evaluate((svg) => {
-      const l = svg.getAnimations({ subtree: true }).filter((a) => /^suero-/.test(a.animationName));
-      l.forEach((a) => a.pause());
-      const x = [];
-      for (let ms = 0; ms <= 12000; ms += 400) {
-        l.forEach((a) => (a.currentTime = ms));
-        for (const e of svg.querySelectorAll('.suero-inclina image')) {
-          const r = e.getBoundingClientRect();
-          x.push(r.left, r.right);
-        }
+// Recorre la caminata completa (12 s): los bordes del porta-suero y de las burbujas, por dónde va el cuerpo (en
+// unidades de Hemi) y qué piernas se ven
+const caminata = (page, donde) =>
+  page.locator(donde).evaluate((svg) => {
+    const l = svg.getAnimations({ subtree: true }).filter((a) => /^suero-/.test(a.animationName));
+    l.forEach((a) => a.pause());
+    const x = [],
+      cuerpo = [],
+      pies = [];
+    for (let ms = 0; ms < 12000; ms += 75) {
+      l.forEach((a) => (a.currentTime = ms));
+      for (const e of svg.querySelectorAll('.suero-inclina image, .hemi-burbuja')) {
+        const r = e.getBoundingClientRect();
+        x.push(r.left, r.right);
       }
-      return [Math.min(...x), Math.max(...x)];
+      cuerpo.push(parseFloat(getComputedStyle(svg.querySelector('.hemi-inclina')).translate) || 0);
+      const v = ['i', 'd', 'o'].filter(
+        (p) => getComputedStyle(svg.querySelector(`.pasea-${p}`)).opacity === '1',
+      );
+      if (pies.at(-1) !== v.join()) pies.push(v.join());
+    }
+    return { izq: Math.min(...x), der: Math.max(...x), cuerpo, pies: pies.join(' ') };
+  });
+const PASOS = 'd i d i d i d i';
+
+test('en Inicio camina de izquierda a derecha y de vuelta, paso a paso, sin salirse ni pisar el texto', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: PUESTO });
+  for (const width of [320, 360, 390, 430, 640, 641, 700, 800, 1023, 1024, 1280, 1600]) {
+    await page.setViewportSize({ width, height: 700 });
+    const r = await caminata(page, '.hero svg.mascot');
+    // en el celular Hemi va arriba del texto; en pantallas anchas, a su derecha
+    const [min, max] = await page.evaluate(() => {
+      const c = document.querySelector('.hero').getBoundingClientRect(),
+        texto = document.querySelector('.hero h2, .hero h1').parentElement.getBoundingClientRect();
+      return innerWidth > 640 ? [texto.right, c.right] : [Math.min(c.left, 0), innerWidth];
     });
-    expect.soft(izq, `${width} px`).toBeGreaterThanOrEqual(0);
-    expect.soft(der, `${width} px`).toBeLessThanOrEqual(width);
+    expect.soft(r.izq, `${width} px`).toBeGreaterThanOrEqual(min);
+    expect.soft(r.der, `${width} px`).toBeLessThanOrEqual(max);
+    expect
+      .soft(Math.max(...r.cuerpo) - Math.min(...r.cuerpo), `${width} px`)
+      .toBeGreaterThanOrEqual(width < 390 ? 40 : 48);
+    expect.soft(r.pies).toBe(`o ${PASOS} o i d i d i d i d o`);
   }
+});
+
+test('dormido o agotado no camina', async ({ app, page }) => {
+  await app.abrir();
+  for (const [animo, camina] of [
+    ['sonriente', 1],
+    ['dormido', 0],
+    ['agotado', 0],
+  ]) {
+    await montar(page, animo);
+    await expect(page.locator('#h .pasea-i'), animo).toHaveCount(camina);
+    await expect(page.locator('#h .suero-paseo'), animo).toHaveCount(camina);
+  }
+});
+
+test('con reducir movimiento Hemi queda de pie, quieto', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await app.abrir({ estado: PUESTO });
   expect(await animaciones(page, '.hero')).toEqual([]);
   await expect(page.locator('.hero .suero-gota').first()).toHaveCSS('opacity', '1');
+  await expect(page.locator('.hero .pasea-o')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.hero .pasea-i')).toHaveCSS('opacity', '0');
 });
 
 test('en las preguntas Hemi no pasea y gotea rápido', async ({ app, page }) => {
@@ -156,6 +192,14 @@ test('en la tienda se compra desde el nivel 28 y muestra el goteo rápido y la c
   await expect.poll(() => visibles(500)).toEqual([]);
   expect(await visibles(4000)).toEqual(['rapido']);
   expect(await visibles(7000)).toEqual(['feliz']);
+  // camina dentro de su tarjeta
+  for (const width of [320, 390, 700, 1280, 1600]) {
+    await page.setViewportSize({ width, height: 700 });
+    const r = await caminata(page, `[data-item="${ID}"] svg.mascot`),
+      caja = await t.evaluate((e) => e.getBoundingClientRect().toJSON());
+    expect.soft(r.izq, `${width} px`).toBeGreaterThanOrEqual(caja.left);
+    expect.soft(r.der, `${width} px`).toBeLessThanOrEqual(caja.right);
+  }
   await t.locator('[data-acc]').click();
   const s = await app.estado();
   expect(s.owned).toContain(ID);

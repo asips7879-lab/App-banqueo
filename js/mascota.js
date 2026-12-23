@@ -980,6 +980,23 @@ const PIERNAS = {
       [152, 189, -20, 1],
     ],
   },
+  // el mismo paso con la otra rodilla
+  pasoI: {
+    i: [
+      [99, 160],
+      [82, 174],
+      [86, 188],
+    ],
+    d: [
+      [137, 160],
+      [139, 182],
+      [140, 198],
+    ],
+    zapatos: [
+      [84, 189, 20, -1],
+      [140, 199, 0, 1],
+    ],
+  },
   abiertas: {
     i: [
       [99, 160],
@@ -3037,6 +3054,7 @@ const DIBUJO_ACC = {
   // feliz la bolsa sonríe. En la tienda (`c.muestra`) se turnan las tres cosas.
   portaSueroCompanero: {
     capa: 'escudo',
+    pasea: (c) => !c.examen && !['dormido', 'agotado'].includes(c.animo),
     brazo: [
       [55, 121],
       [42, 127],
@@ -3061,7 +3079,7 @@ const DIBUJO_ACC = {
         rapido = c.examen || c.muestra,
         feliz = !c.examen && ['feliz', 'euforico', 'saltando', 'celebrando'].includes(c.animo);
       return (
-        `<g class="suero-inclina${c.examen ? '' : ' suero-paseo'}">${pieza('soporte')}<g class="suero-bolsa">${pieza('bolsa')}` +
+        `<g class="suero-inclina${DIBUJO_ACC.portaSueroCompanero.pasea(c) ? ' suero-paseo' : ''}">${pieza('soporte')}<g class="suero-bolsa">${pieza('bolsa')}` +
         (feliz ? `<g class="suero-feliz">${pieza('feliz')}</g>` : '') +
         (c.examen ? '' : `<g class="suero-lento">${gota}</g>`) +
         (rapido
@@ -3614,6 +3632,11 @@ function hemi({
   if (golpe) {
     const patada = { ...piernas, i: golpe.pierna, zapatos: [golpe.zapato, piernas.zapatos[1]] };
     s += `<g class="martillo-patada" opacity="0">${dePie(patada)}</g><g class="martillo-de-pie">${dePie(piernas)}</g>`;
+  } else if (piernas === PIERNAS.quieto && puesto.some((id) => DIBUJO_ACC[id].pasea?.(c))) {
+    // Camina: un pie, el otro y los dos en el piso (css, .pasea-*)
+    s += [PIERNAS.pasoI, PIERNAS.paso, piernas]
+      .map((ps, i) => `<g class="pasea-${'ido'[i]}"${i < 2 ? ' opacity="0"' : ''}>${dePie(ps)}</g>`)
+      .join('');
   } else s += dePie(piernas);
   s += '</g>';
   // Cuerpo bicóncavo, ropa y ojeras del residente

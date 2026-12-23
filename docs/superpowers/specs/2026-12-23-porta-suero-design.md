@@ -5,8 +5,9 @@
 
 ## Qué se ve
 
-- **Inicio:** Hemi lo lleva en la mano izquierda, lo pasea unos pasos a la derecha y vuelve (12 s). El soporte se
-  inclina, la bolsa se mece y el suero gotea lento.
+- **Inicio:** Hemi lo lleva en la mano izquierda, camina con él de izquierda a derecha y de vuelta, paso a paso
+  (12 s; así lo pidió Jorge al ver la primera versión). El soporte se inclina, la bolsa se mece y el suero gotea lento.
+- **Dormido o agotado:** no camina.
 - **Preguntas:** quieto y con goteo rápido.
 - **Hemi feliz** (meta cumplida, buena nota): la bolsa sonríe, con corazones y estrellas.
 - **Tienda:** desde el nivel 28 por 595 monedas (precio de siempre); se turnan goteo lento, rápido y carita.
