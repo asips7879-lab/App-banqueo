@@ -90,8 +90,12 @@ test('no tapa ojos, cejas ni burbujas', async ({ app, page }) => {
 // unidades de Hemi) y qué piernas se ven
 const caminata = (page, donde) =>
   page.locator(donde).evaluate((svg) => {
-    const l = svg.getAnimations({ subtree: true }).filter((a) => /^suero-/.test(a.animationName));
-    l.forEach((a) => a.pause());
+    const todas = svg.getAnimations({ subtree: true }),
+      l = todas.filter((a) => /^suero-/.test(a.animationName));
+    todas.forEach((a) => {
+      a.pause();
+      a.currentTime = 0; // las burbujas, siempre en el mismo sitio
+    });
     const x = [],
       cuerpo = [],
       pies = [];
@@ -127,11 +131,24 @@ test('en Inicio camina de izquierda a derecha y de vuelta, paso a paso, sin sali
     });
     expect.soft(r.izq, `${width} px`).toBeGreaterThanOrEqual(min);
     expect.soft(r.der, `${width} px`).toBeLessThanOrEqual(max);
-    expect
-      .soft(Math.max(...r.cuerpo) - Math.min(...r.cuerpo), `${width} px`)
-      .toBeGreaterThanOrEqual(width < 390 ? 40 : 48);
+    expect.soft(Math.max(...r.cuerpo) - Math.min(...r.cuerpo), `${width} px`).toBeGreaterThanOrEqual(38);
     expect.soft(r.pies).toBe(`o ${PASOS} o i d i d i d i d o`);
   }
+});
+
+test('las ruedas no se despegan del piso al caminar', async ({ app, page }) => {
+  await app.abrir({ estado: PUESTO });
+  const sube = await page.locator('.hero svg.mascot').evaluate((svg) => {
+    const l = svg.getAnimations({ subtree: true }),
+      y = [];
+    l.forEach((a) => a.pause());
+    for (let ms = 0; ms < 12000; ms += 75) {
+      l.forEach((a) => (a.currentTime = ms));
+      y.push(svg.querySelector('.suero-inclina > image').getBoundingClientRect().bottom);
+    }
+    return ((Math.max(...y) - Math.min(...y)) * 240) / svg.getBoundingClientRect().width;
+  });
+  expect(sube).toBeLessThan(6); // unidades de Hemi; el saltito de siempre pasa de 12
 });
 
 test('dormido o agotado no camina', async ({ app, page }) => {

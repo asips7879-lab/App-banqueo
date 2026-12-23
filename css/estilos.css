@@ -1034,8 +1034,8 @@ svg.mascot {
    lo que deja libre cada pantalla). El soporte se inclina desde la mano, que está en (8, 118), y la bolsa se mece
    desde el gancho */
 .mascot {
-  --paso-de: 2px;
-  --paso-a: 44px;
+  --paso-de: 4px;
+  --paso-a: 42px;
 }
 @media (min-width: 360px) {
   .mascot {
@@ -1051,15 +1051,15 @@ svg.mascot {
 }
 @media (min-width: 641px) and (max-width: 1023px) {
   .hero .mascot:has(.suero-inclina) {
-    --paso-de: 0px;
-    --paso-a: 48px;
+    --paso-de: 1px;
+    --paso-a: 43px;
     max-width: 230px; /* más chico: junto al texto no hay sitio para caminar */
   }
 }
 @media (min-width: 1024px) {
   .mascot {
-    --paso-de: -12px;
-    --paso-a: 64px;
+    --paso-de: -8px;
+    --paso-a: 58px;
   }
 }
 .vitrina .mascot:has(.suero-paseo) {
@@ -1088,6 +1088,13 @@ svg.mascot {
 }
 :is(.hero, .vitrina) .mascot.vivo:has(.suero-paseo) :is(.hemi-inclina, .hemi-sombra) {
   animation: suero-pasea 12s linear infinite;
+}
+/* Con el soporte en el piso respira sin el saltito de siempre: las ruedas se despegarían */
+:is(.hero, .vitrina) .mascot.vivo:has(.suero-paseo) .hemi-todo {
+  animation: suero-respira 2.1s var(--suave) infinite alternate;
+}
+:is(.hero, .vitrina) .mascot.vivo:has(.suero-paseo) :is(.hemi-cabeza, .hemi-piernas) {
+  animation: none;
 }
 :is(.hero, .vitrina) .mascot.vivo .pasea-i {
   animation: suero-pie-i 12s step-end infinite;
@@ -1598,6 +1605,11 @@ svg.mascot {
     transform: translateY(6px) scale(1.1, 0.5);
   }
 }
+@keyframes suero-respira {
+  to {
+    transform: scale(1.012, 0.985);
+  }
+}
 @keyframes suero-pasea {
   0%,
   12%,
@@ -1613,67 +1625,67 @@ svg.mascot {
   }
   13.88% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.06);
-    rotate: -1.2deg;
+    rotate: -0.8deg;
   }
   17.62% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.19);
-    rotate: 1.2deg;
+    rotate: 0.8deg;
   }
   21.38% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.31);
-    rotate: -1.2deg;
+    rotate: -0.8deg;
   }
   25.12% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.44);
-    rotate: 1.2deg;
+    rotate: 0.8deg;
   }
   28.88% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.56);
-    rotate: -1.2deg;
+    rotate: -0.8deg;
   }
   32.62% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.69);
-    rotate: 1.2deg;
+    rotate: 0.8deg;
   }
   36.38% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.81);
-    rotate: -1.2deg;
+    rotate: -0.8deg;
   }
   40.12% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.94);
-    rotate: 1.2deg;
+    rotate: 0.8deg;
   }
   57.88% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.94);
-    rotate: 1.2deg;
+    rotate: 0.8deg;
   }
   61.62% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.81);
-    rotate: -1.2deg;
+    rotate: -0.8deg;
   }
   65.38% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.69);
-    rotate: 1.2deg;
+    rotate: 0.8deg;
   }
   69.12% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.56);
-    rotate: -1.2deg;
+    rotate: -0.8deg;
   }
   72.88% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.44);
-    rotate: 1.2deg;
+    rotate: 0.8deg;
   }
   76.62% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.31);
-    rotate: -1.2deg;
+    rotate: -0.8deg;
   }
   80.38% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.19);
-    rotate: 1.2deg;
+    rotate: 0.8deg;
   }
   84.12% {
     translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.06);
-    rotate: -1.2deg;
+    rotate: -0.8deg;
   }
 }
 @keyframes suero-pie-i {
