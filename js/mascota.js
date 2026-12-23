@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py y bata_cafe.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py y chalan.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -63,6 +63,12 @@ const MARTILLO_IMG = [-32.94, -65.64, 55.14, 94.18];
 const MARTILLO_CHISPAS = [-45.99, -69.42, 81.98, 42.7];
 const MARTILLO_ESTRELLA = [-12.6, -12.6, 25.5, 25.5];
 // Porta-suero: soporte, bolsa, bolsa con carita, gota, rayitas del goteo rápido y corazones
+// Sombrero de chalán: puesto (también en la venia), inclinado en la mano y de perfil
+const CHALAN_IMG = {
+  puesto: [55, 22.04, 126, 38.73],
+  alto: [-19.03, -8.9, 98.06, 57.8],
+  perfil: [52.6, 25.3, 108.81, 35.4],
+};
 const SUERO_IMG = {
   soporte: [-26.74, 32.49, 69.47, 182],
   bolsa: [-41.71, 40.6, 38.69, 133.95],
@@ -401,7 +407,7 @@ function trazosManga(ps, largo) {
 
 // Guante blanco de caricatura, con el puño enrollado. Coordenadas locales: la muñeca en (0, 0) y los dedos hacia
 // arriba (−y). tipo: 'abierta' (saluda), 'suelta' (mano relajada), 'puno', 'indice' o 'pulgar' (puño con ese dedo
-// estirado).
+// estirado), 'pinza' (tres dedos juntos sobre un borde, como el ala de un sombrero; el pulgar va por detrás: `pulgarPinza`).
 const GUANTE = { blanco: '#FFFFFF', sombra: '#D3DBE5', linea: '#8C98A8' };
 const ESCALA_GUANTE = 0.9;
 const PUNO_D =
@@ -441,6 +447,15 @@ const MANOS = {
     palma: PUNO_D,
     dedos: [...NUDILLOS, ['-3.4 -17', '-4.8 -28.6', 7.6]],
     pliegues: 'M9 -16.4 H1.6 M9.2 -12.4 H0.8 M8.6 -8.4 H1.6', // los otros dedos, doblados de lado
+  },
+  pinza: {
+    palma: 'M-7 -3 C-9.6 -7 -9.8 -14 -8 -18 C-3 -20 4 -20 8 -18 C9.8 -14 9.4 -7 7 -3 C2 -2.2 -2 -2.2 -7 -3 Z',
+    dedos: [
+      ['-6.2 -15', '-6.4 -25', 5],
+      ['6.2 -15', '6.4 -25', 5],
+      ['0 -15', '0 -27.5', 5],
+    ],
+    pliegues: 'M-3.2 -7.4 V-11.5 M0.6 -7.4 V-12',
   },
 };
 function guante(x, y, ang, tipo = 'abierta', espejo = false) {
@@ -963,6 +978,43 @@ const BRAZOS = {
     gi: 'puno',
     gd: 'puno',
   },
+};
+// Sombrero de chalán: la mano izquierda agarra el ala, lo levanta y lo lleva al pecho; la derecha sigue como al saludar
+for (const [id, i, ai] of [
+  [
+    'chalanAgarra',
+    [
+      [55, 122],
+      [10, 84],
+      [48, 52],
+    ],
+    45,
+  ],
+  [
+    'chalanAlto',
+    [
+      [55, 121],
+      [20, 72],
+      [71, 29],
+    ],
+    -115,
+  ],
+  [
+    'chalanPecho',
+    [
+      [55, 122],
+      [16, 116],
+      [36.5, 142.5],
+    ],
+    -36,
+  ],
+])
+  BRAZOS[id] = { ...BRAZOS.saludo, i, ai, gi: 'pinza' };
+// El pulgar de la 'pinza': se dibuja antes que el sombrero para que el ala quede entre él y los dedos
+const pulgarPinza = (id) => {
+  const { i, ai } = BRAZOS[id],
+    d = 'M5 -8 L11.5 -19';
+  return `<g transform="translate(${i.at(-1)}) rotate(${red1(datosBrazo(i, 'pinza', false, ai).ang)}) scale(${ESCALA_GUANTE})">${trazo(d, LINEA, 10.6) + trazo(d, GUANTE.blanco, 5.6)}</g>`;
 };
 // Cara de mewing (imita el video): el índice izquierdo hace «shh» en la boca de la cara y luego señala la
 // mandíbula; la mano derecha queda en la correa, como en el saludo.
@@ -2139,6 +2191,20 @@ const DIBUJO_ACC = {
         `<g class="serums-abierta" opacity="0">${pieza('mariposa-abierta', SERUMS_ABIERTA)}</g>` +
         `<g class="serums-cerrada">${pieza('mariposa-cerrada', SERUMS_CERRADA)}</g></g></g>`
       );
+    },
+  },
+  // Sombrero de chalán: al saludar (`c.saluda`, POSE_TIENDA y poseInicio) trae sus tres sitios y el CSS los turna con
+  // las fases de la pose (anim-chalan): en la cabeza, en alto y contra el pecho.
+  sombreroChalan: {
+    capa: 'cabeza',
+    perfil: { encima: imagen('img/accesorios/chalan-perfil.webp', CHALAN_IMG.perfil) },
+    svg: (c) => {
+      const puesto = imagen('img/accesorios/chalan-puesto.webp', CHALAN_IMG.puesto);
+      return c.saluda
+        ? `<g class="hemi-fase-1" opacity="0">${pulgarPinza('chalanAgarra')}</g><g class="chalan-puesto">${puesto}</g>` +
+            `<g class="hemi-fase-2" opacity="0">${pulgarPinza('chalanAlto')}${imagen('img/accesorios/chalan-alto.webp', CHALAN_IMG.alto)}</g>` +
+            `<g class="hemi-fase-3" opacity="0">${pulgarPinza('chalanPecho')}<g transform="translate(97 150) rotate(14) scale(.85) translate(-118 -41.4)">${puesto}</g></g>`
+        : puesto;
     },
   },
   pelitoSuerte: {
@@ -3661,6 +3727,20 @@ const POSE_TIENDA = {
   monoConcentracion: { animo: 'feliz', ctx: { suelta: true } },
   gorraModoMaraton: { animo: 'feliz', ctx: { gira: true } },
   sombreroSerums: { animo: 'sonriente', ctx: { racha: 7 } },
+  // Saluda, agarra el ala, levanta el sombrero y hace la venia
+  sombreroChalan: {
+    animo: 'sonriente',
+    bocaFin: 'grande',
+    quieta: 0,
+    fases: [
+      { brazos: 'saludo' },
+      { brazos: 'chalanAgarra' },
+      { brazos: 'chalanAlto' },
+      { brazos: 'chalanPecho' },
+    ],
+    ctx: { saluda: true },
+    anim: 'anim-chalan',
+  },
   pelitoSuerte: { animo: 'sonriente', ojos: 'brillantes', brazos: 'senala', anim: 'anim-senala' },
   copeteJefeGuardia: {
     animo: 'sonriente',
@@ -3825,16 +3905,23 @@ const POSE_TIENDA = {
   aura: { animo: 'euforico', brazos: 'rock', piernas: 'abiertas', extra: '', anim: 'anim-poder' },
 };
 
+const ocupaIzquierda = (id) => {
+  const { capa, zurda, brazo } = DIBUJO_ACC[id] || {};
+  return capa === 'escudo' || !!zurda || !!brazo;
+};
 // Pose de reposo del Inicio, solo de buen ánimo: con la cara de mewing imita el video; con la melena se arregla
 // el pelo (si lleva las dos, gana la cara). Si no, la de siempre.
-const poseInicio = (animo, equip) =>
+// Al abrir la app (`abre`), el sombrero de chalán saluda antes que todo eso, si la mano izquierda está libre.
+const poseInicio = (animo, equip, abre = false) =>
   animo !== 'sonriente' && animo !== 'feliz'
     ? null
-    : equip.includes('caraMewing')
-      ? POSE_TIENDA.caraMewing
-      : equip.includes('melenaAlViento')
-        ? POSE_TIENDA.melenaAlViento
-        : null;
+    : abre && equip.includes('sombreroChalan') && !equip.some(ocupaIzquierda)
+      ? POSE_TIENDA.sombreroChalan
+      : equip.includes('caraMewing')
+        ? POSE_TIENDA.caraMewing
+        : equip.includes('melenaAlViento')
+          ? POSE_TIENDA.melenaAlViento
+          : null;
 
 // ---------- Efectos del ánimo ----------
 const ESTRELLA_D = `M${polilinea(Array.from({ length: 10 }, (_, i) => arco(0, 0, i % 2 ? 4 : 9, i % 2 ? 4 : 9, i * 36 - 90, 0, 1)[0]))} Z`;
@@ -4145,7 +4232,7 @@ function hemi({
   if (pose && pose.anim) cls += ' ' + pose.anim;
   // Al saludar, la mano derecha sujeta la correa; sin mochila, el brazo cae suelto
   const postura = (id) =>
-    mochila || !['saludo', 'punoCorrea'].includes(id)
+    mochila || BRAZOS[id].d !== BRAZOS.saludo.d
       ? BRAZOS[id]
       : { ...BRAZOS[id], d: BRAZOS.caidos.d, gd: BRAZOS.caidos.gd };
   const brazos = postura(a.brazos);
@@ -4304,7 +4391,12 @@ function hemi({
     s += a.ojosFin
       ? `<g class="hemi-ojos">${ojosHemi(a.ojos, p, k, cejas)}</g><g class="hemi-ojos-fin" opacity="0">${ojosHemi(a.ojosFin, p, k + 'f', cejas)}</g>`
       : ojosHemi(a.ojos, p, k, cejas);
-  if (!mewing && !a.asombro) s += boca(a.boca, k);
+  if (!mewing && !a.asombro)
+    s +=
+      boca(a.boca, k) +
+      (a.bocaFin && !tapaBoca
+        ? `<g class="hemi-boca-fin" opacity="0">${bocaHemi(a.bocaFin, k + 'f')}</g>`
+        : '');
   s += capa('cara') + '</g>' + (dePerfil ? '</g>' : '') + capa('cuello');
   // Asa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   if (mochila) s += asaHemi();
