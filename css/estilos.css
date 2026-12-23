@@ -3853,16 +3853,6 @@ input[aria-invalid='true'] {
     opacity: 0;
   }
 }
-@keyframes tienda-posa {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  55%,
-  80% {
-    transform: rotate(-2deg);
-  }
-}
 @keyframes melena-abiertos {
   0%,
   57% {
