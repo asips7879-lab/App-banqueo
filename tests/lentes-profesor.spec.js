@@ -70,11 +70,10 @@ test('el marco deja libres las pupilas: con los ojos a medio cerrar baja un poco
   await app.abrir();
   const normal = await montar(page, { animo: 'sonriente' }, 0);
   expect(normal.ceja).toBeNull();
-  for (const animo of ['feliz', 'pensando', 'euforico', 'celebrando'])
+  for (const animo of ['feliz', 'pensando', 'serio', 'euforico', 'celebrando'])
     expect(await montar(page, { animo }, 0), animo).toEqual(normal);
-  const serio = await montar(page, { animo: 'serio' }, 0);
-  expect(serio.marco).toBeGreaterThan(normal.marco + 3);
-  expect((await montar(page, { animo: 'cansado' }, 0)).marco).toBeGreaterThan(serio.marco);
+  for (const op of [{ animo: 'cansado' }, { animo: 'feliz', pose: { ojos: 'entrecerrados' } }])
+    expect((await montar(page, op, 0)).marco).toBeGreaterThan(normal.marco + 3);
 });
 
 test('con sospecha los lentes resbalan, sube la ceja y así se quedan', async ({ app, page }) => {

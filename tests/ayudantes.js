@@ -76,8 +76,12 @@ class App {
     this.banco = banco;
     const momento = new Date(`${fecha}T10:00:00-05:00`);
     // reloj: true controla también los temporizadores (para el cronómetro del simulacro).
-    if (reloj) await page.clock.install({ time: momento });
-    else await page.clock.setFixedTime(momento);
+    if (reloj) {
+      // Los cuadros de Hemi (js/movimiento.js) siguen con el reloj real: simular 60 por segundo haría lentísimo runFor
+      await page.addInitScript(() => (window.cuadroReal = window.requestAnimationFrame));
+      await page.clock.install({ time: momento });
+      await page.addInitScript(() => (window.requestAnimationFrame = window.cuadroReal));
+    } else await page.clock.setFixedTime(momento);
     await page.addInitScript(
       ({ banco, nube }) => {
         // Sin nube: true, la app corre en modo local (no toca el Supabase real de js/config.js)

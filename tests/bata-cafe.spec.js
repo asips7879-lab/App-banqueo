@@ -135,7 +135,7 @@ test('cada mancha sorprende más: ojos, cejas y boca crecen', async ({ app, page
     return [...document.querySelectorAll('.cafe-asombro')].map((g) => {
       const boca = g.querySelector('.hemi-boca').getBoundingClientRect();
       const cejas = g.querySelector('.hemi-cejas').getBoundingClientRect();
-      const ojo = g.querySelector('circle[stroke]').getBoundingClientRect();
+      const ojo = g.querySelector('ellipse[stroke]').getBoundingClientRect();
       return [boca.height, -cejas.top, ojo.width];
     });
   }, ID);

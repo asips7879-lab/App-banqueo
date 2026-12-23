@@ -321,10 +321,22 @@ test('en el Inicio, con la melena puesta Hemi se arregla el pelo con la mano en 
   const hero = page.locator('.hero svg.mascot');
   await expect(hero).toHaveAttribute('data-animo', 'sonriente');
   await expect(hero).toHaveClass(/\banim-melena\b/);
-  expect(await hero.locator('.hemi-brazo-i').evaluate((g) => g.getAnimations()[0]?.animationName)).toBe(
-    'tienda-melena',
-  );
-  expect(await hero.locator('.hemi-brazo-d').evaluate((g) => g.getAnimations().length)).toBe(0);
+  // la mano izquierda baja por el pelo; la derecha sigue en la cadera (js/movimiento.js)
+  const [izq, der] = await hero.evaluate(async (svg) => {
+    const manos = ['i', 'd'].map((l) => svg.querySelector(`.hemi-brazo-${l} .hemi-mano`)),
+      pasos = [[], []],
+      k = 240 / svg.getBoundingClientRect().width;
+    for (const fin = performance.now() + 2700; performance.now() < fin; ) {
+      await new Promise(requestAnimationFrame);
+      manos.forEach((m, i) => {
+        const r = m.getBoundingClientRect();
+        pasos[i].push([r.left * k, r.top * k]);
+      });
+    }
+    return pasos.map((l) => Math.max(...l.map(([x, y]) => Math.hypot(x - l[0][0], y - l[0][1]))));
+  });
+  expect(izq).toBeGreaterThan(15);
+  expect(der).toBeLessThan(10);
 });
 
 test('en el Inicio, con la melena las piernas y la sombra no hacen el saltito que el cuerpo ya no hace', async ({

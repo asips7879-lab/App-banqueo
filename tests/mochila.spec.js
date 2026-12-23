@@ -8,13 +8,13 @@ const partes = (page, op) =>
   page.evaluate((op) => {
     const svg = op ? hemi(op) : document.querySelector('.hero svg.mascot').outerHTML;
     return {
-      bolsa: svg.includes(CUERO.costura) && svg.includes('M160 76 C174 62'),
-      correa: svg.includes(CORREA_D),
+      bolsa: svg.includes(CUERO.base) && svg.includes('M160 108 C172 100'),
+      correa: svg.includes(ASA_D),
       burbujas: (svg.match(/class="hemi-burbuja"/g) || []).length,
     };
   }, op);
-const CON = { bolsa: true, correa: true, burbujas: 6 };
-const SIN = { bolsa: false, correa: false, burbujas: 6 };
+const CON = { bolsa: true, correa: true, burbujas: 5 };
+const SIN = { bolsa: false, correa: false, burbujas: 5 };
 const nivel = (page, n) => page.evaluate((n) => xpDelNivel(n), n);
 
 test('se dibuja con mochila hasta Externo y sin ella desde Interno; las burbujas se quedan', async ({

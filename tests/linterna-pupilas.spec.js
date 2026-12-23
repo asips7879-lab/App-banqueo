@@ -74,7 +74,8 @@ test('al alumbrarse, el haz llega al ojo y las dos pupilas se achican', async ({
   });
   expect(d).toBeLessThan(15); // dentro del ojo
   await alSegundo(page, 8.9);
-  (await anchoPupila(page)).forEach((w, i) => expect(w).toBeCloseTo(antes[i], 1));
+  // vuelven a su tamaño (el cuerpo respira y se inclina: un 5 % de margen)
+  (await anchoPupila(page)).forEach((w, i) => expect(w / antes[i]).toBeCloseTo(1, 1));
 });
 
 test('con el brazo abajo o con reducir movimiento no se apunta a los ojos', async ({ app, page }) => {
