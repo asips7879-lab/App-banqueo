@@ -59,6 +59,24 @@ test('no tapa ojos, cejas ni burbujas', async ({ app, page }) => {
   }
 });
 
+test('puesto va al centro de la cabeza, también al volver a ponérselo', async ({ app, page }) => {
+  await app.abrir({ estado: con() });
+  const r = await page.locator(HERO).evaluate((svg) => {
+    const l = svg.getAnimations({ subtree: true }).filter((a) => /^chalan-/.test(a.animationName));
+    l.forEach((a) => a.pause());
+    const centro = (e) => {
+      const { left, width } = e.getBoundingClientRect();
+      return left + width / 2;
+    };
+    const u = svg.getBoundingClientRect().width / 240;
+    return [100, 600, 4400, 4900].map((ms) => {
+      l.forEach((a) => (a.currentTime = ms));
+      return Math.abs((centro(svg.querySelector('.chalan-puesto image')) - centro(svg)) / u - (CU.x - 120));
+    });
+  });
+  for (const lejos of r) expect(lejos).toBeLessThan(1.5);
+});
+
 test('al abrir la app Hemi agarra el sombrero, lo levanta y hace la venia, una sola vez', async ({
   app,
   page,

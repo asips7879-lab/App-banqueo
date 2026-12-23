@@ -65,9 +65,9 @@ const MARTILLO_ESTRELLA = [-12.6, -12.6, 25.5, 25.5];
 // Porta-suero: soporte, bolsa, bolsa con carita, gota, rayitas del goteo rápido y corazones
 // Sombrero de chalán: puesto (también en la venia), inclinado en la mano y de perfil
 const CHALAN_IMG = {
-  puesto: [44, 18.64, 126, 38.73],
+  puesto: [55, 22.04, 126, 38.73],
   alto: [-19.03, -8.9, 98.06, 57.8],
-  perfil: [52.6, 23.3, 108.81, 35.4],
+  perfil: [52.6, 25.3, 108.81, 35.4],
 };
 const SUERO_IMG = {
   soporte: [-26.74, 32.49, 69.47, 182],
@@ -985,8 +985,8 @@ for (const [id, i, ai] of [
     'chalanAgarra',
     [
       [55, 122],
-      [6, 84],
-      [37, 48.5],
+      [10, 84],
+      [48, 52],
     ],
     45,
   ],
@@ -2203,7 +2203,7 @@ const DIBUJO_ACC = {
       return c.saluda
         ? `<g class="hemi-fase-1" opacity="0">${pulgarPinza('chalanAgarra')}</g><g class="chalan-puesto">${puesto}</g>` +
             `<g class="hemi-fase-2" opacity="0">${pulgarPinza('chalanAlto')}${imagen('img/accesorios/chalan-alto.webp', CHALAN_IMG.alto)}</g>` +
-            `<g class="hemi-fase-3" opacity="0">${pulgarPinza('chalanPecho')}<g transform="translate(97 150) rotate(14) scale(.85) translate(-107 -38)">${puesto}</g></g>`
+            `<g class="hemi-fase-3" opacity="0">${pulgarPinza('chalanPecho')}<g transform="translate(97 150) rotate(14) scale(.85) translate(-118 -41.4)">${puesto}</g></g>`
         : puesto;
     },
   },

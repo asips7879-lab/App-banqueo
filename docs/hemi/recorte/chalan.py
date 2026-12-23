@@ -8,11 +8,11 @@ import numpy as np
 
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 PX = 5  # píxeles por unidad de Hemi en la imagen que sale
-# nombre: (dibujo, unidades por píxel, dónde queda en Hemi el centro del recorte). Más arriba que en la referencia: cejas
+# nombre: (dibujo, unidades por píxel, dónde queda en Hemi el centro del recorte). Al centro de la cabeza y justo sobre las cejas
 CUADROS = {
-    'puesto': ('sombrero', 0.1445, (107, 38)),
+    'puesto': ('sombrero', 0.1445, (118, 41.4)),
     'alto': ('inclinado', 0.1235, (30, 20)),
-    'perfil': ('perfil', 0.1445, (107, 41)),
+    'perfil': ('perfil', 0.1445, (107, 43)),
 }
 
 if __name__ == '__main__':

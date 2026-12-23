@@ -4069,7 +4069,7 @@ input[aria-invalid='true'] {
   }
   20%,
   80% {
-    transform: rotate(-12deg);
+    transform: rotate(-8deg);
   }
 }
 @keyframes chalan-venia {

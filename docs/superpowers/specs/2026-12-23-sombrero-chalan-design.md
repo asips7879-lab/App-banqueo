@@ -18,7 +18,7 @@
 - La mano que agarra el ala y la sonrisa se rehicieron (pedido de Jorge): la boca `grande` que Hemi ya tiene y un guante
   nuevo, la `pinza`: tres dedos sobre el ala, el pulgar por debajo y la muñeca fuera del borde. La mano y el sombrero giran
   juntos desde el hombro.
-- Va más arriba que en la ilustración, para no tapar las cejas, y el ala llega justo hasta las burbujas.
+- Va al centro de la cabeza (pedido de Jorge) y baja hasta justo encima de las cejas, sin tapar ninguna.
 - Si el Inicio se vuelve a dibujar a medio saludo (llegan los datos de la nube), el saludo sigue donde iba (`--saludo`).
 - Con el Hemi rediseñado (PR 28), el saludo sigue en CSS, como las demás poses que cambian de dibujo por fases; al terminar
   se redibuja a Hemi con su pose normal, que mueve `js/movimiento.js`.
