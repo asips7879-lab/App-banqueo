@@ -4,8 +4,8 @@
 // Para que se vea fluido: 1) las curvas entre poses no frenan en cada una (pista); 2) la muñeca y la mano llegan un
 // poco después que el codo; 3) los pies quedan en el piso y la rodilla cede cuando el cuerpo baja; 4) la mochila y lo
 // de la cabeza siguen al cuerpo con retraso.
-// Solo mueve a Hemi con la clase «vivo», a la vista y sin «reducir movimiento». Las poses de la tienda con su propia
-// animación (clase anim-…) y el charco de las botas siguen en css/estilos.css.
+// Solo mueve a Hemi con la clase «vivo», a la vista y sin «reducir movimiento». Siguen en css/estilos.css las poses de la
+// tienda que cambian de dibujo por fases (mewing, medalla de platino, escudo y halo) y el charco de las botas.
 
 // ---------- Poses de los brazos ----------
 const reflejo = (ps) => ps.map(([x, y]) => [235 - x, y]);
@@ -72,7 +72,8 @@ const PIERNAS_AIRE = {
 // ---------- Partituras ----------
 // Cada pista es una lista [segundo, valor]. y, x, r: el cuerpo baja, se corre y se inclina (grados); s: se aplasta;
 // pies: cuánto se despegan; aire: 0 de pie, 1 con las piernas en el aire; pata: vaivén de las piernas en el aire;
-// punta: levanta la punta del pie derecho; i, d: [segundo, pose, giro del brazo], donde 'R' es la pose del dibujo;
+// punta: levanta la punta del pie derecho; i, d: [segundo, pose, giro del brazo], donde 'R' es la pose del dibujo y
+// admite además [corre x, corre y, giro de la mano];
 // boca: cuánto se abre; cejas: cuánto bajan; gi, gd: guante de cada mano ('R': el del dibujo).
 const SALTO = {
   y: [
@@ -695,6 +696,255 @@ PARTITURAS.suero = {
 };
 PARTITURAS.feliz = { ...PARTITURAS.sonriente, cerrada: null };
 
+// Poses de la tienda (clase anim-…). paso: camina en el sitio, trote: corre; los dos, segundos por ciclo
+const SUELTO = [
+  [0, 'R', -3],
+  [0.5, 'R', 4],
+];
+const alCompas = (dur, claves = SUELTO) => claves.map(([t, ...v]) => [red2(t * dur), ...v]);
+// prettier-ignore
+const POSES_FLUIDAS = {
+  piensa: PARTITURAS.pensando,
+  porra: PARTITURAS.celebrando,
+  senala: {
+    dur: 3.4,
+    y: [[0, 0], [0.4, 2.5], [0.7, -2.5], [1, 1], [1.3, -2.5], [1.8, 0], [2.6, -1]],
+    r: [[0, 2], [0.4, 3], [0.7, -3], [1.3, -3.5], [2.4, 1]],
+    i: alCompas(3.4),
+    d: [[0, 'R', 2], [0.4, 'R', 9], [0.7, 'R', -10, 0, -4], [1, 'R', 4], [1.3, 'R', -10, 0, -4], [1.8, 'R'], [2.6, 'R', 3]],
+    cejas: [[0, 0], [0.4, 1], [0.7, -3.4], [1.6, -3], [2.4, 0]],
+    boca: [[0, 0.9], [0.7, 1.12], [1, 0.95], [1.3, 1.12], [2.2, 0.9]],
+  },
+  peina: {
+    dur: 2.8,
+    y: [[0, 0], [0.7, -1.6], [1.4, 1.2], [2.1, -1]],
+    r: [[0, -2.5], [1.4, 2.5]],
+    i: alCompas(2.8),
+    d: [[0, 'R', -6], [1.1, 'R', 6, -3, 3], [1.5, 'R', 5, -3, 3]],
+    cejas: [[0, 0], [1.2, -2.6], [1.8, -2.6], [2.4, 0]],
+  },
+  gorra: {
+    dur: 3.4,
+    y: [[0, 0], [1.4, -1], [1.85, 3.4], [2.3, -1.4], [2.7, 0]],
+    r: [[0, 1], [1.4, 2.4], [1.85, -5.5], [2.4, 1.4]],
+    i: alCompas(3.4),
+    d: [[0, 'R'], [1.4, 'R', 2], [1.8, 'R', -12], [2.2, 'R', 4], [2.6, 'R']],
+    cejas: [[0, 0], [1.4, 0], [1.9, -3], [2.6, 0]],
+  },
+  magia: {
+    dur: 3.4,
+    y: [[0, 0], [1, 2], [1.5, -2.4], [1.9, 2], [2.4, -1]],
+    r: [[0, 1], [0.9, 3.4], [1.8, -5], [2.5, 1]],
+    i: [[0, 'R'], [0.9, 'R', 12], [1.7, 'R', -9], [2.4, 'R', -3]],
+    d: [[0, 'R'], [1.3, 'R', 2], [1.7, 'R', -12], [2.1, 'R', 4], [2.6, 'R']],
+    cejas: [[0, 0], [1.2, 1], [1.8, -3.6], [2.6, 0]],
+  },
+  ajusta: {
+    dur: 2.4,
+    y: [[0, 0], [0.6, -1.6], [1.2, 0.6], [1.8, -1.6]],
+    r: [[0, -2.2], [1.2, 2.2]],
+    i: [[0, 'R', -5], [1.2, 'R', 5]],
+    d: [[0, 'R', 5], [1.2, 'R', -5]],
+    cejas: [[0, 0], [0.6, -2.4], [1.4, 0]],
+  },
+  baile: {
+    dur: 1.4,
+    paso: 1.4,
+    x: [[0, 5], [0.7, -5]],
+    y: [[0, -1], [0.35, 3], [0.7, -1], [1.05, 3]],
+    r: [[0, 6], [0.7, -6]],
+    s: [[0, -0.02], [0.35, 0.03], [0.7, -0.02], [1.05, 0.03]],
+    i: [[0, 'R', -10], [0.7, 'R', 13]],
+    d: [[0, 'R', 12], [0.7, 'R', -11]],
+    boca: [[0, 1.1], [0.35, 0.9], [0.7, 1.1], [1.05, 0.9]],
+    cejas: [[0, -2], [0.35, 0], [0.7, -2], [1.05, 0]],
+  },
+  camina: {
+    dur: 1.1,
+    paso: 1.1,
+    x: [[0, 2], [0.55, -2]],
+    y: [[0, -1.6], [0.28, 2], [0.55, -1.6], [0.83, 2]],
+    r: [[0, 3], [0.55, -3]],
+    i: [[0, 'R', -8], [0.55, 'R', 9]],
+    d: [[0, 'R', 6], [0.55, 'R', -7]],
+  },
+  rock: {
+    dur: 1.2,
+    y: [[0, 4], [0.3, -1.6], [0.6, 4], [0.9, -1.6]],
+    r: [[0, -5], [0.6, 5]],
+    s: [[0, 0.025], [0.3, -0.015], [0.6, 0.025], [0.9, -0.015]],
+    punta: [[0, 0], [0.3, 15], [0.6, 0], [0.9, 15]],
+    i: [[0, 'R', 4], [0.3, 'R', -4], [0.6, 'R', 4], [0.9, 'R', -4]],
+    d: [[0, 'R', -10], [0.3, 'R', 5], [0.6, 'R', -10], [0.9, 'R', 5]],
+    boca: [[0, 1.1], [0.3, 0.9], [0.6, 1.1], [0.9, 0.9]],
+    cejas: [[0, 1], [0.3, -2.4], [0.6, 1], [0.9, -2.4]],
+  },
+  // Saca pecho hacia un lado y hacia el otro
+  presume: {
+    dur: 4,
+    y: [[0, 1.6], [0.9, -3], [1.7, -2], [2, 1.6], [2.9, -3], [3.7, -2]],
+    r: [[0, 0], [0.9, -4], [1.6, -4], [2.9, 4], [3.6, 4]],
+    x: [[0, 0], [0.9, -2.5], [1.6, -2.5], [2.9, 2.5], [3.6, 2.5]],
+    s: [[0, 0.015], [0.9, -0.015], [2, 0.015], [2.9, -0.015]],
+    i: [[0, 'R', 0, 0, 2], [0.9, 'R', 0, -1, -1], [2, 'R', 0, 0, 2], [2.9, 'R', 0, -1, -1]],
+    d: [[0, 'R', 0, 0, 2], [0.9, 'R', 0, 1, -1], [2, 'R', 0, 0, 2], [2.9, 'R', 0, 1, -1]],
+    cejas: [[0, 0], [0.9, -3], [1.6, -3], [2, 0], [2.9, -3], [3.6, -3]],
+    boca: [[0, 0.9], [1, 1.08], [2, 0.9], [3, 1.08]],
+  },
+  gafas: {
+    dur: 3.6,
+    y: [[0, 0], [1.6, 1], [2.1, -2], [2.7, 0]],
+    r: [[0, 1.6], [1.6, 2.4], [2.1, -3], [2.9, 0]],
+    i: alCompas(3.6),
+    d: [[0, 'R'], [1.6, 'R', 1], [2, 'R', -7], [2.4, 'R', 2], [2.8, 'R']],
+    cejas: [[0, 0], [1.7, 0.6], [2.2, -3.4], [3, 0]],
+  },
+  cool: {
+    dur: 4.6,
+    y: [[0, 0], [1.2, -2], [2.3, 0.6], [3.4, -1.6]],
+    r: [[0, -3.6], [2.3, 1.4]],
+    cejas: [[0, 0], [1, 0], [1.4, -3.4], [2.4, -3], [2.9, 0]],
+  },
+  cirujano: {
+    dur: 2,
+    y: [[0, 0.8], [0.5, -1.4], [1, 0.8], [1.5, -1.4]],
+    r: [[0, -2], [1, 2]],
+    i: [[0, 'R', -6], [1, 'R', 6]],
+    d: [[0, 'R', 6], [1, 'R', -6]],
+  },
+  pecho: {
+    dur: 3.4,
+    y: [[0, 0], [1.2, 0.6], [1.7, -2.6], [2.6, -2], [3, 0]],
+    r: [[0, 1.4], [1.6, -2.4], [2.6, -2]],
+    i: alCompas(3.4),
+    d: [[0, 'R'], [1.4, 'R', -8], [1.65, 'R', 1], [1.95, 'R', -7], [2.2, 'R', 1], [2.6, 'R']],
+    cejas: [[0, 0], [1.4, 0], [1.8, -2.8], [2.8, 0]],
+  },
+  escucha: {
+    dur: 4.4,
+    y: [[0, 0], [1.3, 1.6], [2.9, 1.2], [3.7, -1]],
+    r: [[0, 0], [1.3, 5], [2.9, 5], [3.7, -1]],
+    i: alCompas(4.4),
+    d: [[0, 'R'], [1.5, 'R', -5], [1.8, 'R', 1], [2.2, 'R', -5], [2.6, 'R', 1], [3.6, 'R']],
+    cejas: [[0, 0], [1.4, -3.4], [2.9, -3], [3.6, 0]],
+  },
+  bostezo: {
+    dur: 5,
+    y: [[0, 1], [1.9, -3.4], [2.7, -3], [3.5, 3.4], [4.3, 1.4]],
+    r: [[0, 0], [1.9, -3], [2.6, 2.4], [3.6, 0]],
+    s: [[0, 0.01], [1.9, -0.045], [2.7, -0.04], [3.5, 0.035], [4.3, 0.01]],
+    i: [[0, 'R', -16], [1.7, 'R', 5], [2, 'R', 9], [2.4, 'R', 4], [3.5, 'R', -24], [4.4, 'R', -18]],
+    d: [[0, 'R', 16], [1.7, 'R', -5], [2, 'R', -9], [2.4, 'R', -4], [3.5, 'R', 24], [4.4, 'R', 18]],
+    boca: [[0, 0.62], [1.7, 1.2], [2.6, 1.2], [3.4, 0.6]],
+    cejas: [[0, 0], [1.8, -4], [2.7, -3.6], [3.5, 0]],
+  },
+  corre: {
+    dur: 0.68,
+    trote: 0.68,
+    y: [[0, 1], [0.17, -5], [0.34, 1], [0.51, -5]],
+    r: [[0, -3], [0.34, -5]],
+    s: [[0, 0.02], [0.17, -0.02], [0.34, 0.02], [0.51, -0.02]],
+    pies: [[0, -1], [0.17, -6], [0.34, -1], [0.51, -6]],
+    i: [[0, 'R', 16], [0.34, 'R', -16]],
+    d: [[0, 'R', -15], [0.34, 'R', 17]],
+  },
+  vuela: {
+    dur: 3,
+    y: [[0, -4], [0.8, -13], [1.5, -6], [2.3, -14]],
+    x: [[0, -2], [1.5, 3]],
+    r: [[0, -9], [0.8, -5], [1.5, -8], [2.3, -4]],
+    pies: [[0, -8], [0.8, -18], [1.5, -10], [2.3, -19]],
+    pata: [[0, -6], [0.75, 6], [1.5, -6], [2.25, 6]],
+    i: [[0, 'R', -4], [1.5, 'R', 5]],
+    d: [[0, 'R', 4], [1.5, 'R', -4]],
+  },
+  sorbo: {
+    dur: 4.2,
+    y: [[0, 0], [1.4, 0.8], [2, -1.4], [2.8, -1], [3.4, 2], [3.8, 0]],
+    r: [[0, 1], [1.4, 2.4], [2.1, -2.6], [2.8, -2.6], [3.5, 1.4]],
+    i: alCompas(4.2),
+    d: [[0, 'R'], [1.3, 'R', 1], [2, 'R', 0, -31, 0, -16], [2.8, 'R', 0, -31, -2, -24], [3.5, 'R', 2, 0, 2]],
+    boca: [[0, 1], [1.4, 1], [2, 0.7], [2.8, 0.7], [3.5, 1.12]],
+    cejas: [[0, 0], [1.4, 0], [2.1, 1.4], [2.8, 1.4], [3.4, -3.4], [3.9, -1]],
+  },
+  pesa: {
+    dur: 2.6,
+    y: [[0, 2], [0.5, 6], [1.1, -3], [1.7, -2], [2.2, 3]],
+    r: [[0, 1], [0.5, 2], [1.1, -2], [1.4, 0.6], [1.7, -1.6]],
+    s: [[0, 0.01], [0.5, 0.045], [1.1, -0.03], [1.7, -0.02]],
+    i: [[0, 'R', 0, 0, 4], [0.5, 'R', -5, 0, 10], [1.1, 'R', 2, 0, -5], [1.4, 'R', -1, 0, -3], [1.7, 'R', 2, 0, -5]],
+    d: [[0, 'R', 0, 0, 4], [0.5, 'R', 5, 0, 10], [1.1, 'R', -2, 0, -5], [1.4, 'R', 1, 0, -3], [1.7, 'R', -2, 0, -5]],
+    boca: [[0, 0.9], [0.5, 0.75], [1.1, 1.15], [1.8, 1.05]],
+    cejas: [[0, 0], [0.5, 3], [1.1, -3], [1.8, -2]],
+  },
+  muestra: {
+    dur: 3,
+    y: [[0, 0], [0.4, 2.4], [0.8, -2.6], [1.3, 0.6], [2, -1]],
+    r: [[0, 0], [0.4, -2], [0.8, 3.4], [1.6, 2], [2.4, -1]],
+    i: alCompas(3),
+    d: [[0, 'R'], [0.4, 'R', 9], [0.8, 'R', -13], [1.2, 'R', 4], [1.6, 'R', -3], [2.2, 'R', 2]],
+    cejas: [[0, 0], [0.4, 1], [0.9, -3.4], [1.8, -2], [2.4, 0]],
+  },
+  // Anota dos renglones y mira lo que escribió
+  anota: {
+    dur: 4,
+    y: [[0, 0.6], [1.9, 1.4], [2.6, -1.6], [3.4, -1]],
+    r: [[0, 2], [1.9, 3], [2.7, -3], [3.4, -2.4]],
+    i: [
+      [0, 'R'],
+      ...Array.from({ length: 9 }, (_, n) => [
+        red2(0.2 + n * 0.19),
+        'R',
+        0,
+        -3 + (n % 5) * 2.4,
+        (n < 5 ? -3 : 1) + (n % 2) * 2.4,
+      ]),
+      [2.4, 'R', -6, -4, 2],
+      [3.4, 'R', -5, -4, 2],
+    ],
+    d: [[0, 'R', 1], [1.9, 'R', -1], [2.7, 'R', -4], [3.4, 'R', -3]],
+    cejas: [[0, 1], [1.9, 1], [2.6, -3.4], [3.4, -3]],
+  },
+  poder: {
+    dur: 1.2,
+    x: Array.from({ length: 12 }, (_, n) => [red2(n * 0.1), n % 2 ? 0.9 : -0.9]),
+    y: [[0, 1], [0.6, -2]],
+    s: [[0, 0.02], [0.3, -0.005], [0.6, 0.015], [0.9, -0.005]],
+    i: [[0, 'R', -4], [0.3, 'R', 4], [0.6, 'R', -4], [0.9, 'R', 4]],
+    d: [[0, 'R', -4], [0.3, 'R', 4], [0.6, 'R', -4], [0.9, 'R', 4]],
+    boca: [[0, 1], [0.6, 1.14]],
+    cejas: [[0, 0], [0.6, -2.4]],
+  },
+  // La mano baja pegada a la melena; el guiño lo pone el css a los 1,5 s
+  melena: {
+    dur: 2.6,
+    y: [[0, 0], [0.5, 1], [1.45, -1.6], [2.1, -1.2]],
+    r: [[0, 1], [1.45, -3], [2.1, -3]],
+    i: [[0, 'R'], [0.26, 'R'], [1.43, 'R', -20, 0.8, 10.7], [2.08, 'R', -20, 0.8, 10.7]],
+    cejas: [[0, 0], [1.4, -2], [2, -2]],
+  },
+  // El puño busca dentro del afro y muestra lo que sacó (EFECTOS.saca, uno por vuelta: css)
+  afro: {
+    dur: 2,
+    y: [[0, 0.6], [0.32, 1.4], [0.84, -1.8], [1.5, -1.4]],
+    r: [[0, 1.6], [0.32, 2.4], [0.84, -2.4], [1.5, -2]],
+    i: [[0, 'R'], [0.16, 'R', 3], [0.32, 'R', -1], [0.84, 'R', -34, 3.4, 8.4], [1.56, 'R', -34, 3.4, 8.4]],
+    cejas: [[0, 1], [0.32, 1.4], [0.9, -3], [1.5, -2.4]],
+  },
+  // Dos saltitos cuando el líquido llega arriba (css, termo-nivel)
+  termometro: {
+    dur: 4.8,
+    y: [[0, 0], [1.4, -1.4], [2.45, 4], [2.7, -8], [2.98, 4], [3.26, -8], [3.55, 4], [4, 0]],
+    r: [[0, -1.6], [2, 1.6], [2.7, -2.4], [3.26, 2.4], [4, 0]],
+    s: [[0, 0], [2.45, 0.03], [2.7, -0.02], [2.98, 0.03], [3.26, -0.02], [3.55, 0.03], [4, 0]],
+    pies: [[2.52, 0], [2.7, -8], [2.9, 0], [3.06, 0], [3.26, -8], [3.46, 0]],
+    d: [[0, 'R'], [2.45, 'R', 0, 0, 2], [2.7, 'R', 0, 2, -3], [2.98, 'R', 0, 0, 2], [3.26, 'R', 0, 2, -3], [3.6, 'R']],
+    cejas: [[0, 0], [2.3, -1.6], [2.7, -4], [3.4, -3.4], [4, 0]],
+    boca: [[0, 0.9], [2.5, 1], [2.7, 1.15], [3.4, 1.1], [4, 0.9]],
+  },
+};
+const animDe = (svg) => [...svg.classList].find((c) => c.startsWith('anim-'))?.slice(5);
+
 // ---------- Curvas ----------
 // Curva que pasa por todas las claves sin pararse en ellas ni pasarse de largo (Hermite monótona), en bucle.
 function pista(claves, dur) {
@@ -763,14 +1013,18 @@ function armarBrazo(g, izq, part) {
     giro0 = +mano.dataset.giro,
     c = cubica(ps),
     propio = giro0 - giroMano(c[2], c[3]);
-  // Con algo en la mano no la suelta: se queda en su pose y acompaña
-  const libre = !mano.querySelector('[data-accesorio]');
+  // Con algo en la mano no la suelta: se queda en su pose y acompaña (las poses de la tienda ya cuentan con ello)
+  const libre = part.tienda || !mano.querySelector('[data-accesorio]');
   const lado = izq ? 'i' : 'd';
   const claves = (libre && part[lado]) || [[0, 'R']];
-  const pose = ([t, id, giro = 0]) => {
+  const pose = ([t, id, giro = 0, dx = 0, dy = 0, gira = 0]) => {
     const v =
       id === 'R'
-        ? aPolar(ps, izq, propio)
+        ? aPolar(
+            c.map(([x, y], i) => [x + dx * [0, 0.35, 0.8, 1][i], y + dy * [0, 0.35, 0.8, 1][i]]),
+            izq,
+            propio + gira,
+          )
         : aPolar(POSES_BRAZO[id][lado], izq, (izq ? 1 : -1) * (POSES_BRAZO[id].giro || 0));
     return [t, v.map((x, i) => (i === 2 || i === 4 || i === 6 ? x + giro : x))];
   };
@@ -799,7 +1053,9 @@ function armarBrazo(g, izq, part) {
 function armarHemi(svg) {
   const de = (c) => svg.querySelector('.hemi-' + c);
   // el martillazo y la linterna ya traen su propia secuencia (css): el resto del cuerpo, en calma
+  const tienda = POSES_FLUIDAS[animDe(svg)];
   let part =
+    (tienda && { ...tienda, tienda: true }) ||
     (!svg.querySelector('.martillo-golpea, .linterna-apunta') && PARTITURAS[svg.dataset.mueve]) ||
     PARTITURAS.calma;
   if (svg.querySelector('.suero-inclina')) part = PARTITURAS.suero;
@@ -830,7 +1086,7 @@ function armarHemi(svg) {
     // Las poses de correr no pisan: si la partitura no salta, van siempre en el aire
     corre,
     volando: corre && !part.aire,
-    piso: corre ? PIERNAS.quieto : pose,
+    piso: corre || part.paso ? PIERNAS.quieto : pose,
     aire: corre ? pose : PIERNAS_AIRE,
     todo: de('todo'),
     sombra: de('sombra'),
@@ -842,6 +1098,7 @@ function armarHemi(svg) {
     mochila: de('mochila'),
     cabeza: svg.querySelector('.hemi-cabeza:not(.hemi-pelo)'),
     boca,
+    efecto: svg.querySelector('.hemi-efecto:has(.saca-1)'),
     cerrada,
     cejas: svg.querySelectorAll('.hemi-cejas'),
     // porta-suero: las dos piernas y el cuerpo de perfil
@@ -894,6 +1151,20 @@ function pasos(h) {
     w = Math.max(0, Math.min(1, (u - de) / 0.02, (de + 0.3 - u) / 0.02));
   return { t: (((u - de) * 12) / 0.9 + 100) % 1, w: w * w * (3 - 2 * w) };
 }
+// Una pierna al correr hacia la izquierda, medida desde la cadera [x, y]: pisa adelante, empuja atrás y vuelve doblada
+function trote(t, cadera, sube) {
+  const aire = t >= 0.42,
+    s = aire ? (t - 0.42) / 0.58 : t / 0.42,
+    u = s * s * (3 - 2 * s);
+  const x = cadera[0] + (aire ? 27 - 57 * u : -30 + 57 * s),
+    alto = aire ? 25 * Math.sin(Math.PI * s) ** 0.8 : 0,
+    giro = aire ? -38 - 40 * Math.sin(Math.PI * Math.min(1, s * 1.5)) + 58 * u : 20 - 58 * s ** 1.6;
+  const tobillo = [x, SUELO - 1 + sube - alto - (giro < 0 ? 5 * Math.sin(-giro * RAD) : 0)];
+  return {
+    ps: [cadera, doblar(cadera, tobillo, 25, 25, 1), tobillo],
+    zapato: [x - 1, tobillo[1] + 1, giro, -1],
+  };
+}
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const mezcla = (a, b, w) => a.map((v, i) => v + (b[i] - v) * w);
 
@@ -928,7 +1199,7 @@ function moverHemi(h, t) {
     inv.push(-(inv[0] * m[4] + inv[2] * (m[5] - baja)), -(inv[1] * m[4] + inv[3] * (m[5] - baja)));
     h.grupoPiernas.style.transform = `matrix(${inv.map((v) => v.toFixed(4)).join(',')})`;
   }
-  const andar = pasos(h);
+  const andar = h.part.paso ? { t: t / h.part.paso + 0.25, w: 1 } : pasos(h);
   if (h.piernas) {
     const pata = c('pata'),
       punta = c('punta');
@@ -960,9 +1231,11 @@ function moverHemi(h, t) {
         // si en el aire apunta hacia el otro lado, el zapato gira hasta quedar igual (180° − giro)
         zapato = mezcla(zapato, [...gira(za), za[2] + r + ang / RAD], aire);
       }
+      if (h.part.trote)
+        ({ ps, zapato } = trote((((t / h.part.trote + n / 2) % 1) + 1) % 1, mover(h.piso[lado][0]), sube));
       const d = trazoPierna(ps);
       h.piernas[n].forEach((e) => e.setAttribute('d', d));
-      const dir = aire > 0.5 ? h.aire.zapatos[n][3] : z[3];
+      const dir = h.part.trote ? -1 : aire > 0.5 ? h.aire.zapatos[n][3] : z[3];
       const pie = enPie(...zapato, dir);
       for (let i = n; i < h.pies.length; i += 2) h.pies[i].setAttribute('transform', pie);
     });
@@ -998,10 +1271,9 @@ function moverHemi(h, t) {
       else b.manga.setAttribute('transform', giroManga(ps));
     }
     const [mx, my] = b.muneca;
-    b.mano.setAttribute(
-      'transform',
-      `translate(${ps[3][0].toFixed(2)} ${ps[3][1].toFixed(2)}) rotate(${(giro - b.giro0).toFixed(2)}) translate(${-mx} ${-my})`,
-    );
+    const lleva = `translate(${ps[3][0].toFixed(2)} ${ps[3][1].toFixed(2)}) rotate(${(giro - b.giro0).toFixed(2)}) translate(${-mx} ${-my})`;
+    b.mano.setAttribute('transform', lleva);
+    if (b.izq) h.efecto?.setAttribute('transform', lleva); // lo que saca del afro va con el puño
     if (b.guantes) {
       const u = ((t % h.part.dur) + h.part.dur) % h.part.dur,
         tipo = b.guantes.findLast(([desde]) => desde <= u)[1];
@@ -1047,7 +1319,8 @@ function moverHemi(h, t) {
       if (!svg.isConnected) {
         hemis.delete(svg);
         visibles.unobserve(svg);
-      } else if (svg.classList.contains('vivo')) {
+      } else if (!svg.classList.contains('vivo')) x.pausa = true;
+      else {
         quedan = true;
         if (x.visible) moverHemi(x.h, (ahora - x.desde) / 1000 + (x.h.part.inicio || 0));
       }
@@ -1056,13 +1329,16 @@ function moverHemi(h, t) {
   const buscar = () => {
     if (calma.matches) return;
     let hay = false;
-    for (const svg of document.querySelectorAll('svg.mascot.vivo:not([class*="anim-"])')) {
+    for (const svg of document.querySelectorAll('svg.mascot.vivo')) {
       if (!hemis.has(svg)) {
-        if (svg.querySelector('.botas-charco')) continue;
+        const anim = animDe(svg);
+        if (svg.querySelector('.botas-charco') || (anim && !POSES_FLUIDAS[anim])) continue;
         svg.classList.add('fluido');
         hemis.set(svg, { h: armarHemi(svg), desde: performance.now(), visible: true });
         visibles.observe(svg);
-      }
+      } else if (hemis.get(svg).pausa)
+        // a la par del css, que empieza de nuevo
+        Object.assign(hemis.get(svg), { pausa: false, desde: performance.now() });
       hay = true;
     }
     if (hay && !corriendo) corriendo = requestAnimationFrame(cuadro);

@@ -32,7 +32,9 @@ su audio).
 - **Movimiento** (`js/movimiento.js`): se eligió calcular cada cuadro y no afinar el CSS, porque el CSS solo gira un brazo
   entero, sin doblarlo, y frena en cada pose. Una pista por parte (`PARTITURAS`), curvas sin frenado y retraso en muñeca,
   mano, mochila y gorro.
-- **Pendiente de su opinión:** las poses de la tienda (`anim-…`) siguen con CSS.
+- **Poses de la tienda** (`POSES_FLUIDAS`): igual, con la mano llevando el objeto (la taza llega a la boca). Siguen con CSS
+  las que imitan escenas de Jorge cambiando de dibujo: medalla de platino, mewing, escudo, halo y charco.
+- **Porta-suero:** el perfil usa el cuerpo, las piernas y el piso nuevos; las piernas caminan cuadro a cuadro.
 
 ## Pruebas
 

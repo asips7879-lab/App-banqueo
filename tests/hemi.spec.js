@@ -53,7 +53,7 @@ const cuadros = (page, op, ts) =>
       };
       return ts.map((t) => {
         moverHemi(h, t);
-        const mano = svg.querySelector('.hemi-brazo-i .hemi-mano > g:last-child');
+        const mano = svg.querySelector('.hemi-brazo-i .hemi-mano > g:last-child') || svg;
         return {
           cuerpo: en(svg.querySelector('.hemi-todo'), 118, 110)[1],
           pies: [...svg.querySelectorAll('.hemi-pie')].map((p) => en(p, 0, 0)),
@@ -92,16 +92,29 @@ test('salta con las rodillas: al agacharse se doblan y los pies no se mueven; en
   aire.pies.forEach(([, y], i) => expect(pie.pies[i][1] - y).toBeGreaterThan(12));
 });
 
-test('se mueve fluido: ningún ánimo da saltos de un cuadro al siguiente ni al volver a empezar', async ({
+test('se mueve fluido: ningún ánimo ni pose de la tienda da saltos de un cuadro al siguiente ni al volver a empezar', async ({
   app,
   page,
 }) => {
   await app.abrir();
-  const partes = await page.evaluate(() =>
-    [...Object.keys(ANIMOS), 'indignado'].map((a) => [a, (PARTITURAS[a] || PARTITURAS.calma).dur]),
-  );
-  for (const [animo, dur] of partes) {
-    const op = animo === 'indignado' ? { animo: 'feliz', indignado: true } : { animo };
+  const partes = await page.evaluate(() => [
+    ...[...Object.keys(ANIMOS), 'indignado'].map((a) => [
+      a,
+      a === 'indignado' ? { animo: 'feliz', indignado: true } : { animo: a },
+      (PARTITURAS[a] || PARTITURAS.calma).dur,
+    ]),
+    // una pose de la tienda por cada partitura
+    ...Object.keys(POSES_FLUIDAS).map((k) => {
+      const [id, pose] = Object.entries(POSE_TIENDA).find(([, v]) => v.anim === `anim-${k}`);
+      return [
+        k,
+        { animo: pose.animo, equip: [id], pose, ctx: pose.ctx, cls: pose.anim },
+        POSES_FLUIDAS[k].dur,
+      ];
+    }),
+  ]);
+  expect(partes.length).toBeGreaterThan(35);
+  for (const [animo, op, dur] of partes) {
     const n = Math.round(dur * 60);
     const c = await cuadros(
       page,
@@ -114,6 +127,7 @@ test('se mueve fluido: ningún ánimo da saltos de un cuadro al siguiente ni al 
       paso((q) => [q.cuerpo]),
       `${animo}: cuerpo`,
     ).toBeLessThan(4);
+    if (animo === 'termometro') continue; // esa mano sostiene el termómetro
     expect(
       paso((q) => q.mano),
       `${animo}: mano`,
@@ -138,4 +152,43 @@ test('con «reducir movimiento» Hemi se queda quieto; sin él, el reloj lo muev
   expect(await cambia()).toBe(true);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await cambia()).toBe(false);
+});
+
+test('en la tienda, al volver a la vista el movimiento empieza a la par de lo que anima el css', async ({
+  app,
+  page,
+}) => {
+  await app.abrir();
+  // el guiño de la melena (css) debe coincidir con la mano abajo (js)
+  const mano = () =>
+    page.evaluate(async () => {
+      const svg = document.querySelector('#view svg');
+      const guino = svg.querySelector('.hemi-ojos-fin');
+      const lejos = [];
+      const fin = performance.now() + 2700;
+      while (performance.now() < fin) {
+        await new Promise(requestAnimationFrame);
+        if (getComputedStyle(guino).opacity === '1')
+          lejos.push(svg.querySelector('.hemi-brazo-i .hemi-mano').getBoundingClientRect().left);
+      }
+      return Math.max(...lejos) - Math.min(...lejos);
+    });
+  await page.evaluate(() => {
+    const pose = POSE_TIENDA.melenaAlViento;
+    document.querySelector('#view').innerHTML = hemi({
+      animo: 'sonriente',
+      equip: ['melenaAlViento'],
+      pose,
+      cls: `vivo tienda ${pose.anim}`,
+    });
+  });
+  expect(await mano()).toBeLessThan(6);
+  // sale de la vista y vuelve a media vuelta
+  await page.evaluate(async () => {
+    const svg = document.querySelector('#view svg');
+    svg.classList.remove('vivo');
+    await new Promise((r) => setTimeout(r, 1300));
+    svg.classList.add('vivo');
+  });
+  expect(await mano()).toBeLessThan(6);
 });
