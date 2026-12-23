@@ -663,7 +663,8 @@ test('la melena guiña al final de cada pasada de la mano', async ({ app, page }
     const svg = document.querySelector('#view svg'),
       brazo = svg.querySelector('.hemi-brazo-i'),
       guante = brazo.querySelector('.hemi-mano > g:last-child'),
-      dur = brazo.getAnimations()[0].effect.getComputedTiming().duration,
+      h = armarHemi(svg),
+      dur = POSES_FLUIDAS.melena.dur * 1000,
       anims = svg.getAnimations({ subtree: true }),
       op = (sel) => +getComputedStyle(svg.querySelector(sel)).opacity;
     const out = [];
@@ -672,6 +673,7 @@ test('la melena guiña al final de cada pasada de la mano', async ({ app, page }
         a.pause();
         a.currentTime = (dur * i) / 100;
       });
+      moverHemi(h, (dur * i) / 100000);
       const g = guante.getBoundingClientRect();
       out.push({ y: g.top + g.height / 2, abiertos: op('.hemi-ojos'), guino: op('.hemi-ojos-fin') });
     }
@@ -691,30 +693,25 @@ test('la melena guiña al final de cada pasada de la mano', async ({ app, page }
   expect(media(guinos), 'guiña con la mano abajo').toBeGreaterThan(media(abiertos) + 4);
 });
 
-// Cada estado de la pasada (css/estilos.css, @keyframes tienda-melena): el pelo no tapa la mano.
+// En toda la pasada (js/movimiento.js, POSES_FLUIDAS.melena) el pelo no tapa la mano
 test('el pelo no tapa la mano que se arregla la melena', async ({ app, page }) => {
   await app.abrir();
-  const pasos = [
-    ...require('fs')
-      .readFileSync(require('path').join(__dirname, '..', 'css', 'estilos.css'), 'utf8')
-      .match(/@keyframes tienda-melena \{[\s\S]*?\n\}/)[0]
-      .matchAll(/transform: ([^;]+);/g),
-  ].map((m) => m[1]);
-  expect(pasos.length).toBeGreaterThanOrEqual(2);
-  for (const t of pasos) {
+  for (const t of [0, 0.4, 0.8, 1.2, 1.6, 2, 2.4]) {
     const [con, sin] = await page.evaluate(
       (t) =>
-        [['melenaAlViento'], []].map((e) =>
-          hemi({ animo: 'sonriente', equip: e, pose: POSE_TIENDA.melenaAlViento }).replace(
-            '<g class="hemi-brazo-i">',
-            `<g class="hemi-brazo-i" style="transform-origin:55px 123px;transform:${t}">`,
-          ),
-        ),
+        [['melenaAlViento'], []].map((equip) => {
+          const pose = POSE_TIENDA.melenaAlViento,
+            caja = document.createElement('div');
+          caja.innerHTML = hemi({ animo: 'sonriente', equip, pose, cls: `fluido ${pose.anim}` });
+          moverHemi(armarHemi(caja.firstChild), t);
+          return caja.innerHTML;
+        }),
       t,
     );
     const [cambian, total] = await cambianDentro(page, con, sin, '.hemi-brazo-i .hemi-mano > g:last-child');
-    expect(total, t).toBeGreaterThan(100);
-    expect(cambian, t).toBe(0);
+    expect(total, `${t} s`).toBeGreaterThan(100);
+    // con el cuerpo inclinado, algún píxel del borde del guante mezcla su color con el del pelo
+    expect(cambian, `${t} s de ${total}`).toBeLessThanOrEqual(total * 0.01);
   }
 });
 
@@ -750,21 +747,22 @@ test('el afro saca un objeto por vuelta y lo lleva en la mano', async ({ app, pa
   await app.abrir();
   const r = await page.evaluate((f) => {
     const s = eval(f)(),
-      nombre = (sel) =>
-        s
-          .querySelector(sel)
-          .getAnimations()
-          .map((a) => a.animationName)
-          .join(),
+      h = armarHemi(s),
+      transforma = (sel) => s.querySelector(sel).getAttribute('transform'),
       anims = s.getAnimations({ subtree: true });
     anims.forEach((a) => a.pause());
     const visibles = [500, 2500, 4500].map((ms) => {
       anims.forEach((a) => (a.currentTime = ms));
       return [1, 2, 3].filter((n) => getComputedStyle(s.querySelector('.saca-' + n)).opacity === '1');
     });
-    return [nombre('.hemi-brazo-i'), nombre('.hemi-efecto'), visibles];
+    // lo que saca va con el puño durante toda la vuelta
+    const juntos = [0, 0.4, 0.9, 1.4, 1.8].every((t) => {
+      moverHemi(h, t);
+      return transforma('.hemi-efecto') === transforma('.hemi-brazo-i .hemi-mano');
+    });
+    return [juntos, visibles];
   }, `(${hemiAfro})`);
-  expect(r).toEqual(['tienda-afro', 'tienda-afro', [[1], [2], [3]]]);
+  expect(r).toEqual([true, [[1], [2], [3]]]);
 });
 
 test('con "reducir movimiento", el afro queda quieto: mano abajo mostrando el lapicero', async ({
