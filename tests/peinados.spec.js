@@ -146,6 +146,23 @@ test('gafasAntiKrebs: dejan ver ojos, mochila y burbujas, y las cejas salvo al e
   }
 });
 
+// Con los ojos a medio cerrar los lentes bajan, y el marco cruza el borde de abajo del ojo (como en el dibujo de Jorge)
+test('lentesProfesorAnatomia: dejan ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
+  await app.abrir();
+  const casos = await page.evaluate((caras) => {
+    const pose = POSE_TIENDA.lentesProfesorAnatomia;
+    return [...caras, { animo: pose.animo, pose }].map((c) => [
+      JSON.stringify(c),
+      hemi({ ...c, equip: ['lentesProfesorAnatomia'] }),
+      hemi(c),
+    ]);
+  }, CARAS);
+  for (const [cara, svg, sin] of casos) {
+    const abajo = /cansado|agotado|indignado|serio/.test(cara) ? ['ojo 94,101', 'ojo 142,101'] : [];
+    expect(await tapadosPx(page, svg, sin), cara).toEqual(abajo);
+  }
+});
+
 // La mano que saluda (sonriente, feliz, saltando) queda a la izquierda, a la altura del pelo; se mira quieta y
 // en los extremos del saludo (hemi-saluda en css/estilos.css gira el brazo de -7° a 13°).
 test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
