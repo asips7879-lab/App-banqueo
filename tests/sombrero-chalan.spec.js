@@ -1,0 +1,204 @@
+// Sombrero de chalán: ilustración de Jorge. Hemi se lo quita para saludar al abrir la app.
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { test, expect } = require('./ayudantes');
+const { tapadosPx } = require('./pixeles');
+
+const ID = 'sombreroChalan';
+const con = (...mas) => ({ owned: [ID, ...mas], equip: [ID, ...mas] });
+const HERO = '.hero svg.mascot';
+// Qué se ve en cada momento del saludo y hasta dónde llega el sombrero en la pantalla
+const saludo = (page, donde, tiempos) =>
+  page.locator(donde).evaluate((svg, tiempos) => {
+    const l = svg.getAnimations({ subtree: true }).filter((a) => /^chalan-/.test(a.animationName));
+    const visto = (e) => {
+      for (; e && e !== svg; e = e.parentElement) if (getComputedStyle(e).opacity === '0') return false;
+      return true;
+    };
+    l.forEach((a) => a.pause());
+    return tiempos.map((ms) => {
+      l.forEach((a) => (a.currentTime = ms));
+      const cuales = (s) => [...svg.querySelectorAll(s)].filter(visto);
+      const [sombrero, ...otros] = cuales('[data-accesorio="sombreroChalan"] image');
+      const r = sombrero.getBoundingClientRect();
+      return {
+        sitio: otros.length
+          ? 'DOS'
+          : sombrero.closest('.hemi-fase-2')
+            ? 'alto'
+            : sombrero.closest('.hemi-fase-3')
+              ? 'pecho'
+              : 'cabeza',
+        brazos: cuales('.hemi-brazo-i').length,
+        boca: cuales('.hemi-boca, .hemi-boca-fin')
+          .map((e) => e.getAttribute('class'))
+          .join(),
+        izq: r.left,
+        arriba: r.top,
+      };
+    });
+  }, tiempos);
+
+test('las imágenes del sombrero existen y pesan poco', () => {
+  for (const n of ['puesto', 'alto', 'perfil'])
+    expect(fs.statSync(path.join(__dirname, '..', `img/accesorios/chalan-${n}.webp`)).size, n).toBeLessThan(
+      40 * 1024,
+    );
+});
+
+test('no tapa ojos, cejas ni burbujas', async ({ app, page }) => {
+  await app.abrir();
+  for (const animo of ['sonriente', 'enojado', 'triste', 'pensando', 'celebrando']) {
+    const [puesto, sin] = await page.evaluate(
+      ([id, animo]) => [[id], []].map((equip) => hemi({ animo, equip, mochila: true })),
+      [ID, animo],
+    );
+    expect(await tapadosPx(page, puesto, sin), animo).toEqual([]);
+  }
+});
+
+test('al abrir la app Hemi agarra el sombrero, lo levanta y hace la venia, una sola vez', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: con() });
+  const veces = await page.locator(HERO).evaluate((svg) => [
+    ...new Set(
+      svg
+        .getAnimations({ subtree: true })
+        .filter((a) => /^chalan-/.test(a.animationName))
+        .map((a) => a.effect.getTiming().iterations),
+    ),
+  ]);
+  expect(veces).toEqual([1]);
+  const r = await saludo(page, HERO, [100, 800, 1600, 3200, 4200, 4900]);
+  expect(r.map((x) => x.sitio)).toEqual(['cabeza', 'cabeza', 'alto', 'pecho', 'cabeza', 'cabeza']);
+  expect(r.every((x) => x.brazos === 1)).toBe(true);
+  expect(r.map((x) => x.boca)).toEqual([
+    'hemi-boca',
+    'hemi-boca',
+    'hemi-boca-fin',
+    'hemi-boca',
+    'hemi-boca',
+    'hemi-boca',
+  ]);
+  // al volver al Inicio más tarde ya no saluda
+  await page.evaluate(() => {
+    primerInicio -= 6000;
+    route();
+  });
+  await expect(page.locator(HERO)).not.toHaveClass(/anim-chalan/);
+  await expect(page.locator(`${HERO} [data-accesorio="${ID}"] image`)).toHaveCount(1);
+});
+
+test('si el Inicio se vuelve a dibujar a medio saludo, sigue donde iba', async ({ app, page }) => {
+  await app.abrir({ estado: con() });
+  const ms = await page.evaluate(() => {
+    primerInicio = performance.now() - 2000;
+    route();
+    const a = document
+      .querySelector('.hero .chalan-puesto')
+      .getAnimations()
+      .find((a) => a.animationName === 'chalan-puesto');
+    return a.effect.getTiming().delay;
+  });
+  expect(ms).toBeLessThanOrEqual(-2000);
+  expect(ms).toBeGreaterThan(-3000);
+});
+
+test('el sombrero en alto no pisa el texto ni se sale de la pantalla', async ({ app, page }) => {
+  await app.abrir({ estado: con() });
+  const tiempos = Array.from({ length: 50 }, (_, i) => i * 100);
+  for (const width of [320, 390, 640, 641, 800, 1024, 1280, 1600]) {
+    await page.setViewportSize({ width, height: 700 });
+    const r = await saludo(page, HERO, tiempos);
+    const [min, techo, sobra] = await page.evaluate(() => {
+      const c = document.querySelector('.hero').getBoundingClientRect(),
+        texto = document.querySelector('.hero h1').parentElement.getBoundingClientRect();
+      const burbujas = [...document.querySelectorAll('.hero .hemi-burbuja')].map(
+        (e) => e.getBoundingClientRect().right,
+      );
+      return [
+        innerWidth > 640 ? texto.right : 0,
+        c.top,
+        Math.min(c.right, innerWidth) - Math.max(...burbujas),
+      ];
+    });
+    expect.soft(Math.min(...r.map((x) => x.izq)), `${width} px, izquierda`).toBeGreaterThanOrEqual(min);
+    expect.soft(sobra, `${width} px, derecha`).toBeGreaterThanOrEqual(0);
+    expect.soft(Math.min(...r.map((x) => x.arriba)), `${width} px, arriba`).toBeGreaterThanOrEqual(techo);
+  }
+});
+
+test('saluda solo de buen ánimo y con la mano izquierda libre', async ({ app, page }) => {
+  await app.abrir();
+  const r = await page.evaluate((id) => {
+    const saluda = (animo, ...mas) => poseInicio(animo, [id, ...mas], true) === POSE_TIENDA[id];
+    return {
+      si: [saluda('sonriente'), saluda('feliz'), saluda('feliz', 'libreta'), saluda('feliz', 'caraMewing')],
+      no: [
+        saluda('triste'),
+        saluda('euforico'),
+        saluda('sonriente', 'escudoFerritina'),
+        saluda('sonriente', 'portaSueroCompanero'),
+        saluda('sonriente', 'linternaPupilas'),
+        poseInicio('sonriente', [id]) !== null,
+        poseInicio('sonriente', [], true) !== null,
+      ],
+    };
+  }, ID);
+  expect(r).toEqual({ si: Array(4).fill(true), no: Array(7).fill(false) });
+});
+
+test('con el porta-suero se ve también de perfil', async ({ app, page }) => {
+  await app.abrir({ estado: con('portaSueroCompanero') });
+  await expect(page.locator('.hero .suero-voltea image[href*="chalan-perfil"]')).toHaveCount(1);
+});
+
+test('con reducir movimiento lo lleva puesto y quieto', async ({ app, page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await app.abrir({ estado: con() });
+  const [r] = await saludo(page, HERO, [0]);
+  expect(r).toMatchObject({ sitio: 'cabeza', brazos: 1, boca: 'hemi-boca' });
+  expect(
+    await page
+      .locator(HERO)
+      .evaluate(
+        (svg) => svg.getAnimations({ subtree: true }).filter((a) => /^chalan/.test(a.animationName)).length,
+      ),
+  ).toBe(0);
+});
+
+test('en las preguntas lo lleva puesto, sin saludar', async ({ app, page }) => {
+  await app.abrir({ estado: con() });
+  await page.evaluate(() => startQuiz(PREGUNTAS.slice(0, 2), 'practica'));
+  await expect(page.locator(`.mini-hemi [data-accesorio="${ID}"] image`)).toHaveCount(1);
+  await expect(page.locator('.mini-hemi .anim-chalan')).toHaveCount(0);
+});
+
+test('en la tienda se compra desde el nivel 28 y saluda sin parar', async ({ app, page }) => {
+  await app.abrir({ vista: 'tienda' });
+  await page.evaluate(() => {
+    Object.assign(S, { coins: 595, xp: xpDelNivel(28) });
+    route();
+  });
+  const t = page.locator(`[data-item="${ID}"]`);
+  await t.scrollIntoViewIfNeeded();
+  const veces = () =>
+    t.locator('svg.mascot').evaluate((svg) =>
+      svg
+        .getAnimations({ subtree: true })
+        .filter((a) => /^chalan-/.test(a.animationName))
+        .every((a) => a.effect.getTiming().iterations === Infinity && a.playState === 'running'),
+    );
+  await expect(t.locator('svg.mascot')).toHaveClass(/vivo/);
+  expect(await veces()).toBe(true);
+  const r = await saludo(page, `[data-item="${ID}"] svg.mascot`, [100, 1600, 3200]);
+  expect(r.map((x) => x.sitio)).toEqual(['cabeza', 'alto', 'pecho']);
+  await t.locator('[data-acc]').click();
+  const s = await app.estado();
+  expect(s.owned).toContain(ID);
+  expect(s.coins).toBe(0);
+});
