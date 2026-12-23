@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py y guardia.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py y lentes_profesor.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -105,6 +105,7 @@ const HISTORIA_IMG = {
   lapicero: [246, 182, 525, 655],
   brillos: [130, 88, 580, 806],
 };
+const PROFESOR_IMG = [67.98, 93.05, 100.04, 19.76];
 // Gafas anti-Krebs, en su sitio
 const KREBS_IMG = {
   montura: [67.47, 71.09, 101.05, 40.95],
@@ -1128,6 +1129,16 @@ function ojosHemi(tipo, p, k, cejas) {
     arriba: { pi: [2.4, -7], pd: [1.4, -7.4], cejas: 'altas' },
     entrecerrados: { pi: [0.5, 5], pd: [-1, 5], lidI: [-1.5, -1.5], lidD: [-1.5, -1.5] },
     cansados: { pi: [0.5, 7], pd: [-0.5, 7], r: 3.2, lidI: [3, 1.5], lidD: [1.5, 3], bolsas: true },
+    // sospecha: mira por encima de los lentes de profesor
+    sospecha: {
+      pi: [1, -1.5],
+      pd: [-1, -1.5],
+      r: 3.8,
+      brillo: true,
+      lidI: [-5, -4],
+      lidD: [-6.5, -6.5],
+      cejas: 'sospecha',
+    },
     enojados: { pi: [2.5, 4.5], pd: [-2.5, 4.5], r: 3.6, lidI: [-9, 1], lidD: [1, -9], cejas: 'enojo' },
     tristes: {
       pi: [1, 5],
@@ -1229,6 +1240,10 @@ function ojosHemi(tipo, p, k, cejas) {
       )}" fill="${LINEA}" stroke="${LINEA}" stroke-width="1.2" stroke-linejoin="round"/>` +
       ceja([D.x - 13, D.y - 12], [D.x + 16, D.y - 24], 5) +
       '</g>';
+  if (C.cejas === 'sospecha')
+    s +=
+      trazo(`M${I.x - 14} ${I.y - 16.5} Q${I.x - 2} ${I.y - 20} ${I.x + 14} ${I.y - 13.5}`, LINEA, 3.6) +
+      `<g class="lentes-ceja">${trazo(`M${D.x - 14} ${D.y - 17.5} Q${D.x} ${D.y - 32} ${D.x + 14} ${D.y - 20}`, LINEA, 3.6)}</g>`;
   if (C.cejas === 'pena')
     s +=
       ceja([I.x - 15, I.y - 18], [I.x + 9, I.y - 26], 4) + ceja([D.x - 9, D.y - 26], [D.x + 16, D.y - 18], 4);
@@ -1287,6 +1302,8 @@ function bocaHemi(tipo, k) {
         'M97 108.6 C109 112.6 127 112.6 139 108.6 C143.6 107.2 146 110.4 144.6 115 C141.6 129 131.4 138.6 118 138.6 C104.6 138.6 94.4 129 91.4 115 C90 110.4 92.4 107.2 97 108.6 Z',
         lengua(119, 138.6, 17, 9) + diente(111, 111.8, 6.4, 6) + diente(118.6, 111.8, 6.4, 6),
       );
+    case 'rectaBaja': // deja sitio a los lentes de profesor
+      return `<g transform="translate(0 5)">${bocaHemi('recta', k)}</g>`;
     case 'recta':
       return (
         trazo('M103 120 C109 118.6 115 119.6 121 119.2 C126.6 118.8 130.8 119.6 134.6 118.4', LINEA, 3.2) +
@@ -2154,6 +2171,16 @@ const DIBUJO_ACC = {
       ).join('') +
       trazo(puente(2.6), LINEA, 4) +
       trazo(puente(2.6), '#231C1E', 1.8),
+  },
+  // El marco va bajo las pupilas: baja un poco si los ojos están a medio cerrar, y con sospecha resbala
+  // (css, .lentes-resbala) y Hemi mira por encima
+  lentesProfesorAnatomia: {
+    capa: 'ojos',
+    svg: ({ ojos }) => {
+      const baja = { entrecerrados: 4.5, cansados: 6, sospecha: 6.5 }[ojos] || 0;
+      const lentes = imagen('img/accesorios/lentes-profesor.webp', PROFESOR_IMG);
+      return `<g class="lentes-resbala"${baja ? ` transform="translate(0 ${baja})"` : ''}>${lentes}</g>`;
+    },
   },
   // c.pregunta: segundos que lleva la pregunta en pantalla (se empañan a los VAHO_SEGUNDOS). c.limpia: se respondió con
   // las gafas empañadas y siguen la secuencia de Jorge: vapor, brillo, chispas y vidrios limpios (css, .krebs-*)
@@ -3169,6 +3196,7 @@ const POSE_TIENDA = {
   corona: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
   lentesRatonBiblioteca: { animo: 'sonriente', brazos: 'gafas', anim: 'anim-gafas' },
   gafasAntiKrebs: { animo: 'sonriente', ctx: { limpia: true } },
+  lentesProfesorAnatomia: { animo: 'serio', ojos: 'sospecha' },
   lentesMeFueBien: { animo: 'sonriente', boca: 'ladeada', brazos: 'cruzados', anim: 'anim-cool' },
   lupasCirujano: { animo: 'sonriente', ojos: 'brillantes', brazos: 'cirujano', anim: 'anim-cirujano' },
   lentesEsp: { animo: 'sonriente', brazos: 'gafas', anim: 'anim-gafas' },
@@ -3468,6 +3496,7 @@ function hemi({
   const a = indignado
     ? caraIndignada(ANIMOS[animo] ? animo : 'feliz')
     : { ...(ANIMOS[animo] || ANIMOS.feliz), ...(pose || {}) };
+  if (a.boca === 'recta' && equip.includes('lentesProfesorAnatomia')) a.boca = 'rectaBaja';
   if (indignado) cls += ' indignado';
   if (pose && pose.anim) cls += ' ' + pose.anim;
   // Al saludar, la mano derecha sujeta la correa; sin mochila, el brazo cae suelto
@@ -3502,6 +3531,7 @@ function hemi({
     .find(Boolean);
   const c = {
     animo,
+    ojos: a.ojos,
     salud,
     etapa,
     k,
