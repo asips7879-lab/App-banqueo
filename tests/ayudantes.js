@@ -103,6 +103,11 @@ class App {
     await base.expect(page.locator('#view')).not.toBeEmpty();
   }
 
+  // 'light' o 'dark': como si se hubiera elegido con el botón del Inicio, desde cualquier vista.
+  async tema(tema) {
+    await this.page.evaluate((t) => (document.documentElement.dataset.theme = t), tema);
+  }
+
   async cambiarFecha(fecha) {
     await this.page.clock.setFixedTime(new Date(`${fecha}T10:00:00-05:00`));
   }

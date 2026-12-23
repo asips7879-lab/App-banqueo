@@ -45,6 +45,7 @@ function vInicio() {
   $('#view').innerHTML = `
  <section class="hero">
   <button type="button" class="ayuda-btn" id="ayuda-btn" aria-label="¿Cómo funciona la app?" title="¿Cómo funciona la app?">?</button>
+  <button type="button" class="ayuda-btn" id="tema-btn"></button>
   <div><div class="small" style="opacity:.85;font-weight:800">${STAGES[st].n} · Nivel ${li.l}</div>
    <h1>${esc(S.name)}</h1><p id="mensaje">${enojo ? MENSAJES_REPASO[an] || 'Tienes repasos atrasados. ¡Ponte al día!' : MENSAJES[an](m, n)}</p>
    <div class="bar" aria-label="Experiencia"><i style="width:${(li.r / li.need) * 100}%"></i></div>
@@ -99,6 +100,29 @@ function vInicio() {
   );
   enlazarBotiquin();
   $('#ayuda-btn').onclick = abrirAyuda;
+  $('#tema-btn').onclick = cambiarTema;
+  pintarBotonTema();
+}
+
+// Tema claro u oscuro: es de este dispositivo, no de la partida (index.html lo pone al cargar).
+const temaOscuro = () => document.documentElement.dataset.theme === 'dark';
+function cambiarTema() {
+  const tema = temaOscuro() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = tema;
+  try {
+    localStorage.setItem('banqueo-jorg-tema', tema);
+  } catch (e) {}
+  pintarBotonTema();
+}
+// Luna para pasar a oscuro, sol para volver a claro.
+function pintarBotonTema() {
+  const b = $('#tema-btn'),
+    dibujo = temaOscuro()
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'
+      : '<path d="M20 14A8.5 8.5 0 0110 4a8.5 8.5 0 1010 10z"/>';
+  b.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dibujo}</svg>`;
+  b.title = temaOscuro() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
+  b.setAttribute('aria-label', b.title);
 }
 
 // Consumibles que tienes, con su botón para usarlos (también se muestra en la Tienda).
