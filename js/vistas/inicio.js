@@ -27,7 +27,13 @@ const MENSAJES_REPASO = {
   muy_triste: 'Pensé que no volverías… y tus repasos se acumularon.',
 };
 
+// Al abrir la app, el sombrero de chalán saluda una vez (5 s); si el Inicio se vuelve a dibujar a medio saludo
+// (llegan los datos de la nube), sigue donde iba
+let primerInicio = null;
+
 function vInicio() {
+  primerInicio ??= performance.now();
+  const saludo = performance.now() - primerInicio;
   const li = levelInfo(S.xp),
     st = stageOf(li.l),
     m = metaActual(),
@@ -43,7 +49,7 @@ function vInicio() {
     allDone = mis.every((x) => d.claimed.includes(x.id));
   const pct = (v) => Math.min(100, (v / m.max) * 100);
   $('#view').innerHTML = `
- <section class="hero">
+ <section class="hero" style="--saludo:${-Math.round(saludo)}ms">
   <button type="button" class="ayuda-btn" id="ayuda-btn" aria-label="¿Cómo funciona la app?" title="¿Cómo funciona la app?">?</button>
   <button type="button" class="ayuda-btn" id="tema-btn"></button>
   <div><div class="small" style="opacity:.85;font-weight:800">${STAGES[st].n} · Nivel ${li.l}</div>
@@ -53,7 +59,7 @@ function vInicio() {
    <p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p>
    <div class="row"><a class="btn gold" href="#banquear" style="text-decoration:none">Banquear ahora</a>
    <a class="btn alt" href="#repaso" style="text-decoration:none">Repaso (${due})</a></div></div>
-  ${enojo ? `<div class="hemi-zona"><p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>${hemiAhora({ cls: 'vivo mira', indignado: true })}</div>` : hemiAhora({ cls: 'vivo mira', pose: poseInicio(an, S.equip) })}
+  ${enojo ? `<div class="hemi-zona"><p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>${hemiAhora({ cls: 'vivo mira', indignado: true })}</div>` : hemiAhora({ cls: 'vivo mira', pose: poseInicio(an, S.equip, saludo < 5000) })}
  </section>
  <div class="grid">
   <div class="card" id="meta"><h2>Meta de hoy</h2>
@@ -99,6 +105,11 @@ function vInicio() {
       }),
   );
   enlazarBotiquin();
+  // Terminado el saludo, vuelve la pose de siempre, que sí se mueve
+  $('.hero').onanimationend = (e) => {
+    if (e.animationName === 'chalan-venia')
+      e.target.closest('svg').outerHTML = hemiAhora({ cls: 'vivo mira', pose: poseInicio(an, S.equip) });
+  };
   $('#ayuda-btn').onclick = abrirAyuda;
   $('#tema-btn').onclick = cambiarTema;
   pintarBotonTema();
