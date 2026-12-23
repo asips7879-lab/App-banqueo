@@ -139,9 +139,9 @@ test.describe('niveles, etapas y celebración', () => {
     await app.responder();
     await app.siguiente();
     await expect(app.toasts()).toContainText(
-      '¡Hemi evolucionó a Interno! Se abrieron 7 accesorios en la tienda.',
+      '¡Hemi evolucionó a Interno! Se abrieron 8 accesorios en la tienda.',
     );
-    await expect(page.locator('#view .evo')).toContainText('Se abrieron 7 accesorios en la tienda.');
+    await expect(page.locator('#view .evo')).toContainText('Se abrieron 8 accesorios en la tienda.');
   });
 
   test('si se saltan dos etapas, se cuentan las dos; el aviso dice singular y nada con 0', async ({
@@ -153,7 +153,7 @@ test.describe('niveles, etapas y celebración', () => {
       S.xp = xpDelNivel(8) - 10;
       return [gain(0, xpDelNivel(20) - S.xp).abrieron, avisoTienda(0), avisoTienda(1)];
     });
-    expect(r).toEqual([22, '', 'Se abrió 1 accesorio en la tienda.']);
+    expect(r).toEqual([23, '', 'Se abrió 1 accesorio en la tienda.']);
   });
 
   test('subir de nivel: aviso y Hemi celebra en los resultados', async ({ app, page }) => {

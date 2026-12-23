@@ -262,3 +262,12 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Medidas:** el script imprime las cajas de `SUERO_IMG` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/suero.py`
 - **Comprobar:** `npx playwright test tests/porta-suero.spec.js --project=http --project=file`.
+
+## Bata manchada de café (`bata_cafe.py`)
+
+- **Entra:** `docs/hemi/referencias/bata-cafe/` (`bata.webp` y `mancha-1.webp` a `-4.webp`, con su propia transparencia;
+  `hemi.webp` es solo referencia).
+- **Sale:** `img/accesorios/bata-cafe.webp`, `bata-cafe-manga.webp` y `cafe-mancha-{1..4}.webp`.
+- **Medidas:** el script imprime `BATA_CAFE_IMG` y `MANCHAS_IMG` (`js/mascota.js`); la manga usa `MANGA_IMG`.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/bata_cafe.py`
+- **Comprobar:** `npx playwright test tests/bata-cafe.spec.js --project=http --project=file`.
