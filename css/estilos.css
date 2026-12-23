@@ -1030,6 +1030,139 @@ svg.mascot {
 .mascot.tienda:has(.krebs-fiesta) {
   --veces: infinite;
 }
+/* Porta-suero compañero: en Inicio y en la tienda Hemi camina con él de lado a lado, de --paso-de a --paso-a (unidades de Hemi,
+   lo que deja libre cada pantalla). El soporte se inclina desde la mano, que está en (8, 118), y la bolsa se mece
+   desde el gancho */
+.mascot {
+  --paso-de: 4px;
+  --paso-a: 42px;
+}
+@media (min-width: 360px) {
+  .mascot {
+    --paso-de: -6px;
+    --paso-a: 54px;
+  }
+}
+@media (min-width: 390px) and (max-width: 640px) {
+  .mascot {
+    --paso-de: -24px;
+    --paso-a: 70px;
+  }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  .hero .mascot:has(.suero-inclina) {
+    --paso-de: 1px;
+    --paso-a: 43px;
+    max-width: 230px; /* más chico: junto al texto no hay sitio para caminar */
+  }
+}
+@media (min-width: 1024px) {
+  .mascot {
+    --paso-de: -8px;
+    --paso-a: 58px;
+  }
+}
+.vitrina .mascot:has(.suero-paseo) {
+  --paso-de: -8px;
+  --paso-a: 66px;
+  width: 80%;
+  margin-inline: auto;
+}
+.mascot .suero-inclina {
+  transform-origin: 8px 118px;
+}
+.mascot .suero-bolsa {
+  transform-origin: -20.7px 44.8px;
+}
+.mascot .suero-gota {
+  transform-origin: -20.7px 104px;
+}
+.mascot.vivo .suero-gota {
+  animation: suero-gota 2s ease-in infinite;
+}
+.mascot.vivo .suero-rapido .suero-gota {
+  animation-duration: 0.6s;
+}
+.mascot.vivo .suero-rapido .suero-gota + .suero-gota {
+  animation-delay: -0.3s;
+}
+:is(.hero, .vitrina) .mascot.vivo:has(.suero-paseo) :is(.hemi-inclina, .hemi-sombra) {
+  animation: suero-pasea 12s linear infinite;
+}
+/* Con el soporte en el piso respira sin el saltito de siempre: las ruedas se despegarían */
+:is(.hero, .vitrina) .mascot.vivo:has(.suero-paseo) .hemi-todo {
+  animation: suero-respira 2.1s var(--suave) infinite alternate;
+}
+:is(.hero, .vitrina) .mascot.vivo:has(.suero-paseo) :is(.hemi-cabeza, .hemi-piernas) {
+  animation: none;
+}
+:is(.hero, .vitrina) .mascot.vivo .pasea-i {
+  animation: suero-pie-i 12s step-end infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .pasea-d {
+  animation: suero-pie-d 12s step-end infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .pasea-o {
+  animation: suero-de-pie 12s step-end infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .suero-paseo {
+  animation: suero-inclina 12s ease-in-out infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .suero-paseo .suero-bolsa {
+  animation: suero-mece 12s ease-in-out infinite;
+}
+/* De perfil: mira hacia allá, gira (el cuerpo de frente se angosta) y camina con el dibujo de perfil, volteado a la vuelta */
+.mascot .suero-voltea {
+  transform-origin: 107.3px 0;
+}
+.mascot .suero-gira {
+  transform-origin: 75px 0;
+}
+.mascot .suero-zancada {
+  opacity: 0;
+}
+.mascot .suero-zancada:first-child {
+  opacity: 1;
+}
+:is(.hero, .vitrina) .mascot.vivo:has(.suero-paseo) .hemi-mirar {
+  animation: suero-mira 12s ease-in-out infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .suero-cara {
+  animation: suero-cara 12s linear infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .suero-gira {
+  animation: suero-gira 12s linear infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .suero-frente {
+  animation: suero-frente 12s step-end infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .suero-perfil {
+  animation: suero-perfil 12s step-end infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .suero-voltea {
+  animation: suero-voltea 12s step-end infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .suero-ida {
+  animation: suero-ida 12s step-end infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .suero-vuelta {
+  animation: suero-vuelta 12s step-end infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .suero-burbujas {
+  animation: suero-burbujas 12s ease-in-out infinite;
+}
+:is(.hero, .vitrina) .mascot.vivo .suero-zancada {
+  animation: suero-zancada 0.9s step-end infinite;
+}
+.mascot.tienda.vivo .suero-lento {
+  animation: suero-lento 9s step-end infinite;
+}
+.mascot.tienda.vivo .suero-rapido {
+  animation: suero-rapido 9s step-end infinite;
+}
+.mascot.tienda.vivo :is(.suero-feliz, .suero-alegria) {
+  animation: suero-feliz 9s ease-in-out infinite;
+}
 /* Linterna de guardia nocturna: se enciende una vez y queda así; en la tienda prende y apaga sin parar */
 .mascot.vivo .guardia-enciende [data-cuadro] {
   animation: guardia-apagada 5s step-end var(--veces, 1) alternate;
@@ -1505,6 +1638,371 @@ svg.mascot {
 }
 .mascot.vivo:has(.botas-charco):is(*, [data-animo]) :is(.hemi-sombra, .hemi-piernas) {
   animation: none;
+}
+@keyframes suero-gota {
+  0% {
+    opacity: 0;
+    transform: translateY(-2.4px) scale(0.3);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-1.6px) scale(0.9);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(5px);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translateY(6px) scale(1.1, 0.5);
+  }
+}
+@keyframes suero-respira {
+  to {
+    transform: scale(1.012, 0.985);
+  }
+}
+@keyframes suero-pasea {
+  0%,
+  12%,
+  86%,
+  100% {
+    translate: var(--paso-de);
+    rotate: 0deg;
+  }
+  42%,
+  56% {
+    translate: var(--paso-a);
+    rotate: 0deg;
+  }
+  13.88% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.06);
+    rotate: -0.8deg;
+  }
+  17.62% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.19);
+    rotate: 0.8deg;
+  }
+  21.38% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.31);
+    rotate: -0.8deg;
+  }
+  25.12% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.44);
+    rotate: 0.8deg;
+  }
+  28.88% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.56);
+    rotate: -0.8deg;
+  }
+  32.62% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.69);
+    rotate: 0.8deg;
+  }
+  36.38% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.81);
+    rotate: -0.8deg;
+  }
+  40.12% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.94);
+    rotate: 0.8deg;
+  }
+  57.88% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.94);
+    rotate: 0.8deg;
+  }
+  61.62% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.81);
+    rotate: -0.8deg;
+  }
+  65.38% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.69);
+    rotate: 0.8deg;
+  }
+  69.12% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.56);
+    rotate: -0.8deg;
+  }
+  72.88% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.44);
+    rotate: 0.8deg;
+  }
+  76.62% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.31);
+    rotate: -0.8deg;
+  }
+  80.38% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.19);
+    rotate: 0.8deg;
+  }
+  84.12% {
+    translate: calc(var(--paso-de) + (var(--paso-a) - var(--paso-de)) * 0.06);
+    rotate: -0.8deg;
+  }
+}
+@keyframes suero-mira {
+  0%,
+  7%,
+  47%,
+  51%,
+  91%,
+  100% {
+    translate: 0;
+  }
+  9%,
+  44% {
+    translate: 5px;
+  }
+  53%,
+  88% {
+    translate: -5px;
+  }
+}
+@keyframes suero-cara {
+  0%,
+  10%,
+  44%,
+  54%,
+  88%,
+  100% {
+    translate: 0;
+  }
+  12%,
+  42% {
+    translate: 14px;
+  }
+  56%,
+  86% {
+    translate: -14px;
+  }
+}
+@keyframes suero-gira {
+  0%,
+  10%,
+  44%,
+  54%,
+  88%,
+  100% {
+    scale: 1;
+  }
+  12%,
+  42%,
+  56%,
+  86% {
+    scale: 0.7 1;
+  }
+}
+@keyframes suero-frente {
+  0%,
+  42%,
+  86%,
+  100% {
+    opacity: 1;
+  }
+  12%,
+  56% {
+    opacity: 0;
+  }
+}
+@keyframes suero-perfil {
+  0%,
+  42%,
+  86%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  56% {
+    opacity: 1;
+  }
+}
+@keyframes suero-voltea {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: -1 1;
+  }
+}
+@keyframes suero-ida {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes suero-vuelta {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes suero-burbujas {
+  0%,
+  9%,
+  45%,
+  53%,
+  89%,
+  100% {
+    translate: 0;
+  }
+  14%,
+  40% {
+    translate: -152px 36px;
+  }
+  58%,
+  84% {
+    translate: -48px 36px;
+  }
+}
+@keyframes suero-zancada {
+  0% {
+    opacity: 1;
+  }
+  12.5%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes suero-pie-i {
+  0%,
+  19.5%,
+  27%,
+  34.5%,
+  42%,
+  59.75%,
+  67.25%,
+  74.75%,
+  82.25%,
+  100% {
+    opacity: 0;
+  }
+  15.75%,
+  23.25%,
+  30.75%,
+  38.25%,
+  56%,
+  63.5%,
+  71%,
+  78.5% {
+    opacity: 1;
+  }
+}
+@keyframes suero-pie-d {
+  0%,
+  15.75%,
+  23.25%,
+  30.75%,
+  38.25%,
+  63.5%,
+  71%,
+  78.5%,
+  86%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  19.5%,
+  27%,
+  34.5%,
+  59.75%,
+  67.25%,
+  74.75%,
+  82.25% {
+    opacity: 1;
+  }
+}
+@keyframes suero-de-pie {
+  0%,
+  42%,
+  86%,
+  100% {
+    opacity: 1;
+  }
+  12%,
+  56% {
+    opacity: 0;
+  }
+}
+@keyframes suero-inclina {
+  0%,
+  12%,
+  42%,
+  56%,
+  86%,
+  100% {
+    transform: none;
+  }
+  16%,
+  38% {
+    transform: rotate(4deg);
+  }
+  60%,
+  82% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes suero-mece {
+  0%,
+  10%,
+  54%,
+  100% {
+    transform: rotate(0);
+  }
+  15%,
+  30%,
+  46%,
+  63%,
+  78% {
+    transform: rotate(3deg);
+  }
+  22%,
+  38%,
+  50%,
+  59%,
+  70%,
+  82%,
+  90% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes suero-lento {
+  0%,
+  67%,
+  100% {
+    opacity: 1;
+  }
+  33% {
+    opacity: 0;
+  }
+}
+@keyframes suero-rapido {
+  0%,
+  67%,
+  100% {
+    opacity: 0;
+  }
+  33% {
+    opacity: 1;
+  }
+}
+@keyframes suero-feliz {
+  0%,
+  67%,
+  100% {
+    opacity: 0;
+  }
+  71%,
+  96% {
+    opacity: 1;
+  }
 }
 @keyframes guardia-apagada {
   0%,

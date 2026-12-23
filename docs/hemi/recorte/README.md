@@ -252,3 +252,13 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Medidas:** el script imprime la caja de `PROFESOR_IMG` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/lentes_profesor.py`
 - **Comprobar:** `npx playwright test tests/lentes-profesor.spec.js --project=http --project=file`.
+
+## Porta-suero compañero (`suero.py`)
+
+- **Entra:** `docs/hemi/referencias/porta-suero/` (`completo.webp`, `bolsa.webp`, `soporte.webp` y `secuencia-1.webp` a
+  `-3.webp`, con su propia transparencia; `hemi-*.webp` son solo referencia, y `perfil-*.webp` son la guía del perfil
+  dibujado en `js/mascota.js`, `perfilHemi`).
+- **Sale:** `img/accesorios/suero-{soporte,bolsa,feliz,gota,rapido,alegria}.webp`.
+- **Medidas:** el script imprime las cajas de `SUERO_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/suero.py`
+- **Comprobar:** `npx playwright test tests/porta-suero.spec.js --project=http --project=file`.
