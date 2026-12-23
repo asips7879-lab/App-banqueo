@@ -298,7 +298,16 @@ function mostrarRespuesta() {
     else if (b.dataset.l === sel) b.classList.add('bad');
   });
   document.querySelector('.mini-hemi .krebs-vaho')?.remove();
-  $('#fb').innerHTML = fbHtml(q, ok, conf, { ctx: { limpia: Q.empano, gira: Q.giro === Q.i, examen: true } });
+  // Con los lentes de profesor, fallar una fácil merece la mirada de la tienda
+  const sospecha =
+    !ok &&
+    q.dificultad === 'Fácil' &&
+    S.equip.includes('lentesProfesorAnatomia') &&
+    POSE_TIENDA.lentesProfesorAnatomia;
+  $('#fb').innerHTML = fbHtml(q, ok, conf, {
+    ...sospecha,
+    ctx: { limpia: Q.empano, gira: Q.giro === Q.i, examen: true },
+  });
   $('#ok').disabled = false;
   $('#ok').textContent = Q.i + 1 < Q.list.length ? 'Siguiente' : 'Ver resultados';
   document.querySelector('.conf').style.visibility = 'hidden';

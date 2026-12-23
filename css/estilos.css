@@ -1173,6 +1173,16 @@ svg.mascot {
 .mascot.tienda .gorra-gira {
   --veces: infinite;
 }
+/* Lentes de profesor: con sospecha resbalan, y la ceja sube. Una vez al fallar una fácil; en la tienda, ida y vuelta */
+.mascot.vivo:has(.lentes-ceja) .lentes-resbala {
+  animation: lentes-resbala 2.4s ease-in-out var(--veces, 1) alternate both;
+}
+.mascot.vivo .lentes-ceja {
+  animation: lentes-ceja 2.4s ease-out var(--veces, 1) alternate both;
+}
+.mascot.tienda:has(.lentes-ceja) {
+  --veces: infinite;
+}
 /* Corbatín de pediatra: al celebrar gira como hélice y queda derecho. En los resultados, dos veces; en la tienda, sin
    parar */
 .mascot.vivo[data-animo='celebrando'] .corbatin-gira {
@@ -1749,6 +1759,29 @@ svg.mascot {
   100% {
     opacity: 0;
     transform: translateY(8px) scale(1.1);
+  }
+}
+@keyframes lentes-resbala {
+  0%,
+  25% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(7.3px);
+  }
+  60%,
+  100% {
+    transform: translateY(6.5px);
+  }
+}
+@keyframes lentes-ceja {
+  0%,
+  45% {
+    transform: translateY(5px);
+  }
+  62%,
+  100% {
+    transform: translateY(0);
   }
 }
 @keyframes corbatin-gira {
