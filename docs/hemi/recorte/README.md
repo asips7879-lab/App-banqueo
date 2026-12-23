@@ -280,3 +280,12 @@ Pasa el video de Jorge (1920 Ã— 1080) a vertical 9:16 para el cartel del logro Â
 - **Medidas:** el script imprime las cajas de `CHALAN_IMG` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/chalan.py`
 - **Comprobar:** `npx playwright test tests/sombrero-chalan.spec.js --project=http --project=file`.
+
+## Ambo de sala de operaciones (`ambo.py`)
+
+- **Entra:** `docs/hemi/referencias/ambo-operaciones/` (`ambo.webp`, `guante.webp`, `guante-estira.webp` y `plac.webp`, con
+  su propia transparencia; `hemi.webp` es solo referencia).
+- **Sale:** `img/accesorios/ambo.webp`, `ambo-manga.webp`, `guante.webp`, `guante-estira.webp` y `plac.webp`.
+- **Medidas:** el script imprime las cajas de `LATEX` (`js/mascota.js`); el ambo usa `BATA_CAFE_IMG` y la manga, `MANGA_IMG`.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/ambo.py`
+- **Comprobar:** `npx playwright test tests/ambo-operaciones.spec.js --project=http --project=file`.
