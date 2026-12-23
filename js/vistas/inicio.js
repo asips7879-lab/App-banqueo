@@ -107,7 +107,7 @@ function vInicio() {
   enlazarBotiquin();
   // Terminado el saludo, vuelve la pose de siempre, que sí se mueve
   $('.hero').onanimationend = (e) => {
-    if (e.animationName === 'chalan-venia')
+    if (e.animationName === 'chalan-puesto')
       e.target.closest('svg').outerHTML = hemiAhora({ cls: 'vivo mira', pose: poseInicio(an, S.equip) });
   };
   $('#ayuda-btn').onclick = abrirAyuda;

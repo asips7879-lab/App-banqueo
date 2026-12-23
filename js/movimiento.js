@@ -4,8 +4,8 @@
 // Para que se vea fluido: 1) las curvas entre poses no frenan en cada una (pista); 2) la muñeca y la mano llegan un
 // poco después que el codo; 3) los pies quedan en el piso y la rodilla cede cuando el cuerpo baja; 4) la mochila y lo
 // de la cabeza siguen al cuerpo con retraso.
-// Solo mueve a Hemi con la clase «vivo», a la vista y sin «reducir movimiento». Siguen en css/estilos.css las poses de la
-// tienda que cambian de dibujo por fases (mewing, medalla de platino, escudo y halo) y el charco de las botas.
+// Solo mueve a Hemi con la clase «vivo», a la vista y sin «reducir movimiento». Es el estilo de todos los accesorios: una
+// pose nueva (`anim-…` en POSE_TIENDA) lleva aquí su partitura en POSES_FLUIDAS; en css/estilos.css van solo los efectos.
 
 // ---------- Poses de los brazos ----------
 const reflejo = (ps) => ps.map(([x, y]) => [235 - x, y]);
@@ -43,6 +43,28 @@ const POSES_BRAZO = {
       [29, 71],
     ],
     giro: 6,
+  },
+  // martillazo en la rodilla: por fuera, cayendo y golpe
+  martilloFuera: {
+    i: [
+      [55, 122],
+      [46, 130],
+      [22, 126],
+    ],
+  },
+  martilloCae: {
+    i: [
+      [55, 122],
+      [20, 116],
+      [22, 140],
+    ],
+  },
+  martillazo: {
+    i: [
+      [55, 122],
+      [20, 116],
+      [35, 130],
+    ],
   },
   // puño recogido antes de celebrar
   recoge: enLosDos([
@@ -155,6 +177,13 @@ const SALTO = {
 };
 const desde = (t0, claves) => claves.map(([t, ...v]) => [red2(t + t0), ...v]);
 const red2 = (n) => Math.round(n * 100) / 100;
+// Saltitos en cada [segundo, altura], agachándose antes y al caer (al menos 0,5 s entre uno y otro)
+// prettier-ignore
+const brincos = (saltos) => ({
+  y: [[0, 0], ...saltos.flatMap(([t, h]) => desde(t, [[-0.24, 4], [0, -h], [0.24, 4]])), [red2(saltos.at(-1)[0] + 0.55), 0]],
+  s: [[0, 0], ...saltos.flatMap(([t]) => desde(t, [[-0.24, 0.03], [0, -0.02], [0.24, 0.03]])), [red2(saltos.at(-1)[0] + 0.55), 0]],
+  pies: saltos.flatMap(([t, h]) => desde(t, [[-0.17, 0], [0, -h], [0.17, 0]])),
+});
 // Salto tras salto. alto: los brazos en el punto más alto; recogido: al agacharse
 const saltando = (i, d) => ({
   dur: 2.1,
@@ -696,16 +725,57 @@ PARTITURAS.suero = {
 };
 PARTITURAS.feliz = { ...PARTITURAS.sonriente, cerrada: null };
 
-// Poses de la tienda (clase anim-…). paso: camina en el sitio, trote: corre; los dos, segundos por ciclo
 const SUELTO = [
   [0, 'R', -3],
   [0.5, 'R', 4],
 ];
 const alCompas = (dur, claves = SUELTO) => claves.map(([t, ...v]) => [red2(t * dur), ...v]);
+// Accesorios con su propia secuencia
+// prettier-ignore
+Object.assign(PARTITURAS, {
+  // Toma impulso, se golpea la rodilla y la pierna patea (8 s, con la estrella y las chispas del css)
+  martillo: {
+    ...PARTITURAS.calma,
+    dur: 8,
+    y: [[0, 0], [1.2, -2], [1.62, 3], [2, 2], [2.2, -2.4], [2.9, -1], [4.4, 1.6], [6.2, -1.6]],
+    r: [[0, 0], [1.2, 4], [1.62, -4], [2, -3.4], [2.3, 3], [3, 1], [4.8, -2], [6.6, 2]],
+    i: [[0, 'R'], [0.5, 'R'], [0.95, 'R', 13], [1.1, 'R', 10], [1.34, 'martilloFuera'], [1.52, 'martilloCae'], [1.63, 'martillazo'], [1.74, 'martillazo', -3],
+      [1.98, 'martillazo'], [2.12, 'martilloCae'], [2.3, 'martilloFuera'], [2.62, 'R', 4], [3, 'R', -2], [4.8, 'R', 3], [6.6, 'R', -2]],
+    d: alCompas(8),
+    patea: [[1.64, 0], [1.9, 1], [2.1, 0.8], [2.35, 1], [2.9, 0]],
+    cejas: [[0, 0], [1.2, -2], [1.66, 1.6], [2.2, -3.6], [3, -1], [3.6, 0]],
+    boca: [[0, 1], [1.2, 0.8], [1.7, 1.15], [2.6, 1.1], [3.4, 1]],
+  },
+  // Pasea la luz de un lado a otro y se detiene a alumbrarse los ojos (9 s: css, .linterna-apunta)
+  linterna: {
+    ...PARTITURAS.calma,
+    dur: 9,
+    y: [[0, 0], [1.4, -1.6], [2.8, 1.4], [4, 0], [6.7, 0], [7.8, -1.6]],
+    r: [[0, 0], [0.54, 2], [1.08, -2], [1.62, 2], [2.16, -2], [3, 0], [6.7, 0], [7.8, 1.6]],
+    i: [[0, 'R'], [0.54, 'R', 9], [1.08, 'R', -6], [1.62, 'R', 9], [2.16, 'R', -6], [2.7, 'R'], [6.7, 'R'], [7.8, 'R', 3]],
+    d: alCompas(9),
+  },
+  // Botas de jebe: dos saltos en el charco; el segundo, más alto (3,6 s, con el chapuzón del css)
+  charco: {
+    dur: 3.6,
+    vueltas: 2, // en los resultados; en la tienda, sin parar
+    y: [[0, 0], [0.25, 8], [0.42, 0], [0.65, -17], [0.88, 0], [1.04, 10], [1.26, 4], [1.46, 10], [1.6, -8], [1.8, -25], [2, -8], [2.12, 4], [2.22, 13], [2.5, 3], [2.8, -1], [3.2, 0]],
+    r: [[0, 0], [0.25, 2], [0.65, -5], [1.04, 1], [1.46, -2], [1.8, 6], [2.22, 0], [2.8, 0]],
+    s: [[0, 0], [0.25, 0.035], [0.5, -0.025], [0.65, 0], [0.86, -0.02], [1.04, 0.045], [1.26, 0], [1.46, 0.04], [1.62, -0.03], [1.8, 0], [2.02, -0.02], [2.2, 0.055], [2.5, -0.01], [2.8, 0]],
+    pies: [[0.4, 0], [0.65, -15], [0.9, 0], [1.52, 0], [1.8, -22], [2.08, 0]],
+    aire: [[0.4, 0], [0.65, 0.5], [0.9, 0], [1.52, 0], [1.8, 0.8], [2.08, 0]],
+    i: [[0, 'R'], [0.25, 'R', -14], [0.65, 'R', 10], [1.04, 'R', -12], [1.46, 'R', -14], [1.8, 'R', 13], [2.22, 'R', -13], [2.6, 'R', 4], [3, 'R']],
+    d: [[0, 'R'], [0.25, 'R', 8], [0.65, 'R', -24], [1.04, 'R', 6], [1.46, 'R', 8], [1.8, 'R', -34], [2.22, 'R', 8], [2.6, 'R', -4], [3, 'R']],
+    cejas: [[0, 0], [0.25, 1.5], [0.65, -4], [1.46, 1], [1.8, -4.5], [2.3, -1], [3, 0]],
+    boca: [[0, 1], [0.25, 0.8], [0.65, 1.2], [1.04, 0.85], [1.8, 1.25], [2.22, 0.85], [2.8, 1]],
+  },
+});
+// Poses de la tienda (clase anim-…). paso: camina en el sitio, trote: corre; los dos, segundos por ciclo
 // prettier-ignore
 const POSES_FLUIDAS = {
   piensa: PARTITURAS.pensando,
   porra: PARTITURAS.celebrando,
+  charco: PARTITURAS.charco,
   senala: {
     dur: 3.4,
     y: [[0, 0], [0.4, 2.5], [0.7, -2.5], [1, 1], [1.3, -2.5], [1.8, 0], [2.6, -1]],
@@ -942,6 +1012,60 @@ const POSES_FLUIDAS = {
     cejas: [[0, 0], [2.3, -1.6], [2.7, -4], [3.4, -3.4], [4, 0]],
     boca: [[0, 0.9], [2.5, 1], [2.7, 1.15], [3.4, 1.1], [4, 0.9]],
   },
+  // Poses por escenas (`fases` en POSE_TIENDA): el número de un brazo es el de su escena. El brazo cruza de una a otra
+  // mientras el css cambia guante, ojos y efecto
+  medalla: {
+    dur: 4,
+    ...brincos([[2.3, 7], [2.8, 8], [3.3, 5]]),
+    r: [[0, 1], [0.3, 3], [0.6, -4], [0.9, -1], [1.2, -3.4], [1.75, 2], [2.3, -3.4], [2.8, 3.4], [3.3, -2]],
+    i: [[0.25, 0, -4], [0.55, 0, 8], [0.85, 0, -4], [1.15, 0, 6], [1.76, 0], [2.26, 1, -4], [2.55, 1, 6], [2.8, 1, -5], [3.05, 1, 6], [3.3, 1, -4], [3.74, 1]],
+    d: [[0.25, 0], [0.55, 0, 0, 1, -1], [1.76, 0], [2.26, 1, 4], [2.55, 1, -6], [2.8, 1, 5], [3.05, 1, -6], [3.3, 1, 4], [3.74, 1]],
+    cejas: [[0, 0], [0.55, -3], [1.6, -1], [2.3, -4], [3.3, -3]],
+    boca: [[0, 1], [0.55, 1.12], [1.6, 0.95], [2.3, 1.16], [2.55, 1], [2.8, 1.16], [3.6, 1]],
+  },
+  mewing: {
+    dur: 6,
+    y: [[0, 0], [0.9, -1.4], [1.8, 1.6], [2.4, -1.8], [3.4, -1], [3.9, 2], [4.4, -2.4], [5.2, 0.6]],
+    r: [[0, 0], [0.4, 2.4], [1.6, 1.6], [2.4, -3.4], [3.6, -3], [4.3, 4], [4.7, 2], [5.1, 4], [5.6, 1.4]],
+    i: [[0.26, 0], [0.7, 0, 2], [1.1, 0], [1.72, 0, -1], [2.28, 1], [2.9, 1, 2], [3.72, 1], [4.24, 2, 4], [4.5, 2, -7], [4.76, 2, 6], [5.02, 2, -7], [5.28, 2, 5], [5.7, 2, -2]],
+    d: [[0.26, 0], [1.72, 0, 2], [2.28, 1], [3.72, 1, -2], [4.24, 2], [5.7, 2, 2]],
+  },
+  // En guardia, adelanta el escudo, aguanta el golpe temblando y celebra. escudo: [x, y, tamaño]
+  escudo: {
+    dur: 6,
+    y: [[0, 0], [0.8, 2.4], [1.4, 3.4], [1.85, -1.6], [2.8, -1], [3.1, 4], [3.6, 3], [4.3, 3.4], [4.74, 4], [5, -7], [5.24, 4], [5.6, 0]],
+    x: [[0, 0], [1.4, 3], [1.85, -5], [2.8, -5], [3.1, 4], [3.36, 1.6], [3.6, 3.4], [3.84, 1.6], [4.08, 3], [4.6, 0]],
+    r: [[0, 1], [1.4, 3], [1.85, -5], [2.8, -4.4], [3.1, 5], [3.6, 4], [4.3, 4], [5, -3], [5.5, 1]],
+    s: [[0, 0], [1.4, 0.02], [1.85, -0.02], [3.1, 0.035], [4.4, 0.02], [5, -0.02], [5.24, 0.03], [5.6, 0]],
+    pies: [[4.82, 0], [5, -6.5], [5.18, 0]],
+    escudo: [[0, [0, 0, 1]], [1.3, [1.5, 0, 0.98]], [1.86, [-6, -3, 1.12]], [2.9, [-6, -3, 1.12]], [3.12, [3, 0, 1.08]], [3.36, [-2.4, 0, 1.08]], [3.6, [3, 0, 1.08]], [3.84, [-2.4, 0, 1.08]], [4.08, [2.4, 0, 1.07]], [4.8, [0, 0, 1]]],
+    d: [[0.26, 0], [1.4, 1, 3], [1.86, 1, -3], [3.1, 2, 4], [4.22, 2], [4.76, 3, -4], [5, 3, 5], [5.26, 3, -2], [5.74, 3]],
+    cejas: [[0, 0], [1.86, 1.4], [3.1, 2], [4.3, 1], [4.9, -4], [5.6, -2]],
+    boca: [[0, 0.9], [1.86, 1.1], [3.1, 0.75], [4.2, 0.8], [4.9, 1.15], [5.6, 1]],
+  },
+  // Sombrero de chalán: agarra el ala, lo levanta, hace la venia y se lo pone. sombrero: su centro desde la muñeca, giro y
+  // tamaño, mientras lo tiene en la mano (enMano)
+  chalan: {
+    dur: 5,
+    y: [[0, 0], [0.6, 0], [0.84, 0], [1, 3], [1.34, -3], [1.8, -1.4], [2.3, -2], [3, 4], [3.55, 4], [4.1, 0], [4.42, 0], [4.7, -1]],
+    r: [[0, 0], [0.84, 0], [1.34, 2], [1.8, 1], [2.3, 2], [3, 8], [3.55, 8], [4.1, 0], [4.42, 0]],
+    i: [[0, 'abajo'], [0.34, 0], [0.64, 1], [0.8, 1], [0.9, 1, -5], [1.3, 2, 2], [1.55, 2, -4], [1.8, 2, 4], [2.05, 2, -4], [2.3, 2], [2.58, 'afuera'], [2.88, 3], [3.6, 3], [3.9, 'afuera'], [4.2, 1], [4.38, 1], [4.7, 0]],
+    d: alCompas(5),
+    enMano: [0.72, 4.3],
+    sombrero: [[0.8, [70, -10.6, 0, 1]], [0.92, [70, -14, -8, 1]], [1.04, [18, -20, -16, 0.92]], [1.24, [-41, -9, -26, 0.85]], [1.55, [-41.5, -6.1, -30, 0.85]], [1.8, [-40.3, -11.9, -22, 0.85]],
+      [2.05, [-41.5, -6.1, -30, 0.85]], [2.3, [-41, -9, -26, 0.85]], [2.58, [8, -22, -50, 0.85]], [2.88, [60.5, 7.5, 14, 0.85]], [3.6, [60.5, 7.5, 14, 0.85]], [3.9, [14, -28, -50, 0.88]], [4.2, [70, -10.6, 0, 1]], [4.38, [70, -10.6, 0, 1]]],
+    cejas: [[0, 0], [0.7, 1], [1.3, -4], [2.3, -3.4], [3, 0.6], [3.55, 0.6], [4.2, -2.4], [4.8, 0]],
+    boca: [[0, 1], [2.5, 1], [3, 0.8], [3.6, 0.9], [4.2, 1.1], [4.8, 1]],
+  },
+  halo: {
+    dur: 6,
+    ...brincos([[1.86, 6], [3.36, 6], [4.8, 8], [5.34, 6]]),
+    r: [[0, 0], [0.5, 3], [1.3, 2], [1.86, -3.4], [2.8, -3], [3.36, 2.4], [4.2, 1], [4.8, -3], [5.34, 3]],
+    i: [[0.1, 'recoge'], [0.48, 0], [0.8, 0, 2], [1.24, 0], [1.76, 1, 5], [2.1, 1, -3], [2.4, 1, 3], [2.74, 1], [3.26, 2, 7], [3.56, 2, -4], [3.9, 2, 3], [4.24, 2], [4.76, 3, 5], [5.04, 3, -6], [5.34, 3, 6], [5.74, 3]],
+    d: [[0.1, 'recoge'], [0.48, 0], [0.8, 0, -2], [1.24, 0], [1.76, 1], [2.74, 1], [3.26, 2], [4.24, 2], [4.76, 3, -5], [5.04, 3, 6], [5.34, 3, -6], [5.74, 3]],
+    cejas: [[0, -3], [1.3, -2], [1.86, -4], [2.8, -2], [3.4, -1], [4.8, -4], [5.6, -3]],
+    boca: [[0, 0.9], [0.5, 1.1], [1.4, 1], [1.86, 1.15], [3, 1], [3.36, 1.15], [4.8, 1.2], [5.6, 1]],
+  },
 };
 const animDe = (svg) => [...svg.classList].find((c) => c.startsWith('anim-'))?.slice(5);
 
@@ -1005,27 +1129,39 @@ const limita = (v, m) => Math.max(-m, Math.min(m, v));
 
 // ---------- Esqueleto de un Hemi ----------
 const numeros = (txt) => (txt || '').match(/-?[\d.]+/g)?.map(Number) || [];
-function armarBrazo(g, izq, part) {
-  if (!g) return null;
-  const mano = g.querySelector('.hemi-mano');
-  const n = numeros(mano.dataset.brazo),
+const dibujado = (g, izq) => {
+  const mano = g.querySelector('.hemi-mano'),
+    n = numeros(mano.dataset.brazo),
     ps = Array.from({ length: n.length / 2 }, (_, i) => [n[2 * i], n[2 * i + 1]]),
     giro0 = +mano.dataset.giro,
-    c = cubica(ps),
-    propio = giro0 - giroMano(c[2], c[3]);
-  // Con algo en la mano no la suelta: se queda en su pose y acompaña (las poses de la tienda ya cuentan con ello)
+    c = cubica(ps);
+  return {
+    mano,
+    ps,
+    giro0,
+    polar: (dx, dy, gira) =>
+      aPolar(
+        c.map(([x, y], i) => [x + dx * [0, 0.35, 0.8, 1][i], y + dy * [0, 0.35, 0.8, 1][i]]),
+        izq,
+        giro0 - giroMano(c[2], c[3]) + gira,
+      ),
+  };
+};
+function armarBrazo(g, izq, part, escenas) {
+  const propio = dibujado(g, izq),
+    { mano, ps, giro0 } = propio;
+  // Con algo en la mano no la suelta: se queda en su pose y acompaña (la tienda y las secuencias propias cuentan con ello)
   const libre = part.tienda || !mano.querySelector('[data-accesorio]');
   const lado = izq ? 'i' : 'd';
-  const claves = (libre && part[lado]) || [[0, 'R']];
+  const claves =
+    (libre && part[lado]) ||
+    // el porta-suero va apoyado en el piso
+    (libre || mano.querySelector('.suero-inclina') ? [[0, 'R']] : alCompas(part.dur));
+  // id: 'R', el brazo como está dibujado; un número, el de esa escena; un nombre, el de POSES_BRAZO
   const pose = ([t, id, giro = 0, dx = 0, dy = 0, gira = 0]) => {
-    const v =
-      id === 'R'
-        ? aPolar(
-            c.map(([x, y], i) => [x + dx * [0, 0.35, 0.8, 1][i], y + dy * [0, 0.35, 0.8, 1][i]]),
-            izq,
-            propio + gira,
-          )
-        : aPolar(POSES_BRAZO[id][lado], izq, (izq ? 1 : -1) * (POSES_BRAZO[id].giro || 0));
+    const v = POSES_BRAZO[id]
+      ? aPolar(POSES_BRAZO[id][lado], izq, (izq ? 1 : -1) * (POSES_BRAZO[id].giro || 0))
+      : (id === 'R' ? propio : escenas[id] || escenas[0]).polar(dx, dy, gira);
     return [t, v.map((x, i) => (i === 2 || i === 4 || i === 6 ? x + giro : x))];
   };
   const guantes = (libre && part['g' + lado]) || null;
@@ -1050,15 +1186,18 @@ function armarBrazo(g, izq, part) {
   };
 }
 
-function armarHemi(svg) {
+// calmado: ya acabó de saltar en el charco
+function armarHemi(svg, calmado) {
   const de = (c) => svg.querySelector('.hemi-' + c);
-  // el martillazo y la linterna ya traen su propia secuencia (css): el resto del cuerpo, en calma
   const tienda = POSES_FLUIDAS[animDe(svg)];
-  let part =
-    (tienda && { ...tienda, tienda: true }) ||
-    (!svg.querySelector('.martillo-golpea, .linterna-apunta') && PARTITURAS[svg.dataset.mueve]) ||
-    PARTITURAS.calma;
-  if (svg.querySelector('.suero-inclina')) part = PARTITURAS.suero;
+  const suya = Object.entries({
+    charco: !calmado && '.botas-charco',
+    martillo: '.martillo-golpea',
+    linterna: '.linterna-apunta',
+    suero: '.suero-inclina',
+  }).find(([, c]) => c && svg.querySelector(c))?.[0];
+  let part = PARTITURAS[suya || svg.dataset.mueve] || PARTITURAS.calma;
+  if (suya !== 'suero' && (tienda || suya)) part = { ...(tienda || part), tienda: true };
   // brazos cruzados: no cuelgan ni se separan
   if (svg.dataset.indignado) part = { ...part, i: PARTITURAS.indignado.i, d: PARTITURAS.indignado.d };
   const suelta = (nombre, v = 0) => pista(part[nombre]?.length ? part[nombre] : [[0, v]], part.dur);
@@ -1070,35 +1209,66 @@ function armarHemi(svg) {
     cerrada = boca.lastElementChild;
   }
   const pose = PIERNAS[svg.dataset.piernas];
+  // con botas de caña alta la pierna se dobla por encima de la bota
+  const { cana } =
+    svg.dataset.equip
+      .split(' ')
+      .map((id) => DIBUJO_ACC[id])
+      .find((d) => d?.cana) || {};
+  const conCana = (postura) => (cana ? conBotas(postura, cana) : postura);
   const corre = pose === PIERNAS.correr || pose === PIERNAS.volar;
-  // con el martillo hay dos juegos de piernas: el de la patada lo mueve el css
-  const grupoPiernas = de('piernas').querySelector('.martillo-de-pie') || de('piernas');
+  const grupoPiernas = de('piernas');
   const piernas = [...grupoPiernas.querySelectorAll('.hemi-pierna')],
     pies = [...grupoPiernas.querySelectorAll('.hemi-pie')]; // medias y calzado: varios pares
   return {
     svg,
     part,
     curvas: Object.fromEntries(
-      ['y', 'x', 'r', 's', 'pies', 'aire', 'pata', 'punta', 'cejas']
+      ['y', 'x', 'r', 's', 'pies', 'aire', 'pata', 'punta', 'cejas', 'patea']
         .map((n) => [n, suelta(n)])
-        .concat([['boca', suelta('boca', 1)]]),
+        .concat([
+          ['boca', suelta('boca', 1)],
+          ['escudo', suelta('escudo', [0, 0, 1])],
+          ['sombrero', suelta('sombrero')],
+        ]),
     ),
     // Las poses de correr no pisan: si la partitura no salta, van siempre en el aire
     corre,
     volando: corre && !part.aire,
-    piso: corre || part.paso ? PIERNAS.quieto : pose,
-    aire: corre ? pose : PIERNAS_AIRE,
+    cana,
+    piso: conCana(corre || part.paso ? PIERNAS.quieto : pose),
+    aire: conCana(
+      corre
+        ? pose
+        : part.patea
+          ? {
+              ...PIERNAS.quieto,
+              i: DIBUJO_ACC.martilloReflejos.golpe.pierna,
+              zapatos: [DIBUJO_ACC.martilloReflejos.golpe.zapato, PIERNAS.quieto.zapatos[1]],
+            }
+          : PIERNAS_AIRE,
+    ),
     todo: de('todo'),
     sombra: de('sombra'),
     grupoPiernas,
-    // con botas altas las piernas no se doblan
     piernas: piernas.length === 2 && pies.length % 2 === 0 ? piernas.map((g) => [...g.children]) : null,
     pies,
-    brazos: [armarBrazo(de('brazo-i'), true, part), armarBrazo(de('brazo-d'), false, part)].filter(Boolean),
+    // en las poses por escenas, cada lado tiene un brazo por escena y todos hacen el mismo recorrido
+    brazos: ['i', 'd'].flatMap((lado) => {
+      const izq = lado === 'i',
+        gs = [...svg.querySelectorAll('.hemi-brazo-' + lado)],
+        escenas = gs.map((g) => dibujado(g, izq));
+      return gs.map((g, n) => ({
+        ...armarBrazo(g, izq, part, escenas),
+        // lo que saca del afro y el pulgar que sostiene el sombrero van con la mano
+        lleva: izq ? svg.querySelector(`.hemi-efecto:has(.saca-1), .hemi-fase-${n} > .chalan-pulgar`) : null,
+      }));
+    }),
+    escudo: de('brazo-escudo'),
     mochila: de('mochila'),
-    cabeza: svg.querySelector('.hemi-cabeza:not(.hemi-pelo)'),
+    cabeza: !part.enMano && svg.querySelector('.hemi-cabeza:not(.hemi-pelo)'),
     boca,
-    efecto: svg.querySelector('.hemi-efecto:has(.saca-1)'),
+    sombreros: part.enMano && [...svg.querySelectorAll('[data-centro]')],
     cerrada,
     cejas: svg.querySelectorAll('.hemi-cejas'),
     // porta-suero: las dos piernas y el cuerpo de perfil
@@ -1204,6 +1374,7 @@ function moverHemi(h, t) {
     const pata = c('pata'),
       punta = c('punta');
     ['i', 'd'].forEach((lado, n) => {
+      const vuela = h.part.patea ? (n ? 0 : c('patea')) : aire;
       const [c0, k0, t0] = h.piso[lado],
         z = h.piso.zapatos[n];
       // de frente con el porta-suero: levanta un pie y luego el otro
@@ -1218,7 +1389,7 @@ function moverHemi(h, t) {
           z[1] + sube - 11 * paso,
           z[2] + (n ? -punta : 0) + (n ? 16 : -16) * paso,
         ];
-      if (aire > 0) {
+      if (vuela > 0) {
         const ang = (n ? -pata : pata) * RAD,
           base = h.aire[lado][0];
         const gira = ([a, b]) =>
@@ -1227,15 +1398,20 @@ function moverHemi(h, t) {
             base[1] + (a - base[0]) * Math.sin(ang) + (b - base[1]) * Math.cos(ang),
           ]);
         const za = h.aire.zapatos[n];
-        ps = ps.map((q, i) => mezcla(q, gira(h.aire[lado][i]), aire));
+        ps = ps.map((q, i) => mezcla(q, gira(h.aire[lado][i]), vuela));
         // si en el aire apunta hacia el otro lado, el zapato gira hasta quedar igual (180° − giro)
-        zapato = mezcla(zapato, [...gira(za), za[2] + r + ang / RAD], aire);
+        zapato = mezcla(zapato, [...gira(za), za[2] + r + ang / RAD], vuela);
       }
       if (h.part.trote)
         ({ ps, zapato } = trote((((t / h.part.trote + n / 2) % 1) + 1) % 1, mover(h.piso[lado][0]), sube));
-      const d = trazoPierna(ps);
-      h.piernas[n].forEach((e) => e.setAttribute('d', d));
-      const dir = h.part.trote ? -1 : aire > 0.5 ? h.aire.zapatos[n][3] : z[3];
+      let trazos = [trazoPierna(ps), trazoPierna(ps)];
+      if (h.cana) {
+        const [sen, cos] = [Math.sin(zapato[2] * RAD), Math.cos(zapato[2] * RAD)];
+        const eje = (alto) => [zapato[0] + alto * sen, zapato[1] - alto * cos];
+        trazos = trazosExtremidad([ps[0], eje(h.cana + 9), eje(h.cana)], 7.2);
+      }
+      trazos.forEach((d, i) => h.piernas[n][i].setAttribute('d', d));
+      const dir = h.part.trote ? -1 : vuela > 0.5 ? h.aire.zapatos[n][3] : z[3];
       const pie = enPie(...zapato, dir);
       for (let i = n; i < h.pies.length; i += 2) h.pies[i].setAttribute('transform', pie);
     });
@@ -1252,6 +1428,7 @@ function moverHemi(h, t) {
   h.sombra.style.transform = `translate(${118 + x * 0.5}px,218px) scale(${1 - alto * 0.3 + Math.max(0, y) * 0.004}) translate(-118px,-218px)`;
   h.sombra.style.opacity = 1 - alto * 0.45;
 
+  let muneca;
   // Brazos: el codo va a tiempo, la muñeca llega 0,05 s después y la mano se queda atrás al barrer
   for (const b of h.brazos) {
     const v = b.curva(t),
@@ -1273,7 +1450,8 @@ function moverHemi(h, t) {
     const [mx, my] = b.muneca;
     const lleva = `translate(${ps[3][0].toFixed(2)} ${ps[3][1].toFixed(2)}) rotate(${(giro - b.giro0).toFixed(2)}) translate(${-mx} ${-my})`;
     b.mano.setAttribute('transform', lleva);
-    if (b.izq) h.efecto?.setAttribute('transform', lleva); // lo que saca del afro va con el puño
+    b.lleva?.setAttribute('transform', lleva);
+    if (b.izq) muneca = ps[3];
     if (b.guantes) {
       const u = ((t % h.part.dur) + h.part.dur) % h.part.dur,
         tipo = b.guantes.findLast(([desde]) => desde <= u)[1];
@@ -1282,7 +1460,25 @@ function moverHemi(h, t) {
     }
   }
 
+  if (h.sombreros) {
+    const u = t % h.part.dur,
+      [desde, hasta] = h.part.enMano,
+      [dx, dy, giro, tam] = h.curvas.sombrero(t);
+    for (const e of h.sombreros) {
+      const [cx, cy, suGiro, suTam] = numeros(e.dataset.centro);
+      const [x, y, g, k] =
+        u > desde && u < hasta
+          ? [muneca[0] + dx, muneca[1] + dy, giro - suGiro, tam / suTam]
+          : [118, 41.4, 0, 1];
+      e.setAttribute('transform', `translate(${x} ${y}) rotate(${g}) scale(${k}) translate(${-cx} ${-cy})`);
+    }
+  }
+
   // Lo que sigue al cuerpo con retraso
+  if (h.escudo) {
+    const [ex, ey, tam] = h.curvas.escudo(t);
+    h.escudo.style.transform = `translate(${ex.toFixed(2)}px,${(ey - limita(vy * 0.02, 2)).toFixed(2)}px) rotate(${limita(vy * 0.03 - vr * 0.05, 4).toFixed(2)}deg) scale(${tam.toFixed(3)})`;
+  }
   if (h.mochila)
     h.mochila.style.transform = `translate(180px,108px) rotate(${limita(vy * 0.05 - vr * 0.05, 7).toFixed(2)}deg) translate(-180px,-108px)`;
   if (h.cabeza) h.cabeza.style.transform = `translateY(${limita(-vy * 0.03, 3).toFixed(2)}px)`;
@@ -1299,6 +1495,22 @@ function moverHemi(h, t) {
       ? ''
       : `translate(118px,112px) scale(${(1 + (1 - abre) * 0.25).toFixed(3)},${abre.toFixed(3)}) translate(-118px,-112px)`;
   }
+}
+
+// Al acabar en el charco, en medio segundo pasa a moverse según su ánimo
+function calmar(antes, svg) {
+  const h = armarHemi(svg, true),
+    t0 = h.part.inicio || 0;
+  const pasa = (vieja, nueva) => {
+    const de = vieja(0);
+    return (t) => {
+      const u = Math.max(0, Math.min(1, (t - t0) / 0.5));
+      return mezcla(de, nueva(t), u * u * (3 - 2 * u));
+    };
+  };
+  for (const n in h.curvas) h.curvas[n] = pasa(antes.curvas[n], h.curvas[n]);
+  h.brazos.forEach((b, i) => (b.curva = pasa(antes.brazos[i].curva, b.curva)));
+  return h;
 }
 
 // ---------- Reloj ----------
@@ -1322,6 +1534,9 @@ function moverHemi(h, t) {
       } else if (!svg.classList.contains('vivo')) x.pausa = true;
       else {
         quedan = true;
+        const { vueltas, dur } = x.h.part;
+        if (vueltas && ahora - x.desde >= vueltas * dur * 1000 && !svg.classList.contains('tienda'))
+          Object.assign(x, { h: calmar(x.h, svg), desde: ahora });
         if (x.visible) moverHemi(x.h, (ahora - x.desde) / 1000 + (x.h.part.inicio || 0));
       }
     corriendo = quedan && !calma.matches ? requestAnimationFrame(cuadro) : 0;
@@ -1331,10 +1546,11 @@ function moverHemi(h, t) {
     let hay = false;
     for (const svg of document.querySelectorAll('svg.mascot.vivo')) {
       if (!hemis.has(svg)) {
-        const anim = animDe(svg);
-        if (svg.querySelector('.botas-charco') || (anim && !POSES_FLUIDAS[anim])) continue;
         svg.classList.add('fluido');
-        hemis.set(svg, { h: armarHemi(svg), desde: performance.now(), visible: true });
+        // si el Inicio se vuelve a dibujar a medio saludo, el del sombrero sigue donde iba (--saludo, en ms)
+        const va =
+          animDe(svg) === 'chalan' ? parseFloat(getComputedStyle(svg).getPropertyValue('--saludo')) || 0 : 0;
+        hemis.set(svg, { h: armarHemi(svg), desde: performance.now() + va, visible: true });
         visibles.observe(svg);
       } else if (hemis.get(svg).pausa)
         // a la par del css, que empieza de nuevo

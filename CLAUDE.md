@@ -23,6 +23,7 @@ Vas a trabajar en mi app de banqueo (bancos de preguntas con nota sobre 20, XP, 
 - Textos (mensajes de Hemi, aciertos y fallos, errores, botones): design:ux-copy.
 - Cada pantalla nueva o cambiada: design:design-critique y design:accessibility-review (contraste, tamaño de botones y letra; se estudia muchas horas seguidas).
 - Colores, tamaños y estilos repetidos de Hemi: design:design-system.
+- El Hemi de diciembre de 2026 (cuerpo, guantes, caras) y su movimiento fluido valen para todos los accesorios, los de hoy y los que vengan: se dibujan a la medida de ese cuerpo y su pose lleva partitura en `js/movimiento.js` (`POSES_FLUIDAS`); en el CSS solo van efectos (brillos, chispas, gotas). Lo vigila `tests/hemi.spec.js`.
 
 ## Supabase
 - Antes de tocar tablas, RLS o funciones: supabase:supabase y supabase:supabase-postgres-best-practices. Al terminar, corre los advisors de seguridad.
