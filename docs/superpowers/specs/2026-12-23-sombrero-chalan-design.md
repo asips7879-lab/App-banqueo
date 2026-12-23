@@ -20,6 +20,8 @@
   juntos desde el hombro.
 - Va más arriba que en la ilustración, para no tapar las cejas, y el ala llega justo hasta las burbujas.
 - Si el Inicio se vuelve a dibujar a medio saludo (llegan los datos de la nube), el saludo sigue donde iba (`--saludo`).
+- Con el Hemi rediseñado (PR 28), el saludo sigue en CSS, como las demás poses que cambian de dibujo por fases; al terminar
+  se redibuja a Hemi con su pose normal, que mueve `js/movimiento.js`.
 - De 641 a 1023 px Hemi se corre 17 px a la derecha, para que el sombrero en alto no pise el texto.
 
 ## Plan (prueba primero, `tests/sombrero-chalan.spec.js`)

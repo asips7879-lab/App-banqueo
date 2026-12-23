@@ -121,6 +121,22 @@ test('la mano sostiene el sombrero: el ala va entre el pulgar y los dedos, y se 
   expect(r).toEqual({ orden: [true, true, true], juntos: [1, 1, 1, 1, 1] });
 });
 
+test('al terminar el saludo Hemi sigue con su movimiento de siempre, con el sombrero puesto', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: con() });
+  await expect(page.locator(HERO)).toHaveClass(/anim-chalan/);
+  await page
+    .locator(HERO)
+    .evaluate((svg) =>
+      svg.getAnimations({ subtree: true }).forEach((a) => /^chalan-/.test(a.animationName) && a.finish()),
+    );
+  await expect(page.locator(HERO)).toHaveClass(/\bfluido\b/);
+  await expect(page.locator(HERO)).not.toHaveClass(/anim-chalan/);
+  await expect(page.locator(`${HERO} [data-accesorio="${ID}"] image`)).toHaveCount(1);
+});
+
 test('si el Inicio se vuelve a dibujar a medio saludo, sigue donde iba', async ({ app, page }) => {
   await app.abrir({ estado: con() });
   const ms = await page.evaluate(() => {

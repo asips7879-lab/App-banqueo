@@ -2,23 +2,24 @@
 // color queda cada punto.
 'use strict';
 
+// OJOS de js/mascota.js, corridos GIRO
 const OJOS_PUNTOS = [
-  [94, 90],
-  [142, 90],
-  [94, 79],
-  [142, 79],
-  [94, 101],
-  [142, 101],
+  [89, 90],
+  [137, 90],
+  [89, 79],
+  [137, 79],
+  [89, 101],
+  [137, 101],
 ];
-// Burbujas (BURBUJAS en js/mascota.js), solapa y bolsillo de la mochila
+// Burbujas (BURBUJAS en js/mascota.js), boca y fondo de la mochila
 const MOCHILA = [
-  [201, 52],
-  [179, 38],
-  [224, 70],
-  [221, 33],
-  [195, 25],
-  [215, 100],
-  [207, 155],
+  [199, 88],
+  [185, 65],
+  [215, 105],
+  [204, 60],
+  [184, 46],
+  [197, 113],
+  [203, 148],
 ];
 
 // Pone a Hemi solo en la página (sin estilos ni animaciones, 480 px de ancho).
@@ -78,7 +79,8 @@ function enPixeles(page, pngs, f, arg) {
   );
 }
 // Puntos de ojos, cejas, mochila y burbujas de `sin` que cambian de color al poner el accesorio (`con`).
-async function tapadosPx(page, con, sin) {
+// umbral: 36 distingue el pelo castaño de una ceja; con lentes de cristal teñido, 48.
+async function tapadosPx(page, con, sin, umbral = 36) {
   const pngs = await fotos(page, [con, sin]);
   // puntos en píxeles del cuadro, medidos sobre el Hemi sin accesorio
   const puntos = await page.evaluate(
@@ -106,14 +108,14 @@ async function tapadosPx(page, con, sin) {
   return enPixeles(
     page,
     pngs,
-    ([a, b], puntos) =>
+    ([a, b], { puntos, umbral }) =>
       puntos
         .filter(([x, y]) => {
           const i = (y * a.width + x) * 4;
-          return Math.max(...[0, 1, 2].map((k) => Math.abs(a.data[i + k] - b.data[i + k]))) > 48;
+          return Math.max(...[0, 1, 2].map((k) => Math.abs(a.data[i + k] - b.data[i + k]))) > umbral;
         })
         .map((p) => p[2]),
-    puntos,
+    { puntos, umbral },
   );
 }
 

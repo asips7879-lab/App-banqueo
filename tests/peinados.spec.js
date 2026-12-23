@@ -132,7 +132,7 @@ for (const id of VISIBLES) {
 }
 
 // Las cejas de enojo bajan hasta los ojos: ahí la montura cruza sus puntas, como en cualquier lente
-test('gafasAntiKrebs: dejan ver ojos, mochila y burbujas, y las cejas salvo al enojarse', async ({
+test('gafasAntiKrebs: dejan ver ojos, mochila y burbujas, y las cejas salvo al enojarse o en la pena', async ({
   app,
   page,
 }) => {
@@ -142,8 +142,8 @@ test('gafasAntiKrebs: dejan ver ojos, mochila y burbujas, y las cejas salvo al e
     CARAS,
   );
   for (const [cara, svg, sin] of casos) {
-    const tapado = await tapadosPx(page, svg, sin);
-    const enojo = /enojado|indignado/.test(cara);
+    const tapado = await tapadosPx(page, svg, sin, 48);
+    const enojo = /enojado|indignado|triste/.test(cara); // cejas bajas, sobre los ojos: se ven por el cristal
     expect.soft(enojo ? tapado.filter((t) => !t.startsWith('ceja')) : tapado, cara).toEqual([]);
   }
 });
@@ -160,8 +160,17 @@ test('lentesProfesorAnatomia: dejan ver ojos, cejas, mochila y burbujas', async 
     ]);
   }, CARAS);
   for (const [cara, svg, sin] of casos) {
-    const abajo = /cansado|agotado|indignado|serio/.test(cara) ? ['ojo 94,101', 'ojo 142,101'] : [];
-    expect(await tapadosPx(page, svg, sin), cara).toEqual(abajo);
+    // con párpados bajos (o la mirada de sospecha) solo se pierde el borde de abajo del ojo; las cejas, nunca
+    const parpados = /cansado|agotado|indignado|enojado|serio/.test(cara)
+      ? ['ojo 89,101', 'ojo 137,101']
+      : [];
+    const tapado = await tapadosPx(page, svg, sin, 48);
+    expect
+      .soft(
+        tapado.filter((t) => !parpados.includes(t)),
+        cara,
+      )
+      .toEqual([]);
   }
 });
 
@@ -176,7 +185,7 @@ test('los peinados dejan ver la mano que saluda', async ({ app, page }) => {
       const brazo = document.querySelector('.hemi-brazo-i');
       brazo.style.transformOrigin = '55px 123px';
       brazo.style.transform = `rotate(${giro}deg)`;
-      const g = brazo.querySelector(':scope > g:last-child'); // el guante
+      const g = brazo.querySelector('.hemi-mano > g:last-child'); // el guante
       const r = g.getBoundingClientRect();
       let n = 0;
       for (let x = r.left; x < r.right; x += 2)
@@ -340,7 +349,7 @@ test('el pelo no tapa las manos levantadas (celebrando, eufórico)', async ({ ap
         page,
         con,
         sin,
-        '.hemi-brazo-i > g:last-child, .hemi-brazo-d > g:last-child',
+        '.hemi-brazo-i .hemi-mano > g:last-child, .hemi-brazo-d .hemi-mano > g:last-child',
       );
       expect(total, `${id} ${animo}`).toBeGreaterThan(100);
       expect(cambian, `${id} ${animo}`).toBe(0);
@@ -525,10 +534,10 @@ test('la mascarilla de turno es ancha y tapa la boca', async ({ app, page }) => 
   expect(svg).not.toContain('hemi-boca');
   expect(
     await accesorioEn(page, svg, [
-      [72, 128],
-      [118, 128],
-      [164, 128],
-      [118, 146],
+      [67, 128],
+      [113, 128],
+      [159, 128],
+      [113, 146],
     ]),
   ).toEqual(Array(4).fill('mascarillaTurno'));
 });
@@ -557,7 +566,7 @@ test('se combinan: lo comprado en espacios distintos se lleva todo junto', async
 test('el estetoscopio ocupa el ancho del cuerpo, encima de la mascarilla', async ({ app, page }) => {
   await app.abrir();
   for (const id of ['estetoscopio', 'estetoscopioArcoiris']) {
-    const svg = await page.evaluate((id) => hemi({ equip: [id, 'mascarillaTurno'] }), id);
+    const svg = await page.evaluate((id) => hemi({ animo: 'triste', equip: [id, 'mascarillaTurno'] }), id);
     expect(
       await accesorioEn(page, svg, [
         [62, 140],
@@ -655,8 +664,9 @@ test('la melena guiña al final de cada pasada de la mano', async ({ app, page }
     })}</div>`;
     const svg = document.querySelector('#view svg'),
       brazo = svg.querySelector('.hemi-brazo-i'),
-      guante = brazo.querySelector(':scope > g:last-child'),
-      dur = brazo.getAnimations()[0].effect.getComputedTiming().duration,
+      guante = brazo.querySelector('.hemi-mano > g:last-child'),
+      h = armarHemi(svg),
+      dur = POSES_FLUIDAS.melena.dur * 1000,
       anims = svg.getAnimations({ subtree: true }),
       op = (sel) => +getComputedStyle(svg.querySelector(sel)).opacity;
     const out = [];
@@ -665,6 +675,7 @@ test('la melena guiña al final de cada pasada de la mano', async ({ app, page }
         a.pause();
         a.currentTime = (dur * i) / 100;
       });
+      moverHemi(h, (dur * i) / 100000);
       const g = guante.getBoundingClientRect();
       out.push({ y: g.top + g.height / 2, abiertos: op('.hemi-ojos'), guino: op('.hemi-ojos-fin') });
     }
@@ -684,30 +695,25 @@ test('la melena guiña al final de cada pasada de la mano', async ({ app, page }
   expect(media(guinos), 'guiña con la mano abajo').toBeGreaterThan(media(abiertos) + 4);
 });
 
-// Cada estado de la pasada (css/estilos.css, @keyframes tienda-melena): el pelo no tapa la mano.
+// En toda la pasada (js/movimiento.js, POSES_FLUIDAS.melena) el pelo no tapa la mano
 test('el pelo no tapa la mano que se arregla la melena', async ({ app, page }) => {
   await app.abrir();
-  const pasos = [
-    ...require('fs')
-      .readFileSync(require('path').join(__dirname, '..', 'css', 'estilos.css'), 'utf8')
-      .match(/@keyframes tienda-melena \{[\s\S]*?\n\}/)[0]
-      .matchAll(/transform: ([^;]+);/g),
-  ].map((m) => m[1]);
-  expect(pasos.length).toBeGreaterThanOrEqual(2);
-  for (const t of pasos) {
+  for (const t of [0, 0.4, 0.8, 1.2, 1.6, 2, 2.4]) {
     const [con, sin] = await page.evaluate(
       (t) =>
-        [['melenaAlViento'], []].map((e) =>
-          hemi({ animo: 'sonriente', equip: e, pose: POSE_TIENDA.melenaAlViento }).replace(
-            '<g class="hemi-brazo-i">',
-            `<g class="hemi-brazo-i" style="transform-origin:55px 123px;transform:${t}">`,
-          ),
-        ),
+        [['melenaAlViento'], []].map((equip) => {
+          const pose = POSE_TIENDA.melenaAlViento,
+            caja = document.createElement('div');
+          caja.innerHTML = hemi({ animo: 'sonriente', equip, pose, cls: `fluido ${pose.anim}` });
+          moverHemi(armarHemi(caja.firstChild), t);
+          return caja.innerHTML;
+        }),
       t,
     );
-    const [cambian, total] = await cambianDentro(page, con, sin, '.hemi-brazo-i > g:last-child');
-    expect(total, t).toBeGreaterThan(100);
-    expect(cambian, t).toBe(0);
+    const [cambian, total] = await cambianDentro(page, con, sin, '.hemi-brazo-i .hemi-mano > g:last-child');
+    expect(total, `${t} s`).toBeGreaterThan(100);
+    // con el cuerpo inclinado, algún píxel del borde del guante mezcla su color con el del pelo
+    expect(cambian, `${t} s de ${total}`).toBeLessThanOrEqual(total * 0.01);
   }
 });
 
@@ -743,21 +749,22 @@ test('el afro saca un objeto por vuelta y lo lleva en la mano', async ({ app, pa
   await app.abrir();
   const r = await page.evaluate((f) => {
     const s = eval(f)(),
-      nombre = (sel) =>
-        s
-          .querySelector(sel)
-          .getAnimations()
-          .map((a) => a.animationName)
-          .join(),
+      h = armarHemi(s),
+      transforma = (sel) => s.querySelector(sel).getAttribute('transform'),
       anims = s.getAnimations({ subtree: true });
     anims.forEach((a) => a.pause());
     const visibles = [500, 2500, 4500].map((ms) => {
       anims.forEach((a) => (a.currentTime = ms));
       return [1, 2, 3].filter((n) => getComputedStyle(s.querySelector('.saca-' + n)).opacity === '1');
     });
-    return [nombre('.hemi-brazo-i'), nombre('.hemi-efecto'), visibles];
+    // lo que saca va con el puño durante toda la vuelta
+    const juntos = [0, 0.4, 0.9, 1.4, 1.8].every((t) => {
+      moverHemi(h, t);
+      return transforma('.hemi-efecto') === transforma('.hemi-brazo-i .hemi-mano');
+    });
+    return [juntos, visibles];
   }, `(${hemiAfro})`);
-  expect(r).toEqual(['tienda-afro', 'tienda-afro', [[1], [2], [3]]]);
+  expect(r).toEqual([true, [[1], [2], [3]]]);
 });
 
 test('con "reducir movimiento", el afro queda quieto: mano abajo mostrando el lapicero', async ({

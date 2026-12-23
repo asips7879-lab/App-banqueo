@@ -165,22 +165,36 @@ test('de perfil lleva lo que se gana en cada etapa, y da pasos', async ({ app, p
       ([etapa, equip, mochila, id]) => {
         document.body.innerHTML = `<div class="hero">${hemi({ animo: 'sonriente', etapa, mochila, equip: [id, ...equip], cls: 'vivo' })}</div>`;
         const svg = document.querySelector('svg.mascot'),
-          pasos = [...svg.querySelectorAll('.suero-zancada')],
-          l = pasos.flatMap((e) => e.getAnimations());
-        l.forEach((a) => a.pause());
-        const cuadros = [];
-        for (let ms = 50; ms < 900; ms += 112.5) {
-          l.forEach((a) => (a.currentTime = ms));
-          cuadros.push(pasos.flatMap((e, i) => (getComputedStyle(e).opacity === '1' ? [i] : [])).join());
+          h = armarHemi(svg),
+          paseo = svg.querySelector('.hemi-inclina').getAnimations()[0];
+        paseo.pause();
+        const pies = [];
+        for (let ms = 2500; ms < 3400; ms += 50) {
+          paseo.currentTime = ms;
+          moverHemi(h, ms / 1000);
+          pies.push(
+            [...svg.querySelectorAll('.suero-zancada .hemi-pie')].map((e) =>
+              e
+                .getAttribute('transform')
+                .match(/-?[\d.]+/g)
+                .slice(0, 2)
+                .map(Number),
+            ),
+          );
         }
-        return { perfil: svg.querySelectorAll('.suero-voltea').length, cuadros };
+        return { perfil: svg.querySelectorAll('.suero-voltea').length, pies, SUELO };
       },
       [etapa, equip, mochila, ID],
     );
     expect(r.perfil).toBe(1);
-    // una pierna de cada lado en cada cuadro, y los 8 cuadros pasan
-    expect(r.cuadros.every((c) => c.split(',').length === 2)).toBe(true);
-    expect(new Set(r.cuadros).size).toBe(8);
+    // cada pie avanza por el aire y vuelve por el piso, y siempre hay uno apoyado
+    for (const n of [0, 1]) {
+      const x = r.pies.map((p) => p[n][0]),
+        sube = r.pies.map((p) => r.SUELO - p[n][1]);
+      expect(Math.max(...x) - Math.min(...x)).toBeGreaterThan(35);
+      expect(Math.max(...sube)).toBeGreaterThan(7);
+    }
+    expect(Math.max(...r.pies.map((p) => r.SUELO - Math.max(p[0][1], p[1][1])))).toBeLessThan(6);
   }
 });
 

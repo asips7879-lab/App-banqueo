@@ -105,6 +105,11 @@ function vInicio() {
       }),
   );
   enlazarBotiquin();
+  // Terminado el saludo, vuelve la pose de siempre, que sí se mueve
+  $('.hero').onanimationend = (e) => {
+    if (e.animationName === 'chalan-venia')
+      e.target.closest('svg').outerHTML = hemiAhora({ cls: 'vivo mira', pose: poseInicio(an, S.equip) });
+  };
   $('#ayuda-btn').onclick = abrirAyuda;
   $('#tema-btn').onclick = cambiarTema;
   pintarBotonTema();

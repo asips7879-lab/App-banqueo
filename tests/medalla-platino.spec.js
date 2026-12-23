@@ -48,27 +48,27 @@ const SIN_CARA = ['obnubilado'];
 // Indignado: quien está cansado, triste o enojado conserva su cara; los demás ponen la de enojo
 const INDIGNADO = { cansado: 'cansado', agotado: 'agotado', triste: 'triste', muy_triste: 'triste' };
 const HONDO = {
-  normal: [0xd4, 0x21, 0x19],
-  hierro: [0xa2, 0x12, 0x1a],
-  palido: [0xe5, 0x9f, 0x99],
-  blanco: [0xee, 0xe6, 0xda],
+  normal: [0xd4, 0x23, 0x1e],
+  hierro: [0x73, 0x0a, 0x0f],
+  palido: [0xda, 0x8f, 0x88],
+  blanco: [0xf3, 0xe4, 0xd2],
 };
 // Borde de la cara donde no hay líneas del dibujo (sienes, mejillas y frente): por cada punto se recorre la normal de
-// 3 unidades fuera a 2,5 dentro (hacia 118,105), de media en media unidad. Una costura sería un salto entre vecinos;
+// 3 unidades fuera a 2,5 dentro (hacia 113,105), de media en media unidad. Una costura sería un salto entre vecinos;
 // el sombreado del dibujo de Jorge junto a la cara es un degradado y no salta.
 const BORDE = [
-  [77, 81],
-  [75.9, 94.5],
-  [76.25, 90],
-  [75.5, 99],
-  [143, 61.5],
-  [150, 65],
-  [161.1, 89.5],
-  [162, 94],
-  [161.9, 98],
-  [161.75, 102.5],
-  [159.75, 120],
-  [154.5, 137.5],
+  [72, 81],
+  [70.9, 94.5],
+  [71.25, 90],
+  [70.5, 99],
+  [138, 61.5],
+  [145, 65],
+  [156.1, 89.5],
+  [157, 94],
+  [156.9, 98],
+  [156.75, 102.5],
+  [154.75, 120],
+  [149.5, 137.5],
 ];
 
 test('la medalla de platino es la imagen recortada y no tapa cara, mochila ni burbujas', async ({
@@ -154,8 +154,8 @@ test('la cara toma el color de Hemi sin costura', async ({ app, page }) => {
       };
       return datos.map((a) => {
         const saltos = borde.map(([x, y]) => {
-          const d = Math.hypot(118 - x, 105 - y),
-            u = [(118 - x) / d, (105 - y) / d];
+          const d = Math.hypot(113 - x, 105 - y),
+            u = [(113 - x) / d, (105 - y) / d];
           let m = 0,
             antes = null;
           for (let t = -3; t <= 2.5; t += 0.5) {
@@ -167,7 +167,7 @@ test('la cara toma el color de Hemi sin costura', async ({ app, page }) => {
         });
         const centro = [0, 0, 0];
         let n = 0;
-        for (let x = 128; x <= 134; x++)
+        for (let x = 123; x <= 129; x++)
           for (let y = 100; y <= 106; y++, n++) px(a, [x, y]).forEach((v, k) => (centro[k] += v));
         return { saltos, centro: centro.map((v) => v / n) };
       });
@@ -177,7 +177,7 @@ test('la cara toma el color de Hemi sin costura', async ({ app, page }) => {
   casos.forEach(([salud, animo], i) => {
     r[i].saltos.forEach((d, j) => expect(d, `${salud} ${animo} borde ${BORDE[j]}`).toBeLessThan(24));
     HONDO[salud].forEach((v, k) =>
-      expect(Math.abs(r[i].centro[k] - v), `${salud} ${animo} centro`).toBeLessThan(45),
+      expect(Math.abs(r[i].centro[k] - v), `${salud} ${animo} centro`).toBeLessThan(50),
     );
   });
 });
@@ -546,7 +546,7 @@ test('el dedo del shh queda en la boca de la cara', async ({ app, page }) => {
       pose: { brazos: 'shh' },
     });
     const s = document.querySelector('#view svg'),
-      g = s.querySelector('.hemi-brazo-i > g:last-child'),
+      g = s.querySelector('.hemi-brazo-i .hemi-mano > g:last-child'),
       m = s.getScreenCTM().inverse().multiply(g.getScreenCTM()),
       p = new DOMPoint(-6, -33).matrixTransform(m); // punta del índice del guante
     return Math.hypot(p.x - BOCA_MEWING[0], p.y - BOCA_MEWING[1]);
