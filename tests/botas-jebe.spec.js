@@ -83,10 +83,37 @@ test('con 40 preguntas salta en el charco y luego queda en calma; con 39, no hay
       .evaluate(
         (e) => e.getAnimations({ subtree: true }).filter((a) => /^botas-/.test(a.animationName)).length,
       );
-  expect(await corre()).toBe(2); // el salto y el chapuzón
+  expect(await corre()).toBe(1); // el chapuzón
+  // a la par, Hemi salta (js/movimiento.js): a 1,8 s, lo más alto
+  const alto = (s) =>
+    page.locator('.res-hemi svg').evaluate((svg, s) => {
+      const copia = svg.cloneNode(true);
+      moverHemi(armarHemi(copia), s);
+      return new DOMMatrix(copia.querySelector('.hemi-todo').style.transform).transformPoint({
+        x: 118,
+        y: 150,
+      }).y;
+    }, s);
+  expect((await alto(0)) - (await alto(1.8))).toBeGreaterThan(20);
   await expect.poll(corre, { timeout: 9000 }).toBe(0);
   await expect(charco(page)).toBeVisible();
   await expect(charco(page).locator('.botas-chapuzon')).toHaveCSS('opacity', '0');
+  // y no vuelve a saltar en el charco: sigue con su ánimo, sin un tirón al cambiar
+  const tiron = await page.evaluate(() => {
+    const svg = document.querySelector('.res-hemi svg').cloneNode(true);
+    const antes = armarHemi(svg),
+      h = calmar(antes, svg),
+      t0 = h.part.inicio || 0;
+    return [
+      !!h.part.vueltas,
+      Math.abs(antes.curvas.y(0)[0] - h.curvas.y(t0)[0]),
+      ...h.brazos.map((b, i) =>
+        Math.max(...b.curva(t0).map((v, j) => Math.abs(v - antes.brazos[i].curva(0)[j]))),
+      ),
+    ];
+  });
+  expect(tiron[0]).toBe(false);
+  tiron.slice(1).forEach((d) => expect(d).toBeLessThan(0.01));
 });
 
 test('sin las botas puestas, un examen de 40 no trae charco', async ({ app, page }) => {
@@ -111,9 +138,9 @@ test('en la tienda se compran desde el nivel 8 y Hemi repite los saltos', async 
   await t.scrollIntoViewIfNeeded();
   await expect(t.locator('svg')).toHaveClass(/vivo/);
   const veces = await t
-    .locator('.hemi-todo')
+    .locator('.botas-chapuzon')
     .evaluate((g) => g.getAnimations().map((a) => [a.animationName, a.effect.getTiming().iterations]));
-  expect(veces).toContainEqual(['botas-salto', Infinity]);
+  expect(veces).toContainEqual(['botas-chapuzon', Infinity]);
   await t.locator('[data-acc]').click();
   const s = await app.estado();
   expect(s.owned).toContain('botasJebe');

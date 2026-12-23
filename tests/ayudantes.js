@@ -271,7 +271,25 @@ function entradaExterna(extra = {}) {
   };
 }
 
+// Deja al Hemi de `donde` en el segundo `s`: lo que mueve js/movimiento.js y las animaciones del css que empiezan con
+// `prefijo`. El reloj ya no lo mueve
+const hemiEn = (page, donde, s, prefijo) =>
+  page.locator(donde).evaluate(
+    (svg, [s, prefijo]) => {
+      window.mueveHemi ||= moverHemi;
+      moverHemi = () => {};
+      mueveHemi(armarHemi(svg), s);
+      for (const a of svg.getAnimations({ subtree: true }))
+        if (a.animationName.startsWith(prefijo)) {
+          a.pause();
+          a.currentTime = s * 1000;
+        }
+    },
+    [s, prefijo],
+  );
+
 module.exports = {
+  hemiEn,
   XP_DIF,
   XP_ERROR,
   AHORA,
