@@ -12,6 +12,8 @@ const HERO = '.hero svg.mascot';
 // Qué se ve en cada momento del saludo y hasta dónde llega el sombrero en la pantalla
 const saludo = (page, donde, tiempos) =>
   page.locator(donde).evaluate((svg, tiempos) => {
+    const h = armarHemi(svg),
+      vivo = svg.classList.contains('fluido');
     const l = svg.getAnimations({ subtree: true }).filter((a) => /^chalan-/.test(a.animationName));
     const visto = (e) => {
       for (; e && e !== svg; e = e.parentElement) if (getComputedStyle(e).opacity === '0') return false;
@@ -20,6 +22,7 @@ const saludo = (page, donde, tiempos) =>
     l.forEach((a) => a.pause());
     return tiempos.map((ms) => {
       l.forEach((a) => (a.currentTime = ms));
+      if (vivo) moverHemi(h, ms / 1000);
       const cuales = (s) => [...svg.querySelectorAll(s)].filter(visto);
       const [sombrero, ...otros] = cuales('[data-accesorio="sombreroChalan"] image');
       const r = sombrero.getBoundingClientRect();
@@ -68,9 +71,11 @@ test('puesto va al centro de la cabeza, también al volver a ponérselo', async 
       const { left, width } = e.getBoundingClientRect();
       return left + width / 2;
     };
-    const u = svg.getBoundingClientRect().width / 240;
+    const u = svg.getBoundingClientRect().width / 240,
+      h = armarHemi(svg);
     return [100, 600, 4400, 4900].map((ms) => {
       l.forEach((a) => (a.currentTime = ms));
+      moverHemi(h, ms / 1000);
       return Math.abs((centro(svg.querySelector('.chalan-puesto image')) - centro(svg)) / u - (CU.x - 120));
     });
   });
@@ -128,15 +133,33 @@ test('la mano sostiene el sombrero: el ala va entre el pulgar y los dedos, y se 
         antes = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
       return antes(pulgar, ala) && antes(ala, mano);
     });
-    const giro = (e) => getComputedStyle(e).transform;
-    const juntos = [600, 800, 950, 4100, 4300].map((ms) => {
+    // de que lo agarra a que lo suelta: el pulgar y el sombrero, siempre en la mano
+    const h = armarHemi(svg),
+      u = svg.getBoundingClientRect().width / 240,
+      sueltos = [];
+    const visto = (e) => {
+      for (; e && e !== svg; e = e.parentElement) if (getComputedStyle(e).opacity === '0') return false;
+      return true;
+    };
+    for (let ms = 800; ms <= 4300; ms += 50) {
       l.forEach((a) => (a.currentTime = ms));
-      const piezas = [acc.querySelector('.chalan-puesto'), ...svg.querySelectorAll('.hemi-fase-1')].map(giro);
-      return new Set(piezas).size;
-    });
-    return { orden, juntos };
+      moverHemi(h, ms / 1000);
+      const [mano, pulgar, ala] = ['.hemi-brazo-i .hemi-mano', '.chalan-pulgar', '[data-centro] image'].map(
+        (s) => [...svg.querySelectorAll(s)].find(visto).getBoundingClientRect(),
+      );
+      const lejos = Math.max(
+        ala.left - mano.right,
+        mano.left - ala.right,
+        ala.top - mano.bottom,
+        mano.top - ala.bottom,
+      );
+      const x = (r) => r.left + r.width / 2,
+        y = (r) => r.top + r.height / 2;
+      if (lejos > -4 * u || Math.hypot(x(mano) - x(pulgar), y(mano) - y(pulgar)) > 16 * u) sueltos.push(ms);
+    }
+    return { orden, sueltos };
   });
-  expect(r).toEqual({ orden: [true, true, true], juntos: [1, 1, 1, 1, 1] });
+  expect(r).toEqual({ orden: [true, true, true], sueltos: [] });
 });
 
 test('al terminar el saludo Hemi sigue con su movimiento de siempre, con el sombrero puesto', async ({

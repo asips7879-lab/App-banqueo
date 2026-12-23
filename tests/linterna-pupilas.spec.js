@@ -3,19 +3,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const { test, expect } = require('./ayudantes');
+const { test, expect, hemiEn } = require('./ayudantes');
 
 const PUESTO = { owned: ['linternaPupilas'], equip: ['linternaPupilas'] };
 const heroe = (page) => page.locator('.hero .mascot');
-// Deja las animaciones de la linterna quietas en un momento de su vuelta de 9 s
-const alSegundo = (page, s) =>
-  heroe(page).evaluate((e, s) => {
-    for (const a of e.getAnimations({ subtree: true }))
-      if (a.animationName.startsWith('linterna-')) {
-        a.pause();
-        a.currentTime = s * 1000;
-      }
-  }, s);
+// Deja la linterna quieta en un momento de su vuelta de 9 s
+const alSegundo = (page, s) => hemiEn(page, '.hero .mascot', s, 'linterna-');
 const anchoPupila = (page) =>
   heroe(page)
     .locator('.hemi-pupila')

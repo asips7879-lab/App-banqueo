@@ -1028,7 +1028,7 @@ for (const [id, i, ai] of [
 const pulgarPinza = (id) => {
   const { i, ai } = BRAZOS[id],
     d = 'M5 -8 L11.5 -19';
-  return `<g transform="translate(${i.at(-1)}) rotate(${red1(datosBrazo(i, 'pinza', false, ai).ang)}) scale(${ESCALA_GUANTE})">${trazo(d, LINEA, 10.6) + trazo(d, GUANTE.blanco, 5.6)}</g>`;
+  return `<g class="chalan-pulgar"><g transform="translate(${i.at(-1)}) rotate(${red1(datosBrazo(i, 'pinza', false, ai).ang)}) scale(${ESCALA_GUANTE})">${trazo(d, LINEA, 10.6) + trazo(d, GUANTE.blanco, 5.6)}</g></g>`;
 };
 // Cara de mewing (imita el video): el índice izquierdo hace «shh» en la boca de la cara y luego señala la
 // mandíbula; la mano derecha queda en la correa, como en el saludo.
@@ -2207,17 +2207,18 @@ const DIBUJO_ACC = {
       );
     },
   },
-  // Sombrero de chalán: al saludar (`c.saluda`, POSE_TIENDA y poseInicio) trae sus tres sitios y el CSS los turna con
-  // las fases de la pose (anim-chalan): en la cabeza, en alto y contra el pecho.
+  // Sombrero de chalán: al saludar (`c.saluda`, POSE_TIENDA y poseInicio) trae sus tres dibujos y el CSS los turna con
+  // las fases de la pose (anim-chalan): en la cabeza, en alto y contra el pecho. js/movimiento.js lleva el pulgar con la
+  // mano y el sombrero de un sitio al otro (data-centro: centro, giro y tamaño de cada dibujo).
   sombreroChalan: {
     capa: 'cabeza',
     perfil: { encima: imagen('img/accesorios/chalan-perfil.webp', CHALAN_IMG.perfil) },
     svg: (c) => {
       const puesto = imagen('img/accesorios/chalan-puesto.webp', CHALAN_IMG.puesto);
       return c.saluda
-        ? `<g class="hemi-fase-1" opacity="0">${pulgarPinza('chalanAgarra')}</g><g class="chalan-puesto">${puesto}</g>` +
-            `<g class="hemi-fase-2" opacity="0">${pulgarPinza('chalanAlto')}${imagen('img/accesorios/chalan-alto.webp', CHALAN_IMG.alto)}</g>` +
-            `<g class="hemi-fase-3" opacity="0">${pulgarPinza('chalanPecho')}<g transform="translate(97 150) rotate(14) scale(.85) translate(-118 -41.4)">${puesto}</g></g>`
+        ? `<g class="hemi-fase-1" opacity="0">${pulgarPinza('chalanAgarra')}</g><g class="chalan-puesto" data-centro="118 41.4 0 1">${puesto}</g>` +
+            `<g class="hemi-fase-2" opacity="0">${pulgarPinza('chalanAlto')}<g data-centro="30 20 -26 .85">${imagen('img/accesorios/chalan-alto.webp', CHALAN_IMG.alto)}</g></g>` +
+            `<g class="hemi-fase-3" opacity="0">${pulgarPinza('chalanPecho')}<g data-centro="118 41.4 0 1" transform="translate(97 150) rotate(14) scale(.85) translate(-118 -41.4)">${puesto}</g></g>`
         : puesto;
     },
   },
@@ -3373,7 +3374,7 @@ const DIBUJO_ACC = {
     },
   },
   // Caña alta (`cana`, ver conBotas): la pierna va entre la bota y su frente. Con `charco` (examen de 40 preguntas o más,
-  // o la pose de la tienda) salta en el agua como en la secuencia de Jorge: css, .botas-charco.
+  // o la pose de la tienda) salta en el agua como en la secuencia de Jorge (PARTITURAS.charco).
   botasJebe: {
     capa: 'pies',
     cana: 21,
@@ -3404,7 +3405,7 @@ const DIBUJO_ACC = {
     },
   },
   // Sonriente o feliz, cada cierto rato: toma impulso, golpea la rodilla (`golpe`), la pierna patea y vuelve arriba con
-  // las chispas. Cada cuadro se dibuja aparte y el CSS los alterna; quieto, se ve el martillo arriba
+  // las chispas (js/movimiento.js, PARTITURAS.martillo)
   martilloReflejos: {
     capa: 'mano',
     zurda: true,
@@ -3414,21 +3415,14 @@ const DIBUJO_ACC = {
       [24, 118],
     ],
     golpe: {
-      brazo: [
-        [55, 122],
-        [20, 116],
-        [35, 130],
-      ],
       pierna: [
         [99, 160],
         [86, 177],
         [64, 176],
       ],
       zapato: [62, 176, 22, -1],
-      svg: (c) =>
-        enMano(c, `<g transform="rotate(-196)">${imagen('img/accesorios/martillo.webp', MARTILLO_IMG)}</g>`),
       estrella: () =>
-        `<g transform="translate(93 179)"><g class="martillo-estrella">${imagen('img/accesorios/martillo-estrella.webp', MARTILLO_ESTRELLA)}</g></g>`,
+        `<g class="martillo-golpe" opacity="0" transform="translate(93 179)"><g class="martillo-estrella">${imagen('img/accesorios/martillo-estrella.webp', MARTILLO_ESTRELLA)}</g></g>`,
     },
     svg: (c) =>
       enMano(
@@ -4353,22 +4347,17 @@ function hemi({
   const dePie = (postura) => {
     const { i, d, zapatos } = cana ? conBotas(postura, cana) : postura;
     c.zapatos = zapatos;
-    c.piernas = [i, d].map((ps) => (cana ? extremidad(ps, 7.2, p.hondo, p.sombra) : pierna(ps, p))).join('');
+    c.piernas = [i, d]
+      .map((ps) =>
+        cana ? `<g class="hemi-pierna">${extremidad(ps, 7.2, p.hondo, p.sombra)}</g>` : pierna(ps, p),
+      )
+      .join('');
     const encima = puesto.map((id) => DIBUJO_ACC[id].pantuflas?.(c) || '').join('');
     return (
       (cana ? capa('pies') : c.piernas + (capa('pies') || enPies(c, () => zapatoHemi(p.zapato)))) + encima
     );
   };
-  if (golpe) {
-    const patada = { ...piernas, i: golpe.pierna, zapatos: [golpe.zapato, piernas.zapatos[1]] };
-    s += `<g class="martillo-patada" opacity="0">${dePie(patada)}</g><g class="martillo-de-pie">${dePie(piernas)}</g>`;
-  } else if (camina && !dePerfil && cana) {
-    // Con botas de caña alta la pierna no se dobla: un pie, el otro y los dos en el piso (css, .pasea-*). Con lo demás,
-    // los pasos los da js/movimiento.js
-    s += [PIERNAS.pasoI, PIERNAS.paso, piernas]
-      .map((ps, i) => `<g class="pasea-${'ido'[i]}"${i < 2 ? ' opacity="0"' : ''}>${dePie(ps)}</g>`)
-      .join('');
-  } else s += dePie(piernas);
+  s += dePie(piernas);
   s += '</g>';
   // Cuerpo bicóncavo, ropa y ojeras del residente
   const mewing = puesto.includes('caraMewing') && caraVisible(animo, indignado);
@@ -4437,24 +4426,14 @@ function hemi({
       (dedos ? dedos(latex ? GUANTE_LATEX : GUANTE) : '')
     );
   };
-  const conMartillo = (b) => {
-    const alto = brazo(izquierdo(b), capa('mano'));
-    if (!golpe) return `<g class="hemi-brazo-martillo">${alto}</g>`;
-    const g = datosBrazo(golpe.brazo, 'puno', false);
-    return (
-      `<g class="hemi-brazo-martillo martillo-golpea"><g class="martillo-alto">${alto}</g>` +
-      `<g class="martillo-golpe" opacity="0">${brazo(g, golpe.svg({ mano: g.palma }))}${golpe.estrella()}</g></g>`
-    );
-  };
   const brazosDe = (b) => [
     escudo
       ? `<g class="hemi-brazo-escudo">${conEscudo()}</g>`
-      : propio && zurda
-        ? conMartillo(b)
-        : `<g class="hemi-brazo-i">${zurda ? brazo(izquierdo(b), capa('mano')) : brazo(datosBrazo(b.i, b.gi, false, b.ai))}</g>`,
+      : `<g class="hemi-brazo-i${golpe ? ' martillo-golpea' : ''}">${zurda ? brazo(izquierdo(b), capa('mano')) : brazo(datosBrazo(b.i, b.gi, false, b.ai))}${golpe ? golpe.estrella() : ''}</g>`,
     frente(`<g class="hemi-brazo-d">${brazo(derecho(b), zurda ? '' : capa('mano'))}</g>`),
   ];
-  // Pose en fases (cara de mewing, medalla de platino, escudo, halo): cada fase trae sus brazos y su efecto y el CSS las alterna;
+  // Pose en fases (cara de mewing, medalla de platino, escudo, halo): cada fase trae sus brazos y su efecto. El CSS las alterna y
+  // js/movimiento.js lleva los brazos de una a otra;
   // sin animación se ve la fase `quieta`. Un brazo igual en todas las fases se dibuja una sola vez.
   const enFase = (i, svg) =>
     `<g class="hemi-fase hemi-fase-${i}"${i === a.quieta ? '' : ' opacity="0"'}>${svg}</g>`;

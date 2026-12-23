@@ -3,29 +3,29 @@
 
 const fs = require('fs');
 const path = require('path');
-const { test, expect } = require('./ayudantes');
+const { test, expect, hemiEn } = require('./ayudantes');
 
 const PUESTO = { owned: ['martilloReflejos'], equip: ['martilloReflejos'] };
 const heroe = (page) => page.locator('.hero .mascot');
-// Deja las animaciones del martillo quietas en un momento de su vuelta de 8 s
-const alSegundo = (page, s) =>
-  heroe(page).evaluate((e, s) => {
-    for (const a of e.getAnimations({ subtree: true }))
-      if (a.animationName.startsWith('martillo-')) {
-        a.pause();
-        a.currentTime = s * 1000;
-      }
-  }, s);
-const seVe = async (page) =>
-  Object.fromEntries(
-    await heroe(page).evaluate((e) =>
-      ['alto', 'golpe', 'de-pie', 'patada', 'chispas'].map((n) => [
-        n,
-        getComputedStyle(e.querySelector(`.martillo-${n}`)).opacity === '1',
-      ]),
-    ),
-  );
-const REPOSO = { alto: true, golpe: false, 'de-pie': true, patada: false, chispas: false };
+// Deja el martillo quieto en un momento de su vuelta de 8 s
+const alSegundo = (page, s) => hemiEn(page, '.hero .mascot', s, 'martillo-');
+// Qué se ve y dónde: el puño que lo lleva, la estrella, las chispas y cuánto sube el pie izquierdo
+const comoVa = (page) =>
+  heroe(page).evaluate((svg) => {
+    const visto = (n) => getComputedStyle(svg.querySelector(`.martillo-${n}`)).opacity === '1';
+    const en = (q) => {
+      const m = svg.getScreenCTM().inverse().multiply(svg.querySelector(q).getScreenCTM());
+      return [m.e, m.f];
+    };
+    const [, y] = en('.hemi-brazo-i .hemi-mano > g:last-child');
+    return {
+      arriba: y < 130,
+      estrella: visto('golpe'),
+      chispas: visto('chispas'),
+      patea: SUELO - en('.hemi-pie')[1] > 15,
+    };
+  });
+const REPOSO = { arriba: true, estrella: false, chispas: false, patea: false };
 
 test('las imágenes del martillo existen y pesan poco', () => {
   for (const n of ['', '-chispas', '-estrella'])
@@ -44,15 +44,15 @@ test('va en la mano izquierda, y con el escudo o el termómetro pasa a la derech
       (o) => {
         document.body.innerHTML = hemi(o);
         const donde = [...document.querySelectorAll('[data-accesorio="martilloReflejos"]')].map(
-          (l) => l.closest('.hemi-brazo-martillo, .hemi-brazo-d').classList[0],
+          (l) => l.closest('.hemi-brazo-i, .hemi-brazo-d').classList[0],
         );
         return [...new Set(donde), !!document.querySelector('.martillo-golpea')];
       },
       { equip: ['martilloReflejos', ...equip], animo },
     );
-  expect(await lado([])).toEqual(['hemi-brazo-martillo', true]);
-  expect(await lado([], 'dormido')).toEqual(['hemi-brazo-martillo', false]);
-  expect(await lado([], 'muy_triste')).toEqual(['hemi-brazo-martillo', false]);
+  expect(await lado([])).toEqual(['hemi-brazo-i', true]);
+  expect(await lado([], 'dormido')).toEqual(['hemi-brazo-i', false]);
+  expect(await lado([], 'muy_triste')).toEqual(['hemi-brazo-i', false]);
   expect(await lado(['escudoFerritina'])).toEqual(['hemi-brazo-d', false]);
   expect(await lado(['termometroRacha'])).toEqual(['hemi-brazo-d', false]);
 });
@@ -60,43 +60,36 @@ test('va en la mano izquierda, y con el escudo o el termómetro pasa a la derech
 test('toma impulso, golpea la rodilla, patea y vuelve arriba con las chispas', async ({ app, page }) => {
   await app.abrir({ estado: PUESTO });
   await alSegundo(page, 0.2);
-  expect(await seVe(page)).toEqual(REPOSO);
+  expect(await comoVa(page)).toEqual(REPOSO);
   await alSegundo(page, 1.7);
-  expect(await seVe(page)).toEqual({ ...REPOSO, alto: false, golpe: true });
+  expect(await comoVa(page)).toEqual({ ...REPOSO, arriba: false, estrella: true });
   // la estrella cae sobre la pierna izquierda, entre el cuerpo y el zapato
   const [x, y] = await heroe(page).evaluate((svg) => {
     const r = svg.querySelector('.martillo-estrella').getBoundingClientRect();
     const p = new DOMPoint(r.x + r.width / 2, r.y + r.height / 2).matrixTransform(
-      svg.querySelector('.martillo-de-pie').getScreenCTM().inverse(),
+      svg.querySelector('.hemi-piernas').getScreenCTM().inverse(),
     );
     return [p.x, p.y];
   });
   expect(Math.abs(x - 98)).toBeLessThan(8);
   expect(Math.abs(y - 180)).toBeLessThan(8);
-  await alSegundo(page, 2.7);
-  expect(await seVe(page)).toEqual({
-    alto: true,
-    golpe: false,
-    'de-pie': false,
-    patada: true,
-    chispas: true,
-  });
+  await alSegundo(page, 2.2);
+  expect((await comoVa(page)).patea).toBe(true);
+  await alSegundo(page, 2.9);
+  expect(await comoVa(page)).toEqual({ ...REPOSO, chispas: true });
   await alSegundo(page, 7);
-  expect(await seVe(page)).toEqual(REPOSO);
+  expect(await comoVa(page)).toEqual(REPOSO);
 });
 
-test('el zapato que lleve puesto también patea', async ({ app, page }) => {
-  await app.abrir();
-  const iguales = await page.evaluate(() => {
-    document.body.innerHTML = hemi({
-      animo: 'sonriente',
-      equip: ['martilloReflejos', 'zapatillasPasarVisita'],
-    });
-    return ['de-pie', 'patada'].map(
-      (n) => document.querySelectorAll(`.martillo-${n} [data-accesorio="zapatillasPasarVisita"]`).length,
-    );
-  });
-  expect(iguales).toEqual([1, 1]);
+test('patea con el calzado que lleve puesto, también con botas altas', async ({ app, page }) => {
+  for (const id of ['zapatillasPasarVisita', 'botasJebe']) {
+    await app.abrir({ estado: { owned: ['martilloReflejos', id], equip: ['martilloReflejos', id] } });
+    await expect(heroe(page).locator(`[data-accesorio="${id}"]`)).toHaveCount(1);
+    await alSegundo(page, 0.2);
+    expect((await comoVa(page)).patea, id).toBe(false);
+    await alSegundo(page, 2.2);
+    expect((await comoVa(page)).patea, id).toBe(true);
+  }
 });
 
 test('con reducir movimiento queda quieto, arriba y con las dos piernas en el piso', async ({
@@ -105,7 +98,7 @@ test('con reducir movimiento queda quieto, arriba y con las dos piernas en el pi
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await app.abrir({ estado: PUESTO });
-  expect(await seVe(page)).toEqual(REPOSO);
+  expect(await comoVa(page)).toEqual(REPOSO);
   const mueve = await heroe(page).evaluate(
     (e) => e.getAnimations({ subtree: true }).filter((a) => a.animationName.startsWith('martillo-')).length,
   );

@@ -109,6 +109,7 @@ const caminata = (page, donde) =>
       mira = [],
       pies = [];
     const visto = (e) => e && getComputedStyle(e).opacity === '1';
+    const h = armarHemi(svg);
     for (let ms = 0; ms < 12000; ms += 75) {
       l.forEach((a) => (a.currentTime = ms));
       for (const e of svg.querySelectorAll('.suero-inclina image, .hemi-burbuja')) {
@@ -126,8 +127,13 @@ const caminata = (page, donde) =>
       if (perfil && visto(perfil) === visto(svg.querySelector('.suero-frente'))) mira.push('ERROR');
       if (mira.at(-1)?.lado !== lado) mira.push({ lado, de: cuerpo.at(-1) });
       mira.at(-1).a = cuerpo.at(-1);
-      const v = ['i', 'd', 'o'].filter((p) => visto(svg.querySelector(`.pasea-${p}`)));
-      if (pies.at(-1) !== v.join()) pies.push(v.join());
+      // de frente, qué pie levanta (los pasos los da js/movimiento.js)
+      moverHemi(h, 0);
+      const alto = [...svg.querySelectorAll('.hemi-pie')]
+        .slice(0, 2)
+        .map((e) => SUELO - e.getAttribute('transform').match(/-?[\d.]+/g)[1] > 5);
+      const v = alto[0] ? 'i' : alto[1] ? 'd' : 'o';
+      if (v !== 'o' && pies.at(-1) !== v) pies.push(v);
     }
     return { izq: Math.min(...x), der: Math.max(...x), cuerpo, mira, pies: pies.join(' ') };
   });
@@ -202,7 +208,7 @@ test('con un accesorio sin dibujo de perfil camina de frente, paso a paso', asyn
   await app.abrir({ estado: { owned: [ID, 'botasJebe'], equip: [ID, 'botasJebe'] } });
   const r = await caminata(page, '.hero svg.mascot');
   expect(r.mira.map((m) => m.lado)).toEqual(['frente']);
-  expect(r.pies).toBe('o d i d i d i d i o i d i d i d i d o');
+  expect(r.pies).toMatch(/^(i d|d i)( i d| d i){6,}( i| d)?$/); // un pie y luego el otro, a la ida y a la vuelta
   // pero los ojos van hacia donde camina
   const ojos = await page.locator('.hero .hemi-mirar').evaluate((e) => {
     const [a] = e.getAnimations().filter((a) => a.animationName === 'suero-mira');

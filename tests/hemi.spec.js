@@ -57,7 +57,7 @@ const cuadros = (page, op, ts) =>
         return {
           cuerpo: en(svg.querySelector('.hemi-todo'), 118, 110)[1],
           pies: [...svg.querySelectorAll('.hemi-pie')].map((p) => en(p, 0, 0)),
-          rodillas: [...svg.querySelectorAll('.hemi-pierna path:last-child')].map(
+          rodillas: [...svg.querySelectorAll('.hemi-pierna path[d*="Q"]:last-child')].map(
             (p) =>
               en(
                 p,
@@ -103,6 +103,12 @@ test('se mueve fluido: ningún ánimo ni pose de la tienda da saltos de un cuadr
       a === 'indignado' ? { animo: 'feliz', indignado: true } : { animo: a },
       (PARTITURAS[a] || PARTITURAS.calma).dur,
     ]),
+    // accesorios con su propia secuencia
+    ...Object.entries({ martillo: 'martilloReflejos', linterna: 'linternaPupilas' }).map(([k, id]) => [
+      k,
+      { animo: 'sonriente', equip: [id], pose: POSE_TIENDA[id] },
+      PARTITURAS[k].dur,
+    ]),
     // una pose de la tienda por cada partitura
     ...Object.keys(POSES_FLUIDAS).map((k) => {
       const [id, pose] = Object.entries(POSE_TIENDA).find(([, v]) => v.anim === `anim-${k}`);
@@ -113,7 +119,7 @@ test('se mueve fluido: ningún ánimo ni pose de la tienda da saltos de un cuadr
       ];
     }),
   ]);
-  expect(partes.length).toBeGreaterThan(35);
+  expect(partes.length).toBeGreaterThan(42);
   for (const [animo, op, dur] of partes) {
     const n = Math.round(dur * 60);
     const c = await cuadros(
@@ -137,6 +143,57 @@ test('se mueve fluido: ningún ánimo ni pose de la tienda da saltos de un cuadr
       `${animo}: pie`,
     ).toBeLessThan(9); // la patada del salto, lo más rápido
   }
+});
+
+// Regla de Jorge: el diseño y el movimiento de Hemi son los mismos con todos los accesorios, también los que vengan
+test('todos los accesorios se mueven con js/movimiento.js, puestos y en la tienda', async ({ app, page }) => {
+  await app.abrir();
+  const mal = await page.evaluate(async () => {
+    const mal = [];
+    const ids = Object.keys(DIBUJO_ACC);
+    for (const id of ids) {
+      const pose = POSE_TIENDA[id];
+      if (!pose) mal.push(`${id}: sin pose en la tienda`);
+      if (pose?.anim && !POSES_FLUIDAS[pose.anim.slice(5)]) mal.push(`${id}: ${pose.anim} sin partitura`);
+      for (const op of [{ animo: 'sonriente' }, { animo: pose?.animo, pose, cls: 'tienda' }]) {
+        document.querySelector('#view').innerHTML = hemi({ ...op, equip: [id], cls: `vivo ${op.cls || ''}` });
+        await new Promise((r) => setTimeout(r)); // el reloj lo toma al agregarlo
+        const svg = document.querySelector('#view svg'),
+          h = svg.classList.contains('fluido') && armarHemi(svg);
+        const brazos = svg.querySelectorAll('.hemi-brazo-i, .hemi-brazo-d, .hemi-brazo-escudo').length;
+        if (!h || !h.piernas || h.brazos.length + !!h.escudo !== brazos || brazos < 2)
+          mal.push(`${id}: ${op.cls || 'puesto'}`);
+      }
+    }
+    return ids.length > 60 ? mal : [`solo ${ids.length} accesorios`];
+  });
+  expect(mal).toEqual([]);
+});
+
+test('en las poses por escenas el brazo está en el mismo sitio al cambiar de una a otra', async ({
+  app,
+  page,
+}) => {
+  await app.abrir();
+  const lejos = await page.evaluate(() =>
+    ['medallaPlatino', 'caraMewing', 'escudoFerritina', 'haloCelulaMadre'].flatMap((id) => {
+      const pose = POSE_TIENDA[id];
+      document.querySelector('#view').innerHTML = hemi({ animo: pose.animo, equip: [id], pose });
+      const svg = document.querySelector('#view svg'),
+        h = armarHemi(svg),
+        n = pose.fases.length;
+      return Array.from({ length: n }, (_, i) => {
+        moverHemi(h, (i * h.part.dur) / n);
+        return ['i', 'd'].map((lado) => {
+          const x = [...svg.querySelectorAll(`.hemi-brazo-${lado} .hemi-mano > g:last-child`)].map(
+            (e) => e.getCTM().e,
+          );
+          return x.length ? Math.max(...x) - Math.min(...x) : 0;
+        });
+      }).flat();
+    }),
+  );
+  expect(Math.max(...lejos)).toBeLessThan(0.5);
 });
 
 test('con «reducir movimiento» Hemi se queda quieto; sin él, el reloj lo mueve', async ({ app, page }) => {
