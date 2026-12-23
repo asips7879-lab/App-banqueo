@@ -52,14 +52,22 @@ test('la mano rodea el tubo y el brazo queda estirado, lejos del cuerpo', async 
       izquierdo: d.querySelectorAll('.hemi-brazo-i').length,
       // la palma queda detrás del tubo; los dedos y el pulgar, delante
       orden: [...d.querySelector('.hemi-brazo-escudo').children]
-        .map((e) => (e.matches('[data-accesorio]') ? 'suero' : e.matches('g') ? 'palma' : 'trazo'))
+        .map((e) =>
+          e.matches('.suero-frente, .suero-perfil')
+            ? 'brazo'
+            : e.matches('[data-accesorio]')
+              ? 'suero'
+              : e.matches('g')
+                ? 'palma'
+                : 'trazo',
+        )
         .join(' ')
         .replace(/(trazo ?)+/g, 'trazos ')
         .trim(),
       brazoLibre: CU.x - CU.rx - DIBUJO_ACC[id].brazo.at(-1)[0] > 18,
     };
   }, ID);
-  expect(r).toEqual({ izquierdo: 0, orden: 'trazos palma suero trazos', brazoLibre: true });
+  expect(r).toEqual({ izquierdo: 0, orden: 'brazo brazo palma suero trazos', brazoLibre: true });
 });
 
 test('la bolsa sonríe cuando Hemi está feliz y el goteo rápido sale solo en las preguntas', async ({
@@ -87,7 +95,7 @@ test('no tapa ojos, cejas ni burbujas', async ({ app, page }) => {
 });
 
 // Recorre la caminata completa (12 s): los bordes del porta-suero y de las burbujas, por dónde va el cuerpo (en
-// unidades de Hemi) y qué piernas se ven
+// unidades de Hemi), hacia dónde mira y, de frente, qué piernas se ven
 const caminata = (page, donde) =>
   page.locator(donde).evaluate((svg) => {
     const todas = svg.getAnimations({ subtree: true }),
@@ -98,7 +106,9 @@ const caminata = (page, donde) =>
     });
     const x = [],
       cuerpo = [],
+      mira = [],
       pies = [];
+    const visto = (e) => e && getComputedStyle(e).opacity === '1';
     for (let ms = 0; ms < 12000; ms += 75) {
       l.forEach((a) => (a.currentTime = ms));
       for (const e of svg.querySelectorAll('.suero-inclina image, .hemi-burbuja')) {
@@ -106,16 +116,23 @@ const caminata = (page, donde) =>
         x.push(r.left, r.right);
       }
       cuerpo.push(parseFloat(getComputedStyle(svg.querySelector('.hemi-inclina')).translate) || 0);
-      const v = ['i', 'd', 'o'].filter(
-        (p) => getComputedStyle(svg.querySelector(`.pasea-${p}`)).opacity === '1',
-      );
+      const perfil = svg.querySelector('.suero-perfil');
+      const lado = !visto(perfil)
+        ? 'frente'
+        : getComputedStyle(svg.querySelector('.suero-voltea')).scale.startsWith('-1')
+          ? 'izquierda'
+          : 'derecha';
+      // de frente o de perfil, nunca los dos ni ninguno
+      if (perfil && visto(perfil) === visto(svg.querySelector('.suero-frente'))) mira.push('ERROR');
+      if (mira.at(-1)?.lado !== lado) mira.push({ lado, de: cuerpo.at(-1) });
+      mira.at(-1).a = cuerpo.at(-1);
+      const v = ['i', 'd', 'o'].filter((p) => visto(svg.querySelector(`.pasea-${p}`)));
       if (pies.at(-1) !== v.join()) pies.push(v.join());
     }
-    return { izq: Math.min(...x), der: Math.max(...x), cuerpo, pies: pies.join(' ') };
+    return { izq: Math.min(...x), der: Math.max(...x), cuerpo, mira, pies: pies.join(' ') };
   });
-const PASOS = 'd i d i d i d i';
 
-test('en Inicio camina de izquierda a derecha y de vuelta, paso a paso, sin salirse ni pisar el texto', async ({
+test('en Inicio camina mirando hacia donde va, a la derecha y de vuelta, sin salirse ni pisar el texto', async ({
   app,
   page,
 }) => {
@@ -132,8 +149,52 @@ test('en Inicio camina de izquierda a derecha y de vuelta, paso a paso, sin sali
     expect.soft(r.izq, `${width} px`).toBeGreaterThanOrEqual(min);
     expect.soft(r.der, `${width} px`).toBeLessThanOrEqual(max);
     expect.soft(Math.max(...r.cuerpo) - Math.min(...r.cuerpo), `${width} px`).toBeGreaterThanOrEqual(38);
-    expect.soft(r.pies).toBe(`o ${PASOS} o i d i d i d i d o`);
+    expect.soft(r.mira.map((m) => m.lado).join(' ')).toBe('frente derecha frente izquierda frente');
+    expect.soft(r.mira[1].a).toBeGreaterThan(r.mira[1].de + 30);
+    expect.soft(r.mira[3].a).toBeLessThan(r.mira[3].de - 30);
   }
+});
+
+test('de perfil lleva lo que se gana en cada etapa, y da pasos', async ({ app, page }) => {
+  await app.abrir();
+  for (const [etapa, equip, mochila] of [
+    [3, ['bataInterno', 'estetoscopio', 'libreta'], false],
+    [4, ['bataLarga', 'estetoscopio', 'libreta', 'birrete'], true],
+  ]) {
+    const r = await page.evaluate(
+      ([etapa, equip, mochila, id]) => {
+        document.body.innerHTML = `<div class="hero">${hemi({ animo: 'sonriente', etapa, mochila, equip: [id, ...equip], cls: 'vivo' })}</div>`;
+        const svg = document.querySelector('svg.mascot'),
+          pasos = [...svg.querySelectorAll('.suero-zancada')],
+          l = pasos.flatMap((e) => e.getAnimations());
+        l.forEach((a) => a.pause());
+        const cuadros = [];
+        for (let ms = 50; ms < 900; ms += 112.5) {
+          l.forEach((a) => (a.currentTime = ms));
+          cuadros.push(pasos.flatMap((e, i) => (getComputedStyle(e).opacity === '1' ? [i] : [])).join());
+        }
+        return { perfil: svg.querySelectorAll('.suero-voltea').length, cuadros };
+      },
+      [etapa, equip, mochila, ID],
+    );
+    expect(r.perfil).toBe(1);
+    // una pierna de cada lado en cada cuadro, y los 8 cuadros pasan
+    expect(r.cuadros.every((c) => c.split(',').length === 2)).toBe(true);
+    expect(new Set(r.cuadros).size).toBe(8);
+  }
+});
+
+test('con un accesorio sin dibujo de perfil camina de frente, paso a paso', async ({ app, page }) => {
+  await app.abrir({ estado: { owned: [ID, 'botasJebe'], equip: [ID, 'botasJebe'] } });
+  const r = await caminata(page, '.hero svg.mascot');
+  expect(r.mira.map((m) => m.lado)).toEqual(['frente']);
+  expect(r.pies).toBe('o d i d i d i d i o i d i d i d i d o');
+  // pero los ojos van hacia donde camina
+  const ojos = await page.locator('.hero .hemi-mirar').evaluate((e) => {
+    const [a] = e.getAnimations().filter((a) => a.animationName === 'suero-mira');
+    return [3000, 8500].map((ms) => ((a.currentTime = ms), parseFloat(getComputedStyle(e).translate)));
+  });
+  expect(ojos).toEqual([5, -5]);
 });
 
 test('las ruedas no se despegan del piso al caminar', async ({ app, page }) => {
@@ -159,7 +220,7 @@ test('dormido o agotado no camina', async ({ app, page }) => {
     ['agotado', 0],
   ]) {
     await montar(page, animo);
-    await expect(page.locator('#h .pasea-i'), animo).toHaveCount(camina);
+    await expect(page.locator('#h .suero-voltea'), animo).toHaveCount(camina);
     await expect(page.locator('#h .suero-paseo'), animo).toHaveCount(camina);
   }
 });
@@ -169,8 +230,8 @@ test('con reducir movimiento Hemi queda de pie, quieto', async ({ app, page }) =
   await app.abrir({ estado: PUESTO });
   expect(await animaciones(page, '.hero')).toEqual([]);
   await expect(page.locator('.hero .suero-gota').first()).toHaveCSS('opacity', '1');
-  await expect(page.locator('.hero .pasea-o')).toHaveCSS('opacity', '1');
-  await expect(page.locator('.hero .pasea-i')).toHaveCSS('opacity', '0');
+  await expect(page.locator('.hero .suero-frente').first()).toHaveCSS('opacity', '1');
+  await expect(page.locator('.hero .suero-perfil').first()).toHaveCSS('opacity', '0');
 });
 
 test('en las preguntas Hemi no pasea y gotea rápido', async ({ app, page }) => {

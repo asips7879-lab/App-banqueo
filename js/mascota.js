@@ -2145,6 +2145,11 @@ const DIBUJO_ACC = {
   },
   birrete: {
     capa: 'cabeza',
+    get perfil() {
+      return {
+        encima: `<g transform="translate(107.5 50) scale(.66) translate(-118 -50)">${this.svg({ k: 'perfil' })}</g>`,
+      };
+    },
     svg: (c) =>
       conVolumen(
         `bi${c.k}`,
@@ -2577,6 +2582,28 @@ const DIBUJO_ACC = {
     capa: 'cuello',
     corrido: [0, 0],
     svg: () => estetoscopioSVG('#374151', '#E2E8F0', '#94A3B8'),
+    perfil: {
+      // por delante del pecho asoman la Y y las olivas; por el costado baja el tubo con la campana
+      atras:
+        cordel(
+          'M142.3 134.9 C142.6 136.2 143.1 140.4 144 142.6 C145 144.8 147 147 148 148.1 L143.4 149.4 M149.9 132.7 C150.1 134.4 151.1 140 150.8 142.6 L148 148.1 L153.9 146.3',
+          '#94A3B8',
+          1.4,
+        ) +
+        '<circle cx="143" cy="149.6" r="2.4" fill="#1F2937"/><circle cx="154.4" cy="146.2" r="2.4" fill="#1F2937"/>' +
+        cordel(
+          'M137.8 106.3 L143.7 122.6 M142.3 134.9 C141.4 129 141.8 124 145 122.4 C148.6 122 150.2 128 149.9 132.7',
+          '#374151',
+          2.8,
+        ),
+      encima:
+        cordel(
+          'M75.7 87.8 C74 92.5 75.1 97.2 79.1 101.9 C85.1 107.9 90 114.5 93.7 121.6 C95.3 125.4 96.6 130 97.1 132',
+          '#374151',
+          3,
+        ) +
+        `<circle cx="98.2" cy="136.7" r="6" fill="#94A3B8" stroke="${LINEA}" stroke-width="2.2"/><circle cx="98.2" cy="136.7" r="3.4" fill="#E2E8F0"/>`,
+    },
   },
   fotocheck: {
     capa: 'cuello',
@@ -2672,11 +2699,27 @@ const DIBUJO_ACC = {
     capa: 'cuerpo',
     manga: { color: '#FFFFFF', sombra: '#D5DEE6', largo: 0.55 },
     svg: (c) => bataSVG(c, { enBolsillo: true }),
+    get perfil() {
+      return BATA_PERFIL(
+        'M75.7 96.1 C78.2 97.1 86.4 99.6 90.9 102.3 C95.5 104.9 99.7 108.2 103.1 111.8 C106.4 115.4 108.9 119.4 111 124.1 C113 128.8 114.4 134.5 115.2 140.1 C116.1 145.8 116.2 151.8 116.1 158 C115.9 164.2 114.6 174.1 114.4 177.4 C112 177.4 104.9 178.1 100.2 177.7 C95.5 177.3 90.5 176.2 86.1 174.9 C81.7 173.6 75.8 170.5 73.7 169.7 C74.2 166.2 76.1 156.8 76.5 148.7 C76.9 140.6 76.4 129.8 76.2 121 C76.1 112.3 75.8 100.3 75.7 96.1 Z',
+        'M75.7 96.1 C77.6 97.2 87 97.9 87.5 102.6 C88.1 107.2 79.7 117.4 79.1 124.1 C78.4 130.8 83.2 134.7 83.6 142.6 C84 150.4 81.7 166.4 81.3 171.2 C80 170.9 75 169.9 73.7 169.7 C74.2 166.2 76.2 161 76.5 148.7 C76.8 136.5 75.8 104.9 75.7 96.1 Z',
+        'M137.8 107.2 C138.1 112.1 139.1 127.3 139.5 136.4 C139.9 145.6 140.2 157.7 140.3 162 C139.9 163.5 139 169 137.8 171.2 C136.6 173.4 133.8 174.5 133 175.2 C133.1 170.8 132.8 160.1 133.6 148.7 Z',
+        'M122 154.9 L120.9 168.4 L133 171.4 L134 140 Z',
+      );
+    },
   },
   bataLarga: {
     capa: 'cuerpo',
     manga: { color: '#FFFFFF', sombra: '#D5DEE6', largo: 0.62 },
     svg: (c) => bataSVG(c, { largo: 24, texto: 'Dr. Hemi', tinta: '#1D4ED8' }),
+    get perfil() {
+      return BATA_PERFIL(
+        'M75.7 96.1 C78.2 97.1 86.4 99.6 90.9 102.3 C95.5 104.9 99.7 108.2 103.1 111.8 C106.4 115.4 108.9 119.4 111 124.1 C113 128.8 114.4 134.5 115.2 140.1 C116.1 145.8 116.6 149 116.1 158 C115.5 166.9 112.5 187.7 111.8 193.7 C109.9 193.7 104.5 194.4 100.2 194 C96 193.6 91.1 192.5 86.1 191.2 C81.2 189.9 73.2 186.9 70.6 186 C71.6 179.8 75.6 159.6 76.5 148.7 C77.5 137.9 76.4 129.8 76.2 121 C76.1 112.3 75.8 100.3 75.7 96.1 Z',
+        'M75.7 96.1 C77.6 97.2 87 97.9 87.5 102.6 C88.1 107.2 79.7 117.4 79.1 124.1 C78.4 130.8 83.2 132 83.6 142.6 C84 153.1 81.7 180 81.3 187.5 C79.5 187.3 72.4 186.2 70.6 186 C71.6 179.8 75.7 163.7 76.5 148.7 C77.4 133.8 75.8 104.9 75.7 96.1 Z',
+        'M137.8 107.2 C138.1 112.1 139.1 124.6 139.5 136.4 C139.9 148.3 140.2 171.3 140.3 178.3 C139.9 179.8 139 185.3 137.8 187.5 C136.6 189.7 133.8 190.9 133 191.5 C133.1 184.4 132.8 162.8 133.6 148.7 Z',
+        'M122 154.9 L120.9 184.7 L133 187.7 L134 140 Z',
+      );
+    },
   },
   amboInterno: {
     capa: 'cuerpo',
@@ -3045,6 +3088,7 @@ const DIBUJO_ACC = {
   },
   libreta: {
     capa: 'mano',
+    perfil: {}, // va en el brazo libre
     svg: (c) =>
       enMano(
         c,
@@ -3082,6 +3126,7 @@ const DIBUJO_ACC = {
   // feliz la bolsa sonríe. En la tienda (`c.muestra`) se turnan las tres cosas.
   portaSueroCompanero: {
     capa: 'escudo',
+    perfil: {},
     pasea: (c) => !c.examen && !['dormido', 'agotado'].includes(c.animo),
     brazo: [
       [55, 121],
@@ -3545,6 +3590,141 @@ const EFECTOS = {
       .join(''),
 };
 
+// ---------- Hemi de perfil (camina con el porta-suero; hojas de Jorge en docs/hemi/referencias/porta-suero/perfil-*) ----------
+// Mira a la derecha; para el otro lado el CSS lo voltea. Solo sale si todo lo que lleva puesto sabe verse de perfil
+// (`perfil`: { atras, delante }); con lo demás camina de frente, mirando hacia donde va.
+const PERFIL = {
+  lomo: 'M136.9 134.1 C136.6 136.2 135.8 142.7 134.7 146.6 C133.6 150.4 132.6 154.3 130.4 157.3 C128.3 160.3 125.5 163 121.7 164.6 C117.9 166.3 112.4 167.2 107.9 167.2 C103.3 167.1 98.3 166.7 94.3 164.4 C90.3 162.1 86.6 157.9 83.9 153.3 C81.1 148.8 79.1 143.5 77.6 137 C76.2 130.5 75.4 122.4 75.1 114.4 C74.8 106.4 75.1 96.7 75.9 89 C76.8 81.2 78.1 74 80.2 67.8 C82.3 61.5 85.6 55.5 88.7 51.4 C91.7 47.3 95.3 44.8 98.5 42.9 C101.7 41.1 104.3 40.4 107.9 40.4 C111.4 40.4 116.2 40.8 120 42.9 C123.8 45 127.7 48.7 130.4 53.1 C133.2 57.5 135.2 63.4 136.7 69.2 C138.1 74.9 138.7 81.9 139.2 87.5 C139.7 93.2 139.7 98.3 139.8 103.1 C139.9 107.8 139.8 113.9 139.8 116.1',
+  cerrada: ' C139.6 117.6 139.4 122.1 138.9 125.1 C138.5 128.1 137.3 132.6 136.9 134.1 Z',
+  abierta:
+    ' C138.8 116 135.5 115.7 133.8 115.5 C132.1 115.3 130.3 114.8 129.6 114.7 C129.5 115.6 128.7 118.5 128.8 120.6 C128.8 122.7 129.2 124.9 129.9 127.1 C130.5 129.2 132.2 132.5 132.7 133.6 C133.4 133.7 136.2 134 136.9 134.1 Z',
+  boca: 'M129.6 114.7 C128.9 114.3 126.6 112.7 125.4 112.7 C124.1 112.6 122.7 113.2 122 114.4 C121.2 115.5 120.8 117.8 120.8 119.5 C120.9 121.2 121.4 122.9 122.3 124.5 C123.2 126.2 124.5 127.8 126.2 129.3 C128 130.8 131.6 132.9 132.7 133.6 C132.2 132.5 130.5 129.2 129.9 127.1 C129.2 124.9 128.8 122.7 128.8 120.6 C128.7 118.5 129.5 115.6 129.6 114.7 Z',
+  lengua:
+    'M123.1 124 C123.8 124.1 126 124.1 127.3 124.8 C128.7 125.6 130.1 127 131 128.5 C131.9 130 132.4 132.7 132.7 133.6 C131.7 133 128.4 131.8 126.8 130.2 C125.2 128.6 123.7 125 123.1 124 Z',
+  hoyo: 'M130.7 68.1 C130.1 67.2 128.3 63 126.8 63 C125.3 63 123.1 64.7 121.7 68.1 C120.3 71.4 119.3 77 118.6 83.3 C117.9 89.6 117.4 98.8 117.5 105.9 C117.6 113 118.3 120.1 119.2 125.7 C120 131.2 121.6 136.1 122.8 139.2 C124.1 142.4 125.6 144.2 126.8 144.6 C128 145 129.6 142 130.2 141.5',
+  sombra:
+    'M83.9 153.3 C82.8 150.6 79.1 143.5 77.6 137 C76.2 130.5 75.4 122.4 75.1 114.4 C74.8 106.4 75.1 96.7 75.9 89 C76.8 81.2 78.1 74 80.2 67.8 C82.3 61.5 85.6 55.5 88.7 51.4 C91.7 47.3 96.9 44.3 98.5 42.9 C97 45.7 91.8 52.6 89.2 59.3 C86.7 66 84.6 74.6 83.3 83.3 C82 92 81.2 103.1 81.6 111.5 C82 120 83.2 127.2 85.8 134.1 C88.4 141.1 92.2 149.1 97.1 153.3 C102.1 157.6 109.9 158.9 115.5 159.6 C121 160.2 128 157.7 130.4 157.3 C129 158.5 125.5 163 121.7 164.6 C117.9 166.3 112.4 167.2 107.9 167.2 C103.3 167.1 98.3 166.7 94.3 164.4 C90.3 162.1 85.6 155.2 83.9 153.3 Z',
+  mochila:
+    'M79.3 97.4 C77.8 98.3 73.5 101.5 70.3 102.5 C67.1 103.5 63.1 102.4 60.4 103.6 C57.7 104.9 55.7 106.5 53.9 110.1 C52.2 113.8 50.3 120.7 50 125.7 C49.6 130.6 50.2 136.3 51.7 139.8 C53.2 143.3 55.9 145.2 59 146.8 C62.1 148.4 66.5 149.3 70.3 149.4 C74.1 149.4 79.7 147.5 81.6 147.1 Z',
+  correa:
+    'M73.7 95.5 C76.4 96 85.3 96.3 90.1 98.6 C94.8 100.9 99.6 105.5 102.2 109.3 C104.8 113.1 105.9 117.6 105.6 121.4 C105.3 125.3 102.8 129.7 100.2 132.4 C97.6 135.2 93.8 136.6 90.1 137.8 C86.3 139 79.7 139.2 77.6 139.5',
+  // Brazos (hacia el tubo termina donde el de frente, para que la mano no se mueva): jala, empuja y el que queda libre
+  jala: [
+    [93, 117],
+    [62, 130],
+    [27, 118],
+  ],
+  empuja: [
+    [84, 124],
+    [55, 131],
+    [27, 118],
+  ],
+  libreIda: [
+    [116, 122],
+    [136, 146],
+    [152, 134],
+  ],
+  libreVuelta: [
+    [117, 116],
+    [131, 136],
+    [116, 148],
+  ],
+};
+// La pierna en el cuadro i de los 8 de un ciclo: medio ciclo apoyada (el pie va hacia atrás) y medio en el aire
+function zancada(i, p, k) {
+  const t = i / 8,
+    aire = t >= 0.5,
+    s = aire ? t * 2 - 1 : t * 2,
+    alto = aire ? Math.sin(Math.PI * s) : 0,
+    x = 103 + 22 * (aire ? -Math.cos(Math.PI * s) : 1 - 2 * s),
+    giro = aire ? 26 - 42 * s : s === 0 ? -16 : s > 0.7 ? 12 : 0,
+    y = 199 - 8 * alto - Math.abs(giro) / 9;
+  const pierna = [
+    [103, 158],
+    [(103 + x) / 2 + 3 + 9 * alto, 180 - 4 * alto],
+    [x, y - 1],
+  ];
+  return (
+    extremidad(pierna, 7.8, 6.6, p.cuerpo, p.sombra) +
+    enPies({ zapatos: [[x, y, giro, 1]] }, () => zapatoHemi(`p${k}`, i))
+  );
+}
+function perfilHemi({ p, k, c, a, etapa, mochila, puesto, recto }) {
+  const ropa = (parte) => puesto.map((id) => DIBUJO_ACC[id].perfil[parte] || '').join('');
+  const abierta = ['sonrisa', 'abierta', 'grande', 'grito'].includes(a.boca);
+  const cuerpo = PERFIL.lomo + (abierta ? PERFIL.abierta : PERFIL.cerrada);
+  const ceja = { enojados: [70, 77], entrecerrados: [70, 77], tristes: [76, 69], llorosos: [76, 69] }[a.ojos];
+  const cuadros = Array.from({ length: 8 }, (_, i) => i);
+  const tras = cuadros.map((i) => `<use href="#zc${k}${(i + 4) % 8}" x="9" y="-1.5"/>`);
+  const ante = cuadros.map((i) => `<g id="zc${k}${i}">${zancada(i, p, k)}</g>`);
+  const libre = (ps) => {
+    const b = datosBrazo(ps, 'puno', true);
+    const mano = puesto.filter((id) => DIBUJO_ACC[id].capa === 'mano');
+    return {
+      lleno: mano.length > 0,
+      svg:
+        recto(ps) +
+        mano.map((id) => DIBUJO_ACC[id].svg({ ...c, mano: b.palma, k: `p${k}` })).join('') +
+        guante(...ps.at(-1), b.ang, b.tipo, b.espejo),
+    };
+  };
+  const ida = libre(PERFIL.libreIda);
+  return (
+    `<g class="suero-perfil" opacity="0"><g class="suero-ida">${ida.lleno ? ida.svg : ''}</g><g class="suero-vuelta">${recto(PERFIL.empuja)}</g>` +
+    '<g class="suero-voltea">' +
+    (mochila ? conVolumen(`mp${k}`, PERFIL.mochila, CUERO.base, CUERO.sombra, { borde: 3 }) : '') +
+    ropa('atras') +
+    [tras, ante]
+      .map((piernas) =>
+        piernas
+          .map(
+            (svg, i) =>
+              `<g class="suero-zancada" style="animation-delay:${red1(i * 112.5 - 900)}ms">${svg}</g>`,
+          )
+          .join(''),
+      )
+      .join('') +
+    `<path d="${cuerpo}" fill="${p.cuerpo}"/><path d="${PERFIL.sombra}" fill="${p.sombra}"/>` +
+    trazo(PERFIL.hoyo, p.oscuro, 1.8, 'stroke-opacity=".75"') +
+    `<path d="${formaAhusada(arco(107, 73, 18, 22, -75, -5), huso(6))}" fill="#fff" fill-opacity=".5"/>` +
+    trazo(cuerpo, LINEA, 3) +
+    (abierta
+      ? `<path d="${PERFIL.boca}" fill="#5C0E14"/><path d="${PERFIL.lengua}" fill="#F07A86"/>${trazo(PERFIL.boca, LINEA, 2.2)}` +
+        `<path d="M131.6 115.4 V118.4 C131.6 121.6 136.8 121.6 136.8 118.4 V115.9" fill="#FFFDF4" stroke="${LINEA}" stroke-width="1.5"/>`
+      : trazo(a.boca === 'recta' ? 'M138 124 L125 123' : 'M137.6 127 C134 121 128 121 125 126', LINEA, 2.8)) +
+    `<clipPath id="po${k}"><ellipse cx="130.2" cy="90.4" rx="10.7" ry="16.1"/></clipPath>` +
+    '<ellipse cx="130.2" cy="90.4" rx="10.7" ry="16.1" fill="#FFF8E2"/>' +
+    `<ellipse cx="136.6" cy="91" rx="2.6" ry="4" fill="#160E0E"/><circle cx="137.4" cy="89.4" r="1" fill="#fff"/>` +
+    (['cansados', 'entrecerrados', 'dormidos'].includes(a.ojos)
+      ? `<path d="M118 70 H142 V87 H118 Z" fill="${p.hondo}" stroke="${LINEA}" stroke-width="2.4" clip-path="url(#po${k})"/>`
+      : '') +
+    `<ellipse cx="130.2" cy="90.4" rx="10.7" ry="16.1" fill="none" stroke="${LINEA}" stroke-width="2.4"/>` +
+    (ceja ? trazo(`M120 ${ceja[0]} L137 ${ceja[1]}`, LINEA, 4) : '') +
+    (etapa === 3 ? trazo('M120 107 Q128 112 135 109', p.oscuro, 2.4, 'stroke-opacity=".7"') : '') +
+    ropa('delante') +
+    (mochila ? trazo(PERFIL.correa, LINEA, 8.6) + trazo(PERFIL.correa, '#7A3A2C', 5.8) : '') +
+    ropa('encima') +
+    `</g><g class="suero-vuelta">${libre(PERFIL.libreVuelta).svg}</g></g>`
+  );
+}
+// Batas de perfil: la delantera de atrás asoma por detrás del cuerpo y la de acá cubre el costado
+const BATA_PERFIL = (cerca, sombra, lejos, dentro) => ({
+  atras: `<path d="${dentro}" fill="#C3CED9"/><path d="${lejos}" fill="#fff"/>${trazo(dentro, LINEA, 2.4)}${trazo(lejos, LINEA, 2.4)}`,
+  delante:
+    `<path d="${cerca}" fill="#fff"/><path d="${sombra}" fill="#D5DEE6"/>${trazo(cerca, LINEA, 2.6)}` +
+    trazo(
+      'M96 106.6 C97.2 108.6 101.9 116.6 103.1 118.6 L106.5 118 L103.1 124.4 C104.3 126.3 108.8 132.4 110.7 135.8 C112.6 139.2 113.7 143.2 114.4 144.7',
+      LINEA,
+      1.8,
+    ) +
+    trazo(
+      'M90.4 150.9 L107.9 152.7 C107.8 154.4 107.9 160.1 106.2 167.5 C101 171 95.4 170.1 89.2 164.7 Z',
+      LINEA,
+      1.6,
+    ) +
+    `<rect x="102.4" y="145.4" width="3.4" height="11.6" rx="1.4" fill="#0E7C86" stroke="${LINEA}" stroke-width="1.2"/>`,
+});
+
 function hemi({
   etapa = 0,
   salud = 'normal',
@@ -3621,11 +3801,12 @@ function hemi({
         return `<g data-accesorio="${id}"${v ? ` data-variante="${v}"` : ''}>${svg}</g>`;
       })
       .join('');
-  const brazo = (b, item = '') =>
-    extremidad(b.ps, 7, 5.4, p.cuerpo, p.sombra) +
-    (prenda ? manga(b.ps, prenda) : '') +
-    item +
-    guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo);
+  const recto = (ps) => extremidad(ps, 7, 5.4, p.cuerpo, p.sombra) + (prenda ? manga(ps, prenda) : '');
+  const camina = piernas === PIERNAS.quieto && !golpe && puesto.some((id) => DIBUJO_ACC[id].pasea?.(c));
+  const dePerfil = camina && puesto.every((id) => DIBUJO_ACC[id].perfil);
+  // Lo que se ve solo de frente: al caminar de perfil el CSS lo esconde, después de girarlo
+  const frente = (svg) => (dePerfil ? `<g class="suero-frente"><g class="suero-gira">${svg}</g></g>` : svg);
+  const brazo = (b, item = '') => recto(b.ps) + item + guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo);
 
   let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}"${indignado ? ' data-indignado="1"' : ''}>`;
   s += `<ellipse class="hemi-sombra" cx="118" cy="206" rx="52" ry="6" fill="rgba(0,0,0,.16)"/>`;
@@ -3650,7 +3831,8 @@ function hemi({
   // pelo: las burbujas se mueven y el pelo es una foto quieta que las taparía.
   const pelo = de('cabeza').some((id) => DIBUJO_ACC[id].pelo);
   const burbujas = burbujasHemi(salud);
-  s += `<g class="hemi-mochila">${mochila ? mochilaHemi(salud, k) : ''}${pelo ? '' : burbujas}</g>`;
+  s += `<g class="hemi-mochila">${mochila ? frente(mochilaHemi(salud, k)) : ''}${pelo ? '' : dePerfil ? `<g class="suero-burbujas">${burbujas}</g>` : burbujas}</g>`;
+  if (dePerfil) s += '<g class="suero-frente"><g class="suero-gira">';
   // Piernas y calzado (el de la tienda reemplaza a los zapatos)
   s += '<g class="hemi-piernas">';
   const { cana } = DIBUJO_ACC[de('pies')[0]] || {};
@@ -3663,8 +3845,8 @@ function hemi({
   if (golpe) {
     const patada = { ...piernas, i: golpe.pierna, zapatos: [golpe.zapato, piernas.zapatos[1]] };
     s += `<g class="martillo-patada" opacity="0">${dePie(patada)}</g><g class="martillo-de-pie">${dePie(piernas)}</g>`;
-  } else if (piernas === PIERNAS.quieto && puesto.some((id) => DIBUJO_ACC[id].pasea?.(c))) {
-    // Camina: un pie, el otro y los dos en el piso (css, .pasea-*)
+  } else if (camina && !dePerfil) {
+    // Camina de frente: un pie, el otro y los dos en el piso (css, .pasea-*)
     s += [PIERNAS.pasoI, PIERNAS.paso, piernas]
       .map((ps, i) => `<g class="pasea-${'ido'[i]}"${i < 2 ? ' opacity="0"' : ''}>${dePie(ps)}</g>`)
       .join('');
@@ -3674,6 +3856,7 @@ function hemi({
   s += cuerpoHemi(p, k, salud);
   s += capa('cuerpo');
   const mewing = puesto.includes('caraMewing') && caraVisible(animo, indignado);
+  if (dePerfil) s += '<g class="suero-cara">';
   if (etapa === 3 && !mewing)
     s += OJOS.map((o) =>
       trazo(
@@ -3699,13 +3882,22 @@ function hemi({
       : ojosHemi(a.ojos, p, k, cejas);
   if (!mewing && !puesto.some((id) => DIBUJO_ACC[id].tapaBoca))
     s += `<g class="hemi-boca">${bocaHemi(a.boca, k)}</g>`;
+  if (dePerfil) s += '</g>';
   s += capa('cara') + capa('cuello');
   // Correa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   if (mochila) s += correaHemi();
+  if (dePerfil) s += '</g></g>' + perfilHemi({ p, k, c, a, etapa, mochila, puesto, recto });
   const escudo = de('escudo')[0];
   const conEscudo = () => {
     const { brazo: ps, giro, dedos } = DIBUJO_ACC[escudo];
-    return brazo(datosBrazo(ps, 'puno', false, giro)) + capa('escudo') + (dedos ? dedos() : '');
+    const b = datosBrazo(ps, 'puno', false, giro);
+    return (
+      (dePerfil
+        ? `<g class="suero-frente">${recto(ps)}</g><g class="suero-perfil" opacity="0"><g class="suero-ida">${recto(PERFIL.jala)}</g></g>${guante(...ps.at(-1), b.ang, b.tipo, b.espejo)}`
+        : brazo(b)) +
+      capa('escudo') +
+      (dedos ? dedos() : '')
+    );
   };
   const conMartillo = (b) => {
     const alto = brazo(izquierdo(b), capa('mano'));
@@ -3722,7 +3914,7 @@ function hemi({
       : propio && zurda
         ? conMartillo(b)
         : `<g class="hemi-brazo-i">${zurda ? brazo(izquierdo(b), capa('mano')) : brazo(datosBrazo(b.i, b.gi, false, b.ai))}</g>`,
-    `<g class="hemi-brazo-d">${brazo(derecho(b), zurda ? '' : capa('mano'))}</g>`,
+    frente(`<g class="hemi-brazo-d">${brazo(derecho(b), zurda ? '' : capa('mano'))}</g>`),
   ];
   // Pose en fases (cara de mewing, medalla de platino, escudo, halo): cada fase trae sus brazos y su efecto y el CSS las alterna;
   // sin animación se ve la fase `quieta`. Un brazo igual en todas las fases se dibuja una sola vez.
@@ -3744,7 +3936,9 @@ function hemi({
   if (!delante) s += brazosSvg;
   // Los peinados de imagen no rebotan aparte (css: .hemi-pelo): se despegarían de la cabeza
   s +=
-    capa('ojos') + `<g class="hemi-cabeza${pelo ? ' hemi-pelo' : ''}">${capa('cabeza')}</g>` + capa('halo');
+    capa('ojos') +
+    `<g class="hemi-cabeza${pelo ? ' hemi-pelo' : ''}">${frente(capa('cabeza'))}</g>` +
+    capa('halo');
   if (pelo) s += burbujas;
   if (delante) s += brazosSvg;
   if (a.extra) s += `<g class="hemi-efecto">${EFECTOS[a.extra]()}</g>`;

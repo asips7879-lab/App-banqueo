@@ -8,6 +8,10 @@
 - **Inicio:** Hemi lo lleva en la mano izquierda, camina con él de izquierda a derecha y de vuelta, paso a paso
   (12 s; así lo pidió Jorge al ver la primera versión). El soporte se inclina, la bolsa se mece y el suero gotea lento.
 - **Dormido o agotado:** no camina.
+- **De perfil:** camina mirando hacia donde va (pedido de Jorge, con sus hojas `perfil-*`). Gira angostándose, y el
+  dibujo de perfil (`perfilHemi`) se voltea para la vuelta: a la derecha jala el soporte, a la izquierda lo empuja. Es
+  código y no foto para que siga cambiando de color con la salud. Lleva las batas, el estetoscopio, la libreta, el
+  birrete y la mochila; con otro accesorio camina de frente, con los ojos hacia donde va.
 - **Preguntas:** quieto y con goteo rápido.
 - **Hemi feliz** (meta cumplida, buena nota): la bolsa sonríe, con corazones y estrellas.
 - **Tienda:** desde el nivel 28 por 595 monedas (precio de siempre); se turnan goteo lento, rápido y carita.
