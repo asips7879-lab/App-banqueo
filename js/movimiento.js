@@ -1515,7 +1515,7 @@ function moverHemi(h, t) {
   }
 }
 
-// Al acabar en el charco, en medio segundo pasa a moverse según su ánimo
+// Al acabar en el charco o de ponerse los guantes, en medio segundo pasa a moverse según su ánimo
 function calmar(antes, svg) {
   if (svg.dataset.mueve === 'guantes') svg.dataset.mueve = svg.dataset.animo; // ya se los puso
   const h = armarHemi(svg, true),
