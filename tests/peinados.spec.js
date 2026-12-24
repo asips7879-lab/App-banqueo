@@ -209,6 +209,21 @@ test('ternoSustentacion: deja ver ojos, cejas, mochila y burbujas', async ({ app
       .toEqual([]);
 });
 
+// Al celebrar zapatea con las manos en alto: se compara con esa misma postura sin los zapatos
+test('zapatosGraduacion: dejan ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
+  await app.abrir();
+  const casos = await page.evaluate((caras) => {
+    const equip = ['zapatosGraduacion'],
+      pose = POSE_TIENDA.zapatosGraduacion;
+    return [...caras, { animo: pose.animo, pose }].map((c) => [
+      JSON.stringify(c),
+      hemi({ ...c, equip }),
+      hemi(c.animo === 'celebrando' ? { ...c, pose: { ...c.pose, brazos: 'arriba', piernas: 'quieto' } } : c),
+    ]);
+  }, CARAS);
+  for (const [cara, svg, sin] of casos) expect.soft(await tapadosPx(page, svg, sin), cara).toEqual([]);
+});
+
 // Con los ojos a medio cerrar los lentes bajan, y el marco cruza el borde de abajo del ojo (como en el dibujo de Jorge)
 test('lentesProfesorAnatomia: dejan ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
   await app.abrir();
