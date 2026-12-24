@@ -4262,7 +4262,7 @@ const EFECTOS = {
       .join(''),
 };
 
-// ---------- Hemi de perfil (camina con el porta-suero; hojas de Jorge en docs/hemi/referencias/porta-suero/perfil-*) ----------
+// ---------- Hemi de perfil (camina por su cuarto o con el porta-suero; hojas de Jorge en docs/hemi/referencias/porta-suero/perfil-*) ----------
 // Mira a la derecha; para el otro lado el CSS lo voltea. Solo sale si todo lo que lleva puesto sabe verse de perfil
 // (`perfil`: { atras, delante }); con lo demás camina de frente, mirando hacia donde va.
 const PERFIL = {
@@ -4302,6 +4302,16 @@ const PERFIL = {
     [116, 148],
   ],
 };
+// Brazo que se balancea al andar: ang, en grados, positivo hacia adelante. `lejos`: el de allá, que sale por detrás
+const brazoPerfil = (ang, lejos) => {
+  const [x, y] = lejos ? [112, 118] : [104, 122],
+    punta = (px, py, a, l) => [
+      px + l * Math.sin((a * Math.PI) / 180),
+      py + l * Math.cos((a * Math.PI) / 180),
+    ],
+    codo = punta(x, y, ang, 21);
+  return [[x, y], codo, punta(...codo, ang + 24 + Math.max(0, ang) * 0.6, 19)];
+};
 // Ojeras de Interno y Residente: se borran nivel a nivel hasta desaparecer en la etapa que sigue
 function ojeras(etapa, nivel, d, p) {
   if (!ETAPAS_CON_OJERAS.includes(etapa)) return '';
@@ -4309,7 +4319,7 @@ function ojeras(etapa, nivel, d, p) {
     fin = STAGES[etapa + 1].min;
   return `<g class="hemi-ojeras" opacity="${+((fin - nivel) / (fin - min)).toFixed(3)}">${trazo(d, p.oscuro, 2.4, 'stroke-opacity=".7"')}</g>`;
 }
-function perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon }) {
+function perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon, brazo }) {
   const ropa = (parte) => puesto.map((id) => DIBUJO_ACC[id].perfil[parte] || '').join('');
   const abierta = ['sonrisa', 'abierta', 'grande', 'grito', 'risa', 'euforia', 'llanto'].includes(a.boca);
   const cuerpo = PERFIL.lomo + (abierta ? PERFIL.abierta : PERFIL.cerrada);
@@ -4340,10 +4350,22 @@ function perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon
         guante(...ps.at(-1), b.ang, b.tipo, b.espejo),
     };
   };
-  const ida = libre(PERFIL.libreIda);
+  // Con el porta-suero, un brazo lo lleva y el otro va suelto; sin él, los dos se balancean (js/movimiento.js)
+  const suero = puesto.includes('portaSueroCompanero');
+  const ida = suero && libre(PERFIL.libreIda);
+  const balancea = (lejos) => {
+    if (suero) return '';
+    const b = datosBrazo(brazoPerfil(0, lejos), 'puno', true),
+      mano = lejos ? [] : puesto.filter((id) => DIBUJO_ACC[id].capa === 'mano');
+    return `<g class="perfil-brazo">${brazo(b, mano.map((id) => DIBUJO_ACC[id].svg({ ...c, mano: b.palma, k: `p${k}` })).join(''))}</g>`;
+  };
   return (
-    `<g class="suero-perfil" opacity="0"><g class="suero-ida">${ida.lleno ? ida.svg : ''}</g><g class="suero-vuelta">${recto(PERFIL.empuja)}</g>` +
+    '<g class="suero-perfil" opacity="0">' +
+    (suero
+      ? `<g class="suero-ida">${ida.lleno ? ida.svg : ''}</g><g class="suero-vuelta">${recto(PERFIL.empuja)}</g>`
+      : '') +
     '<g class="suero-voltea">' +
+    balancea(true) +
     (mochila ? conVolumen(`mp${k}`, PERFIL.mochila, CUERO.base, CUERO.sombra, { borde: 3 }) : '') +
     ropa('atras') +
     piernas +
@@ -4379,7 +4401,10 @@ function perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon
     ropa('delante') +
     (mochila ? trazo(PERFIL.correa, LINEA, 9) + trazo(PERFIL.correa, CUERO.base, 4.6) : '') +
     ropa('encima') +
-    `</g></g><g class="suero-vuelta">${libre(PERFIL.libreVuelta).svg}</g></g>`
+    balancea(false) +
+    '</g></g>' +
+    (suero ? `<g class="suero-vuelta">${libre(PERFIL.libreVuelta).svg}</g>` : '') +
+    '</g>'
   );
 }
 // Batas de perfil: la delantera de atrás asoma por detrás del cuerpo y la de acá cubre el costado
@@ -4413,6 +4438,7 @@ function hemi({
   pose = null, // { brazos, piernas, ojos, boca, extra, anim, ctx }: cambia la postura (tarjetas de la tienda) y ctx
   mochila = etapa < ETAPA_SIN_MOCHILA, // sin ella quedan sus burbujas, que indican la salud
   indignado = false, // capa "indignado" sobre el ánimo (ver caraIndignada)
+  paseante = false, // en su cuarto: trae también el dibujo de perfil para caminar (js/paseo.js)
 } = {}) {
   const k = ++hemiSerie;
   const p = PIEL[salud] || PIEL.normal;
@@ -4497,7 +4523,7 @@ function hemi({
       .join('');
   const recto = (ps) => extremidad(ps, 6.4, p.hondo, p.sombra) + (prenda ? manga(ps, prenda) : '');
   const camina = piernas === PIERNAS.quieto && !golpe && puesto.some((id) => DIBUJO_ACC[id].pasea?.(c));
-  const dePerfil = camina && puesto.every((id) => DIBUJO_ACC[id].perfil);
+  const dePerfil = (paseante || camina) && puesto.every((id) => DIBUJO_ACC[id].perfil);
   // Lo que se ve solo de frente: al caminar de perfil el CSS lo esconde, después de girarlo
   const frente = (svg) => (dePerfil ? `<g class="suero-frente"><g class="suero-gira">${svg}</g></g>` : svg);
   const brazo = (b, item = '', antes = '') =>
@@ -4612,7 +4638,8 @@ function hemi({
   s += capa('cara') + '</g>' + (dePerfil ? '</g>' : '') + (bajoN95 ? '' : capa('cuello'));
   // Asa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   if (mochila) s += asaHemi();
-  if (dePerfil) s += '</g></g>' + perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon });
+  if (dePerfil)
+    s += '</g></g>' + perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon, brazo });
   const escudo = de('escudo')[0];
   const conEscudo = () => {
     const { brazo: ps, giro, dedos } = DIBUJO_ACC[escudo];
@@ -4637,7 +4664,9 @@ function hemi({
   const brazosDe = (b) => [
     escudo
       ? `<g class="hemi-brazo-escudo">${conEscudo()}</g>`
-      : `<g class="hemi-brazo-i${golpe ? ' martillo-golpea' : ''}">${zurda ? brazo(izquierdo(b), capa('mano')) : izquierdoLibre(b)}${golpe ? golpe.estrella() : ''}</g>`,
+      : frente(
+          `<g class="hemi-brazo-i${golpe ? ' martillo-golpea' : ''}">${zurda ? brazo(izquierdo(b), capa('mano')) : izquierdoLibre(b)}${golpe ? golpe.estrella() : ''}</g>`,
+        ),
     frente(`<g class="hemi-brazo-d">${brazo(derecho(b), zurda ? '' : capa('mano'))}</g>`),
   ];
   // Pose en fases (cara de mewing, medalla de platino, escudo, halo): cada fase trae sus brazos y su efecto. El CSS las alterna y

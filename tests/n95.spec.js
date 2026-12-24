@@ -53,7 +53,7 @@ test('las imágenes de la N95 existen y pesan poco', () => {
 test('en el Inicio, las preguntas y la explicación la lleva puesta', async ({ app, page }) => {
   await app.abrir({ estado: PUESTO });
   const puesta = { en: 'cara', marca: 0, boca: false };
-  expect(await leer(page, '.hero')).toEqual(puesta);
+  expect(await leer(page, '.cuarto')).toEqual(puesta);
   await page.evaluate(() => startQuiz(PREGUNTAS.slice(0, 2), 'practica'));
   expect(await leer(page, '.mini-hemi')).toEqual(puesta);
   await page.locator('.opt').first().click();

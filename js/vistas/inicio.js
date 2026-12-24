@@ -1,4 +1,4 @@
-// Vista Inicio (#inicio): Hemi (salud y ánimo), meta del día, rachas, botiquín y misiones.
+// Vista Inicio (#inicio): barra de XP con mini Hemis, meta del día, rachas, botiquín, misiones y Hemi en su cuarto.
 
 const MENSAJES = {
   feliz: (m, n) => `¡Meta cumplida! Llevamos ${n} preguntas hoy.`,
@@ -27,6 +27,20 @@ const MENSAJES_REPASO = {
   muy_triste: 'Pensé que no volverías… y tus repasos se acumularon.',
 };
 
+// Mini Hemis que se asoman por la barra de XP: cada cuánto y con qué caras.
+const ASOMAN = {
+  cada: 5000,
+  caras: [
+    { ojos: 'sonrientes', boca: 'abierta', brazos: 'saludo' },
+    { ojos: 'brillantes', boca: 'grande', brazos: 'arriba' },
+    { ojos: 'cerrados', boca: 'risa', brazos: 'arriba' },
+    { ojos: 'guino', boca: 'ladeada', brazos: 'saludo' },
+    { ojos: 'euforicos', boca: 'euforia', brazos: 'arriba' },
+    { ojos: 'arriba', boca: 'cerrada', brazos: 'saludo' },
+    { ojos: 'sospecha', boca: 'ladeada', brazos: 'saludo' },
+  ],
+};
+
 // Al abrir la app, el sombrero de chalán saluda una vez (5 s); si el Inicio se vuelve a dibujar a medio saludo
 // (llegan los datos de la nube), sigue donde iba
 let primerInicio = null;
@@ -48,18 +62,20 @@ function vInicio() {
     cofre = cofreDelDia(),
     allDone = mis.every((x) => d.claimed.includes(x.id));
   const pct = (v) => Math.min(100, (v / m.max) * 100);
+  const deAntes = $('.cuarto .anda');
+  if (deAntes) lugarHemi = dondeEsta(deAntes); // si se vuelve a dibujar a medio paseo, sigue donde estaba
   $('#view').innerHTML = `
- <section class="hero" style="--saludo:${-Math.round(saludo)}ms">
+ <section class="hero">
   <button type="button" class="ayuda-btn" id="ayuda-btn" aria-label="¿Cómo funciona la app?" title="¿Cómo funciona la app?">?</button>
   <button type="button" class="ayuda-btn" id="tema-btn"></button>
-  <div><div class="small" style="opacity:.85;font-weight:800">${STAGES[st].n} · Nivel ${li.l}</div>
-   <h1>${esc(S.name)}</h1><p id="mensaje">${enojo ? MENSAJES_REPASO[an] || 'Tienes repasos atrasados. ¡Ponte al día!' : MENSAJES[an](m, n)}</p>
-   <div class="bar" aria-label="Experiencia"><i style="width:${(li.r / li.need) * 100}%"></i></div>
-   <p class="small">${li.r} / ${li.need} XP para el nivel ${li.l + 1}${st < 4 ? ` · evoluciona a ${STAGES[st + 1].n} en el nivel ${STAGES[st + 1].min}` : ''}</p>
-   <p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p>
-   <div class="row"><a class="btn gold" href="#banquear" style="text-decoration:none">Banquear ahora</a>
-   <a class="btn alt" href="#repaso" style="text-decoration:none">Repaso (${due})</a></div></div>
-  ${enojo ? `<div class="hemi-zona"><p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>${hemiAhora({ cls: 'vivo mira', indignado: true })}</div>` : hemiAhora({ cls: 'vivo mira', pose: poseInicio(an, S.equip, saludo < 5000) })}
+  <div class="small etapa">${STAGES[st].n} · Nivel ${li.l}</div>
+  <h1>${esc(S.name)}</h1><p id="mensaje">${enojo ? MENSAJES_REPASO[an] || 'Tienes repasos atrasados. ¡Ponte al día!' : MENSAJES[an](m, n)}</p>
+  <div class="xp-zona"><div class="asoma" aria-hidden="true"></div>
+   <div class="bar xp" role="progressbar" aria-label="Experiencia" aria-valuemin="0" aria-valuenow="${li.r}" aria-valuemax="${li.need}"><i style="width:${(li.r / li.need) * 100}%"></i></div></div>
+  <p class="small xp-texto">${li.r} / ${li.need} XP para el nivel ${li.l + 1}${st < 4 ? ` · evoluciona a ${STAGES[st + 1].n} en el nivel ${STAGES[st + 1].min}` : ''}</p>
+  <div class="hero-pie"><p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p>
+   <div class="row"><a class="btn gold" href="#banquear">Banquear ahora</a>
+   <a class="btn alt" href="#repaso">Repaso (${due})</a></div></div>
  </section>
  <div class="grid">
   <div class="card" id="meta"><h2>Meta de hoy</h2>
@@ -86,7 +102,10 @@ function vInicio() {
    <div class="mission"><div class="t"><b>Cofre del día</b><br><span class="small mute">Completa todas las misiones · +${cofre} XP</span></div>
    <button class="btn gold" data-claim="all" ${!allDone || d.claimed.includes('all') ? 'disabled' : ''}>${d.claimed.includes('all') ? 'Abierto' : 'Abrir'}</button></div>
   </div>
-  <div class="card espacio-libre" aria-hidden="true"></div>
+  <section class="card cuarto" aria-label="El cuarto de ${esc(S.name)}" style="--saludo:${-Math.round(saludo)}ms">
+   <div class="anda" style="--lugar:${enojo ? 0.5 : lugarHemi}">${enojo ? '<p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>' : ''}${hemiAhora({ cls: 'vivo mira', paseante: true, ...(enojo ? { indignado: true } : { pose: poseInicio(an, S.equip, saludo < 5000) }) })}</div>
+   <button type="button" class="ayuda-btn" id="armario-btn" aria-label="Ir al Armario" title="Ir al Armario"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 6.4a2.4 2.4 0 113.6 2.1c-.8.5-1.2 1-1.2 1.9M12 10.4l9 5.6c1 .7.6 2.2-.7 2.2H3.7C2.4 18.2 2 16.7 3 16z"/></svg></button>
+  </section>
  </div>`;
   document.querySelectorAll('[data-claim]').forEach(
     (b) =>
@@ -106,14 +125,48 @@ function vInicio() {
       }),
   );
   enlazarBotiquin();
+  const anda = $('.cuarto .anda');
   // Terminado el saludo, vuelve la pose de siempre, que sí se mueve
-  $('.hero').onanimationend = (e) => {
-    if (e.animationName === 'chalan-puesto')
-      e.target.closest('svg').outerHTML = hemiAhora({ cls: 'vivo mira', pose: poseInicio(an, S.equip) });
+  anda.onanimationend = (e) => {
+    if (e.animationName !== 'chalan-puesto') return;
+    e.target.closest('svg').outerHTML = hemiAhora({
+      cls: 'vivo mira',
+      paseante: true,
+      pose: poseInicio(an, S.equip),
+    });
+    pasear(anda);
   };
+  pasear(anda);
+  clearInterval(relojAsoma);
+  if (!sinMovimiento())
+    relojAsoma = setInterval(() => {
+      if (!$('.asoma')) clearInterval(relojAsoma);
+      else if (!document.hidden) asomarHemis();
+    }, ASOMAN.cada);
   $('#ayuda-btn').onclick = abrirAyuda;
   $('#tema-btn').onclick = cambiarTema;
   pintarBotonTema();
+}
+
+// Dos o tres mini Hemis, en sitios al azar de la barra que no se pisan, se asoman por arriba o (de cabeza) por abajo.
+let relojAsoma = 0;
+function asomarHemis() {
+  const zona = $('.asoma'),
+    ancho = zona.offsetWidth,
+    mini = parseFloat(getComputedStyle(zona).fontSize), // 1em es el ancho de un mini Hemi
+    sitios = Math.floor(ancho / (mini * 1.1));
+  const libres = shuffle(Array.from({ length: sitios }, (_, i) => (i * (ancho - mini)) / (sitios - 1)));
+  shuffle(ASOMAN.caras)
+    .slice(0, 2 + Math.round(Math.random()))
+    .forEach((pose, i) => {
+      const e = document.createElement('div');
+      e.className = `asomado ${Math.random() < 0.5 ? 'arriba' : 'abajo'}`;
+      e.style.left = libres[i] + 'px';
+      e.style.setProperty('--tarde', (i * 0.35).toFixed(2) + 's');
+      e.innerHTML = hemiAhora({ animo: 'sonriente', equip: [], pose });
+      e.onanimationend = () => e.remove();
+      zona.append(e);
+    });
 }
 
 // Tema claro u oscuro: es de este dispositivo, no de la partida (index.html lo pone al cargar).

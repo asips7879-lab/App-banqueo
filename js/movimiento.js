@@ -739,6 +739,14 @@ PARTITURAS.suero = {
   y: [[0, 0]],
   d: PARTITURAS.calma.d.map(([t, ...v]) => [t * 0.88, ...v]),
 };
+// Al caminar por su cuarto (js/paseo.js), de frente: los brazos cuelgan y se balancean con los pasos
+PARTITURAS.paseo = {
+  dur: 4.4,
+  y: [[0, 0]],
+  i: [[0, 'abajo']],
+  d: PARTITURAS.suero.d,
+  paseo: true,
+};
 PARTITURAS.feliz = { ...PARTITURAS.sonriente, cerrada: null };
 
 // Ambo de sala de operaciones: estira un guante de látex, lo suelta (¡plac!), hace lo mismo con el otro y queda con las
@@ -1251,9 +1259,8 @@ function armarBrazo(g, izq, part, escenas) {
   };
 }
 
-// calmado: ya acabó de saltar en el charco
-function armarHemi(svg, calmado) {
-  const de = (c) => svg.querySelector('.hemi-' + c);
+// Con qué partitura se mueve. calmado: ya acabó de saltar en el charco
+function partituraDe(svg, calmado) {
   const tienda = POSES_FLUIDAS[animDe(svg)];
   const suya = Object.entries({
     charco: !calmado && '.botas-charco',
@@ -1264,7 +1271,12 @@ function armarHemi(svg, calmado) {
   let part = PARTITURAS[suya || svg.dataset.mueve] || PARTITURAS.calma;
   if (suya !== 'suero' && (tienda || suya)) part = { ...(tienda || part), tienda: true };
   // brazos cruzados: no cuelgan ni se separan
-  if (svg.dataset.indignado) part = { ...part, i: PARTITURAS.indignado.i, d: PARTITURAS.indignado.d };
+  return cruzado(svg, part);
+}
+const cruzado = (svg, part) =>
+  svg.dataset.indignado ? { ...part, i: PARTITURAS.indignado.i, d: PARTITURAS.indignado.d } : part;
+function armarHemi(svg, calmado, part = partituraDe(svg, calmado)) {
+  const de = (c) => svg.querySelector('.hemi-' + c);
   const suelta = (nombre, v = 0) => pista(part[nombre]?.length ? part[nombre] : [[0, v]], part.dur);
   const boca = de('boca');
   // «sonriente» descansa con la boca cerrada
@@ -1281,7 +1293,7 @@ function armarHemi(svg, calmado) {
       .map((id) => DIBUJO_ACC[id])
       .find((d) => d?.cana) || {};
   const conCana = (postura) => (cana ? conBotas(postura, cana) : postura);
-  const corre = pose === PIERNAS.correr || pose === PIERNAS.volar;
+  const corre = !part.paseo && (pose === PIERNAS.correr || pose === PIERNAS.volar);
   const grupoPiernas = de('piernas');
   const piernas = [...grupoPiernas.querySelectorAll('.hemi-pierna')],
     pies = [...grupoPiernas.querySelectorAll('.hemi-pie')]; // medias y calzado: varios pares
@@ -1304,7 +1316,7 @@ function armarHemi(svg, calmado) {
     corre,
     volando: corre && !part.aire,
     cana,
-    piso: conCana(corre || part.paso ? PIERNAS.quieto : pose),
+    piso: conCana(corre || part.paso || part.paseo ? PIERNAS.quieto : pose),
     aire: conCana(
       corre
         ? pose
@@ -1349,6 +1361,11 @@ function armarHemi(svg, calmado) {
       pie: g.querySelector('.hemi-pie'),
     })),
     perfil: svg.querySelector('.suero-cuerpo'),
+    brazosPerfil: [...svg.querySelectorAll('.perfil-brazo')].map((g) => ({
+      ...dibujado(g),
+      trazos: [...g.children].slice(0, 3),
+      manga: g.querySelector('.hemi-manga'),
+    })),
   };
 }
 
@@ -1382,9 +1399,17 @@ function zancada(t, w) {
     tobillo = [x, SUELO - 1 - sube];
   return { ps: [cadera, doblar(cadera, tobillo, 26, 27, -1), tobillo], zapato: [x, SUELO - sube, giro, 1] };
 }
-// Pasos del paseo con el porta-suero (css, suero-pasea: 12 s; camina del 12 al 42 % y del 56 al 86 %): en qué parte
-// del ciclo va (0,9 s) y con cuánta fuerza
+// Pasos del paseo: en qué parte del ciclo va y con cuánta fuerza. En su cuarto, según lo que avanza (js/paseo.js: un
+// ciclo son 96 unidades, lo que recorre el pie apoyado). En la tienda, con el porta-suero, un ciclo dura 0,9 s (css,
+// suero-pasea: 12 s; camina del 12 al 42 % y del 56 al 86 %)
 function pasos(h) {
+  const { tramo } = h.svg.parentElement || {};
+  if (tramo) {
+    const { progress, activeDuration, delay } = tramo.anim.effect.getComputedTiming(),
+      va = tramo.anim.currentTime - delay,
+      w = Math.max(0, Math.min(1, va / 250, (activeDuration - va) / 250));
+    return { t: ((progress * tramo.largo) / 96) % 1, w: w * w * (3 - 2 * w) };
+  }
   h.paseo ||= h.inclina?.getAnimations().find((a) => a.animationName === 'suero-pasea');
   if (!h.paseo) return { t: 0, w: 0 };
   const u = (h.paseo.currentTime % 12000) / 12000,
@@ -1409,13 +1434,32 @@ function trote(t, cadera, sube) {
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const mezcla = (a, b, w) => a.map((v, i) => v + (b[i] - v) * w);
 
+// Dibuja un brazo doblado así, con su manga y su mano; devuelve cómo quedó puesta la mano
+function ponerBrazo(b, ps, giro) {
+  trazosExtremidad(ps, 6.4).forEach((d, i) => b.trazos[i].setAttribute('d', d));
+  if (b.manga) {
+    if (b.manga.dataset.largo)
+      trazosManga(ps, +b.manga.dataset.largo, +b.manga.dataset.puno).forEach((d, i) =>
+        b.manga.children[i].setAttribute('d', d),
+      );
+    else b.manga.setAttribute('transform', giroManga(ps));
+  }
+  const [mx, my] = b.muneca || b.ps.at(-1),
+    [x, y] = ps.at(-1);
+  const lleva = `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(giro - b.giro0).toFixed(2)}) translate(${-mx} ${-my})`;
+  b.mano.setAttribute('transform', lleva);
+  return lleva;
+}
+
 // Pone a Hemi como va en el segundo t de su partitura
 function moverHemi(h, t) {
   const c = (n, dt = 0) => h.curvas[n](t - dt)[0];
   const respira = Math.sin((t * 2 * Math.PI) / 3.1);
+  const andar = h.part.paso ? { t: t / h.part.paso + 0.25, w: 1 } : pasos(h),
+    vaiven = h.part.paseo ? andar.w * Math.sin(2 * Math.PI * andar.t) : 0;
   const y = c('y') - respira * 0.9,
     x = c('x'),
-    r = c('r'),
+    r = c('r') + 1.4 * vaiven,
     s = c('s') + respira * 0.007;
   const vy = (c('y') - c('y', 0.06)) / 0.06, // unidades por segundo; negativo, sube
     vr = (c('r', 0.05) - c('r', 0.15)) / 0.1;
@@ -1440,7 +1484,6 @@ function moverHemi(h, t) {
     inv.push(-(inv[0] * m[4] + inv[2] * (m[5] - baja)), -(inv[1] * m[4] + inv[3] * (m[5] - baja)));
     h.grupoPiernas.style.transform = `matrix(${inv.map((v) => v.toFixed(4)).join(',')})`;
   }
-  const andar = h.part.paso ? { t: t / h.part.paso + 0.25, w: 1 } : pasos(h);
   if (h.piernas) {
     const pata = c('pata'),
       punta = c('punta');
@@ -1495,6 +1538,11 @@ function moverHemi(h, t) {
   });
   if (h.perfil)
     h.perfil.style.transform = `translateY(${(1.6 * andar.w * Math.cos(4 * Math.PI * andar.t)).toFixed(2)}px)`;
+  // De perfil, cada brazo va al revés que la pierna de su lado
+  h.brazosPerfil.forEach((b, n) => {
+    const ps = brazoPerfil((n ? -26 : 26) * andar.w * Math.cos(2 * Math.PI * andar.t), !n);
+    ponerBrazo(b, ps, b.giro0 + giroMano(ps[1], ps[2]) - giroMano(b.ps[1], b.ps[2]));
+  });
   const alto = Math.max(0, -c('pies')) / 21;
   h.sombra.style.transform = `translate(${118 + x * 0.5}px,218px) scale(${1 - alto * 0.3 + Math.max(0, y) * 0.004}) translate(-118px,-218px)`;
   h.sombra.style.opacity = 1 - alto * 0.45;
@@ -1505,24 +1553,15 @@ function moverHemi(h, t) {
     const v = b.curva(t),
       w = b.curva(t - 0.05),
       z = b.curva(t - 0.13);
-    const peso = limita(vy * 0.07, 9) * (b.izq ? 1 : -1); // al subir el cuerpo, los brazos pesan
+    // al subir el cuerpo, los brazos pesan; al andar, se balancean
+    const peso = limita(vy * 0.07, 9) * (b.izq ? 1 : -1) + 14 * vaiven;
     const punto = (q, i, extra) => {
       const a = (q[i] + extra) * RAD;
       return [v[0] + Math.cos(a) * q[i + 1], v[1] + Math.sin(a) * q[i + 1]];
     };
     const ps = [[v[0], v[1]], punto(v, 2, peso * 0.3), punto(v, 4, peso * 0.7), punto(w, 6, peso)];
     const giro = giroMano(ps[2], ps[3]) + v[8] + limita((z[6] - w[6]) * 0.7, 30);
-    trazosExtremidad(ps, 6.4).forEach((d, i) => b.trazos[i].setAttribute('d', d));
-    if (b.manga) {
-      if (b.manga.dataset.largo)
-        trazosManga(ps, +b.manga.dataset.largo, +b.manga.dataset.puno).forEach((d, i) =>
-          b.manga.children[i].setAttribute('d', d),
-        );
-      else b.manga.setAttribute('transform', giroManga(ps));
-    }
-    const [mx, my] = b.muneca;
-    const lleva = `translate(${ps[3][0].toFixed(2)} ${ps[3][1].toFixed(2)}) rotate(${(giro - b.giro0).toFixed(2)}) translate(${-mx} ${-my})`;
-    b.mano.setAttribute('transform', lleva);
+    const lleva = ponerBrazo(b, ps, giro);
     b.lleva?.setAttribute('transform', lleva);
     if (b.izq) [muneca, giroIzq] = [ps[3], giro];
     if (b.guantes) {
@@ -1590,21 +1629,27 @@ function moverHemi(h, t) {
   }
 }
 
-// Al acabar en el charco, de ponerse los guantes o de quitarse la N95, en medio segundo pasa a moverse según su ánimo
+// Al acabar en el charco, de ponerse los guantes o de quitarse la N95, pasa a moverse según su ánimo
 function calmar(antes, svg) {
   if (['guantes', 'n95'].includes(svg.dataset.mueve)) svg.dataset.mueve = svg.dataset.animo; // ya se los puso, ya se la quitó
-  const h = armarHemi(svg, true),
-    t0 = h.part.inicio || 0;
+  return enlazar(antes, antes.part.dur - 0.001, armarHemi(svg, true));
+}
+// De donde se quedó `antes` en su segundo t a la partitura de h, en medio segundo
+function enlazar(antes, tAntes, h) {
+  const t0 = h.part.inicio || 0;
   const pasa = (vieja, nueva) => {
-    const de = vieja(antes.part.dur - 0.001); // donde se quedó
+    const de = vieja(tAntes);
     return (t) => {
       const u = Math.max(0, Math.min(1, (t - t0) / 0.5));
       return mezcla(de, nueva(t), u * u * (3 - 2 * u));
     };
   };
-  for (const n in h.curvas) h.curvas[n] = pasa(antes.curvas[n], h.curvas[n]);
-  h.brazos.forEach((b, i) => (b.curva = pasa(antes.brazos[i].curva, b.curva)));
-  return h;
+  return {
+    ...h,
+    propio: h, // sin el enlace, para volver a él
+    curvas: Object.fromEntries(Object.entries(h.curvas).map(([n, f]) => [n, pasa(antes.curvas[n], f)])),
+    brazos: h.brazos.map((b, i) => ({ ...b, curva: pasa(antes.brazos[i].curva, b.curva) })),
+  };
 }
 
 // ---------- Reloj ----------
@@ -1628,6 +1673,24 @@ function calmar(antes, svg) {
       } else if (!svg.classList.contains('vivo')) x.pausa = true;
       else {
         quedan = true;
+        // Empieza o termina de caminar por su cuarto (js/paseo.js)
+        const camina = svg.classList.contains('camina');
+        if (camina === !x.quieto) {
+          const antes = x.h;
+          if (camina) x.quieto = antes.propio || antes;
+          const h = camina ? (x.andando ||= armarHemi(svg, false, cruzado(svg, PARTITURAS.paseo))) : x.quieto;
+          x.h = enlazar(antes, (ahora - x.desde) / 1000 + (antes.part.inicio || 0), h);
+          x.desde = ahora;
+          // Las secuencias propias (el martillazo, la linterna…) van a la par del css: esperan y empiezan de nuevo
+          if (x.quieto.part.tienda)
+            for (const a of svg.getAnimations({ subtree: true }))
+              if (a.animationName) {
+                a.currentTime = 0;
+                if (camina) a.pause();
+                else a.play();
+              }
+          if (!camina) x.quieto = null;
+        }
         const { vueltas, dur } = x.h.part;
         if (vueltas && ahora - x.desde >= vueltas * dur * 1000 && !svg.classList.contains('tienda'))
           Object.assign(x, { h: calmar(x.h, svg), desde: ahora });

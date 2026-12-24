@@ -10,7 +10,7 @@ const PUESTA = { owned: [ID], equip: [ID] };
 const HOY = '2026-11-24';
 const examen = (id, fecha) => ({ id, ts: 1, nota: 12, fecha, ids: [], modo: 'practica', total: 20 });
 // Manchas que se ven en el Hemi de `donde` (por el número de su imagen) y sus animaciones
-const mancha = (page, donde = '.hero') =>
+const mancha = (page, donde = '.cuarto') =>
   page.locator(`${donde} [data-accesorio="${ID}"]`).evaluate((g) => ({
     n: [...g.querySelectorAll('.cafe-mancha')]
       .filter((m) => +getComputedStyle(m).opacity > 0)
@@ -80,7 +80,7 @@ test('con reducir movimiento cambia de tamaño sin rebote', async ({ app, page }
   expect(await mancha(page, '.res-hemi')).toEqual({ n: [2], anim: [] });
   expect(
     await page.evaluate((id) => {
-      document.body.innerHTML = `<div class="hero">${hemi({ equip: [id], pose: POSE_TIENDA[id], cls: 'vivo tienda' })}</div>`;
+      document.body.innerHTML = `<div class="cuarto">${hemi({ equip: [id], pose: POSE_TIENDA[id], cls: 'vivo tienda' })}</div>`;
     }, ID),
   ).toBeUndefined();
   expect(await mancha(page)).toEqual({ n: [4], anim: [] });

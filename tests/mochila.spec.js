@@ -6,7 +6,7 @@ const { test, expect } = require('./ayudantes');
 // Qué se dibuja de la mochila: la bolsa, la correa y las burbujas (textos O₂ y CO₂ incluidos)
 const partes = (page, op) =>
   page.evaluate((op) => {
-    const svg = op ? hemi(op) : document.querySelector('.hero svg.mascot').outerHTML;
+    const svg = op ? hemi(op) : document.querySelector('.cuarto svg.mascot').outerHTML;
     return {
       bolsa: svg.includes(CUERO.base) && svg.includes('M160 108 C172 100'),
       correa: svg.includes(ASA_D),

@@ -7,7 +7,7 @@ const { test, expect } = require('./ayudantes');
 const { fotos, enPixeles } = require('./pixeles');
 
 const PUESTO = { owned: ['termometroRacha'], equip: ['termometroRacha'] };
-const termometro = (page) => page.locator('.hero [data-accesorio="termometroRacha"]');
+const termometro = (page) => page.locator('.cuarto [data-accesorio="termometroRacha"]');
 const animadas = (g) =>
   g.evaluate((e) => e.getAnimations({ subtree: true }).map((a) => a.animationName)).then((l) => l.sort());
 
@@ -87,7 +87,7 @@ test('en Inicio la llama se mueve; con reducir movimiento queda quieta', async (
   await app.abrir({ estado: PUESTO });
   const poner = (racha) =>
     page.evaluate((racha) => {
-      document.querySelector('.hero .mascot').outerHTML = hemi({
+      document.querySelector('.cuarto .mascot').outerHTML = hemi({
         equip: ['termometroRacha'],
         ctx: { racha },
         cls: 'vivo',
