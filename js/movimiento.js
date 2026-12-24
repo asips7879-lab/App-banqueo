@@ -251,6 +251,7 @@ const PARTITURAS = {
   sonriente: {
     dur: 9.2,
     inicio: 8.5,
+    pausa: 4.4, // quieto, con la boca cerrada: ahí cabe un suspiro
     y: [[0, -1], [0.35, 0], [2.9, 0], [3.4, 1.5], [3.9, 0], ...desde(5.4, SALTO.y), [8.2, 0], [8.7, 2]],
     x: [
       [0, 4],
@@ -834,6 +835,59 @@ PARTITURAS.visor = {
   d: [[0, 'R'], [0.9, 'R'], [1.02, 'R', 8], [1.3, 'R', -4], [1.7, 'R']],
   cejas: [[0, 0], [0.8, -2.5], [1, -1], [1.4, 0]],
 };
+// Bigote de morsa sabia: le agrega a una partitura un suspiro (toma aire, sopla, se desinfla), en su `pausa` o al final.
+// Las cortas dan dos vueltas antes, para que no suspire tan seguido. bigote: 0, caído; 1, levantado por el viento
+const SUSPIRO = 3.2;
+// prettier-ignore
+const SUSPIRA = {
+  y: [[0.8, -4], [1.15, 2], [1.9, 5], [2.7, 0.5]],
+  x: [[0.8, 1], [1.9, -1.5]],
+  r: [[0.8, 2.4], [1.2, -1.5], [1.9, -2.6], [2.7, 0]],
+  s: [[0.8, -0.03], [1.15, 0.012], [1.9, 0.035], [2.7, 0]],
+  cejas: [[0.8, -3.5], [1.3, 0.5], [2, 1.6], [2.7, 0]],
+  bigote: [[0.3, 0], [0.85, -0.12], [0.96, -0.1], [1.2, 1], [1.3, 0.92], [1.42, 1.05], [1.54, 0.93], [1.66, 1.05], [1.78, 0.94], [1.93, 1], [2.3, 0],
+    [2.42, -0.14], [2.65, 0.05], [2.9, 0]],
+};
+const BRAZOS_SUSPIRA = [
+  [0.8, 8],
+  [1.9, -6],
+  [2.8, 0],
+];
+function conSuspiro(p) {
+  const vueltas = p.pausa || p.dur > 8 ? 1 : 2,
+    dur = p.dur * vueltas,
+    t0 = p.pausa ?? dur;
+  const con = (claves, suyas = []) => {
+    const todas = Array.from({ length: vueltas }, (_, i) => desde(i * p.dur, claves)).flat(),
+      antes = todas.filter(([t]) => t < t0),
+      reposo = (p.pausa ? antes.at(-1) || todas.at(-1) : claves[0]).slice(1); // como está al empezar; el suspiro se suma a eso
+    const suma = ([t, mas]) =>
+      typeof reposo[0] === 'string'
+        ? [red2(t0 + t), reposo[0], (reposo[1] || 0) + mas, ...reposo.slice(2)]
+        : [red2(t0 + t), reposo[0] + mas];
+    return [
+      ...antes,
+      [t0, ...reposo],
+      ...suyas.map(suma),
+      ...(p.pausa
+        ? [
+            [red2(t0 + SUSPIRO), ...reposo],
+            ...desde(
+              SUSPIRO,
+              todas.filter(([t]) => t > t0),
+            ),
+          ]
+        : []),
+    ];
+  };
+  const nueva = { ...p, dur: dur + SUSPIRO, suspiro: t0 };
+  for (const n in p) if (Array.isArray(p[n]?.[0])) nueva[n] = con(p[n]);
+  for (const n in SUSPIRA) nueva[n] = con(p[n]?.length ? p[n] : [[0, 0]], SUSPIRA[n]);
+  for (const n of ['i', 'd']) if (p[n]) nueva[n] = con(p[n], BRAZOS_SUSPIRA);
+  if (p.cerrada) nueva.cerrada = p.cerrada.map((t) => (t > t0 ? t + SUSPIRO : t));
+  nueva.inicio = p.pausa ? p.inicio + SUSPIRO : p.dur * (vueltas - 1);
+  return nueva;
+}
 // Accesorios con su propia secuencia
 // prettier-ignore
 Object.assign(PARTITURAS, {
@@ -916,6 +970,7 @@ const POSES_FLUIDAS = {
   n95: quitarseN95(8, true),
   bisturi: sacarBisturi,
   visor: PARTITURAS.visor,
+  suspiro: conSuspiro({ dur: 2, pausa: 0.8, inicio: 0, i: [[0, 'R']], d: [[0, 'R']] }),
   piensa: PARTITURAS.pensando,
   porra: PARTITURAS.celebrando,
   charco: PARTITURAS.charco,
@@ -1371,6 +1426,7 @@ function armarHemi(svg, calmado) {
   }).find(([, c]) => c && svg.querySelector(c))?.[0];
   let part = PARTITURAS[suya || svg.dataset.mueve] || PARTITURAS.calma;
   if (suya !== 'suero' && (tienda || suya)) part = { ...(tienda || part), tienda: true };
+  if (!suya && !tienda && !part.vueltas && svg.querySelector('.morsa-soplo')) part = conSuspiro(part);
   // brazos cruzados: no cuelgan ni se separan
   if (svg.dataset.indignado) part = { ...part, i: PARTITURAS.indignado.i, d: PARTITURAS.indignado.d };
   const suelta = (nombre, v = 0) => pista(part[nombre]?.length ? part[nombre] : [[0, v]], part.dur);
@@ -1407,6 +1463,7 @@ function armarHemi(svg, calmado) {
           ['bisturi', suelta('bisturi')],
           ['cuelga', suelta('cuelga')],
           ['marca', suelta('marca')],
+          ['bigote', suelta('bigote')],
         ]),
     ),
     // Las poses de correr no pisan: si la partitura no salta, van siempre en el aire
@@ -1450,6 +1507,12 @@ function armarHemi(svg, calmado) {
     n95:
       svg.querySelector('.n95-cuelga') &&
       ['cara', 'frente', 'cuelga', 'marca'].map((n) => svg.querySelector('.n95-' + n)),
+    morsa: svg.querySelector('.morsa-caido') && {
+      mitades: svg.querySelectorAll('.morsa-mitad'),
+      ...Object.fromEntries(['caido', 'alto', 'soplo'].map((n) => [n, svg.querySelector('.morsa-' + n)])),
+      fin: svg.querySelectorAll('.hemi-ojos-fin, .hemi-boca-fin'),
+      cara: svg.querySelectorAll('.hemi-ojos, .hemi-boca'),
+    },
     sombreros: part.enMano && [...svg.querySelectorAll('[data-centro]')],
     cerrada,
     cejas: svg.querySelectorAll('.hemi-cejas'),
@@ -1675,6 +1738,30 @@ function moverHemi(h, t) {
       `rotate(${(c('cuelga') + h.brazos[0].giro0 - giroIzq).toFixed(2)} ${px} ${py})`,
     );
     marca.style.opacity = c('marca');
+  }
+  if (h.morsa) {
+    const { mitades, caido, alto, soplo, cara, fin } = h.morsa,
+      sube = c('bigote'),
+      arriba = sube > 0.5;
+    caido.style.display = arriba ? 'none' : '';
+    alto.style.display = arriba ? '' : 'none';
+    // al caer Hemi, el aire se lo levanta; cambia de dibujo a medio camino
+    const g = arriba ? (sube - 1) * 34 : sube * 44 + limita(vy * 0.13, 7);
+    mitades.forEach((e) => e.setAttribute('transform', `rotate(${g.toFixed(2)})`));
+    if (soplo) {
+      const u = (t % h.part.dur) - (h.part.suspiro ?? Infinity),
+        calla = u > 0.8 && u < 2.45,
+        w = limita((u - 0.98) / 1.3, 1),
+        q = 1 - (1 - w) ** 2.4;
+      cara.forEach((e) => (e.style.opacity = calla ? 0 : ''));
+      fin.forEach((e) => (e.style.opacity = calla ? 1 : ''));
+      soplo.style.opacity = w > 0 ? Math.min(1, w * 9, (1 - w) * 3.2).toFixed(2) : 0;
+      // de la boca hacia abajo y a la izquierda, creciendo
+      soplo.setAttribute(
+        'transform',
+        `translate(${(113 - 37 * q - 4 * w).toFixed(2)} ${(126 + 24 * q - 3 * w).toFixed(2)}) scale(${(0.18 + 0.82 * Math.max(0, q)).toFixed(3)})`,
+      );
+    }
   }
   if (h.sombreros) {
     const u = t % h.part.dur,

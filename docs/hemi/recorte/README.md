@@ -334,6 +334,15 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/ambo_circulacion.py`
 - **Comprobar:** `npx playwright test tests/ambo-circulacion.spec.js --project=http --project=file`.
 
+## Bigote de morsa sabia (`morsa.py`)
+
+- **Entra:** `docs/hemi/referencias/bigote-morsa/` (`caido.webp`, `alto.webp` y `soplo.webp`, con su propia transparencia;
+  `hemi.webp` y `hemi-suspiro.webp` son solo referencia).
+- **Sale:** `img/accesorios/morsa.webp`, `morsa-alto.webp` (solo la mitad izquierda) y `morsa-soplo.webp`.
+- **Medidas:** el script imprime las cajas de `MORSA_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/morsa.py`
+- **Comprobar:** `npx playwright test tests/morsa.spec.js --project=http --project=file`.
+
 ## Bisturí dorado (`bisturi.py`)
 
 `img/accesorios/bisturi.webp` desde `docs/hemi/referencias/bisturi-dorado/bisturi.webp` (fondo verde).
