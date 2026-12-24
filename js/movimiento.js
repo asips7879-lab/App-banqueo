@@ -890,6 +890,18 @@ const POSES_FLUIDAS = {
     cejas: [[0, 0], [0.9, -3], [1.6, -3], [2, 0], [2.9, -3], [3.6, -3]],
     boca: [[0, 0.9], [1, 1.08], [2, 0.9], [3, 1.08]],
   },
+  // Terno de sustentación: con la otra mano en la cintura, toma la solapa, le da dos tirones (css: solapa-tira) y saca pecho
+  solapa: {
+    dur: 5,
+    y: [[0, 1], [0.8, 0], [1.3, 1.4], [1.62, -1.6], [2, 1], [2.32, -2.6], [2.9, -3.4], [3.7, -2.8], [4.4, 1]],
+    r: [[0, 0], [0.9, 2], [1.62, -1], [2, 1], [2.32, -3], [3, -4], [3.7, -3.6], [4.4, 0]],
+    s: [[0, 0.01], [1.3, 0.014], [2.32, -0.014], [3.2, -0.02], [4.4, 0.01]],
+    i: [[0, 'abajo'], [0.4, 'atras'], [0.95, 'R'], [1.3, 'R', 0, 0, 0], [1.62, 'R', 0, -4, 3], [2, 'R'], [2.32, 'R', 0, -5, 4], [2.75, 'R'], [3.4, 'R', 0, 0, -1], [3.8, 'atras'], [4.3, 'abajo']],
+    d: [[0, 'R', 0, 0, 1.6], [2.32, 'R', 0, 1, -1], [3.2, 'R', 0, 1, -1.4], [4.4, 'R', 0, 0, 1.6]],
+    gi: [[0, 'suelta'], [0.7, 'R'], [3.6, 'suelta']],
+    cejas: [[0, 0], [1.3, 1], [2.32, -3.4], [3.4, -4], [4.3, 0]],
+    boca: [[0, 0.9], [2, 0.85], [2.5, 1.12], [3.4, 1.12], [4.4, 0.9]],
+  },
   gafas: {
     dur: 3.6,
     y: [[0, 0], [1.6, 1], [2.1, -2], [2.7, 0]],
@@ -1490,7 +1502,9 @@ function moverHemi(h, t) {
     trazosExtremidad(ps, 6.4).forEach((d, i) => b.trazos[i].setAttribute('d', d));
     if (b.manga) {
       if (b.manga.dataset.largo)
-        trazosManga(ps, +b.manga.dataset.largo).forEach((d, i) => b.manga.children[i].setAttribute('d', d));
+        trazosManga(ps, +b.manga.dataset.largo, +b.manga.dataset.puno).forEach((d, i) =>
+          b.manga.children[i].setAttribute('d', d),
+        );
       else b.manga.setAttribute('transform', giroManga(ps));
     }
     const [mx, my] = b.muneca;

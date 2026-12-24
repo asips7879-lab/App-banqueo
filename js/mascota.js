@@ -5,7 +5,7 @@
 // guantes blancos (parte de su ropa de siempre), zapatos vino y una mochila pequeña de la que salen
 // burbujas de O₂.
 //
-// hemi({ etapa, salud, animo, equip, extra, ctx, cls, nombre }) devuelve el SVG como texto.
+// hemi({ etapa, nivel, salud, animo, equip, extra, ctx, cls, nombre }) devuelve el SVG como texto.
 //   etapa  0 Cachimbo · 1 Externo · 2 Interno · 3 Residente · 4 Especialista (la etapa cambia la ropa,
 //          nunca el color: el color es la salud)
 //   salud  'normal' | 'hierro' | 'palido' | 'blanco'
@@ -381,13 +381,18 @@ function trazosExtremidad(ps, w) {
 }
 
 // Manga de la prenda puesta, sobre la primera parte del brazo.
-function manga(ps, { color, sombra, largo, img }) {
+function manga(ps, { color, sombra, largo, img, puno }) {
   if (img) return `<g class="hemi-manga" transform="${giroManga(ps)}">${imagen(img, MANGA_IMG)}</g>`;
-  const [relleno, pliegue, borde] = trazosManga(ps, largo);
+  const [relleno, pliegue, borde, camisa, gemelo, botones] = trazosManga(ps, largo, puno);
   return (
-    `<g class="hemi-manga" data-largo="${largo}"><path d="${relleno}" fill="${color}"/>` +
+    `<g class="hemi-manga" data-largo="${largo}"${puno ? ` data-puno="${puno}"` : ''}><path d="${relleno}" fill="${color}" stroke="${color}" stroke-width="2.4"/>` +
     trazo(pliegue, sombra, 3.2) +
     trazo(borde, LINEA, 2.6, 'stroke-linejoin="round"') +
+    (puno
+      ? `<path d="${camisa}" fill="#fff" stroke="${LINEA}" stroke-width="2.2" stroke-linejoin="round"/>` +
+        trazo(gemelo, ORO.base, 2.6) +
+        trazo(botones, ORO.base, 1.9, 'stroke-dasharray="0 3.4"')
+      : '') +
     '</g>'
   );
 }
@@ -398,8 +403,11 @@ function giroManga(ps) {
   const giro = red1((Math.atan2(b - y, a - x) * 180) / Math.PI);
   return `translate(${red1(x)} ${red1(y + 2)}) rotate(${giro}) scale(1 ${a < x ? -1 : 1})`;
 }
-function trazosManga(ps, largo) {
-  const pts = muestrearCurva(ps).slice(0, Math.round(20 * largo) + 1);
+// puno: hasta dónde llega el puño de la camisa que asoma de la manga (con su gemelo y los botones del saco)
+function trazosManga(ps, largo, puno) {
+  const todos = muestrearCurva(ps),
+    corte = Math.round(20 * largo),
+    pts = todos.slice(0, corte + 1);
   const { izq, der } = bordesConGrosor(pts, (t) => 13 - 2.5 * t);
   const ida = polilinea(izq),
     vuelta = polilinea([...der].reverse());
@@ -408,7 +416,18 @@ function trazosManga(ps, largo) {
   const pliegue = lado
     .map((q, i) => [pts[i][0] + (q[0] - pts[i][0]) * 0.45, pts[i][1] + (q[1] - pts[i][1]) * 0.45])
     .slice(2, -1);
-  return [`M${ida} L${vuelta} Z`, `M${polilinea(pliegue)}`, `M${ida} L${vuelta}`];
+  const trazos = [`M${ida} L${vuelta} Z`, `M${polilinea(pliegue)}`, `M${ida} L${vuelta}`];
+  if (!puno) return trazos;
+  const asoma = todos.slice(corte, Math.round(20 * puno) + 1),
+    camisa = bordesConGrosor(asoma, () => 9.6),
+    medio = asoma[1];
+  const boton = (i) => [(pts[i][0] + lado[i][0]) / 2, (pts[i][1] + lado[i][1]) / 2];
+  return [
+    ...trazos,
+    `M${polilinea(camisa.izq)} L${polilinea([...camisa.der].reverse())} Z`,
+    `M${pxy(medio)} l.01 0`,
+    `M${pxy(boton(corte - 1))} L${pxy(boton(corte - 4))}`,
+  ];
 }
 
 // Guante blanco de caricatura, con el puño enrollado. Coordenadas locales: la muñeca en (0, 0) y los dedos hacia
@@ -745,6 +764,24 @@ const BRAZOS = {
       [176, 162],
     ],
     gi: 'puno',
+    gd: 'puno',
+  },
+  // Se acomoda la solapa del terno; la otra mano, en la cintura
+  solapa: {
+    i: [
+      [55, 122],
+      [14, 136],
+      [30, 168],
+      [62, 146.5],
+    ],
+    d: [
+      [181, 123],
+      [230, 130],
+      [222, 158],
+      [192, 152],
+    ],
+    ai: 0,
+    gi: 'pinza',
     gd: 'puno',
   },
   desmayo: {
@@ -1254,10 +1291,11 @@ const PIERNAS = {
 };
 
 // Pierna de cadera, rodilla (redondeada) y tobillo: el contorno y encima el color. js/movimiento.js la dobla.
-const pierna = (ps, p) =>
+// Con pantalón (`pantalon.color`), más ancha y del color de la tela.
+const pierna = (ps, p, pantalon) =>
   `<g class="hemi-pierna">` +
-  trazo(trazoPierna(ps), LINEA, 9.8) +
-  trazo(trazoPierna(ps), p.hondo, 4.9) +
+  trazo(trazoPierna(ps), LINEA, pantalon ? 18 : 9.8) +
+  trazo(trazoPierna(ps), pantalon ? pantalon.color : p.hondo, pantalon ? 13 : 4.9) +
   '</g>';
 function trazoPierna([cadera, rodilla, tobillo]) {
   const cerca = ([x, y]) => {
@@ -2142,6 +2180,79 @@ const sinOxigeno = (c) => c.salud === 'palido' || c.salud === 'blanco';
 
 const monoCuadro = (n, o = 0) =>
   `<g class="mono-${n}" data-cuadro="${n}" opacity="${o}">${imagen(`img/accesorios/mono-${n}.webp`, MONO_IMG[n])}</g>`;
+
+// Terno de sustentación, calcado de la ilustración de Jorge y a la medida de Hemi
+const TERNO = { tela: '#232B47', hondo: '#161B30', solapa: '#36406A', filo: '#6C78AB', vino: '#7B1E3A' };
+const SOLAPA_D =
+  'M61 112.6 L55.6 117.4 C57 126 60.4 133 65 137.6 L74.6 138.6 L70.6 143 C82 151.4 100 156.4 118 156.4 C96 148 76 133 61 112.6 Z';
+function ternoSVG(c) {
+  // El saco sigue el contorno del cuerpo, a 3 de distancia; el ruedo baja un poco más y se abre en el centro
+  const lado = (a, b) =>
+    polilinea(
+      Array.from({ length: 25 }, (_, i) => {
+        const [x, y] = enCuerpo(a + ((b - a) * i) / 24, 3);
+        return [x, y + (3 * (y - CU.y)) / CU.ry];
+      }),
+    );
+  const saco = `M61 112.6 L55.6 115.4 Q48.6 116.6 ${lado(166, 97)} Q113 178 118 174.4 Q123 178 ${lado(83, 14)} Q187.4 116.6 180.4 115.4 L175 112.6 C158 131 138 139.6 118 139.6 C98 139.6 78 131 61 112.6 Z`;
+  const solapa =
+    `<path d="${SOLAPA_D}" fill="${TERNO.solapa}" stroke="${LINEA}" stroke-width="2.4" stroke-linejoin="round"/>` +
+    trazo('M64.4 120 C78 136 94 146.4 109 152.4', TERNO.filo, 1.6);
+  const espejo = (svg) => `<g transform="translate(236 0) scale(-1 1)">${svg}</g>`;
+  const cuello = `<path d="M94 134.6 L90.6 137.6 C95 142 101.4 145.2 108.4 146.4 L113.6 142" fill="#fff" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>`;
+  const costado =
+    trazo('M60.6 139 C63.6 148 69 156.4 76.4 162.6', TERNO.filo, 1.3, 'stroke-opacity=".55"') +
+    `<path d="M81 158.6 L101 162 L100.4 166 L83 163 Z" fill="${TERNO.solapa}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  return (
+    conVolumen(`tn${c.k}`, saco, TERNO.tela, TERNO.hondo, { dx: -5, dy: -4 }) +
+    // camisa y corbata
+    `<path d="M61 112.6 C78 131 98 139.6 118 139.6 C138 139.6 158 131 175 112.6 C160 133 140 148 118 156.4 C96 148 76 133 61 112.6 Z" fill="#fff" stroke="${LINEA}" stroke-width="2.4" stroke-linejoin="round"/>` +
+    cuello +
+    espejo(cuello) +
+    `<path d="M114.4 145 L110.8 152.6 L118 156.6 L125.2 152.6 L121.6 145 Z" fill="${TERNO.vino}" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>` +
+    `<path d="M111.6 139.4 H124.4 L122 145.6 H114 Z" fill="#94294A" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>` +
+    trazo('M113.8 150.4 H122.2', ORO.base, 1.8) +
+    `<g class="terno-solapa">${solapa}</g>` +
+    espejo(solapa) +
+    trazo('M118 157 V174', LINEA, 2) +
+    costado +
+    espejo(costado) +
+    [160.6, 168]
+      .map(
+        (y) =>
+          `<circle cx="118" cy="${y}" r="2.4" fill="${TERNO.hondo}" stroke="${LINEA}" stroke-width="2.8"/><circle cx="118" cy="${y}" r="2.2" fill="${TERNO.hondo}" stroke="${ORO.base}" stroke-width="1.2"/>`,
+      )
+      .join('') +
+    // pañuelo, bolsillo del pecho y pin
+    '<g transform="translate(-1.4 -5)">' +
+    `<path d="M144.6 160 L148.8 152.6 L153 157 L158 151.6 L161 159 Z" fill="#fff" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/>` +
+    trazo('M145.4 159 L148.8 153.4 L153 157.6 L157.6 152.6 L160 158.4', '#B23A5E', 1.2) +
+    `<path d="M141 159.4 L164 157 L164 160.4 L141.4 162.8 Z" fill="${TERNO.solapa}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/></g>` +
+    `<circle cx="158" cy="141" r="1.9" fill="${ORO.base}" stroke="${LINEA}" stroke-width="1.2"/>`
+  );
+}
+const TERNO_PERFIL = {
+  delante: [
+    [
+      'M73.6 97 C86 112 108 129 136.6 137.4 C136 146 134.6 153 131.8 158 C127 166 118 170.2 108 170.2 C96 170 88 165.4 82 154.6 C74 140 71.8 118 73.6 97 Z',
+      TERNO.tela,
+      2.6,
+    ],
+    ['M94 115.6 C107 126 121 133.4 135.4 137.4 L133.4 153 C120 146 105 132 94 115.6 Z', '#fff', 2],
+    ['M129.4 135.8 L135.4 137.4 L133.6 153 L127.6 148.6 Z', TERNO.vino, 1.8],
+    [
+      'M80 103.6 L77.6 111 C82 122 88 130 94.4 135 L104 134 L102.6 140 C111 148.6 121.6 153.4 132.6 155.6 C117 146 98 127.6 80 103.6 Z',
+      TERNO.solapa,
+      2,
+    ],
+    ['M90 154.6 L108.4 157 L107.8 161.4 L91.4 159.2 Z', TERNO.solapa, 1.8],
+  ]
+    .map(
+      ([d, color, w]) =>
+        `<path d="${d}" fill="${color}" stroke="${LINEA}" stroke-width="${w}" stroke-linejoin="round"/>`,
+    )
+    .join(''),
+};
 
 const DIBUJO_ACC = {
   // ----- Cabeza -----
@@ -3231,6 +3342,14 @@ const DIBUJO_ACC = {
     latex: (c) => c.examen || c.opera,
     svg: () => imagen('img/accesorios/ambo.webp', BATA_CAFE_IMG),
   },
+  // Con 17 o más en un examen Hemi se acomoda la solapa (css, .terno-solapa; js/movimiento.js, POSES_FLUIDAS.solapa)
+  ternoSustentacion: {
+    capa: 'cuerpo',
+    manga: { color: TERNO.tela, sombra: TERNO.hondo, largo: 0.78, puno: 0.99 },
+    pantalon: { color: TERNO.tela, sombra: TERNO.hondo },
+    svg: ternoSVG,
+    perfil: TERNO_PERFIL,
+  },
   bataInterno: {
     capa: 'cuerpo',
     manga: { color: '#FFFFFF', sombra: '#D5DEE6', largo: 0.55 },
@@ -3933,6 +4052,14 @@ const POSE_TIENDA = {
     anim: 'anim-halo',
   },
   poloYoHemoglobina: { animo: 'feliz', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
+  ternoSustentacion: {
+    animo: 'sonriente',
+    ojos: 'sonrientes',
+    boca: 'abierta',
+    brazos: 'solapa',
+    piernas: 'abiertas',
+    anim: 'anim-solapa',
+  },
   amboSalaOperaciones: { animo: 'sonriente', brazos: 'cirujano', anim: 'anim-guantes', ctx: { opera: true } },
   bataManchadaCafe: { animo: 'sonriente', brazos: 'cintura', asombro: [0, 1, 2, 3], ctx: { crece: true } },
   bataInterno: { animo: 'sonriente', brazos: 'cintura', anim: 'anim-presume' },
@@ -4210,7 +4337,14 @@ const PERFIL = {
     [116, 148],
   ],
 };
-function perfilHemi({ p, k, c, a, etapa, mochila, puesto, recto, enMuneca }) {
+// Ojeras de Interno y Residente: se borran nivel a nivel hasta desaparecer en la etapa que sigue
+function ojeras(etapa, nivel, d, p) {
+  if (!ETAPAS_CON_OJERAS.includes(etapa)) return '';
+  const { min } = STAGES[etapa],
+    fin = STAGES[etapa + 1].min;
+  return `<g class="hemi-ojeras" opacity="${+((fin - nivel) / (fin - min)).toFixed(3)}">${trazo(d, p.oscuro, 2.4, 'stroke-opacity=".7"')}</g>`;
+}
+function perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon, enMuneca }) {
   const ropa = (parte) => puesto.map((id) => DIBUJO_ACC[id].perfil[parte] || '').join('');
   const abierta = ['sonrisa', 'abierta', 'grande', 'grito', 'risa', 'euforia', 'llanto'].includes(a.boca);
   const cuerpo = PERFIL.lomo + (abierta ? PERFIL.abierta : PERFIL.cerrada);
@@ -4227,7 +4361,7 @@ function perfilHemi({ p, k, c, a, etapa, mochila, puesto, recto, enMuneca }) {
     .map((t) => {
       const z = zancada(t, 0);
       c.zapatos = [z.zapato];
-      return `<g class="suero-zancada">${pierna(z.ps, p)}${enPies(c, () => zapatoHemi(p.zapato))}</g>`;
+      return `<g class="suero-zancada">${pierna(z.ps, p, pantalon)}${enPies(c, () => zapatoHemi(p.zapato))}</g>`;
     })
     .join('');
   const libre = (ps) => {
@@ -4276,7 +4410,7 @@ function perfilHemi({ p, k, c, a, etapa, mochila, puesto, recto, enMuneca }) {
       : '') +
     `<ellipse cx="130.2" cy="90.4" rx="10.7" ry="16.1" fill="none" stroke="${LINEA}" stroke-width="2.4"/>` +
     (ceja ? trazo(`M120 ${ceja[0]} L137 ${ceja[1]}`, LINEA, 4) : '') +
-    (etapa === 3 ? trazo('M120 107 Q128 112 135 109', p.oscuro, 2.4, 'stroke-opacity=".7"') : '') +
+    ojeras(etapa, nivel, 'M120 107 Q128 112 135 109', p) +
     ropa('delante') +
     (mochila ? trazo(PERFIL.correa, LINEA, 9) + trazo(PERFIL.correa, CUERO.base, 4.6) : '') +
     ropa('encima') +
@@ -4303,6 +4437,7 @@ const BATA_PERFIL = (cerca, sombra, lejos, dentro) => ({
 
 function hemi({
   etapa = 0,
+  nivel = STAGES[etapa].min, // solo cuenta para las ojeras
   salud = 'normal',
   animo = 'feliz',
   equip = [],
@@ -4353,6 +4488,9 @@ function hemi({
   const bd = derecho(brazos);
   const prenda = de('cuerpo')
     .map((id) => DIBUJO_ACC[id].manga)
+    .find(Boolean);
+  const pantalon = de('cuerpo')
+    .map((id) => DIBUJO_ACC[id].pantalon)
     .find(Boolean);
   const c = {
     animo,
@@ -4436,7 +4574,9 @@ function hemi({
     c.zapatos = zapatos;
     c.piernas = [i, d]
       .map((ps) =>
-        cana ? `<g class="hemi-pierna">${extremidad(ps, 7.2, p.hondo, p.sombra)}</g>` : pierna(ps, p),
+        cana
+          ? `<g class="hemi-pierna">${extremidad(ps, 7.2, pantalon?.color || p.hondo, pantalon?.sombra || p.sombra)}</g>`
+          : pierna(ps, p, pantalon),
       )
       .join('');
     const encima = puesto.map((id) => DIBUJO_ACC[id].pantuflas?.(c) || '').join('');
@@ -4446,21 +4586,21 @@ function hemi({
   };
   s += dePie(piernas);
   s += '</g>';
-  // Cuerpo bicóncavo, ropa y ojeras del residente
+  // Cuerpo bicóncavo, ropa y ojeras
   const mewing = puesto.includes('caraMewing') && caraVisible(animo, indignado);
   s += cuerpoHemi(p, k, mewing) + (salud === 'hierro' ? granulosHierro() : '');
   s += capa('cuerpo');
   if (dePerfil) s += '<g class="suero-cara">';
   s += `<g transform="translate(${GIRO} 0)">`; // la cara, en 3/4
-  if (etapa === 3 && !mewing)
-    s += OJOS.map((o) =>
-      trazo(
-        `M${o.x - 12} ${o.y + o.r + 3} Q${o.x} ${o.y + o.r + 8} ${o.x + 12} ${o.y + o.r + 3}`,
-        p.oscuro,
-        2.4,
-        'stroke-opacity=".7"',
-      ),
-    ).join('');
+  if (!mewing)
+    s += ojeras(
+      etapa,
+      nivel,
+      OJOS.map(
+        (o) => `M${o.x - 12} ${o.y + o.r + 3} Q${o.x} ${o.y + o.r + 8} ${o.x + 12} ${o.y + o.r + 3}`,
+      ).join(' '),
+      p,
+    );
   // Cara
   const cejas = indignado && CARA_PROPIA.includes(animo) ? 'indignada' : undefined;
   // ojosFin: un segundo juego de ojos (con sus propios ids) que el CSS alterna con el primero (el guiño de la melena)
@@ -4500,7 +4640,8 @@ function hemi({
   s += capa('cara') + '</g>' + (dePerfil ? '</g>' : '') + capa('cuello');
   // Asa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   if (mochila) s += asaHemi();
-  if (dePerfil) s += '</g></g>' + perfilHemi({ p, k, c, a, etapa, mochila, puesto, recto, enMuneca });
+  if (dePerfil)
+    s += '</g></g>' + perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon, enMuneca });
   const escudo = de('escudo')[0];
   const conEscudo = () => {
     const { brazo: ps, giro, dedos } = DIBUJO_ACC[escudo];
