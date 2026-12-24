@@ -1622,17 +1622,21 @@ function moverHemi(h, t) {
 // Al acabar en el charco, de ponerse los guantes o de quitarse la N95, en medio segundo pasa a moverse según su ánimo
 function calmar(antes, svg) {
   if (['guantes', 'n95'].includes(svg.dataset.mueve)) svg.dataset.mueve = svg.dataset.animo; // ya se los puso, ya se la quitó
-  const h = armarHemi(svg, true),
-    t0 = h.part.inicio || 0;
+  const h = armarHemi(svg, true);
+  return enlazar(h, antes, antes.part.dur - 0.001, h.part.inicio || 0); // donde se quedó
+}
+// `h` empieza (en su segundo `t0`) como estaba `antes` en su segundo `fin` y en medio segundo toma su propio movimiento
+function enlazar(h, antes, fin, t0) {
   const pasa = (vieja, nueva) => {
-    const de = vieja(antes.part.dur - 0.001); // donde se quedó
+    const de = vieja(fin);
     return (t) => {
       const u = Math.max(0, Math.min(1, (t - t0) / 0.5));
       return mezcla(de, nueva(t), u * u * (3 - 2 * u));
     };
   };
   for (const n in h.curvas) h.curvas[n] = pasa(antes.curvas[n], h.curvas[n]);
-  h.brazos.forEach((b, i) => (b.curva = pasa(antes.brazos[i].curva, b.curva)));
+  // en las poses por escenas hay varios brazos por lado, uno por escena: al final se ve el último
+  for (const b of h.brazos) b.curva = pasa(antes.brazos.findLast((v) => v.izq === b.izq).curva, b.curva);
   return h;
 }
 
@@ -1641,6 +1645,7 @@ function calmar(antes, svg) {
 (() => {
   const hemis = new Map(); // svg → { h, desde, visible }
   const calma = matchMedia('(prefers-reduced-motion: reduce)');
+  const segundo = (x, ahora) => (ahora - x.desde) / 1000 + (x.h.part.inicio || 0);
   let corriendo = 0;
   const visibles = new IntersectionObserver((es) =>
     es.forEach((e) => {
@@ -1660,7 +1665,7 @@ function calmar(antes, svg) {
         const { vueltas, dur } = x.h.part;
         if (vueltas && ahora - x.desde >= vueltas * dur * 1000 && !svg.classList.contains('tienda'))
           Object.assign(x, { h: calmar(x.h, svg), desde: ahora });
-        if (x.visible) moverHemi(x.h, (ahora - x.desde) / 1000 + (x.h.part.inicio || 0));
+        if (x.visible) moverHemi(x.h, segundo(x, ahora));
       }
     corriendo = quedan && !calma.matches ? requestAnimationFrame(cuadro) : 0;
   };
@@ -1670,11 +1675,12 @@ function calmar(antes, svg) {
     for (const svg of document.querySelectorAll('svg.mascot.vivo')) {
       if (!hemis.has(svg)) {
         svg.classList.add('fluido');
-        // si el Inicio se vuelve a dibujar a medio saludo, este sigue donde iba (--saludo, en ms)
-        const va = ['chalan', 'hierro'].includes(animDe(svg))
-          ? parseFloat(getComputedStyle(svg).getPropertyValue('--saludo')) || 0
-          : 0;
-        hemis.set(svg, { h: armarHemi(svg), desde: performance.now() + va, visible: true });
+        // al abrir la app (js/vistas/inicio.js): `va`, cuánto lleva del gesto; `sigue`, el Hemi del gesto anterior
+        const { va = 0, sigue } = svg,
+          x = hemis.get(sigue),
+          h = armarHemi(svg);
+        if (x) enlazar(h, x.h, segundo(x, performance.now()), h.part.inicio || 0);
+        hemis.set(svg, { h, desde: performance.now() - va, visible: true });
         visibles.observe(svg);
       } else if (hemis.get(svg).pausa)
         // a la par del css, que empieza de nuevo
