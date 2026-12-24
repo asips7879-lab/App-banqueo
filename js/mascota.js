@@ -4192,11 +4192,15 @@ function gestosInicio(animo, equip, racha) {
     const pose = POSE_TIENDA[id];
     if (gestos.length === (reposo ? 1 : 2)) break;
     if (!pose?.anim || pose.anim === reposo?.anim || gestos.some((g) => g.pose.anim === pose.anim)) continue;
-    // la tienda enseña el termómetro lleno: aquí, solo si es verdad
-    if (racha < pose.ctx?.racha || !manosLibres(id, equip)) continue;
+    // la tienda finge la hora, la nota y la racha: aquí valen las de verdad (el termómetro, solo si está lleno)
+    const { racha: pide = 0, hora, aprobo, ...ctx } = pose.ctx || {};
+    if (racha < pide || !manosLibres(id, equip)) continue;
     const { dur } = POSES_FLUIDAS[pose.anim.slice(5)];
     // los cortos se repiten
-    gestos.unshift({ pose, ms: Math.round(Math.max(1, Math.round(3.5 / dur)) * dur * 1000) });
+    gestos.unshift({
+      pose: { ...pose, ctx },
+      ms: Math.round(Math.max(1, Math.round(3.5 / dur)) * dur * 1000),
+    });
   }
   return gestos;
 }

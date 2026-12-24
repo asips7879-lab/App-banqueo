@@ -85,6 +85,11 @@ test('patea con el calzado que lleve puesto, también con botas altas', async ({
   for (const id of ['zapatillasPasarVisita', 'botasJebe']) {
     await app.abrir({ estado: { owned: ['martilloReflejos', id], equip: ['martilloReflejos', id] } });
     await expect(heroe(page).locator(`[data-accesorio="${id}"]`)).toHaveCount(1);
+    // pasado el gesto con que abre la app
+    await page.evaluate(() => {
+      primerInicio -= 20000;
+      route();
+    });
     await alSegundo(page, 0.2);
     expect((await comoVa(page)).patea, id).toBe(false);
     await alSegundo(page, 2.2);

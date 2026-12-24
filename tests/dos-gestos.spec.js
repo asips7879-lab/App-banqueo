@@ -42,6 +42,16 @@ test('solo de buen ánimo, y el termómetro solo con la racha llena', async ({ a
   expect(await anims(page, 'sonriente', ['termometroRacha'], 7)).toEqual(['anim-termometro']);
 });
 
+test('no finge lo que finge la tienda: la hora, la nota ni la racha', async ({ app, page }) => {
+  await app.abrir();
+  const r = await page.evaluate(() =>
+    Object.keys(POSE_TIENDA)
+      .flatMap((id) => gestosInicio('feliz', [id], 7).map((g) => g.pose.ctx))
+      .filter((c) => 'hora' in c || 'aprobo' in c || 'racha' in c || 'nota' in c),
+  );
+  expect(r).toEqual([]);
+});
+
 test('se salta el gesto que necesita una mano ocupada', async ({ app, page }) => {
   await app.abrir();
   const de = (...equip) => anims(page, 'feliz', equip);

@@ -205,7 +205,7 @@ test('saluda solo de buen ánimo y con la mano izquierda libre', async ({ app, p
   await app.abrir();
   const r = await page.evaluate((id) => {
     const saluda = (animo, ...mas) =>
-      gestosInicio(animo, [id, ...mas], 0).some((g) => g.pose === POSE_TIENDA[id]);
+      gestosInicio(animo, [id, ...mas], 0).some((g) => g.pose.anim === 'anim-chalan');
     return {
       si: [saluda('sonriente'), saluda('feliz'), saluda('feliz', 'libreta'), saluda('feliz', 'caraMewing')],
       no: [

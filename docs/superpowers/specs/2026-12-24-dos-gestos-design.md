@@ -18,6 +18,7 @@ otro, nunca a la vez.
   final, así que antes va solo uno más.
 - Los gestos cortos se repiten hasta durar unos 3 segundos y medio.
 - El termómetro muestra la racha llena: su gesto sale solo con 7 días o más de racha.
+- La tienda finge la hora (bufanda), la nota (gorro de «¡Aprobé!») y la racha; en Inicio valen las de verdad.
 - Entre un gesto y otro los brazos pasan de una pose a la otra en medio segundo, sin salto.
 
 ## Alternativas descartadas
