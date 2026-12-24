@@ -325,3 +325,9 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 - **Medidas:** el script imprime `ZAPATO_IMG` (`js/mascota.js`), en coordenadas del zapato.
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/zapatos.py`
 - **Comprobar:** `npx playwright test tests/zapatos-graduacion.spec.js --project=http --project=file`.
+
+## Bisturí dorado (`bisturi.py`)
+
+`img/accesorios/bisturi.webp` desde `docs/hemi/referencias/bisturi-dorado/bisturi.webp` (fondo verde).
+
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/bisturi.py`. Imprime `BISTURI_IMG` para `js/mascota.js`.
