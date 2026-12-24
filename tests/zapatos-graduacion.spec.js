@@ -83,6 +83,22 @@ test('con el terno se acomoda la solapa mientras zapatea', async ({ app, page })
   expect(golpes(cuadros, 0) + golpes(cuadros, 1)).toBeGreaterThanOrEqual(3);
 });
 
+test('al abrir la app zapatea, y en los gestos en que salta no zapatea en el aire', async ({ app, page }) => {
+  await app.abrir();
+  const r = await page.evaluate((id) => {
+    const equip = ['corbatinPediatra', id],
+      gestos = gestosInicio('feliz', equip, 0);
+    return gestos.map(({ pose }) => [
+      pose.anim,
+      hemi({ animo: pose.animo, equip, pose }).includes('zapato-tap'),
+    ]);
+  }, ID);
+  expect(r).toEqual([
+    ['anim-porra', false],
+    ['anim-zapateo', true],
+  ]);
+});
+
 test('en la tienda zapatea; con movimiento reducido no hay rayitas ni destello', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await app.abrir({ vista: 'tienda', estado: { xp: 900000 } });

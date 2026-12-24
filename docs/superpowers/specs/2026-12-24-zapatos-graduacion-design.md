@@ -11,6 +11,8 @@
 - **Con el terno:** se acomoda la solapa mientras zapatea.
 - **Tienda:** desde Residente por 425 monedas (precio y textos de siempre), zapateando.
 - **Con el porta-suero:** camina de perfil con ellos puestos; al celebrar no zapatea, sigue con su paseo.
+- **Al abrir la app:** zapatea si es uno de los dos últimos accesorios que se puso (`gestosInicio`). En los gestos que saltan
+  (corbatín, birrete, gorro) no zapatea.
 - **Movimiento reducido:** de pie, sin rayitas ni destello.
 
 ## Decisiones

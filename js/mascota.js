@@ -4548,6 +4548,7 @@ function hemi({
   const zapatea =
     animo === 'celebrando' &&
     !indignado &&
+    pose?.anim !== 'anim-porra' && // ese gesto salta
     equip.includes('zapatosGraduacion') &&
     !equip.some((id) => DIBUJO_ACC[id]?.pasea);
   if (zapatea) {
