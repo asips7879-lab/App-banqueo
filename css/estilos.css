@@ -3812,39 +3812,41 @@ input[aria-invalid='true'] {
     stroke-dashoffset: -100;
   }
 }
-/* Sombrero de chalán (5 s): saluda, agarra el ala, levanta el sombrero y hace la venia. En el Inicio, una vez al abrir la
-   app (--saludo: cuánto va); en la tienda, sin parar. Aquí solo cambian los dibujos: el
-   brazo, el cuerpo y el sombrero los mueve js/movimiento.js */
+/* En una tablet angosta los gestos abren mucho los brazos: que no pisen el texto ni se salgan */
+@media (min-width: 641px) and (max-width: 920px) {
+  .hero .mascot {
+    scale: 0.86;
+  }
+}
+/* Sombrero de chalán (5 s): saluda, agarra el ala, levanta el sombrero y hace la venia. Aquí solo cambian los
+   dibujos: el brazo, el cuerpo y el sombrero los mueve js/movimiento.js */
 @media (min-width: 641px) and (max-width: 1023px) {
   .hero .mascot:has([data-accesorio='sombreroChalan']) {
     translate: 22px; /* para que el sombrero en alto no pise el texto */
   }
 }
-.mascot:is(.anim-chalan, .anim-hierro).tienda {
-  --veces: infinite;
-}
 .mascot.vivo.anim-chalan .hemi-fase-0 {
-  animation: chalan-reposo 5s step-end var(--saludo, 0s) var(--veces, 1);
+  animation: chalan-reposo 5s step-end infinite;
 }
 .mascot.vivo.anim-chalan .hemi-fase-1 {
-  animation: chalan-agarra 5s step-end var(--saludo, 0s) var(--veces, 1);
+  animation: chalan-agarra 5s step-end infinite;
 }
 .mascot.vivo.anim-chalan .hemi-fase-2 {
-  animation: chalan-alto 5s step-end var(--saludo, 0s) var(--veces, 1);
+  animation: chalan-alto 5s step-end infinite;
 }
 .mascot.vivo.anim-chalan .hemi-boca-fin {
-  animation: chalan-alto 5s step-end var(--saludo, 0s) var(--veces, 1);
+  animation: chalan-alto 5s step-end infinite;
 }
 @media (prefers-reduced-motion: no-preference) {
   .mascot.vivo.anim-chalan .hemi-boca {
-    animation: chalan-boca 5s step-end var(--saludo, 0s) var(--veces, 1) !important;
+    animation: chalan-boca 5s step-end infinite !important;
   }
 }
 .mascot.vivo.anim-chalan .hemi-fase-3 {
-  animation: chalan-pecho 5s step-end var(--saludo, 0s) var(--veces, 1);
+  animation: chalan-pecho 5s step-end infinite;
 }
 .mascot.vivo.anim-chalan .chalan-puesto {
-  animation: chalan-puesto 5s step-end var(--saludo, 0s) var(--veces, 1);
+  animation: chalan-puesto 5s step-end infinite;
 }
 @keyframes chalan-reposo {
   0%,
@@ -3921,27 +3923,27 @@ input[aria-invalid='true'] {
   animation: suero-voltea 12s step-end infinite;
 }
 .mascot.vivo.anim-hierro .pulsera-brillo {
-  animation: hierro-brillo 5s ease-in-out var(--saludo, 0s) var(--veces, 1);
+  animation: hierro-brillo 5s ease-in-out infinite;
 }
 .mascot.vivo.anim-hierro :is(.hemi-ojos-fin, .hemi-boca-fin) {
-  animation: hierro-sorpresa 5s step-end var(--saludo, 0s) var(--veces, 1);
+  animation: hierro-sorpresa 5s step-end infinite;
 }
 .mascot.vivo.anim-hierro .hemi-ojos {
-  animation: hierro-calma 5s step-end var(--saludo, 0s) var(--veces, 1);
+  animation: hierro-calma 5s step-end infinite;
 }
 @media (prefers-reduced-motion: no-preference) {
   .mascot.vivo.anim-hierro .hemi-boca {
-    animation: hierro-calma 5s step-end var(--saludo, 0s) var(--veces, 1) !important;
+    animation: hierro-calma 5s step-end infinite !important;
   }
 }
 .mascot.vivo.anim-hierro .hierro-onda {
-  animation: hierro-onda 5s ease-out var(--saludo, 0s) var(--veces, 1);
+  animation: hierro-onda 5s ease-out infinite;
 }
 .mascot.vivo.anim-hierro .hierro-onda + .hierro-onda {
   animation-name: hierro-onda-plata;
 }
 .mascot.vivo.anim-hierro .hierro-moleculas {
-  animation: hierro-moleculas 5s ease-out var(--saludo, 0s) var(--veces, 1);
+  animation: hierro-moleculas 5s ease-out infinite;
 }
 @keyframes hierro-late {
   from {
