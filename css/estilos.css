@@ -195,6 +195,9 @@ main {
   align-items: flex-end;
   margin-top: 14px;
 }
+.hero .salud {
+  margin-top: 8px;
+}
 .hero .btn {
   text-decoration: none;
   text-align: center;
@@ -3386,7 +3389,7 @@ body.sin-sesion header .pill {
 .vestidor {
   --hemi: min(300px, 58cqw);
   --saliente: 0px; /* lo que asoma a la izquierda de Hemi */
-  --piso: max(72px, 13%); /* a qué altura pisa: por encima del botón del Armario */
+  --piso: max(72px, 20%); /* a qué altura pisa: por encima del botón del Armario */
 }
 .anda {
   position: absolute;
@@ -3535,6 +3538,10 @@ body.sin-sesion header .pill {
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 10px;
 }
+/* con el teclado, que no los tapen el vestidor (pegado arriba) ni la barra de abajo */
+.ropero :is(.prenda, .btn) {
+  scroll-margin: calc(40dvh + 90px) 0 90px;
+}
 .prenda {
   position: relative;
   display: flex;
@@ -3602,6 +3609,9 @@ body.sin-sesion header .pill {
     --piso: 7.2cqw;
     --alfombra: 0.255;
     --entra: -0.06;
+  }
+  .ropero :is(.prenda, .btn) {
+    scroll-margin: 0;
   }
   .ropero {
     position: absolute;

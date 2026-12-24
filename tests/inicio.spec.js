@@ -98,6 +98,7 @@ const caminata = (page, desde, hasta) =>
         { anim } = anda.tramo;
       await new Promise((r) => setTimeout(r, PASEO.giro + 60)); // ya de lado
       anim.pause();
+      svg.getAnimations({ subtree: true }).forEach((a) => a instanceof CSSTransition && a.finish());
       const h = armarHemi(svg, false, PARTITURAS.paseo),
         visto = (e) => e && getComputedStyle(e).opacity === '1',
         perfil = svg.querySelector('.suero-perfil'),

@@ -67,6 +67,24 @@ test('un toque se lo pone y otro se lo quita, sin perder el foco, y queda guarda
   expect((await app.estado()).equip).toEqual(['ternoSustentacion']);
 });
 
+test('con el teclado, en celular, nada de la lista queda tapado', async ({ app, page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await app.abrir({ estado: CON, vista: 'armario' });
+  const n = await page.locator('.ropero :is(button, a)').count();
+  await page.locator('.armario-cabeza a').focus();
+  for (let i = 0; i < n; i++) {
+    await page.keyboard.press('Tab');
+    const seVe = await page.evaluate(() => {
+      const e = document.activeElement,
+        r = e.getBoundingClientRect();
+      return [r.top + 6, r.bottom - 6].every((y) =>
+        e.contains(document.elementFromPoint(r.left + r.width / 2, y)),
+      );
+    });
+    expect.soft(seVe, await page.evaluate(() => document.activeElement.textContent)).toBe(true);
+  }
+});
+
 test('cambia el color del estetoscopio arcoíris', async ({ app, page }) => {
   await app.abrir({ estado: CON, vista: 'armario' });
   const antes = await page.evaluate(() => S.colorEsteto);

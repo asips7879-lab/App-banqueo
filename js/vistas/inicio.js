@@ -80,8 +80,8 @@ function vInicio() {
   <h1>${esc(S.name)}</h1><p id="mensaje">${enojo ? MENSAJES_REPASO[an] || 'Tienes repasos atrasados. ¡Ponte al día!' : MENSAJES[an](m, n)}</p>
   <div class="xp-zona"><div class="asoma" aria-hidden="true"></div>
    <div class="bar xp" role="progressbar" aria-label="Experiencia" aria-valuemin="0" aria-valuenow="${li.r}" aria-valuemax="${li.need}"><i style="width:${(li.r / li.need) * 100}%"></i></div></div>
-  <p class="small xp-texto">${li.r} / ${li.need} XP para el nivel ${li.l + 1}${st < 4 ? ` · evoluciona a ${STAGES[st + 1].n} en el nivel ${STAGES[st + 1].min}` : ''}</p>
-  <div class="hero-pie"><p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p>
+  <div class="hero-pie"><div><p class="small xp-texto">${li.r} / ${li.need} XP para el nivel ${li.l + 1}${st < 4 ? ` · evoluciona a ${STAGES[st + 1].n} en el nivel ${STAGES[st + 1].min}` : ''}</p>
+   <p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p></div>
    <div class="row"><a class="btn gold" href="#banquear">Banquear ahora</a>
    <a class="btn alt" href="#repaso">Repaso (${due})</a></div></div>
  </section>
