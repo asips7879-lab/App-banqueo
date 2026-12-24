@@ -4,9 +4,11 @@
 barra grande arriba, Hemi abajo en el espacio vacío, que reaccione a cada clic y que con clic derecho vaya a un Armario.
 Sus dibujos y los bocetos están en `docs/hemi/referencias/inicio-armario/`.
 
-**Estado:** falta su visto bueno y sus imágenes. Se hace en dos entregas; la primera no necesita las imágenes.
+**Estado:** Jorge mandó las imágenes 1 a 6 («Vamos con las 6 primeras imágenes que me pediste, cuando acabes vamos con los
+9 siguientes»). Primero va lo que usa esas seis: barra, Hemi abajo caminando, casillero, viaje y Armario. Con las otras
+nueve van los fondos de etapa, las reacciones por parte y el enojo; hasta entonces el cuarto lleva un fondo provisional.
 
-## Entrega 1: Inicio
+## Inicio
 
 **Barra.** Sigue siendo la XP del nivel. Más gruesa y a todo el ancho de la portada, con degradado `#E4A303` → `#FFD41F` y
 la punta más clara y brillante. «Banquear ahora» lleva el mismo degradado; los demás botones dorados no cambian. Cada
@@ -47,7 +49,7 @@ mejor» (texto de Jorge). Si lo siguen tocando, repite el gesto y la nube; ya no
 - No toca salud, XP, monedas ni rachas. Se guarda solo en ese dispositivo (como el tema), fuera de la partida.
 - Solo se ve en Inicio. Con repasos atrasados sigue indignado por eso aunque se le pase lo de los clics.
 
-## Entrega 2: Armario
+## Armario
 
 **Cómo se entra:** clic derecho sobre Hemi, mantenerlo presionado en el celular (medio segundo; si el dedo se mueve, es
 desplazamiento) o el botón de percha en la esquina del cuadro. El menú del navegador solo se anula sobre Hemi.
