@@ -138,7 +138,10 @@ El banco completo en uso es `allQ() = [...window.PREGUNTAS]`: solo las preguntas
   inventario: { guardia, sulfato }, regaloBienvenida, guardias: [], dosis: [], alta,  // consumibles
   transfusiones, saludPrev, ocultarPrendas,
   pagos: { 'logro:id' | 'semana:fecha': { monedas }, 'mision:fecha:id': { xp } },  // premios únicos ya pagados (sección 3.15)
-  repasoHoy: { fecha, ids: [], hechas: [], atrasado }  // lista de repaso del día (sección 3.7)
+  repasoHoy: { fecha, ids: [], hechas: [], atrasado }, // lista de repaso del día (sección 3.7)
+  // Contadores de los logros del 24 de diciembre de 2026 (sección 3.9):
+  marcas: [], cofreRacha: { ultimo, dias }, ultimaNota20, examenes17, rotacionCursos: [], dominadas,
+  pendientesRecord, rachaSeguro
 }
 ```
 `ans[id]` guarda además `ts`, la fecha y hora de la última respuesta (Memoria y regla de los 5 días). `bancos` guarda los exámenes resueltos ("Mis bancos"): `{ id, ts, fecha, ids, modo, nota, total, cursos, veces, segundos? }`; `segundos` es el tiempo total que el estudiante eligió para un simulacro (no existe si no eligió).
@@ -394,7 +397,7 @@ Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `
 - **Racha de días:** al llegar al **mínimo** del día; si `lastDay` fue ayer, `streak++`, si no, `streak = 1`. La racha mostrada es 0 si `lastDay` no es hoy ni ayer.
 - **Racha semanal:** cada día por encima del **máximo** (o con una dosis de sulfato ferroso) suma un día. Cada 7 días seguidos paga **20 monedas** la primera semana y **5 más cada semana seguida, sin tope** (semana 10: 65). Un día por debajo la rompe: ese día siguiente Hemi está enojado. Se calcula al cerrar los días (`cerrarDias()`).
 
-### 3.9 Logros (15)
+### 3.9 Logros (32, más los rangos II a V de Investigador)
 
 | Logro | Condición | Premio |
 |---|---|---|
@@ -413,6 +416,25 @@ Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `
 | Ferritina (Hierro de reserva) | 240 días seguidos cumpliendo el mínimo (unos 8 meses) | Escudo de ferritina (se lo pone) |
 | Célula madre | 300 días seguidos cumpliendo el mínimo (unos 10 meses) | Halo de célula madre |
 | Transfusión exitosa | Llevar a Hemi de blanco a rojo normal | 50 monedas |
+| Ritmo sinusal | 7 días seguidos cumpliendo el mínimo | 50 monedas |
+| Ciclo circadiano | Abrir el cofre de misiones 7 días seguidos | 70 monedas |
+| Primera guardia | 100 preguntas en un mismo día (vale el historial) | 60 monedas |
+| Policitemia vera | 25 000 preguntas | Pulseras de hierro y 400 monedas |
+| RCE | Menos de 10 en un examen de 20+ y 14 o más en el siguiente | 50 monedas |
+| Saturación sostenida | 17 o más en 10 exámenes de 20+, no seguidos | 150 monedas |
+| Mano de cirujano | 16 o más en un examen de 20+ con todas Difícil o Muy difícil | Bisturí dorado |
+| Simulacro de fuego | 14 o más en un simulacro de 100+, con 70 s por pregunta o menos | Diploma enrollado y 200 monedas |
+| Interconsulta | 20 respondidas de cada especialidad del banco | 100 monedas |
+| Rotación completa | 14 o más en un examen de 20+ de una sola especialidad, en cada una del banco | 250 monedas |
+| Hemograma normal | 60 % o más en todas las especialidades con 50+ respondidas (mínimo 4) | 100 monedas |
+| Memoria inmunológica | 50 preguntas que salieron del repaso por acertarlas siempre | 80 monedas |
+| Hemostasia | Repaso del día en cero tras haber tenido 20 o más pendientes | 60 monedas |
+| Ojo clínico | 25 «Seguro» y correctas seguidas | 80 monedas |
+| Pasarela del hospital | Algo puesto a la vez en los 7 espacios de ropa (sin Efecto) | 80 monedas |
+| Maduración completa | Llegar a Especialista | 300 monedas |
+| Investigador I a V | 25, 55, 85, 115 y 145 preguntas externas completas en el cuaderno | 50, 75, 100, 125 y 150 monedas |
+
+**Los 17 del 24 de diciembre de 2026** (diseño en `docs/superpowers/specs/2026-12-24-logros-normales-design.md`). Un logro sin `f()` se gana cuando su `progreso()` llega a la meta (`cumplido`). «Examen de 20+» en ellos es práctica o simulacro. «Especialidad del banco» es la que tiene 20 o más preguntas reales (sin `ejemplo`); si no hay ninguna, Interconsulta y Rotación no se pueden ganar y la tarjeta lo dice. Progreso muestra una barra con lo que va en los logros que se cuentan, e Investigador en una sola tarjeta. Las Pulseras de hierro (dos, una en cada muñeca, con moléculas de hierro), el Bisturí dorado y el Diploma enrollado esperan la ilustración de Jorge: salen «Todavía en el taller», quien gana el logro ya los tiene y se destapan al llegar el dibujo. Más de 3 logros de golpe salen en un solo aviso.
 
 Se revisan después de cada respuesta, examen, cierre de día y cambio de salud. Los logros de la v1 (l1…l8) se descartan al migrar. Banco de sangre, Ferritina (Hierro de reserva) y Célula madre se sumaron el 19 de diciembre de 2026 para que haya metas después de los 6 meses; una vez ganados se quedan aunque la racha se corte (diseño en `docs/superpowers/specs/2026-12-19-logros-de-largo-aliento-design.md`). También se revisan al abrir la app: una partida vieja que ya cumple un logro lo gana aunque ese día ya estuviera cerrado.
 
@@ -1271,6 +1293,7 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Bata manchada de café (23 de diciembre de 2026).** Decimoctavo accesorio que sale "del taller", con la ilustración de Jorge (secciones 3.3 y 3.10).
 - [x] **Sombrero de chalán (23 de diciembre de 2026).** Decimonoveno accesorio que sale "del taller", con la ilustración de Jorge (secciones 3.3 y 3.10).
 - [x] **Ambo de sala de operaciones (23 de diciembre de 2026).** Vigésimo accesorio que sale "del taller", con la ilustración de Jorge (secciones 3.3 y 3.10).
+- [x] **17 logros normales (24 de diciembre de 2026).** Con su avance en Progreso; Investigador en 5 rangos (sección 3.9). Faltan las ilustraciones de las pulseras, el bisturí y el diploma, los 5 logros secretos y los 6 legendarios.
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto y borrar las preguntas de ejemplo.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
   - **Dirección pública (22 de diciembre de 2026):** https://banqueo-withhemi.asips7879.workers.dev (Cloudflare Workers). Se actualiza sola con cada cambio en `main`. `wrangler.jsonc` limita lo publicado a la app; una carpeta nueva que la app cargue se agrega ahí (lo vigila `tests/publicacion.spec.js`).

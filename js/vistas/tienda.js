@@ -304,7 +304,15 @@ function textosCerrada(b) {
     : b.motivo === 'prenda'
       ? ['Llega gratis en', nivel(b.etapa), faltan(b.faltan)]
       : b.motivo === 'taller'
-        ? ['Todavía en el taller', 'Llega pronto', '']
+        ? [
+            'Todavía en el taller',
+            b.tuyo
+              ? 'Ya es tuyo: llega pronto'
+              : b.logro
+                ? `Premio del logro «${LOG.find((l) => l.id === b.logro).n}»`
+                : 'Llega pronto',
+            '',
+          ]
         : [
             'Se gana con el logro',
             `«${LOG.find((l) => l.id === b.logro).n}»`,

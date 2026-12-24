@@ -39,9 +39,9 @@ Los contadores nuevos viven en `S`, se registran en `js/logica.js` y se fusionan
 - Fusión: `cofreRacha` el de `ultimo` más reciente (igual fecha, más días); `marcas` y `rotacionCursos` unión;
   `examenes17` y `dominadas` suma; el resto, local.
 
-- [ ] Pruebas que fallan: el borde de cada logro (uno antes y justo), los reinicios (`rce`, `ojoClinico`, cofre), sin banco
+- [x] Pruebas que fallan: el borde de cada logro (uno antes y justo), los reinicios (`rce`, `ojoClinico`, cofre), sin banco
   real, partida vieja, fusión de cada campo.
-- [ ] Código mínimo hasta que pasen; commit.
+- [x] Código mínimo hasta que pasen; commit.
 
 ### Task 2: tienda y Progreso
 
@@ -50,10 +50,10 @@ Los contadores nuevos viven en `S`, se registran en `js/logica.js` y se fusionan
 
 **Produces:** `bloqueo(a)` da `{ motivo: 'taller', fase: 0, logro?, tuyo? }` para un premio sin dibujo.
 
-- [ ] Pruebas que fallan: premio en el taller antes y después de ganarlo; 32 tarjetas (17 nuevas); barra con «62 / 100
+- [x] Pruebas que fallan: premio en el taller antes y después de ganarlo; 32 tarjetas (17 nuevas); barra con «62 / 100
   preguntas»; Investigador en una tarjeta; aviso único con más de 3 logros.
-- [ ] Código mínimo; mirar Progreso y la tienda a 390 y 1280 px, claro y oscuro; commit.
+- [x] Código mínimo; mirar Progreso y la tienda a 390 y 1280 px, claro y oscuro; commit.
 
 ### Task 3: cierre
 
-- [ ] `SPEC.md` 3.2, 3.9 y 3.10; `npm run validar`; Prettier; suite completa; revisión de código; PR en borrador.
+- [x] `SPEC.md` 3.2, 3.9 y 3.10; `npm run validar`; Prettier; suite completa; revisión de código; PR en borrador.

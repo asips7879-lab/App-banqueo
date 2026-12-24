@@ -112,6 +112,10 @@ function fusionRepasoHoy(b, l, r) {
   return { ...l, hechas: [...new Set([...(l.hechas || []), ...(r.hechas || [])])] };
 }
 
+// Racha del cofre: la más reciente; con la misma fecha, la más larga.
+const fusionCofre = (b, l, r) =>
+  !r || l.ultimo > r.ultimo || (l.ultimo === r.ultimo && l.dias > r.dias) ? l : r;
+
 const FUSIONES = {
   inventario: (b, l, r) => mapa3(b, l, r, suma3),
   dias: (b, l, r) => mapa3(b, l, r, suma3),
@@ -124,6 +128,7 @@ const FUSIONES = {
   srs: (b, l, r) => mapa3(b, l, r, fusionRepaso),
   daily: fusionDia,
   repasoHoy: fusionRepasoHoy,
+  cofreRacha: fusionCofre,
   cuaderno: lista3,
   bancos: lista3,
   premios: lista3,
@@ -131,6 +136,8 @@ const FUSIONES = {
   owned: conjunto3,
   abiertos: conjunto3,
   logros: conjunto3,
+  marcas: conjunto3,
+  rotacionCursos: conjunto3,
   pagos: (b, l, r) => mapa3(b, l, r, (eb, el) => el),
   guardias: conjunto3,
   dosis: conjunto3,
@@ -139,7 +146,18 @@ const FUSIONES = {
   regaloBienvenida: (b, l, r) => !!(l || r),
   inicio: (b, l, r) => [l, r].filter(Boolean).sort()[0] || '',
 };
-for (const k of ['xp', 'coins', 'total', 'ok', 'hardOk', 'examenes', 'diasHierro', 'transfusiones'])
+for (const k of [
+  'xp',
+  'coins',
+  'total',
+  'ok',
+  'hardOk',
+  'examenes',
+  'examenes17',
+  'dominadas',
+  'diasHierro',
+  'transfusiones',
+])
   FUSIONES[k] = suma3;
 
 function fusionar(base, local, remoto) {

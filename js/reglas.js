@@ -198,6 +198,11 @@ const MISIONES = [
 ];
 
 // ---------- Logros ----------
+const LOGRO_ESPECIALIDAD = 20; // preguntas reales para que una especialidad del banco cuente en los logros
+const HEMOSTASIA_PENDIENTES = 20;
+// progreso() → [va, meta, unidad] para la barra de Progreso y la tarjeta bloqueada de la tienda. Un logro sin f() se
+// gana cuando va llega a la meta (cumplido, en js/logica.js).
+const marcado = (id) => () => S.marcas.includes(id);
 const LOG = [
   {
     id: 'primerLatido',
@@ -233,7 +238,7 @@ const LOG = [
     id: 'medula',
     n: 'Médula activa',
     d: '1 000 preguntas respondidas',
-    f: () => S.total >= 1000,
+    progreso: () => [S.total, 1000, 'preguntas'],
     monedas: 100,
   },
   {
@@ -287,6 +292,7 @@ const LOG = [
     n: 'Eritropoyetina',
     d: '30 días seguidos cumpliendo tu mínimo',
     f: () => S.streak >= 30,
+    progreso: () => [streakNow(), 30, 'días'],
     monedas: 150,
   },
   {
@@ -330,4 +336,147 @@ const LOG = [
     f: () => S.transfusiones >= 1,
     monedas: 50,
   },
+  {
+    id: 'ritmoSinusal',
+    n: 'Ritmo sinusal',
+    d: '7 días seguidos cumpliendo tu mínimo',
+    f: () => S.streak >= 7,
+    progreso: () => [streakNow(), 7, 'días'],
+    monedas: 50,
+  },
+  {
+    id: 'cicloCircadiano',
+    n: 'Ciclo circadiano',
+    d: 'Abre el cofre de misiones 7 días seguidos',
+    progreso: () => [S.cofreRacha.ultimo >= addDays(today(), -1) ? S.cofreRacha.dias : 0, 7, 'días'],
+    monedas: 70,
+  },
+  {
+    id: 'primeraGuardia',
+    n: 'Primera guardia',
+    d: 'Responde 100 preguntas en un mismo día',
+    progreso: () => [Math.max(0, ...Object.values(S.dias)), 100, 'preguntas'],
+    monedas: 60,
+  },
+  {
+    id: 'policitemia',
+    n: 'Policitemia vera',
+    d: '25 000 preguntas respondidas',
+    progreso: () => [S.total, 25000, 'preguntas'],
+    item: 'pulserasHierro',
+    monedas: 400,
+  },
+  {
+    id: 'rce',
+    n: 'RCE',
+    d: 'Después de sacar menos de 10 en un examen de 20+ preguntas, saca 14 o más en el siguiente',
+    f: marcado('rce'),
+    monedas: 50,
+  },
+  {
+    id: 'saturacion',
+    n: 'Saturación sostenida',
+    d: 'Saca 17 o más en 10 exámenes de 20+ preguntas (no tienen que ser seguidos)',
+    progreso: () => [S.examenes17, 10, 'exámenes'],
+    monedas: 150,
+  },
+  {
+    id: 'manoCirujano',
+    n: 'Mano de cirujano',
+    d: 'Saca 16 o más en un examen de 20+ preguntas, todas Difícil o Muy difícil',
+    f: marcado('manoCirujano'),
+    item: 'bisturiDorado',
+  },
+  {
+    id: 'simulacroFuego',
+    n: 'Simulacro de fuego',
+    d: `Saca 14 o más en un simulacro de 100+ preguntas, con ${SIM_SEGUNDOS} segundos por pregunta o menos`,
+    f: marcado('simulacroFuego'),
+    item: 'diplomaEnrollado',
+    monedas: 200,
+  },
+  {
+    id: 'interconsulta',
+    n: 'Interconsulta',
+    d: `Responde al menos ${LOGRO_ESPECIALIDAD} preguntas de cada especialidad del banco`,
+    progreso: () => {
+      const cs = cursosDelBanco();
+      return [cs.filter((c) => S.course[c]?.n >= LOGRO_ESPECIALIDAD).length, cs.length, 'especialidades'];
+    },
+    monedas: 100,
+  },
+  {
+    id: 'rotacion',
+    n: 'Rotación completa',
+    d: 'Saca 14 o más en un examen de 20+ preguntas de una sola especialidad, en cada especialidad del banco',
+    progreso: () => {
+      const cs = cursosDelBanco();
+      return [cs.filter((c) => S.rotacionCursos.includes(c)).length, cs.length, 'especialidades'];
+    },
+    monedas: 250,
+  },
+  {
+    id: 'hemograma',
+    n: 'Hemograma normal',
+    d: '60 % de aciertos o más en todas las especialidades con 50+ respondidas (mínimo 4)',
+    progreso: () => {
+      const cs = Object.values(S.course).filter((c) => c.n >= 50);
+      return [cs.filter((c) => c.ok / c.n >= 0.6).length, Math.max(4, cs.length), 'especialidades'];
+    },
+    monedas: 100,
+  },
+  {
+    id: 'memoria',
+    n: 'Memoria inmunológica',
+    d: 'Domina 50 preguntas del repaso: acierta cada una en todos sus repasos',
+    progreso: () => [S.dominadas, 50, 'preguntas'],
+    monedas: 80,
+  },
+  {
+    id: 'hemostasia',
+    n: 'Hemostasia',
+    d: `Deja tu repaso del día en cero después de tener ${HEMOSTASIA_PENDIENTES} o más pendientes`,
+    f: marcado('hemostasia'),
+    monedas: 60,
+  },
+  {
+    id: 'ojoClinico',
+    n: 'Ojo clínico',
+    d: '25 respuestas seguidas marcadas «Seguro», todas correctas',
+    progreso: () => [S.rachaSeguro, 25, 'respuestas'],
+    monedas: 80,
+  },
+  {
+    id: 'pasarela',
+    n: 'Pasarela del hospital',
+    d: 'Lleva puesto a la vez algo en cabeza, ojos, cara, cuello, cuerpo, pies y mano',
+    progreso: () => {
+      const puestos = new Set(S.equip.map((id) => accesorio(id)?.espacio));
+      const ropa = Object.keys(ESPACIOS).filter((e) => e !== 'efecto');
+      return [ropa.filter((e) => puestos.has(e)).length, ropa.length, 'espacios'];
+    },
+    monedas: 80,
+  },
+  {
+    id: 'maduracion',
+    n: 'Maduración completa',
+    d: `Llega a la etapa ${STAGES[4].n}`,
+    progreso: () => [levelInfo(S.xp).l, STAGES[4].min, 'niveles'],
+    monedas: 300,
+  },
+  // Investigador: en Progreso sale una sola tarjeta por serie. Es lo único que premia preguntas externas
+  ...[
+    ['I', 25, 50],
+    ['II', 55, 75],
+    ['III', 85, 100],
+    ['IV', 115, 125],
+    ['V', 145, 150],
+  ].map(([rango, meta, monedas], i) => ({
+    id: 'investigador' + (i + 1),
+    n: 'Investigador ' + rango,
+    d: `Anota en tu cuaderno ${meta} preguntas de otras fuentes, con opciones A a D y tu explicación`,
+    progreso: () => [externasCompletas(), meta, 'preguntas'],
+    serie: 'investigador',
+    monedas,
+  })),
 ];

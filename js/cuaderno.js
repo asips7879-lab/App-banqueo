@@ -32,6 +32,19 @@ function entradaDe(q) {
   return S.cuaderno.find((e) => e.origen === 'banco' && e.qid === q.id);
 }
 
+// Preguntas externas completas (logro Investigador): enunciado, opciones A a D, clave y explicación propia.
+const externasCompletas = () =>
+  S.cuaderno.filter(({ origen, nota, pregunta: p }) => {
+    const lleno = (x) => !!String(x || '').trim();
+    return (
+      origen === 'externa' &&
+      lleno(nota) &&
+      lleno(p.enunciado) &&
+      p.correcta &&
+      'ABCD'.split('').every((l) => lleno(p.opciones?.[l]))
+    );
+  }).length;
+
 const entradaPorId = (id) => S.cuaderno.find((e) => e.id === id);
 
 // Pregunta lista para mostrar o banquear. Las del banco usan la versión vigente (con la explicación
@@ -73,6 +86,7 @@ function agregarExterna(pregunta, nota) {
     archivada: false,
   };
   S.cuaderno.push(e);
+  checkLog();
   save();
   return e;
 }
@@ -81,6 +95,7 @@ function agregarExterna(pregunta, nota) {
 function guardarNota(e, texto) {
   const t = String(texto || '').trim();
   e.nota = t && t !== explicacionOficial(e).trim() ? t : '';
+  checkLog();
   save();
 }
 

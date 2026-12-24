@@ -435,6 +435,13 @@ textarea {
   flex: none;
   font-weight: 900;
 }
+.logro .t {
+  flex: 1;
+  min-width: 0;
+}
+.logro .bar {
+  margin: 6px 0 2px;
+}
 .logro.got .ic {
   background: var(--gold);
   color: #2b1d00;
