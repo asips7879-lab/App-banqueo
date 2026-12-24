@@ -33,14 +33,20 @@ const escena = (page, op, ts) =>
     },
     [op, ts, `(${LEER})`],
   );
-// Termina de verdad un examen de n preguntas y pinta sus resultados
+// Termina de verdad un examen de n preguntas, pinta sus resultados y dice cómo se ve Hemi en su primer cuadro
 const resultados = (page, n = 2) =>
-  page.evaluate((n) => {
-    const list = PREGUNTAS.slice(0, n);
-    Q = { mode: 'practica', list, res: list.map((q) => ({ q, ok: true, seguro: false })), i: 0 };
-    cerrarExamen();
-    renderResults();
-  }, n);
+  page.evaluate(
+    ([n, LEER]) => {
+      const list = PREGUNTAS.slice(0, n);
+      Q = { mode: 'practica', list, res: list.map((q) => ({ q, ok: true, seguro: false })), i: 0 };
+      cerrarExamen();
+      renderResults();
+      return new Promise((listo) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => listo(eval(LEER)('.res-hemi svg.mascot')))),
+      );
+    },
+    [n, `(${LEER})`],
+  );
 const pose = (page) => page.evaluate((id) => POSE_TIENDA[id], ID);
 
 test('las imágenes de la N95 existen y pesan poco', () => {
@@ -69,10 +75,9 @@ test('en el Inicio, las preguntas y la explicación la lleva puesta', async ({ a
 
 test('en Resultados se la quita, la marca se borra y sigue con la N95 en la mano', async ({ app, page }) => {
   await app.abrir({ estado: PUESTO });
-  await resultados(page);
+  expect((await resultados(page)).en).toBe('cara'); // empieza con ella puesta
   const svg = page.locator('.res-hemi svg');
   await expect(svg).toHaveAttribute('data-mueve', 'n95');
-  expect((await leer(page, '.res-hemi')).en).toBe('cara'); // empieza con ella puesta
   await expect
     .poll(() => leer(page, '.res-hemi'), { intervals: [50] })
     .toEqual({ en: 'cuelga', marca: 1, boca: true });

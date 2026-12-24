@@ -335,6 +335,14 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/zapatos.py`
 - **Comprobar:** `npx playwright test tests/zapatos-graduacion.spec.js --project=http --project=file`.
 
+## Ambo «Circulación» (`ambo_circulacion.py`)
+
+- **Entra:** `docs/hemi/referencias/ambo-circulacion/` (`globulos.webp`, con su propia transparencia; `ambo.webp` y
+  `hemi.webp` son solo referencia: la chaqueta se dibuja por código).
+- **Sale:** `img/accesorios/globulo-1.webp` a `globulo-4.webp`.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/ambo_circulacion.py`
+- **Comprobar:** `npx playwright test tests/ambo-circulacion.spec.js --project=http --project=file`.
+
 ## Bigote de morsa sabia (`morsa.py`)
 
 - **Entra:** `docs/hemi/referencias/bigote-morsa/` (`caido.webp`, `alto.webp` y `soplo.webp`, con su propia transparencia;
