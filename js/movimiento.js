@@ -1692,13 +1692,13 @@ function moverHemi(h, t) {
       }
       if (h.part.trote)
         ({ ps, zapato } = trote((((t / h.part.trote + n / 2) % 1) + 1) % 1, mover(h.piso[lado][0]), sube));
-      let trazos = [trazoPierna(ps), trazoPierna(ps)];
+      let trazos = [trazoPierna(ps)];
       if (h.cana) {
         const [sen, cos] = [Math.sin(zapato[2] * RAD), Math.cos(zapato[2] * RAD)];
         const eje = (alto) => [zapato[0] + alto * sen, zapato[1] - alto * cos];
         trazos = trazosExtremidad([ps[0], eje(h.cana + 9), eje(h.cana)], 7.2);
       }
-      trazos.forEach((d, i) => h.piernas[n][i].setAttribute('d', d));
+      h.piernas[n].forEach((e, i) => e.setAttribute('d', trazos[i] || trazos[0]));
       const dir = h.part.trote ? -1 : vuela > 0.5 ? h.aire.zapatos[n][3] : z[3];
       const pie = enPie(...zapato, dir);
       for (let i = n; i < h.pies.length; i += 2) h.pies[i].setAttribute('transform', pie);
@@ -1733,7 +1733,7 @@ function moverHemi(h, t) {
     if (b.manga) {
       if (b.manga.dataset.largo)
         trazosManga(ps, +b.manga.dataset.largo, +b.manga.dataset.puno).forEach((d, i) =>
-          b.manga.children[i].setAttribute('d', d),
+          b.manga.children[i]?.setAttribute('d', d),
         );
       else b.manga.setAttribute('transform', giroManga(ps));
     }
