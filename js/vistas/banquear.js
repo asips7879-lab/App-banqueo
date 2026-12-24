@@ -364,6 +364,13 @@ function renderResults() {
   const animoR = r.subio ? 'celebrando' : reaccionNota(r.notaExacta);
   const extra = r.evoluciono === 4 ? ['birrete'] : [];
   const charco = n >= 40 && S.equip.includes('botasJebe'); // salta con los dos pies, aunque el ánimo levante uno
+  // Con el terno puesto y la mano libre, se acomoda la solapa desde 17
+  const luce =
+    r.notaExacta >= 17 &&
+    !charco &&
+    S.equip.includes('ternoSustentacion') &&
+    !S.equip.some(ocupaIzquierda) &&
+    POSE_TIENDA.ternoSustentacion;
   // La mancha de café crece hasta el tercer examen del día y Hemi se sorprende antes de reaccionar a su nota
   const susto = S.equip.includes('bataManchadaCafe') && vaAMisBancos(Q) && examenesHoy() <= 3;
   const evo =
@@ -373,7 +380,7 @@ function renderResults() {
         ? `<p class="evo">¡Subiste a nivel ${r.nivel}!</p>`
         : '';
   $('#view').innerHTML = `<div class="card" style="max-width:780px;margin:auto">
- <div class="row" style="gap:18px"><div style="width:150px" class="res-hemi${r.evoluciono >= 0 ? ' evoluciona' : ''}">${hemiAhora({ animo: animoR, extra, cls: 'hop vivo', pose: { ...(charco && { piernas: 'quieto' }), ...(susto && { asombro: [examenesHoy()] }), ctx: { aprobo: r.notaExacta >= 11, charco, gira: Q.giro >= 0, suelta: true, escribe: vaAMisBancos(Q) } } })}</div>
+ <div class="row" style="gap:18px"><div style="width:150px" class="res-hemi${r.evoluciono >= 0 ? ' evoluciona' : ''}">${hemiAhora({ animo: animoR, extra, cls: 'hop vivo', pose: { ...luce, ...(charco && { piernas: 'quieto' }), ...(susto && { asombro: [examenesHoy()] }), ctx: { aprobo: r.notaExacta >= 11, charco, gira: Q.giro >= 0, suelta: true, escribe: vaAMisBancos(Q) } } })}</div>
  <div><h1>${r.aciertos}/${n} correctas · ${pct}%</h1>
  <p class="nota">Nota: <b>${r.nota}</b> / 20${r.sinResponder ? ` <span class="small mute">(${r.sinResponder} sin responder)</span>` : ''}</p>
  <p class="mute" id="ganado">+${r.xp} XP · +${r.monedas + monedasLogros} monedas${monedasLogros ? ` (incluye +${monedasLogros} por logros)` : ''}${alRepaso ? ' · ' + alRepaso + ' preguntas pasan a tu repaso' : ''}</p>
