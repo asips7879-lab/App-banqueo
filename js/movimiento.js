@@ -844,6 +844,41 @@ Object.assign(PARTITURAS, {
     boca: [[0, 1], [0.25, 0.8], [0.65, 1.2], [1.04, 0.85], [1.8, 1.25], [2.22, 0.85], [2.8, 1]],
   },
 });
+// Zapatos de graduación: tap-tap con la derecha y tap-tap con la izquierda. Los pies van aparte (golpeDe), para que también
+// zapatee con el terno, que mueve los brazos a su modo
+// prettier-ignore
+PARTITURAS.zapateo = {
+  dur: 2.4,
+  y: [[0, 0], [0.24, -2], [0.4, 1.6], [0.56, -1.6], [0.72, 2], [1.2, 0], [1.44, -2], [1.6, 1.6], [1.76, -1.6], [1.92, 2]],
+  x: [[0, 0], [0.3, -4], [0.72, -4], [1.2, 0], [1.5, 4], [1.92, 4]],
+  r: [[0, 0], [0.3, -4], [0.72, -3], [1.2, 0], [1.5, 4], [1.92, 3]],
+  i: [[0, 'R'], [0.24, 'R', 6], [0.4, 'R', -5], [0.56, 'R', 6], [0.72, 'R', -5], [1.44, 'R', 10], [1.6, 'R', 1], [1.76, 'R', 10], [1.92, 'R', 1]],
+  d: [[0, 'R'], [0.24, 'R', -10], [0.4, 'R', -1], [0.56, 'R', -10], [0.72, 'R', -1], [1.44, 'R', -6], [1.6, 'R', 5], [1.76, 'R', -6], [1.92, 'R', 5]],
+  cejas: [[0, 0], [0.24, -3], [0.72, 0], [1.44, -3], [1.92, 0]],
+  boca: [[0, 1], [0.4, 1.12], [0.9, 0.95], [1.6, 1.12], [2.1, 0.95]],
+};
+// Cuánto levanta la punta (0 a 1) y cuánto se ven las rayitas del golpe, para el pie derecho; el izquierdo, media vuelta después
+const PUNTA_TAP = pista(
+  [
+    [0, 0],
+    [0.24, 1],
+    [0.4, 0],
+    [0.56, 1],
+    [0.72, 0],
+  ],
+  2.4,
+);
+const RAYAS_TAP = pista(
+  [
+    [0.37, 0],
+    [0.43, 1],
+    [0.52, 0],
+    [0.69, 0],
+    [0.75, 1],
+    [1, 0],
+  ],
+  2.4,
+);
 // Poses de la tienda (clase anim-…). paso: camina en el sitio, trote: corre; los dos, segundos por ciclo
 // prettier-ignore
 const POSES_FLUIDAS = {
@@ -853,6 +888,7 @@ const POSES_FLUIDAS = {
   piensa: PARTITURAS.pensando,
   porra: PARTITURAS.celebrando,
   charco: PARTITURAS.charco,
+  zapateo: PARTITURAS.zapateo,
   senala: {
     dur: 3.4,
     y: [[0, 0], [0.4, 2.5], [0.7, -2.5], [1, 1], [1.3, -2.5], [1.8, 0], [2.6, -1]],
@@ -1373,6 +1409,7 @@ function armarHemi(svg, calmado) {
         lleva: izq ? svg.querySelector(`.hemi-efecto:has(.saca-1), .hemi-fase-${n} > .chalan-pulgar`) : null,
       }));
     }),
+    rayas: svg.querySelectorAll('.zapato-tap'),
     escudo: de('brazo-escudo'),
     mochila: de('mochila'),
     cabeza: !part.enMano && svg.querySelector('.hemi-cabeza:not(.hemi-pelo)'),
@@ -1491,15 +1528,20 @@ function moverHemi(h, t) {
         z = h.piso.zapatos[n];
       // de frente con el porta-suero: levanta un pie y luego el otro
       const paso = andar.w * Math.max(0, Math.sin(2 * Math.PI * (andar.t + n / 2)));
+      // zapateo: sobre el talón y hacia afuera, con la punta arriba
+      const tap = h.rayas.length ? PUNTA_TAP(t + (n ? 0 : 1.2))[0] : 0,
+        afuera = (n ? 5 : -5) * paso + (n ? 7 : -7) * tap,
+        alza = sube - 11 * paso - 3 * tap;
+      h.rayas[n]?.setAttribute('opacity', RAYAS_TAP(t + (n ? 0 : 1.2))[0].toFixed(2));
       const cadera = mover(c0),
-        tobillo = [t0[0] + (n ? 5 : -5) * paso, t0[1] + sube - 11 * paso];
+        tobillo = [t0[0] + afuera, t0[1] + alza];
       const signo =
         Math.sign((t0[0] - c0[0]) * (k0[1] - c0[1]) - (t0[1] - c0[1]) * (k0[0] - c0[0])) || (n ? -1 : 1);
       let ps = [cadera, doblar(cadera, tobillo, dist(c0, k0), dist(k0, t0), signo), tobillo],
         zapato = [
-          z[0] + (n ? 5 : -5) * paso,
-          z[1] + sube - 11 * paso,
-          z[2] + (n ? -punta : 0) + (n ? 16 : -16) * paso,
+          z[0] + afuera,
+          z[1] + alza,
+          z[2] + (n ? -punta : 0) + (n ? 16 : -16) * paso + (n ? -28 : 28) * tap,
         ];
       if (vuela > 0) {
         const ang = (n ? -pata : pata) * RAD,

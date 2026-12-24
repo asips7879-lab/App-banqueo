@@ -1,6 +1,6 @@
 # Escudo anti-preguntas trampa: ilustración de Jorge
 
-**Qué y por qué.** Vigésimo tercer accesorio que sale del taller, con las ilustraciones de Jorge
+**Qué y por qué.** Vigésimo cuarto accesorio que sale del taller, con las ilustraciones de Jorge
 (`docs/hemi/referencias/visor/`), del 24 de diciembre de 2026. Boceto aprobado: «Hacer el escudo así».
 
 ## Qué se ve
