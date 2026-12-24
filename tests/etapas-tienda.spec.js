@@ -193,15 +193,15 @@ test('las imágenes de la pared existen, miden 383 px y son livianas', async ({ 
 // XP para llegar a cada nivel (xpDelNivel)
 const XP = { 8: 10750, 19: 102950, 36: 525600 };
 
-test('tienda de un cachimbo: los 82 accesorios, 14 a la venta y 68 bloqueados sin nombre ni dibujo', async ({
+test('tienda de un cachimbo: los 85 accesorios, 14 a la venta y 71 bloqueados sin nombre ni dibujo', async ({
   app,
   page,
 }) => {
   await app.abrir({ vista: 'tienda', estado: { coins: 0 } });
-  await expect(page.locator('#view [data-item]')).toHaveCount(82);
+  await expect(page.locator('#view [data-item]')).toHaveCount(85);
   await expect(page.locator('[data-acc]')).toHaveCount(14);
   const bloqueados = page.locator('.item.bloqueado');
-  await expect(bloqueados).toHaveCount(68);
+  await expect(bloqueados).toHaveCount(71);
   await expect(bloqueados.locator('svg, h3, .rareza, button')).toHaveCount(0);
   await expect(page.locator('#view details', { hasText: 'más adelante' })).toHaveCount(0);
 });

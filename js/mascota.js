@@ -2155,49 +2155,57 @@ const monoCuadro = (n, o = 0) =>
 // Terno de sustentación, calcado de la ilustración de Jorge y a la medida de Hemi
 const TERNO = { tela: '#232B47', hondo: '#161B30', solapa: '#36406A', filo: '#6C78AB', vino: '#7B1E3A' };
 const SOLAPA_D =
-  'M61 112.6 L55.6 117.4 C57 126 60.4 133 65 137.6 L75.4 139.4 L70.8 144.4 C83 153.6 100 159.8 118 159.8 C96 150 76 133.6 61 112.6 Z';
+  'M61 112.6 L55.6 117.4 C57 126 60.4 133 65 137.6 L74.6 138.6 L70.6 143 C82 151.4 100 156.4 118 156.4 C96 148 76 133 61 112.6 Z';
 function ternoSVG(c) {
-  const saco =
-    'M55.6 115 C50.4 122 48.8 132 50 142 C51.4 157 55 167 63 174 C72 181.6 88 183.6 103 183.2 C109 183 114.6 181 118 178 C121.4 181 127 183 133 183.2 C148 183.6 164 181.6 173 174 C181 167 184.6 157 186 142 C187.2 132 185.6 122 180.4 115 L175 112.6 C158 131 138 139.6 118 139.6 C98 139.6 78 131 61 112.6 Z';
+  // El saco sigue el contorno del cuerpo, a 3 de distancia; el ruedo baja un poco más y se abre en el centro
+  const lado = (a, b) =>
+    polilinea(
+      Array.from({ length: 25 }, (_, i) => {
+        const [x, y] = enCuerpo(a + ((b - a) * i) / 24, 3);
+        return [x, y + (3 * (y - CU.y)) / CU.ry];
+      }),
+    );
+  const saco = `M61 112.6 L55.6 115.4 Q48.6 116.6 ${lado(166, 97)} Q113 178 118 174.4 Q123 178 ${lado(83, 14)} Q187.4 116.6 180.4 115.4 L175 112.6 C158 131 138 139.6 118 139.6 C98 139.6 78 131 61 112.6 Z`;
   const solapa =
     `<path d="${SOLAPA_D}" fill="${TERNO.solapa}" stroke="${LINEA}" stroke-width="2.4" stroke-linejoin="round"/>` +
-    trazo('M64.4 120 C78 137 94 148.6 109 155', TERNO.filo, 1.6);
+    trazo('M64.4 120 C78 136 94 146.4 109 152.4', TERNO.filo, 1.6);
   const espejo = (svg) => `<g transform="translate(236 0) scale(-1 1)">${svg}</g>`;
-  const cuello = `<path d="M94 134.6 L90.6 138.4 C95 143.6 101.4 147 108.4 148.4 L113.6 142.6" fill="#fff" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>`;
+  const cuello = `<path d="M94 134.6 L90.6 137.6 C95 142 101.4 145.2 108.4 146.4 L113.6 142" fill="#fff" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>`;
   const costado =
-    trazo('M66.6 150 C66.2 160 68 170 71.6 177', TERNO.filo, 1.3, 'stroke-opacity=".55"') +
-    `<path d="M73.6 167.8 L100 169.4 L99.4 173.8 L74.4 172.2 Z" fill="${TERNO.solapa}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    trazo('M60.6 139 C63.6 148 69 156.4 76.4 162.6', TERNO.filo, 1.3, 'stroke-opacity=".55"') +
+    `<path d="M81 158.6 L101 162 L100.4 166 L83 163 Z" fill="${TERNO.solapa}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>`;
   return (
     conVolumen(`tn${c.k}`, saco, TERNO.tela, TERNO.hondo, { dx: -5, dy: -4 }) +
     // camisa y corbata
-    `<path d="M61 112.6 C78 131 98 139.6 118 139.6 C138 139.6 158 131 175 112.6 C160 133.6 140 150 118 159.8 C96 150 76 133.6 61 112.6 Z" fill="#fff" stroke="${LINEA}" stroke-width="2.4" stroke-linejoin="round"/>` +
+    `<path d="M61 112.6 C78 131 98 139.6 118 139.6 C138 139.6 158 131 175 112.6 C160 133 140 148 118 156.4 C96 148 76 133 61 112.6 Z" fill="#fff" stroke="${LINEA}" stroke-width="2.4" stroke-linejoin="round"/>` +
     cuello +
     espejo(cuello) +
-    `<path d="M114.4 146 L110.4 155 L118 160 L125.6 155 L121.6 146 Z" fill="${TERNO.vino}" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>` +
-    `<path d="M111.6 139.4 H124.4 L122 146.6 H114 Z" fill="#94294A" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>` +
-    trazo('M113.6 152.4 H122.4', ORO.base, 1.8) +
+    `<path d="M114.4 145 L110.8 152.6 L118 156.6 L125.2 152.6 L121.6 145 Z" fill="${TERNO.vino}" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>` +
+    `<path d="M111.6 139.4 H124.4 L122 145.6 H114 Z" fill="#94294A" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>` +
+    trazo('M113.8 150.4 H122.2', ORO.base, 1.8) +
     `<g class="terno-solapa">${solapa}</g>` +
     espejo(solapa) +
-    trazo('M118 160 V177', LINEA, 2) +
+    trazo('M118 157 V174', LINEA, 2) +
     costado +
     espejo(costado) +
-    [165.2, 173]
+    [160.6, 168]
       .map(
         (y) =>
-          `<circle cx="118" cy="${y}" r="2.7" fill="${TERNO.hondo}" stroke="${LINEA}" stroke-width="3"/><circle cx="118" cy="${y}" r="2.5" fill="${TERNO.hondo}" stroke="${ORO.base}" stroke-width="1.2"/>`,
+          `<circle cx="118" cy="${y}" r="2.4" fill="${TERNO.hondo}" stroke="${LINEA}" stroke-width="2.8"/><circle cx="118" cy="${y}" r="2.2" fill="${TERNO.hondo}" stroke="${ORO.base}" stroke-width="1.2"/>`,
       )
       .join('') +
     // pañuelo, bolsillo del pecho y pin
+    '<g transform="translate(-1.4 -5)">' +
     `<path d="M144.6 160 L148.8 152.6 L153 157 L158 151.6 L161 159 Z" fill="#fff" stroke="${LINEA}" stroke-width="3" stroke-linejoin="round"/>` +
     trazo('M145.4 159 L148.8 153.4 L153 157.6 L157.6 152.6 L160 158.4', '#B23A5E', 1.2) +
-    `<path d="M141 159.4 L164.4 157.8 L164.8 161.8 L141.4 163.4 Z" fill="${TERNO.solapa}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>` +
-    `<circle cx="158" cy="141.4" r="1.9" fill="${ORO.base}" stroke="${LINEA}" stroke-width="1.2"/>`
+    `<path d="M141 159.4 L164 157 L164 160.4 L141.4 162.8 Z" fill="${TERNO.solapa}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/></g>` +
+    `<circle cx="158" cy="141" r="1.9" fill="${ORO.base}" stroke="${LINEA}" stroke-width="1.2"/>`
   );
 }
 const TERNO_PERFIL = {
   delante: [
     [
-      'M74.2 97 C86 112 108 129 135.4 137.4 C135.6 146 134 154 131 160.6 C126 171 118 176.4 108 177 C96 177.4 86 173.4 80.4 164 C74 152 72.4 118 74.2 97 Z',
+      'M73.6 97 C86 112 108 129 136.6 137.4 C136 146 134.6 153 131.8 158 C127 166 118 170.2 108 170.2 C96 170 88 165.4 82 154.6 C74 140 71.8 118 73.6 97 Z',
       TERNO.tela,
       2.6,
     ],
@@ -2208,7 +2216,7 @@ const TERNO_PERFIL = {
       TERNO.solapa,
       2,
     ],
-    ['M90 158.6 L108.4 160.4 L107.8 165 L90.4 163.2 Z', TERNO.solapa, 1.8],
+    ['M90 154.6 L108.4 157 L107.8 161.4 L91.4 159.2 Z', TERNO.solapa, 1.8],
   ]
     .map(
       ([d, color, w]) =>

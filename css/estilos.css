@@ -435,6 +435,13 @@ textarea {
   flex: none;
   font-weight: 900;
 }
+.logro .t {
+  flex: 1;
+  min-width: 0;
+}
+.logro .bar {
+  margin: 6px 0 2px;
+}
 .logro.got .ic {
   background: var(--gold);
   color: #2b1d00;
@@ -2892,7 +2899,7 @@ svg.mascot {
 }
 /* Terno de sustentación: la solapa se levanta con cada tirón, a la par de POSES_FLUIDAS.solapa (js/movimiento.js) */
 .terno-solapa {
-  transform-origin: 118px 160px;
+  transform-origin: 118px 156px;
 }
 .mascot.vivo.anim-solapa .terno-solapa {
   animation: terno-solapa 5s ease-in-out infinite;

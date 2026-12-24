@@ -97,6 +97,7 @@ function vInicio() {
         S.daily.claimed.push(id);
         const xp = id === 'all' ? cofre : m.r;
         gain(0, xp);
+        if (id === 'all') sumarCofre();
         S.pagos['mision:' + S.daily.date + ':' + id] = { xp };
         toast('+' + xp + ' XP');
         checkLog();

@@ -18,6 +18,7 @@
 - Va calcado en SVG, no como imagen: la tela tiene que doblarse con el brazo y la pierna, y al encoger el dibujo a la
   altura de Hemi los contornos y botones se aplastaban. Las cinco imágenes son la guía.
 - El dibujo venía casi negro; se aclaró al azul marino que dice la tienda, para que se distinga del contorno.
+- El saco sigue el contorno del cuerpo, a 3 unidades (pedido de Jorge: que se ajuste mejor a Hemi); el ruedo baja 3 más.
 - La manga larga con puño (`manga.puno`) y el pantalón (`pantalon`) sirven para cualquier prenda que venga.
 - Las botas de jebe van por encima del pantalón. En un examen de 40 o más con las botas puestas gana el salto en el charco.
 - Con algo en la mano izquierda (linterna, martillo, escudo) no hay gesto: celebra como siempre.

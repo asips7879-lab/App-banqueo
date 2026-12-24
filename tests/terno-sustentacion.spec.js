@@ -36,6 +36,22 @@ test('se dibuja con saco, manga larga con puño y pantalón', async ({ app, page
   ).toEqual([true, false]);
 });
 
+test('el saco va ceñido: sigue el contorno del cuerpo y no lo deja asomar', async ({ app, page }) => {
+  await app.abrir();
+  const holgura = await page.evaluate((id) => {
+    document.body.innerHTML = hemi({ equip: [id] });
+    const saco = document.querySelector(`[data-accesorio="${id}"] clipPath path`),
+      largo = saco.getTotalLength();
+    // cuánto se separa del cuerpo, del hombro al ruedo (sin el corte del centro)
+    return Array.from({ length: 200 }, (_, i) => saco.getPointAtLength((largo * i) / 200))
+      .filter((p) => p.y > 145 && Math.abs(p.x - CU.x) > 8)
+      .map((p) => (Math.hypot((p.x - CU.x) / CU.rx, (p.y - CU.y) / CU.ry) - 1) * CU.ry);
+  }, ID);
+  expect(holgura.length).toBeGreaterThan(20);
+  expect(Math.min(...holgura)).toBeGreaterThan(1.4); // tapa el borde del cuerpo
+  expect(Math.max(...holgura)).toBeLessThan(7);
+});
+
 test('manga, puño y pantalón se doblan con el brazo y la pierna', async ({ app, page }) => {
   await app.abrir();
   const [a, b] = await page.evaluate((id) => {
