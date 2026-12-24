@@ -27,13 +27,13 @@ const MENSAJES_REPASO = {
   muy_triste: 'Pensé que no volverías… y tus repasos se acumularon.',
 };
 
-// Al abrir la app, el sombrero de chalán o las pulseras de hierro hacen lo suyo una vez (5 s); si el Inicio se vuelve a dibujar a medio saludo
-// (llegan los datos de la nube), sigue donde iba
+// Al abrir la app, Hemi hace los gestos de hasta dos accesorios, uno tras otro (gestosInicio, js/mascota.js). Si el
+// Inicio se vuelve a dibujar entretanto (llegan los datos de la nube), sigue donde iba.
 let primerInicio = null;
 
 function vInicio() {
   primerInicio ??= performance.now();
-  const saludo = performance.now() - primerInicio;
+  const saludo = Math.round(performance.now() - primerInicio);
   const li = levelInfo(S.xp),
     st = stageOf(li.l),
     m = metaActual(),
@@ -44,12 +44,45 @@ function vInicio() {
     an = animo(),
     enojo = indignado(),
     r = S.rachaSem;
+  const gestos =
+    enojo || matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? []
+      : gestosInicio(an, S.equip, streakNow());
+  // El gesto que toca a los `ms` de abrir la app y cuánto lleva
+  const gestoEn = (ms) => {
+    for (const g of gestos) {
+      if (ms < g.ms) return { ...g, va: ms };
+      ms -= g.ms;
+    }
+  };
+  const hemiEn = (ms) => {
+    const pose = gestoEn(ms)?.pose;
+    return hemiAhora({
+      cls: 'vivo mira',
+      ...(pose ? { pose, animo: pose.animo || an } : { pose: poseInicio(an, S.equip) }),
+    });
+  };
+  const seguirGesto = (svg, ms) => {
+    const g = gestoEn(ms);
+    if (!g) return;
+    svg.va = g.va;
+    svg.getAnimations({ subtree: true }).forEach((a) => (a.currentTime += g.va));
+    setTimeout(() => {
+      if (!svg.isConnected) return;
+      const fin = ms + g.ms - g.va;
+      svg.insertAdjacentHTML('afterend', hemiEn(fin));
+      const nuevo = svg.nextElementSibling;
+      nuevo.sigue = svg;
+      svg.remove();
+      seguirGesto(nuevo, fin);
+    }, g.ms - g.va);
+  };
   const mis = misionesDelDia(),
     cofre = cofreDelDia(),
     allDone = mis.every((x) => d.claimed.includes(x.id));
   const pct = (v) => Math.min(100, (v / m.max) * 100);
   $('#view').innerHTML = `
- <section class="hero" style="--saludo:${-Math.round(saludo)}ms">
+ <section class="hero">
   <button type="button" class="ayuda-btn" id="ayuda-btn" aria-label="¿Cómo funciona la app?" title="¿Cómo funciona la app?">?</button>
   <button type="button" class="ayuda-btn" id="tema-btn"></button>
   <div><div class="small" style="opacity:.85;font-weight:800">${STAGES[st].n} · Nivel ${li.l}</div>
@@ -59,7 +92,7 @@ function vInicio() {
    <p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p>
    <div class="row"><a class="btn gold" href="#banquear" style="text-decoration:none">Banquear ahora</a>
    <a class="btn alt" href="#repaso" style="text-decoration:none">Repaso (${due})</a></div></div>
-  ${enojo ? `<div class="hemi-zona"><p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>${hemiAhora({ cls: 'vivo mira', indignado: true })}</div>` : hemiAhora({ cls: 'vivo mira', pose: poseInicio(an, S.equip, saludo < 5000) })}
+  ${enojo ? `<div class="hemi-zona"><p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>${hemiAhora({ cls: 'vivo mira', indignado: true })}</div>` : hemiEn(saludo)}
  </section>
  <div class="grid">
   <div class="card" id="meta"><h2>Meta de hoy</h2>
@@ -106,11 +139,7 @@ function vInicio() {
       }),
   );
   enlazarBotiquin();
-  // Terminado el saludo, vuelve la pose de siempre, que sí se mueve
-  $('.hero').onanimationend = (e) => {
-    if (['chalan-puesto', 'hierro-brillo'].includes(e.animationName))
-      e.target.closest('svg').outerHTML = hemiAhora({ cls: 'vivo mira', pose: poseInicio(an, S.equip) });
-  };
+  if (gestos.length) seguirGesto($('.hero svg.mascot'), saludo);
   $('#ayuda-btn').onclick = abrirAyuda;
   $('#tema-btn').onclick = cambiarTema;
   pintarBotonTema();

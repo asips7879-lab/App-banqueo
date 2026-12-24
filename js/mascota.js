@@ -2366,7 +2366,7 @@ const DIBUJO_ACC = {
     },
   },
   // Pulseras de hierro (premio de Policitemia vera). La «Fe» gira al revés que la mano: queda siempre derecha
-  // (js/movimiento.js). Con `c.poder` (POSE_TIENDA y poseInicio) sueltan la onda y las moléculas: css, anim-hierro.
+  // (js/movimiento.js). Con `c.poder` (POSE_TIENDA) sueltan la onda y las moléculas: css, anim-hierro.
   pulserasHierro: {
     capa: 'muneca',
     perfil: {},
@@ -2395,7 +2395,7 @@ const DIBUJO_ACC = {
             .join('')}</g></g>`
         : '',
   },
-  // Sombrero de chalán: al saludar (`c.saluda`, POSE_TIENDA y poseInicio) trae sus tres dibujos y el CSS los turna con
+  // Sombrero de chalán: al saludar (`c.saluda`, POSE_TIENDA) trae sus tres dibujos y el CSS los turna con
   // las fases de la pose (anim-chalan): en la cabeza, en alto y contra el pecho. js/movimiento.js lleva el pulgar con la
   // mano y el sombrero de un sitio al otro (data-centro: centro, giro y tamaño de cada dibujo).
   sombreroChalan: {
@@ -4165,22 +4165,41 @@ const ocupaIzquierda = (id) => {
 };
 // Pose de reposo del Inicio, solo de buen ánimo: con la cara de mewing imita el video; con la melena se arregla
 // el pelo (si lleva las dos, gana la cara). Si no, la de siempre.
-// Al abrir la app (`abre`), antes que todo eso, las pulseras de hierro muestran su poder si las dos manos están libres o
-// el sombrero de chalán saluda si lo está la izquierda.
-const poseInicio = (animo, equip, abre = false) =>
-  animo !== 'sonriente' && animo !== 'feliz'
-    ? null
-    : abre &&
-        equip.includes('pulserasHierro') &&
-        !equip.some((id) => ocupaIzquierda(id) || DIBUJO_ACC[id]?.capa === 'mano')
-      ? POSE_TIENDA.pulserasHierro
-      : abre && equip.includes('sombreroChalan') && !equip.some(ocupaIzquierda)
-        ? POSE_TIENDA.sombreroChalan
-        : equip.includes('caraMewing')
-          ? POSE_TIENDA.caraMewing
-          : equip.includes('melenaAlViento')
-            ? POSE_TIENDA.melenaAlViento
-            : null;
+const DE_BUENAS = ['sonriente', 'feliz'];
+const poseInicio = (animo, equip) => {
+  const id = DE_BUENAS.includes(animo) && ['caraMewing', 'melenaAlViento'].find((x) => equip.includes(x));
+  return id ? POSE_TIENDA[id] : null;
+};
+// ¿Puede hacer el gesto con lo que sostiene? Con la izquierda ocupada, solo si el gesto no la usa; con la derecha, solo
+// si su pose sabe llevar un objeto. Las pulseras piden las dos libres.
+function manosLibres(id, equip) {
+  const otro = equip.find((x) => x !== id && (ocupaIzquierda(x) || DIBUJO_ACC[x]?.capa === 'mano'));
+  if (!otro) return true;
+  const { animo, anim, brazos, fases } = POSE_TIENDA[id],
+    poses = (fases || [{ brazos }]).map((f) => f.brazos || ANIMOS[animo].brazos);
+  if (anim === 'anim-hierro') return false;
+  if (ocupaIzquierda(otro))
+    return !fases && anim !== 'anim-n95' && poses.every((b) => ['cintura', 'saludo'].includes(b));
+  return poses.every((b) => b === 'cintura' || BRAZOS[b].dObjeto);
+}
+// Gestos al abrir la app: los de los dos últimos accesorios que se puso, uno después del otro ({ pose, ms }). La pose de
+// reposo, si la hay, viene después y cuenta como uno de los dos.
+function gestosInicio(animo, equip, racha) {
+  if (!DE_BUENAS.includes(animo)) return [];
+  const reposo = poseInicio(animo, equip),
+    gestos = [];
+  for (const id of [...equip].reverse()) {
+    const pose = POSE_TIENDA[id];
+    if (gestos.length === (reposo ? 1 : 2)) break;
+    if (!pose?.anim || pose.anim === reposo?.anim || gestos.some((g) => g.pose.anim === pose.anim)) continue;
+    // la tienda enseña el termómetro lleno: aquí, solo si es verdad
+    if (racha < pose.ctx?.racha || !manosLibres(id, equip)) continue;
+    const { dur } = POSES_FLUIDAS[pose.anim.slice(5)];
+    // los cortos se repiten
+    gestos.unshift({ pose, ms: Math.round(Math.max(1, Math.round(3.5 / dur)) * dur * 1000) });
+  }
+  return gestos;
+}
 
 // ---------- Efectos del ánimo ----------
 const ESTRELLA_D = `M${polilinea(Array.from({ length: 10 }, (_, i) => arco(0, 0, i % 2 ? 4 : 9, i % 2 ? 4 : 9, i * 36 - 90, 0, 1)[0]))} Z`;

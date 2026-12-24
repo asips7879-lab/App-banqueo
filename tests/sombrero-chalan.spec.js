@@ -82,20 +82,8 @@ test('puesto va al centro de la cabeza, también al volver a ponérselo', async 
   for (const lejos of r) expect(lejos).toBeLessThan(1.5);
 });
 
-test('al abrir la app Hemi agarra el sombrero, lo levanta y hace la venia, una sola vez', async ({
-  app,
-  page,
-}) => {
+test('al abrir la app Hemi agarra el sombrero, lo levanta y hace la venia', async ({ app, page }) => {
   await app.abrir({ estado: con() });
-  const veces = await page.locator(HERO).evaluate((svg) => [
-    ...new Set(
-      svg
-        .getAnimations({ subtree: true })
-        .filter((a) => /^chalan-/.test(a.animationName))
-        .map((a) => a.effect.getTiming().iterations),
-    ),
-  ]);
-  expect(veces).toEqual([1]);
   const r = await saludo(page, HERO, [100, 800, 1600, 3200, 4200, 4900]);
   expect(r.map((x) => x.sitio)).toEqual(['cabeza', 'cabeza', 'alto', 'pecho', 'cabeza', 'cabeza']);
   expect(r.every((x) => x.brazos === 1)).toBe(true);
@@ -166,13 +154,9 @@ test('al terminar el saludo Hemi sigue con su movimiento de siempre, con el somb
   app,
   page,
 }) => {
-  await app.abrir({ estado: con() });
+  await app.abrir({ estado: con(), reloj: true });
   await expect(page.locator(HERO)).toHaveClass(/anim-chalan/);
-  await page
-    .locator(HERO)
-    .evaluate((svg) =>
-      svg.getAnimations({ subtree: true }).forEach((a) => /^chalan-/.test(a.animationName) && a.finish()),
-    );
+  await page.clock.runFor(5100);
   await expect(page.locator(HERO)).toHaveClass(/\bfluido\b/);
   await expect(page.locator(HERO)).not.toHaveClass(/anim-chalan/);
   await expect(page.locator(`${HERO} [data-accesorio="${ID}"] image`)).toHaveCount(1);
@@ -187,10 +171,10 @@ test('si el Inicio se vuelve a dibujar a medio saludo, sigue donde iba', async (
       .querySelector('.hero .chalan-puesto')
       .getAnimations()
       .find((a) => a.animationName === 'chalan-puesto');
-    return a.effect.getTiming().delay;
+    return a.currentTime;
   });
-  expect(ms).toBeLessThanOrEqual(-2000);
-  expect(ms).toBeGreaterThan(-3000);
+  expect(ms).toBeGreaterThanOrEqual(2000);
+  expect(ms).toBeLessThan(3000);
 });
 
 test('el sombrero en alto no pisa el texto ni se sale de la pantalla', async ({ app, page }) => {
@@ -220,7 +204,8 @@ test('el sombrero en alto no pisa el texto ni se sale de la pantalla', async ({ 
 test('saluda solo de buen ánimo y con la mano izquierda libre', async ({ app, page }) => {
   await app.abrir();
   const r = await page.evaluate((id) => {
-    const saluda = (animo, ...mas) => poseInicio(animo, [id, ...mas], true) === POSE_TIENDA[id];
+    const saluda = (animo, ...mas) =>
+      gestosInicio(animo, [id, ...mas], 0).some((g) => g.pose === POSE_TIENDA[id]);
     return {
       si: [saluda('sonriente'), saluda('feliz'), saluda('feliz', 'libreta'), saluda('feliz', 'caraMewing')],
       no: [
@@ -230,7 +215,7 @@ test('saluda solo de buen ánimo y con la mano izquierda libre', async ({ app, p
         saluda('sonriente', 'portaSueroCompanero'),
         saluda('sonriente', 'linternaPupilas'),
         poseInicio('sonriente', [id]) !== null,
-        poseInicio('sonriente', [], true) !== null,
+        gestosInicio('sonriente', [], 0).length > 0,
       ],
     };
   }, ID);
