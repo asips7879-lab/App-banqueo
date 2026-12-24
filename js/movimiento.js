@@ -1666,13 +1666,13 @@ function moverHemi(h, t) {
 // Al acabar en el charco, de ponerse los guantes o de quitarse la N95, pasa a moverse según su ánimo
 function calmar(antes, svg) {
   if (['guantes', 'n95'].includes(svg.dataset.mueve)) svg.dataset.mueve = svg.dataset.animo; // ya se los puso, ya se la quitó
-  return enlazar(antes, antes.part.dur - 0.001, armarHemi(svg, true));
+  return enlazar(armarHemi(svg, true), antes, antes.part.dur - 0.001); // donde se quedó
 }
-// De donde se quedó `antes` en su segundo t a la partitura de h, en medio segundo
-function enlazar(antes, tAntes, h) {
+// `h` empieza como estaba `antes` en su segundo `fin` y en medio segundo toma su propio movimiento
+function enlazar(h, antes, fin) {
   const t0 = h.part.inicio || 0;
   const pasa = (vieja, nueva) => {
-    const de = vieja(tAntes);
+    const de = vieja(fin);
     return (t) => {
       const u = Math.max(0, Math.min(1, (t - t0) / 0.5)),
         a = nueva(t);
@@ -1680,11 +1680,14 @@ function enlazar(antes, tAntes, h) {
       return de.length === a.length ? mezcla(de, a, u * u * (3 - 2 * u)) : a;
     };
   };
+  // en las poses por escenas hay varios brazos por lado, uno por escena: de otro dibujo, el último, que es el que se ve
+  const brazo = (b, i) =>
+    antes.svg === h.svg ? antes.brazos[i] : antes.brazos.findLast((v) => v.izq === b.izq);
   return {
     ...h,
     propio: h, // sin el enlace, para volver a él
     curvas: Object.fromEntries(Object.entries(h.curvas).map(([n, f]) => [n, pasa(antes.curvas[n], f)])),
-    brazos: h.brazos.map((b, i) => ({ ...b, curva: pasa(antes.brazos[i].curva, b.curva) })),
+    brazos: h.brazos.map((b, i) => ({ ...b, curva: pasa(brazo(b, i).curva, b.curva) })),
   };
 }
 
@@ -1693,6 +1696,7 @@ function enlazar(antes, tAntes, h) {
 (() => {
   const hemis = new Map(); // svg → { h, desde, visible }
   const calma = matchMedia('(prefers-reduced-motion: reduce)');
+  const segundo = (x, ahora) => (ahora - x.desde) / 1000 + (x.h.part.inicio || 0);
   let corriendo = 0;
   const visibles = new IntersectionObserver((es) =>
     es.forEach((e) => {
@@ -1715,7 +1719,7 @@ function enlazar(antes, tAntes, h) {
           const antes = x.h;
           if (camina) x.quieto = antes.propio || antes;
           const h = camina ? (x.andando ||= armarHemi(svg, false, cruzado(svg, PARTITURAS.paseo))) : x.quieto;
-          x.h = enlazar(antes, (ahora - x.desde) / 1000 + (antes.part.inicio || 0), h);
+          x.h = enlazar(h, antes, segundo(x, ahora));
           x.desde = ahora;
           // Las secuencias propias (el martillazo, la linterna…) van a la par del css: esperan y empiezan de nuevo
           if (x.quieto.part.tienda)
@@ -1730,7 +1734,7 @@ function enlazar(antes, tAntes, h) {
         const { vueltas, dur } = x.h.part;
         if (vueltas && ahora - x.desde >= vueltas * dur * 1000 && !svg.classList.contains('tienda'))
           Object.assign(x, { h: calmar(x.h, svg), desde: ahora });
-        if (x.visible) moverHemi(x.h, (ahora - x.desde) / 1000 + (x.h.part.inicio || 0));
+        if (x.visible) moverHemi(x.h, segundo(x, ahora));
       }
     corriendo = quedan && !calma.matches ? requestAnimationFrame(cuadro) : 0;
   };
@@ -1740,11 +1744,12 @@ function enlazar(antes, tAntes, h) {
     for (const svg of document.querySelectorAll('svg.mascot.vivo')) {
       if (!hemis.has(svg)) {
         svg.classList.add('fluido');
-        // si el Inicio se vuelve a dibujar a medio saludo, este sigue donde iba (--saludo, en ms)
-        const va = ['chalan', 'hierro'].includes(animDe(svg))
-          ? parseFloat(getComputedStyle(svg).getPropertyValue('--saludo')) || 0
-          : 0;
-        hemis.set(svg, { h: armarHemi(svg), desde: performance.now() + va, visible: true });
+        // al abrir la app (js/vistas/inicio.js): `va`, cuánto lleva del gesto; `sigue`, el Hemi del gesto anterior
+        const { va = 0, sigue } = svg,
+          x = hemis.get(sigue),
+          suyo = armarHemi(svg),
+          h = x ? enlazar(suyo, x.h, segundo(x, performance.now())) : suyo;
+        hemis.set(svg, { h, desde: performance.now() - va, visible: true });
         visibles.observe(svg);
       } else if (hemis.get(svg).pausa)
         // a la par del css, que empieza de nuevo

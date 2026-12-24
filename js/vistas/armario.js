@@ -200,8 +200,8 @@ async function irAlArmario() {
   if (sinMovimiento()) return void (location.hash = 'armario');
   clearTimeout(esperaAlarma); // el cartel de repaso espera a que llegue
   detener(anda);
-  const saluda = anda.querySelector('.anim-chalan, .anim-hierro'); // el gesto al abrir la app
-  if (saluda) saluda.outerHTML = hemiDeInicio();
+  const svg = anda.querySelector('svg.mascot');
+  if ('va' in svg) svg.outerHTML = hemiDeInicio(); // deja a medias el gesto con que abre la app
   anda.parentElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   const capa = document.createElement('button');
   capa.type = 'button';

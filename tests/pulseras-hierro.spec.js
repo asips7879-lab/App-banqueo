@@ -97,23 +97,9 @@ test('al abrir la app Hemi siente el poder una sola vez y sigue con su movimient
   app,
   page,
 }) => {
-  await app.abrir({ estado: con() });
+  await app.abrir({ estado: con(), reloj: true });
   await expect(page.locator(HEMI)).toHaveClass(/anim-hierro/);
-  const veces = await page.locator(HEMI).evaluate((svg) => [
-    ...new Set(
-      svg
-        .getAnimations({ subtree: true })
-        .filter((a) => /^hierro-/.test(a.animationName))
-        .map((a) => a.effect.getTiming().iterations),
-    ),
-  ]);
-  expect(veces).toEqual([1]);
-  await page.locator(HEMI).evaluate((svg) =>
-    svg
-      .getAnimations({ subtree: true })
-      .filter((a) => /^hierro-/.test(a.animationName))
-      .forEach((a) => a.finish()),
-  );
+  await page.clock.runFor(5100);
   await expect(page.locator(HEMI)).not.toHaveClass(/anim-hierro/);
   await expect(page.locator(`${HEMI} .suero-frente .pulsera-fe`)).toHaveCount(2);
   await page.evaluate(() => {
@@ -123,18 +109,18 @@ test('al abrir la app Hemi siente el poder una sola vez y sigue con su movimient
   await expect(page.locator(HEMI)).not.toHaveClass(/anim-hierro/);
 });
 
-test('el gesto sale solo de buen ánimo y con las manos libres; gana al sombrero de chalán', async ({
-  app,
-  page,
-}) => {
+test('el gesto sale solo de buen ánimo y con las manos libres', async ({ app, page }) => {
   await app.abrir();
   const pose = (animo, ...mas) =>
-    page.evaluate(([animo, equip]) => poseInicio(animo, equip, true)?.anim, [animo, [ID, ...mas]]);
-  expect(await pose('feliz')).toBe('anim-hierro');
-  expect(await pose('sonriente', 'sombreroChalan')).toBe('anim-hierro');
-  expect(await pose('triste')).toBeUndefined();
+    page.evaluate(
+      ([animo, equip]) => gestosInicio(animo, equip, 0).some((g) => g.pose.anim === 'anim-hierro'),
+      [animo, [ID, ...mas]],
+    );
+  expect(await pose('feliz')).toBe(true);
+  expect(await pose('sonriente', 'sombreroChalan')).toBe(true);
+  expect(await pose('triste')).toBe(false);
   for (const otro of ['cafeGuardia', 'escudoFerritina', 'linternaPupilas'])
-    expect(await pose('feliz', otro), otro).toBeUndefined();
+    expect(await pose('feliz', otro), otro).toBe(false);
 });
 
 test('con reducir movimiento las lleva puestas, quieto y sin onda', async ({ app, page }) => {
@@ -143,9 +129,9 @@ test('con reducir movimiento las lleva puestas, quieto y sin onda', async ({ app
   await expect(page.locator(`${HEMI} .suero-frente .pulsera-fe`)).toHaveCount(2);
   const r = await page.locator(HEMI).evaluate((svg) => ({
     mueve: svg.getAnimations({ subtree: true }).length,
-    onda: getComputedStyle(svg.querySelector('.hierro-onda')).opacity,
+    onda: svg.querySelectorAll('.hierro-onda').length,
   }));
-  expect(r).toEqual({ mueve: 0, onda: '0' });
+  expect(r).toEqual({ mueve: 0, onda: 0 });
 });
 
 for (const [nombre, mas, ida, vuelta] of [

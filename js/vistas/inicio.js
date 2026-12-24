@@ -41,21 +41,25 @@ const ASOMAN = {
   ],
 };
 
-// Al abrir la app, el sombrero de chalán o las pulseras de hierro hacen lo suyo una vez (5 s); si el Inicio se vuelve a dibujar a medio saludo
-// (llegan los datos de la nube), sigue donde iba
+// Al abrir la app, Hemi hace los gestos de hasta dos accesorios, uno tras otro (gestosInicio, js/mascota.js). Si el
+// Inicio se vuelve a dibujar entretanto (llegan los datos de la nube), sigue donde iba.
 let primerInicio = null;
 
-// Hemi como está hoy, para el Inicio y el Armario. saluda: el sombrero de chalán lo hace al abrir la app
-const hemiDeInicio = (saluda = false) =>
+// Hemi como está hoy, para el Inicio y el Armario. gesto: la pose del que hace al abrir la app
+const hemiDeInicio = (gesto) =>
   hemiAhora({
     cls: 'vivo mira',
     paseante: true,
-    ...(indignado() ? { indignado: true } : { pose: poseInicio(animo(), S.equip, saluda) }),
+    ...(gesto
+      ? { pose: gesto, animo: gesto.animo || animo() }
+      : indignado()
+        ? { indignado: true }
+        : { pose: poseInicio(animo(), S.equip) }),
   });
 
 function vInicio() {
   primerInicio ??= performance.now();
-  const saludo = performance.now() - primerInicio;
+  const saludo = Math.round(performance.now() - primerInicio);
   const li = levelInfo(S.xp),
     st = stageOf(li.l),
     m = metaActual(),
@@ -66,6 +70,30 @@ function vInicio() {
     an = animo(),
     enojo = indignado(),
     r = S.rachaSem;
+  const gestos = enojo || sinMovimiento() ? [] : gestosInicio(an, S.equip, streakNow());
+  // El gesto que toca a los `ms` de abrir la app y cuánto lleva
+  const gestoEn = (ms) => {
+    for (const g of gestos) {
+      if (ms < g.ms) return { ...g, va: ms };
+      ms -= g.ms;
+    }
+  };
+  // Hace sus gestos parado y después se pone a caminar
+  const seguirGesto = (anda, ms) => {
+    const g = gestoEn(ms),
+      svg = anda.querySelector('svg.mascot');
+    if (!g) return pasear(anda);
+    svg.va = g.va;
+    svg.getAnimations({ subtree: true }).forEach((a) => (a.currentTime += g.va));
+    setTimeout(() => {
+      if (!svg.isConnected) return;
+      const fin = ms + g.ms - g.va;
+      svg.insertAdjacentHTML('afterend', hemiDeInicio(gestoEn(fin)?.pose));
+      svg.nextElementSibling.sigue = svg;
+      svg.remove();
+      seguirGesto(anda, fin);
+    }, g.ms - g.va);
+  };
   const mis = misionesDelDia(),
     cofre = cofreDelDia(),
     allDone = mis.every((x) => d.claimed.includes(x.id));
@@ -110,8 +138,8 @@ function vInicio() {
    <div class="mission"><div class="t"><b>Cofre del día</b><br><span class="small mute">Completa todas las misiones · +${cofre} XP</span></div>
    <button class="btn gold" data-claim="all" ${!allDone || d.claimed.includes('all') ? 'disabled' : ''}>${d.claimed.includes('all') ? 'Abierto' : 'Abrir'}</button></div>
   </div>
-  <section class="card cuarto" aria-label="El cuarto de ${esc(S.name)}" style="--saludo:${-Math.round(saludo)}ms">
-   <div class="anda" style="--lugar:${enojo ? 0.5 : lugarHemi}">${enojo ? '<p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>' : ''}${hemiDeInicio(saludo < 5000)}</div>
+  <section class="card cuarto" aria-label="El cuarto de ${esc(S.name)}">
+   <div class="anda" style="--lugar:${enojo ? 0.5 : lugarHemi}">${enojo ? '<p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>' : ''}${hemiDeInicio(gestoEn(saludo)?.pose)}</div>
    <button type="button" class="ayuda-btn" id="armario-btn" aria-label="Ir al Armario" title="Ir al Armario"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 6.4a2.4 2.4 0 113.6 2.1c-.8.5-1.2 1-1.2 1.9M12 10.4l9 5.6c1 .7.6 2.2-.7 2.2H3.7C2.4 18.2 2 16.7 3 16z"/></svg></button>
   </section>
  </div>`;
@@ -134,13 +162,7 @@ function vInicio() {
   );
   enlazarBotiquin();
   const anda = $('.cuarto .anda');
-  // Terminado el saludo, vuelve la pose de siempre, que sí se mueve
-  anda.onanimationend = (e) => {
-    if (!['chalan-puesto', 'hierro-brillo'].includes(e.animationName)) return;
-    e.target.closest('svg').outerHTML = hemiDeInicio();
-    pasear(anda);
-  };
-  pasear(anda);
+  seguirGesto(anda, saludo);
   enlazarArmario(anda.parentElement);
   if (viaje) viaje(); // se volvió a dibujar a medio viaje: que llegue ya
   clearInterval(relojAsoma);

@@ -88,6 +88,8 @@ test('con «reducir movimiento» no se asoma nadie', async ({ app, page }) => {
 const caminata = (page, desde, hasta) =>
   page.evaluate(
     async ([desde, hasta]) => {
+      primerInicio -= 20000; // pasados los gestos con que abre la app
+      route();
       clearTimeout(relojPaseo);
       const anda = document.querySelector('.anda'),
         svg = anda.querySelector('svg.mascot'),
@@ -211,7 +213,7 @@ for (const [nombre, ids, perfil] of [
         expect.soft(r.ojos).toBeCloseTo(ojos, 1);
         expect.soft(r.fuera, `${width} px`).toBeLessThanOrEqual(1);
         expect.soft(r.queda).toBe(hasta);
-        expect.soft(r.clases).not.toMatch(/gira|camina/);
+        expect.soft(r.clases).not.toMatch(/(^| )(gira|camina)( |$)/);
         if (perfil) {
           expect.soft(r.levanta).toBe(true);
           expect.soft(r.resbala, `${width} px`).toBeLessThan(1);
@@ -249,10 +251,17 @@ test('pasea solo; dormido, agotado, indignado o con «reducir movimiento», no',
 });
 
 test('caminar a medio saludo del sombrero de chalán no lo descoloca', async ({ app, page }) => {
-  await app.abrir({ estado: con('sombreroChalan') });
+  await app.abrir({ estado: neutro() });
   const r = await page.evaluate(async () => {
     const anda = document.querySelector('.anda');
     anda.parentElement.scrollIntoView();
+    clearTimeout(relojPaseo);
+    anda.innerHTML = hemiAhora({
+      cls: 'vivo mira',
+      paseante: true,
+      equip: ['sombreroChalan'],
+      pose: POSE_TIENDA.sombreroChalan,
+    });
     await caminar(anda, 0.6, 1000);
     await new Promise((r) => setTimeout(r, 1200)); // ya con el sombrero en la mano
     return [...anda.querySelectorAll('[data-centro]')].map((e) => e.getAttribute('transform')).join();
