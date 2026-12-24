@@ -98,7 +98,10 @@ test('en cada momento se ve una sola N95: ni la mano vacía ni dos a la vez', as
     expect(v.map((x, i) => [ts[i], x.en]).filter(([, en]) => !/^(cara|frente|cuelga)$/.test(en))).toEqual([]);
 });
 
-test('no se la quita con la izquierda ocupada, en el charco ni indignado', async ({ app, page }) => {
+test('no se la quita con la izquierda ocupada, en el charco, con la solapa ni indignado', async ({
+  app,
+  page,
+}) => {
   await app.abrir();
   const r = await page.evaluate((id) => {
     const ve = (op) => /n95-cuelga/.test(hemi({ animo: 'feliz', pose: { ctx: { suelta: true } }, ...op }));
@@ -108,10 +111,21 @@ test('no se la quita con la izquierda ocupada, en el charco ni indignado', async
       ocupada: ocupan.filter((o) => ve({ equip: [id, o] })),
       cuantos: ocupan.length,
       charco: ve({ equip: [id, 'botasJebe'], pose: { ctx: { suelta: true, charco: true } } }),
+      solapa: ve({
+        equip: [id, 'ternoSustentacion'],
+        pose: { ...POSE_TIENDA.ternoSustentacion, ctx: { suelta: true } },
+      }),
       indignado: ve({ equip: [id], indignado: true }),
     };
   }, ID);
-  expect(r).toEqual({ libre: true, ocupada: [], cuantos: r.cuantos, charco: false, indignado: false });
+  expect(r).toEqual({
+    libre: true,
+    ocupada: [],
+    cuantos: r.cuantos,
+    charco: false,
+    solapa: false,
+    indignado: false,
+  });
   expect(r.cuantos).toBeGreaterThan(4);
 });
 

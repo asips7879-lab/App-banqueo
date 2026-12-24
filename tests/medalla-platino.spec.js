@@ -120,7 +120,7 @@ test('con la cara puesta se ve la imagen y no los ojos ni la boca de Hemi', asyn
     expect(svg).not.toContain('hemi-boca');
     expect(svg).not.toContain('hemi-pupilas');
     expect(svg).not.toContain('hemi-cejas');
-    expect(svg, 'sin ojeras del residente').not.toContain('M82 108 Q94 113 106 108');
+    expect(svg, 'sin ojeras del residente').not.toContain('hemi-ojeras');
     if (['cansado', 'agotado', 'enojado', 'dormido'].includes(c))
       expect(svg.indexOf('hemi-efecto'), 'sudor, vapor o zzz encima').toBeGreaterThan(
         svg.indexOf('img/caras'),
