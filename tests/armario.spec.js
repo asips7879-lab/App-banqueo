@@ -220,6 +220,19 @@ test('aunque se pida dos veces hay un solo viaje, y un toque lo salta', async ({
   await limpio(page);
 });
 
+test('si lo llaman a medio saludo de apertura, deja el saludo y va', async ({ app, page }) => {
+  for (const id of ['sombreroChalan', 'pulserasHierro']) {
+    await app.abrir({ estado: neutro({ owned: [id], equip: [id] }) });
+    const svg = page.locator('.cuarto svg.mascot');
+    await expect(svg).toHaveClass(/anim-(chalan|hierro)/);
+    await page.locator('#armario-btn').click();
+    await expect(page.locator('.casillero.puerta')).toHaveCount(1);
+    await expect(svg).not.toHaveClass(/anim-/);
+    await page.locator('.viaje').click();
+    await expect(page.locator('.vestidor svg.mascot')).toHaveAttribute('data-equip', id);
+  }
+});
+
 test('el casillero sale del lado con más espacio', async ({ app, page }) => {
   for (const [lugar, lado] of [
     [0.1, 'derecha'],

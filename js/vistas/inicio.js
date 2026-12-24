@@ -41,7 +41,7 @@ const ASOMAN = {
   ],
 };
 
-// Al abrir la app, el sombrero de chalán saluda una vez (5 s); si el Inicio se vuelve a dibujar a medio saludo
+// Al abrir la app, el sombrero de chalán o las pulseras de hierro hacen lo suyo una vez (5 s); si el Inicio se vuelve a dibujar a medio saludo
 // (llegan los datos de la nube), sigue donde iba
 let primerInicio = null;
 
@@ -136,7 +136,7 @@ function vInicio() {
   const anda = $('.cuarto .anda');
   // Terminado el saludo, vuelve la pose de siempre, que sí se mueve
   anda.onanimationend = (e) => {
-    if (e.animationName !== 'chalan-puesto') return;
+    if (!['chalan-puesto', 'hierro-brillo'].includes(e.animationName)) return;
     e.target.closest('svg').outerHTML = hemiDeInicio();
     pasear(anda);
   };

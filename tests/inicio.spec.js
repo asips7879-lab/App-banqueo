@@ -241,6 +241,19 @@ test('pasea solo; dormido, agotado, indignado o con «reducir movimiento», no',
   expect(await pasea('sonriente', false)).toBe(false);
 });
 
+test('caminar a medio saludo del sombrero de chalán no lo descoloca', async ({ app, page }) => {
+  await app.abrir({ estado: con('sombreroChalan') });
+  const r = await page.evaluate(async () => {
+    const anda = document.querySelector('.anda');
+    anda.parentElement.scrollIntoView();
+    await caminar(anda, 0.6, 1000);
+    await new Promise((r) => setTimeout(r, 1200)); // ya con el sombrero en la mano
+    return [...anda.querySelectorAll('[data-centro]')].map((e) => e.getAttribute('transform')).join();
+  });
+  expect(r).toContain('translate');
+  expect(r).not.toContain('NaN');
+});
+
 test('si el Inicio se vuelve a dibujar a medio camino, Hemi sigue donde estaba', async ({ app, page }) => {
   await app.abrir({ estado: neutro() });
   const r = await page.evaluate(async () => {

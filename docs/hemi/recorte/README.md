@@ -290,6 +290,15 @@ Pasa el video de Jorge (1920 × 1080) a vertical 9:16 para el cartel del logro �
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/ambo.py`
 - **Comprobar:** `npx playwright test tests/ambo-operaciones.spec.js --project=http --project=file`.
 
+## Pulseras de hierro (`pulseras.py`)
+
+Fabrica `pulsera.webp` (dos bolas con sus barritas de plata), `pulsera-fe.webp` (la bola «Fe», aparte para que quede
+derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/pulsera.webp`.
+
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/pulseras.py`. Imprime `PULSERA_IMG` para `js/mascota.js`.
+- **Recorte:** el fondo es verde liso; la transparencia sale de cuánto verde sobra. Las bolas van más juntas que en la
+  ilustración porque la muñeca es angosta (como en las láminas de Hemi con ellas puestas).
+
 ## N95 de batalla (`n95.py`)
 
 - **Entra:** `docs/hemi/referencias/n95/` (`n95.webp`, `n95-mano.webp` y `n95-marca.webp`, con su propia transparencia;

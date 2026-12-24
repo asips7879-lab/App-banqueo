@@ -730,13 +730,13 @@ const CATALOGO = [
   {
     id: 'pulserasHierro',
     n: 'Pulseras de hierro',
-    espacio: 'mano',
+    espacio: 'muneca',
     rareza: 'Exclusivo',
     c: null,
     dias: null,
     obtiene: 'Logro «Policitemia vera»',
     texto: '25 000 preguntas. Tanto glóbulo que el hierro ya se lleva como joya.',
-    hace: 'Dos pulseras, una en cada muñeca, adornadas con moléculas de hierro.',
+    hace: 'Dos pulseras de plata con bolas de hierro doradas que brillan. Al abrir la app, Hemi siente su poder: las mira, junta fuerza y suelta una onda dorada.',
   },
   {
     id: 'bisturiDorado',

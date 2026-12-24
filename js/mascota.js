@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py y chalan.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py y pulseras.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -76,6 +76,12 @@ const CHALAN_IMG = {
   puesto: [55, 22.04, 126, 38.73],
   alto: [-19.03, -8.9, 98.06, 57.8],
   perfil: [52.6, 25.3, 108.81, 35.4],
+};
+// Pulseras de hierro: desde la muñeca, con la mano hacia arriba. «Fe» y la molécula, desde su centro
+const PULSERA_IMG = {
+  pulsera: [-15.84, -7.32, 31.74, 9.06],
+  fe: [-6.18, -6.18, 12.42, 12.42],
+  molecula: [-9.84, -5.22, 19.74, 10.44],
 };
 const SUERO_IMG = {
   soporte: [-26.74, 32.49, 69.47, 182],
@@ -742,6 +748,28 @@ const BRAZOS = {
       [230, 130],
       [222, 158],
       [192, 152],
+    ],
+    gi: 'puno',
+    gd: 'puno',
+  },
+  // Pulseras de hierro: un puño en la cintura y el otro en el pecho
+  poder: {
+    i: [
+      [55, 123],
+      [10, 130],
+      [18, 158],
+      [46, 152],
+    ],
+    d: [
+      [181, 124],
+      [220, 126],
+      [212, 164],
+      [163, 145],
+    ],
+    dObjeto: [
+      [181, 132],
+      [212, 168],
+      [176, 162],
     ],
     gi: 'puno',
     gd: 'puno',
@@ -1969,7 +1997,8 @@ const asaHemi = () =>
 // ---------- Accesorios (catálogo de Jorge, js/catalogo.js) ----------
 // Cada dibujo se pone en una capa: 'efecto' y 'capa' (detrás del cuerpo), 'cuerpo' (sobre el cuerpo),
 // 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha; con `zurda`, en la izquierda si está libre; con `brazo`, en esa postura y sin saludar), 'escudo' (en el otro brazo; con `dedos`, delante del guante y rodeado por ellos), 'cabeza' y 'halo'
-// (encima de lo de la cabeza, para que el pelo o un gorro alto no lo tapen).
+// (encima de lo de la cabeza, para que el pelo o un gorro alto no lo tapen). 'muneca' va en los dos brazos, con la mano:
+// svg(c) por delante del guante y detras(c) por detrás; c.giro es el giro de esa mano.
 // svg(c, v) recibe el contexto { animo, salud, etapa, mano: [x, y], zapatos, racha, hora, color, k }
 // y la variante. `variante(c)` (opcional) dice qué versión se dibuja; queda en data-variante.
 // Las prendas del cuerpo con `manga` visten también la primera parte de los brazos.
@@ -2335,6 +2364,36 @@ const DIBUJO_ACC = {
         `<g class="serums-cerrada">${pieza('mariposa-cerrada', SERUMS_CERRADA)}</g></g></g>`
       );
     },
+  },
+  // Pulseras de hierro (premio de Policitemia vera). La «Fe» gira al revés que la mano: queda siempre derecha
+  // (js/movimiento.js). Con `c.poder` (POSE_TIENDA y poseInicio) sueltan la onda y las moléculas: css, anim-hierro.
+  pulserasHierro: {
+    capa: 'muneca',
+    perfil: {},
+    detras: () =>
+      `<g class="pulsera-brillo" pointer-events="none">${[14.5, 11.5, 8.5].map((r) => `<circle r="${r}" fill="#FFD75E" fill-opacity=".2"/>`).join('')}</g>`,
+    svg: (c) =>
+      imagen('img/accesorios/pulsera.webp', PULSERA_IMG.pulsera) +
+      `<g class="pulsera-fe" transform="rotate(${red1(-c.giro)})">${imagen('img/accesorios/pulsera-fe.webp', PULSERA_IMG.fe)}</g>`,
+    atras: (c) =>
+      c.poder
+        ? `<g transform="translate(118 108)">` +
+          [
+            ['#FFD75E', 6],
+            ['#C9D6E2', 4],
+          ]
+            .map(
+              ([color, w]) =>
+                `<circle class="hierro-onda" r="76" fill="none" stroke="${color}" stroke-width="${w}" opacity="0"/>`,
+            )
+            .join('') +
+          `<g class="hierro-moleculas" opacity="0">${[-150, -90, -30, 40, 140]
+            .map((a) => {
+              const [[x, y]] = arco(0, 0, 97, 97, a, a, 1);
+              return `<g transform="translate(${red1(x)} ${red1(y)}) rotate(${a + 60}) scale(1.15)">${imagen('img/accesorios/molecula-hierro.webp', PULSERA_IMG.molecula)}</g>`;
+            })
+            .join('')}</g></g>`
+        : '',
   },
   // Sombrero de chalán: al saludar (`c.saluda`, POSE_TIENDA y poseInicio) trae sus tres dibujos y el CSS los turna con
   // las fases de la pose (anim-chalan): en la cabeza, en alto y contra el pecho. js/movimiento.js lleva el pulgar con la
@@ -3901,6 +3960,17 @@ const POSE_TIENDA = {
   monoConcentracion: { animo: 'feliz', ctx: { suelta: true } },
   gorraModoMaraton: { animo: 'feliz', ctx: { gira: true } },
   sombreroSerums: { animo: 'sonriente', ctx: { racha: 7 } },
+  // Se mira las muñecas, junta fuerza, la suelta y queda sereno. El segundo juego de ojos y boca es la sorpresa
+  pulserasHierro: {
+    animo: 'feliz',
+    ojos: 'brillantes',
+    ojosFin: 'asombro1',
+    boca: 'abierta',
+    bocaFin: 'asombro1',
+    brazos: 'poder',
+    ctx: { poder: true },
+    anim: 'anim-hierro',
+  },
   // Saluda, agarra el ala, levanta el sombrero y hace la venia
   sombreroChalan: {
     animo: 'sonriente',
@@ -4095,17 +4165,22 @@ const ocupaIzquierda = (id) => {
 };
 // Pose de reposo del Inicio, solo de buen ánimo: con la cara de mewing imita el video; con la melena se arregla
 // el pelo (si lleva las dos, gana la cara). Si no, la de siempre.
-// Al abrir la app (`abre`), el sombrero de chalán saluda antes que todo eso, si la mano izquierda está libre.
+// Al abrir la app (`abre`), antes que todo eso, las pulseras de hierro muestran su poder si las dos manos están libres o
+// el sombrero de chalán saluda si lo está la izquierda.
 const poseInicio = (animo, equip, abre = false) =>
   animo !== 'sonriente' && animo !== 'feliz'
     ? null
-    : abre && equip.includes('sombreroChalan') && !equip.some(ocupaIzquierda)
-      ? POSE_TIENDA.sombreroChalan
-      : equip.includes('caraMewing')
-        ? POSE_TIENDA.caraMewing
-        : equip.includes('melenaAlViento')
-          ? POSE_TIENDA.melenaAlViento
-          : null;
+    : abre &&
+        equip.includes('pulserasHierro') &&
+        !equip.some((id) => ocupaIzquierda(id) || DIBUJO_ACC[id]?.capa === 'mano')
+      ? POSE_TIENDA.pulserasHierro
+      : abre && equip.includes('sombreroChalan') && !equip.some(ocupaIzquierda)
+        ? POSE_TIENDA.sombreroChalan
+        : equip.includes('caraMewing')
+          ? POSE_TIENDA.caraMewing
+          : equip.includes('melenaAlViento')
+            ? POSE_TIENDA.melenaAlViento
+            : null;
 
 // ---------- Efectos del ánimo ----------
 const ESTRELLA_D = `M${polilinea(Array.from({ length: 10 }, (_, i) => arco(0, 0, i % 2 ? 4 : 9, i % 2 ? 4 : 9, i * 36 - 90, 0, 1)[0]))} Z`;
@@ -4319,7 +4394,7 @@ function ojeras(etapa, nivel, d, p) {
     fin = STAGES[etapa + 1].min;
   return `<g class="hemi-ojeras" opacity="${+((fin - nivel) / (fin - min)).toFixed(3)}">${trazo(d, p.oscuro, 2.4, 'stroke-opacity=".7"')}</g>`;
 }
-function perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon, brazo }) {
+function perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon, brazo, enMuneca }) {
   const ropa = (parte) => puesto.map((id) => DIBUJO_ACC[id].perfil[parte] || '').join('');
   const abierta = ['sonrisa', 'abierta', 'grande', 'grito', 'risa', 'euforia', 'llanto'].includes(a.boca);
   const cuerpo = PERFIL.lomo + (abierta ? PERFIL.abierta : PERFIL.cerrada);
@@ -4347,7 +4422,7 @@ function perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon
       svg:
         recto(ps) +
         mano.map((id) => DIBUJO_ACC[id].svg({ ...c, mano: b.palma, k: `p${k}` })).join('') +
-        guante(...ps.at(-1), b.ang, b.tipo, b.espejo),
+        enMuneca(b, guante(...ps.at(-1), b.ang, b.tipo, b.espejo)),
     };
   };
   // Con el porta-suero, un brazo lo lleva y el otro va suelto; sin él, los dos se balancean (js/movimiento.js)
@@ -4526,11 +4601,23 @@ function hemi({
   const dePerfil = (paseante || camina) && puesto.every((id) => DIBUJO_ACC[id].perfil);
   // Lo que se ve solo de frente: al caminar de perfil el CSS lo esconde, después de girarlo
   const frente = (svg) => (dePerfil ? `<g class="suero-frente"><g class="suero-gira">${svg}</g></g>` : svg);
+  // El guante con lo que lleva en la muñeca, por detrás y por delante
+  const enMuneca = (b, mano) => {
+    const [x, y] = b.ps.at(-1),
+      parte = (cual) =>
+        de('muneca')
+          .map(
+            (id) =>
+              `<g class="hemi-pulsera" data-accesorio="${id}" transform="translate(${x} ${y}) rotate(${red1(b.ang)})">${DIBUJO_ACC[id][cual]({ ...c, giro: b.ang })}</g>`,
+          )
+          .join('');
+    return parte('detras') + mano + parte('svg');
+  };
   const brazo = (b, item = '', antes = '') =>
     recto(b.ps) +
     antes +
     `<g class="hemi-mano" data-brazo="${b.ps.flat().join(' ')}" data-giro="${red1(b.ang)}"${latex ? ' data-latex="1"' : ''}>${item}` +
-    guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo, latex) +
+    enMuneca(b, guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo, latex)) +
     '</g>';
 
   let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : quitaN95 ? 'n95' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
@@ -4639,14 +4726,16 @@ function hemi({
   // Asa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   if (mochila) s += asaHemi();
   if (dePerfil)
-    s += '</g></g>' + perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon, brazo });
+    s +=
+      '</g></g>' +
+      perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon, brazo, enMuneca });
   const escudo = de('escudo')[0];
   const conEscudo = () => {
     const { brazo: ps, giro, dedos } = DIBUJO_ACC[escudo];
     const b = datosBrazo(ps, 'puno', false, giro);
     return (
       (dePerfil
-        ? `<g class="suero-frente">${recto(ps)}</g><g class="suero-perfil" opacity="0"><g class="suero-ida">${recto(PERFIL.jala)}</g></g>${guante(...ps.at(-1), b.ang, b.tipo, b.espejo, latex)}`
+        ? `<g class="suero-frente">${recto(ps)}</g><g class="suero-perfil" opacity="0"><g class="suero-ida">${recto(PERFIL.jala)}</g></g>${enMuneca(b, guante(...ps.at(-1), b.ang, b.tipo, b.espejo, latex))}`
         : brazo(b)) +
       capa('escudo') +
       (dedos ? dedos(latex ? GUANTE_LATEX : GUANTE) : '')
