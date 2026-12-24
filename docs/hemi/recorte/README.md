@@ -334,3 +334,9 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 - **Medidas:** el script imprime las cajas de `MORSA_IMG` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/morsa.py`
 - **Comprobar:** `npx playwright test tests/morsa.spec.js --project=http --project=file`.
+
+## Bisturí dorado (`bisturi.py`)
+
+`img/accesorios/bisturi.webp` desde `docs/hemi/referencias/bisturi-dorado/bisturi.webp` (fondo verde).
+
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/bisturi.py`. Imprime `BISTURI_IMG` para `js/mascota.js`.
