@@ -65,23 +65,33 @@ desplazamiento) o el botón de percha en la esquina del cuadro. El menú del nav
 
 Enojado también va, con su cara seria.
 
-**Pantalla** (`#armario`, sin pestaña propia: queda marcada Inicio). Hemi en grande sobre el fondo del vestidor y sus
-accesorios comprados o ganados, por zona (cabeza, ojos, cara…). Un toque se lo pone o se lo quita. Sin accesorios, un
-enlace a la Tienda. La Tienda sigue vendiendo y conserva «Ponérselo». No hay campo nuevo en la partida.
+**Pantalla** (`#armario`, sin pestaña propia: queda marcada Inicio). El vestidor de fondo, con Hemi en grande sobre la
+alfombra; el casillero se va cuando él llega ahí. Sus accesorios comprados o ganados van por zona (cabeza, ojos, cara…), en
+computadora a la derecha y en celular debajo. Un toque se lo pone o se lo quita, con un giro rápido y brillos. Sin
+accesorios, un enlace a la Tienda. La Tienda sigue vendiendo y conserva «Ponérselo». No hay campo nuevo en la partida.
 
 ## Imágenes de Jorge
 
-| Imagen | Medida | Cómo |
-|---|---|---|
-| Casillero cerrado | PNG sin fondo, 1400 × 1700 | Ancho, para que Hemi quepa. Placa del nombre **vacía**: el nombre lo escribe la app |
-| Casillero abierto | Igual, en el mismo sitio exacto | Puerta abierta hacia la **derecha**, interior vacío hasta el piso, sin Hemi |
-| Fondo del vestidor | 1080 × 1350 | Piso libre en el tercio de abajo, sin casillero ni Hemi |
-| Fondos de etapa (5) | 1080 × 1350 | Igual: piso libre, sin Hemi ni texto, nada importante en los bordes |
-| Vaso sanguíneo (opcional) | 1080 × 1350 | Visto por dentro, como túnel, sin Hemi |
-| Reacciones (opcionales) | Cuerpo entero, fondo blanco | Dedo que hunde la mejilla, se frota un ojo, se tapa la boca, salta agarrándose un pie |
+Medidas y zonas libres en `guia-imagenes.webp`. Estilo común: caricatura 2D de colores alegres, luz suave, fondo un poco
+desenfocado, sin personajes, letras ni marcas de agua.
 
-La puerta va a la derecha para que Hemi, que llega por la izquierda, no pase por delante de ella; si el casillero sale en
-el otro lado, la app lo voltea, y por eso no puede llevar letras. Mientras no lleguen, se usa el dibujo del boceto.
+| N.º | Imagen | Medida | Cómo |
+|---|---|---|---|
+| 1 | Vestidor para computadora | 1920 × 1080 | Pared menta, focos cálidos, barra con batas, ventana ovalada, repisas, banco y alfombra turquesa a la izquierda. Tercio derecho solo pared y piso: ahí va la lista de accesorios |
+| 2 | Vestidor para celular | 1080 × 1350 | El mismo lugar, con la alfombra al centro |
+| 3 | Casillero cerrado | PNG sin fondo, 1400 × 1700 | Ancho, para que quepa Hemi. Placa del nombre **vacía**: la escribe la app |
+| 4 | Casillero a medio abrir | Igual | En el mismo sitio exacto del lienzo |
+| 5 | Casillero abierto | Igual | Puerta hacia la **derecha** e interior vacío hasta el piso |
+| 6 | Vaso sanguíneo por dentro | 1600 × 1600 | Túnel con luz al fondo, centro libre, glóbulos sin cara a los lados |
+| 7 a 11 | Fondo de cada etapa | 1080 × 1350 | Piso libre en el tercio de abajo, nada importante en los bordes |
+| 12 a 15 | Reacciones (opcionales) | Hemi de cuerpo entero, fondo blanco | Dedo que hunde la mejilla, se frota un ojo, se tapa la boca, salta agarrándose un pie |
+
+- El vestidor va sin espejo (tendría que reflejar a Hemi), sin casillero y sin accesorios de la Tienda (parecerían
+  comprados), y sin rojo ni vino detrás de Hemi.
+- La puerta va a la derecha para que Hemi, que llega por la izquierda, no pase por delante de ella; si el casillero sale en
+  el otro lado, la app lo voltea, y por eso no puede llevar letras.
+- Barra, mini Hemis, caminata, las demás reacciones, enojo y destellos se hacen sin imágenes. Mientras no lleguen las otras,
+  se usan los dibujos de los bocetos.
 
 ## Enfoques
 
