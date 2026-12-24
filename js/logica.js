@@ -43,6 +43,7 @@ function ensureDaily() {
   if (cerrarDias()) cambio = true;
   if (vigilarSalud()) cambio = true;
   if (otorgarPrendas().length) cambio = true;
+  if (vigilarPendientes()) cambio = true;
   if (checkLog()) cambio = true; // una partida vieja que ya cumple un logro lo gana al abrir
   if (cambio) save();
 }
@@ -147,9 +148,11 @@ const reaccionNota = (nota) =>
 
 // Hemi tal como está ahora (etapa, salud, ánimo, accesorios). `cambios` permite forzar algo.
 function hemiAhora(cambios = {}) {
-  const etapa = stageOf(levelInfo(S.xp).l);
+  const nivel = levelInfo(S.xp).l,
+    etapa = stageOf(nivel);
   return hemi({
     etapa,
+    nivel,
     mochila: etapa < ETAPA_SIN_MOCHILA || S.mochila,
     salud: salud(),
     animo: animo(),
@@ -226,6 +229,17 @@ function dueList() {
       .filter((id) => !r.hechas.includes(id) && S.srs[id] && S.srs[id].due <= r.fecha && porId.has(id))
       .map((id) => porId.get(id))
   );
+}
+
+// Logro Hemostasia: recuerda el máximo de pendientes hasta que llegan a cero. Devuelve si cambió algo.
+function vigilarPendientes() {
+  const n = dueList().length,
+    antes = S.pendientesRecord;
+  // sin nada repasado hoy no hay mérito: las pendientes salieron del banco, o este no cargó
+  if (!n && !S.repasoHoy?.hechas.length) return false;
+  if (!n && antes >= HEMOSTASIA_PENDIENTES) marcar('hemostasia');
+  S.pendientesRecord = n ? Math.max(antes, n) : 0;
+  return S.pendientesRecord !== antes;
 }
 
 // ---------- Misiones del día ----------
@@ -324,6 +338,12 @@ function misionesDelDia() {
   }
   return lista;
 }
+// Se abrió el cofre de hoy: suma a la racha si el último fue ayer.
+function sumarCofre() {
+  const { ultimo, dias } = S.cofreRacha,
+    hoy = S.daily.date;
+  S.cofreRacha = { ultimo: hoy, dias: ultimo === addDays(hoy, -1) ? dias + 1 : 1 };
+}
 const cofreDelDia = () => MISIONES[S.daily.etapa ?? stageOf(levelInfo(S.xp).l)].cofre;
 
 // ---------- Recompensas y logros ----------
@@ -356,11 +376,27 @@ function gain(c, x) {
 }
 // Accesorios que da un logro (uno o varios).
 const itemsDe = (l) => [].concat(l.item || []);
+// Especialidades del banco que cuentan para los logros: las que tienen LOGRO_ESPECIALIDAD preguntas reales o más.
+function cursosDelBanco() {
+  const n = {};
+  for (const q of allQ()) if (!q.ejemplo) n[q.curso] = (n[q.curso] || 0) + 1;
+  return Object.keys(n).filter((c) => n[c] >= LOGRO_ESPECIALIDAD);
+}
+const marcar = (id) => {
+  if (!S.marcas.includes(id)) S.marcas.push(id);
+};
+// Sin f(), se gana al llegar a la meta (una meta 0 no se puede cumplir todavía).
+function cumplido(l) {
+  if (l.f) return l.f();
+  const [va, meta] = l.progreso();
+  return meta > 0 && va >= meta;
+}
 // Da los logros cumplidos que faltan. Devuelve si ganó alguno.
 function checkLog() {
-  const antes = S.logros.length;
+  const antes = S.logros.length,
+    avisos = [];
   LOG.forEach((l) => {
-    if (S.logros.includes(l.id) || !l.f()) return;
+    if (S.logros.includes(l.id) || !cumplido(l)) return;
     S.logros.push(l.id);
     const premio = [];
     if (l.monedas) {
@@ -371,12 +407,22 @@ function checkLog() {
     for (const id of itemsDe(l))
       if (!S.owned.includes(id)) {
         S.owned.push(id);
-        premio.push(accesorio(id).n);
+        premio.push(accesorio(id).n + (DIBUJO_ACC[id] ? '' : ', en el taller'));
       }
     if (l.equipa) itemsDe(l).forEach(equipar);
     if (l.foto) celebrar(l, premio);
-    else toast('Logro: ' + l.n + (premio.length ? ' (' + premio.join(' y ') + ')' : ''));
+    else avisos.push({ l, premio });
   });
+  const entre = (premio) => (premio.length ? ' (' + premio.join(' y ') + ')' : '');
+  if (avisos.length > 3) {
+    // una partida vieja que ya cumplía varios: un solo aviso, para no tapar la pantalla
+    const monedas = avisos.reduce((t, { l }) => t + (l.monedas || 0), 0),
+      cosas = avisos.flatMap(({ l, premio }) => premio.slice(l.monedas ? 1 : 0));
+    toast(
+      `Ganaste ${avisos.length} logros: ${avisos.map(({ l }) => l.n).join(', ')}` +
+        entre([...(monedas ? [`+${monedas} monedas`] : []), ...cosas]),
+    );
+  } else for (const { l, premio } of avisos) toast('Logro: ' + l.n + entre(premio));
   return S.logros.length > antes;
 }
 
@@ -412,7 +458,11 @@ function alternarAccesorio(id) {
 }
 // Por qué un accesorio aún no se puede comprar (null si se puede o ya es tuyo) y en qué fase de grieta va su "?".
 function bloqueo(a) {
-  if (S.owned.includes(a.id)) return null;
+  const tuyo = S.owned.includes(a.id),
+    l = LOG.find((x) => itemsDe(x).includes(a.id));
+  // Premio de logro sin dibujo: si ya lo ganó, es suyo y se destapa cuando llegue
+  if (l && !DIBUJO_ACC[a.id]) return { motivo: 'taller', fase: 0, logro: l.id, tuyo };
+  if (tuyo) return null;
   const nivel = levelInfo(S.xp).l;
   const porEtapa = (motivo, etapa) =>
     nivel >= STAGES[etapa].min
@@ -425,7 +475,6 @@ function bloqueo(a) {
         };
   if (a.c) return DIBUJO_ACC[a.id] ? porEtapa('etapa', a.etapa) : { motivo: 'taller', fase: 0 };
   if (a.etapa) return porEtapa('prenda', a.etapa);
-  const l = LOG.find((x) => itemsDe(x).includes(a.id));
   if (!l) return null;
   const p = l.progreso && l.progreso();
   if (!p) return { motivo: 'logro', logro: l.id, fase: 0 };
@@ -512,6 +561,7 @@ function record(q, sel, conf, mode) {
   a.last = ok;
   a.ts = Date.now(); // memoria: cuándo se respondió por última vez
   S.ans[q.id] = a;
+  S.rachaSeguro = ok && conf === 'seguro' ? S.rachaSeguro + 1 : 0;
   if (ok) {
     S.ok++;
     d.ok++;
@@ -535,8 +585,10 @@ function record(q, sel, conf, mode) {
     if (ok) {
       d.revOk = (d.revOk || 0) + 1;
       s.box++; // aciertos seguidos en el repaso
-      if (s.box > REPASO_DIAS.length) delete S.srs[q.id];
-      else {
+      if (s.box > REPASO_DIAS.length) {
+        delete S.srs[q.id];
+        S.dominadas++;
+      } else {
         s.due = addDays(t, REPASO_DIAS[s.box - 1]);
         s.danger = false;
       }
@@ -552,6 +604,7 @@ function record(q, sel, conf, mode) {
   }
   const rh = S.repasoHoy;
   if (mode === 'repaso' && rh && rh.ids.includes(q.id) && !rh.hechas.includes(q.id)) rh.hechas.push(q.id);
+  vigilarPendientes();
   if (d.n === m.min) {
     if (S.lastDay === addDays(t, -1)) S.streak++;
     else if (S.lastDay !== t) S.streak = 1;
@@ -605,6 +658,26 @@ function resultadoExamen(q) {
   };
 }
 
+// Lo que un examen de 20+ (práctica o simulacro) suma a los logros.
+function anotarExamen(q, nota) {
+  const banco = q.list.filter((x) => !x.externa),
+    curso = banco[0].curso;
+  if (S.ultimaNota20 !== null && S.ultimaNota20 < 10 && nota >= 14) marcar('rce');
+  S.ultimaNota20 = nota;
+  if (nota >= 17) S.examenes17++;
+  if (nota >= 16 && banco.every((x) => x.dificultad === 'Difícil' || x.dificultad === 'Muy difícil'))
+    marcar('manoCirujano');
+  if (nota >= 14 && banco.every((x) => x.curso === curso) && !S.rotacionCursos.includes(curso))
+    S.rotacionCursos.push(curso);
+  if (
+    nota >= 14 &&
+    q.mode === 'simulacro' &&
+    banco.length >= 100 &&
+    cuentaParaMisionSim(banco.length, q.segundos)
+  )
+    marcar('simulacroFuego');
+}
+
 // Cierra el examen en curso: da la XP y las monedas, y actualiza los logros. Devuelve el resultado.
 function cerrarExamen() {
   if (!Q || Q.cerrado || !Q.res.length) return null;
@@ -621,6 +694,7 @@ function cerrarExamen() {
   }
   // notas del día para las misiones de Residente y Especialista (práctica, simulacro o banco repetido)
   if (Q.mode === 'practica' || Q.mode === 'simulacro') {
+    if (n >= BONUS_MIN_PREGUNTAS) anotarExamen(Q, r.notaExacta);
     if (n >= 30) d.nota30 = Math.max(d.nota30 || 0, r.notaExacta);
     if (Q.mode === 'simulacro' && n >= 40 && cuentaParaMisionSim(n, Q.segundos))
       d.notaSim40 = Math.max(d.notaSim40 || 0, r.notaExacta);

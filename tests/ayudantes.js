@@ -29,6 +29,28 @@ const LOGROS = [
   'bancoSangre',
   'ferritina',
   'celulaMadre',
+  // 24 de diciembre de 2026 (tests/logros.spec.js)
+  'ritmoSinusal',
+  'cicloCircadiano',
+  'primeraGuardia',
+  'policitemia',
+  'rce',
+  'saturacion',
+  'manoCirujano',
+  'simulacroFuego',
+  'interconsulta',
+  'rotacion',
+  'hemograma',
+  'memoria',
+  'hemostasia',
+  'ojoClinico',
+  'pasarela',
+  'maduracion',
+  'investigador1',
+  'investigador2',
+  'investigador3',
+  'investigador4',
+  'investigador5',
 ];
 // XP por acierto según la dificultad (20 × factor) y por error.
 const XP_DIF = { Fácil: 15, Media: 20, Difícil: 30, 'Muy difícil': 35 };

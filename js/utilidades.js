@@ -47,7 +47,7 @@ function toast(m) {
   d.className = 'toast';
   d.textContent = m;
   $('#toasts').appendChild(d);
-  setTimeout(() => d.remove(), 3200);
+  setTimeout(() => d.remove(), Math.max(3200, m.length * 60)); // uno largo da tiempo de leerlo
 }
 
 // Identificador único corto: prefijo + tiempo + azar (p. ej. "clz3k9a4f2q").

@@ -578,6 +578,44 @@ test.describe('fusión de progreso entre dispositivos', () => {
     expect(r).toEqual({ xp: 190, coins: 40, total: 15, inventario: { sulfato: 4, guardia: 1 } });
   });
 
+  test('los contadores de los logros nuevos se combinan sin perder nada', async ({ app, page }) => {
+    await app.abrir();
+    const r = await fusionar(
+      page,
+      {
+        examenes17: 2,
+        dominadas: 5,
+        marcas: ['rce'],
+        rotacionCursos: [],
+        cofreRacha: { ultimo: dia(-1), dias: 3 },
+      },
+      {
+        examenes17: 3,
+        dominadas: 9,
+        marcas: ['rce', 'hemostasia'],
+        rotacionCursos: ['Pediatría'],
+        cofreRacha: { ultimo: HOY, dias: 4 },
+      },
+      {
+        examenes17: 4,
+        dominadas: 6,
+        marcas: ['rce', 'manoCirujano'],
+        rotacionCursos: ['Cardiología'],
+        cofreRacha: { ultimo: HOY, dias: 1 },
+      },
+    );
+    expect(r).toEqual({
+      examenes17: 5,
+      dominadas: 10,
+      marcas: ['rce', 'manoCirujano', 'hemostasia'],
+      rotacionCursos: ['Cardiología', 'Pediatría'],
+      cofreRacha: { ultimo: HOY, dias: 4 },
+    });
+    // el otro dispositivo aún no tenía los campos (versión anterior): no se borra nada
+    const s = await fusionar(page, {}, { dominadas: 2, marcas: ['rce'] }, { xp: 5 });
+    expect(s).toEqual({ dominadas: 2, marcas: ['rce'], xp: 5 });
+  });
+
   test('un premio que ganaron los dos dispositivos antes de sincronizar se paga una sola vez', async ({
     app,
     page,

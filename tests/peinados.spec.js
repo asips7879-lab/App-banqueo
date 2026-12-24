@@ -170,6 +170,45 @@ test('amboSalaOperaciones: deja ver ojos, cejas, mochila y burbujas', async ({ a
   expect(tapado.filter((t) => !deLaMano.includes(t))).toEqual([]);
 });
 
+// Al quitársela, el brazo izquierdo cambia de sitio: se compara con el mismo brazo y sin la N95
+test('n95Batalla: deja ver ojos, cejas, mochila y burbujas, puesta y en la mano', async ({ app, page }) => {
+  await app.abrir();
+  const casos = await page.evaluate((caras) => {
+    const equip = ['n95Batalla'];
+    BRAZOS.pruebaN95 = { ...BRAZOS.saludo, ...N95_CUELGA };
+    return [
+      ...caras.map((c) => [JSON.stringify(c), hemi({ ...c, equip }), hemi(c)]),
+      [
+        'en la mano',
+        hemi({ animo: 'sonriente', equip, pose: { ctx: { suelta: true } } }),
+        hemi({ animo: 'sonriente', pose: { brazos: 'pruebaN95' } }),
+      ],
+    ];
+  }, CARAS);
+  for (const [cara, svg, sin] of casos) expect.soft(await tapadosPx(page, svg, sin), cara).toEqual([]);
+});
+
+// La manga larga viste el brazo que sujeta la correa: ese punto de la mochila ya lo tapaba el brazo, solo cambia de color
+test('ternoSustentacion: deja ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
+  await app.abrir();
+  const [casos, alBrazo] = await page.evaluate((caras) => {
+    const equip = ['ternoSustentacion'],
+      pose = POSE_TIENDA.ternoSustentacion;
+    return [
+      [...caras, { animo: pose.animo, pose }].map((c) => [JSON.stringify(c), hemi({ ...c, equip }), hemi(c)]),
+      Math.min(...muestrearCurva(BRAZOS.saludo.d).map(([x, y]) => Math.hypot(x - 203, y - 148))),
+    ];
+  }, CARAS);
+  expect(alBrazo).toBeLessThan(3.2); // la mitad del ancho del brazo
+  for (const [cara, svg, sin] of casos)
+    expect
+      .soft(
+        (await tapadosPx(page, svg, sin)).filter((t) => t !== 'mochila 203,148'),
+        cara,
+      )
+      .toEqual([]);
+});
+
 // Con los ojos a medio cerrar los lentes bajan, y el marco cruza el borde de abajo del ojo (como en el dibujo de Jorge)
 test('lentesProfesorAnatomia: dejan ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
   await app.abrir();

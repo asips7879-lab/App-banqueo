@@ -289,3 +289,12 @@ Pasa el video de Jorge (1920 Ã— 1080) a vertical 9:16 para el cartel del logro Â
 - **Medidas:** el script imprime las cajas de `LATEX` (`js/mascota.js`); el ambo usa `BATA_CAFE_IMG` y la manga, `MANGA_IMG`.
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/ambo.py`
 - **Comprobar:** `npx playwright test tests/ambo-operaciones.spec.js --project=http --project=file`.
+
+## N95 de batalla (`n95.py`)
+
+- **Entra:** `docs/hemi/referencias/n95/` (`n95.webp`, `n95-mano.webp` y `n95-marca.webp`, con su propia transparencia;
+  `hemi.webp` y `hemi-marca.webp` son solo referencia).
+- **Sale:** `img/accesorios/n95.webp`, `n95-mano.webp` y `n95-marca.webp`.
+- **Medidas:** el script imprime las cajas de `N95_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/n95.py`
+- **Comprobar:** `npx playwright test tests/n95.spec.js --project=http --project=file`.

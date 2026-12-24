@@ -153,7 +153,7 @@ test.describe('niveles, etapas y celebración', () => {
       S.xp = xpDelNivel(8) - 10;
       return [gain(0, xpDelNivel(20) - S.xp).abrieron, avisoTienda(0), avisoTienda(1)];
     });
-    expect(r).toEqual([24, '', 'Se abrió 1 accesorio en la tienda.']);
+    expect(r).toEqual([25, '', 'Se abrió 1 accesorio en la tienda.']);
   });
 
   test('subir de nivel: aviso y Hemi celebra en los resultados', async ({ app, page }) => {
@@ -644,7 +644,7 @@ test.describe('logros', () => {
     await expect(app.toasts()).toContainText('Logro: Oxigenado (Bandana de O₂)');
   });
 
-  test('Progreso: tarjetas, aciertos por curso y los 15 logros', async ({ app, page }) => {
+  test('Progreso: tarjetas, aciertos por curso y los 32 logros', async ({ app, page }) => {
     await app.abrir({
       vista: 'progreso',
       estado: {
@@ -669,7 +669,7 @@ test.describe('logros', () => {
     const barras = page.locator('.hbar');
     await expect(barras.locator('b')).toHaveText(['Pediatría', 'Salud Pública', 'Cardiología']);
     await expect(page.locator('.logro.got')).toHaveCount(2);
-    await expect(page.locator('.logro')).toHaveCount(15);
+    await expect(page.locator('.logro')).toHaveCount(32);
     await expect(page.locator('.logro', { hasText: 'SatO₂ 100 %' })).toContainText(
       'Corona SatO₂ 100 % (exclusivo)',
     );
