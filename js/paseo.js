@@ -8,7 +8,7 @@ const PASEO = {
   giro: 220, // milisegundos en voltear hacia donde va
   quietos: ['dormido', 'agotado'],
 };
-let lugarHemi = 0.5; // 0, a la izquierda del cuarto; 1, a la derecha
+let lugarHemi = 0.5; // 0, a la izquierda del cuarto; 1, a la derecha. La cámara del fondo va igual (--camara)
 let relojPaseo = 0;
 
 const sitioLibre = (anda) => anda.parentElement.clientWidth - anda.offsetWidth - anda.offsetLeft;
@@ -21,25 +21,39 @@ function dondeEsta(anda) {
 async function caminar(anda, hasta, velocidad = PASEO.velocidad) {
   const desde = dondeEsta(anda),
     svg = anda.querySelector('svg.mascot'),
-    largo = (Math.abs(hasta - desde) * sitioLibre(anda) * 240) / anda.offsetWidth;
+    cuarto = anda.parentElement,
+    ancho = cuarto.clientWidth,
+    // el fondo lo sigue; al ir al casillero (ocupado) se queda quieto
+    capas = anda.ocupado ? [] : [...cuarto.querySelectorAll('.capa-fondo')],
+    campo = capas.length ? Math.min(capas[0].offsetWidth - ancho, ancho * 1.2) : 0, // --campo, en el css
+    largo = (Math.abs(hasta - desde) * (sitioLibre(anda) + campo) * 240) / anda.offsetWidth;
   if (largo < 4) return;
   const en = (x) => ({ translate: `calc((100cqw - var(--hemi) - var(--saliente)) * ${x})` });
-  const anim = anda.animate([en(desde), en(hasta)], {
+  const tiempo = {
     delay: PASEO.giro,
     duration: Math.max(700, (largo / velocidad) * 1000),
     easing: 'cubic-bezier(0.35, 0, 0.65, 1)',
     fill: 'both',
-  });
-  anda.tramo = { anim, largo, desde, hasta };
+  };
+  const anim = anda.animate([en(desde), en(hasta)], tiempo),
+    camara = capas.map((c) =>
+      c.animate(
+        [desde, hasta].map((x) => ({ translate: `calc(var(--campo) * var(--sigue) * ${0.5 - x})` })),
+        tiempo,
+      ),
+    );
+  anda.tramo = { anim, camara, largo, desde, hasta };
   svg.classList.toggle('izq', hasta < desde);
   svg.classList.add('gira');
   setTimeout(() => anda.tramo?.anim === anim && svg.classList.add('camina'), PASEO.giro);
   try {
     await anim.finished;
     anda.style.setProperty('--lugar', hasta);
+    if (camara.length) cuarto.style.setProperty('--camara', hasta);
     if (anda.isConnected) lugarHemi = hasta;
     anim.cancel();
   } catch (e) {} // lo detuvieron a medio camino
+  camara.forEach((a) => a.cancel());
   if (anda.tramo.anim !== anim) return; // ya va a otro lado
   anda.tramo = null;
   svg.classList.remove('camina', 'gira');
@@ -48,7 +62,9 @@ async function caminar(anda, hasta, velocidad = PASEO.velocidad) {
 function detener(anda) {
   clearTimeout(relojPaseo);
   anda.ocupado = true;
-  anda.style.setProperty('--lugar', dondeEsta(anda));
+  const x = dondeEsta(anda);
+  anda.style.setProperty('--lugar', x);
+  anda.parentElement.style.setProperty('--camara', x);
   anda.tramo?.anim.cancel();
 }
 

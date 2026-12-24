@@ -164,7 +164,9 @@ Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno
 
 **Hemi fluido y expresiones** (23 de diciembre de 2026). Las caras calcan las 9 láminas de emociones de Jorge y los movimientos siguen sus videos (saludo, salto y celebración). `js/movimiento.js` mueve cuerpo, brazos, piernas y cara cuadro a cuadro: `PARTITURAS` tiene los tiempos de cada ánimo. Los brazos se doblan y la mano llega con retraso, las rodillas ceden y los pies quedan en el piso. `POSES_FLUIDAS` hace lo mismo con las poses de la tienda (corre, baila, toma café, anota…). En las poses por escenas (medalla de platino, cara de mewing, escudo y halo) el brazo cruza de una escena a otra y el CSS cambia guante, ojos y efecto. El martillo, la linterna de pupilas y el charco de las botas tienen su partitura. Es la regla para todos los accesorios, también los que vengan: `tests/hemi.spec.js` falla si uno no se mueve así. El CSS conserva parpadeo, mirada, burbujas y efectos. Con `prefers-reduced-motion` queda el dibujo quieto.
 
-**Hemi en su cuarto** (24 de diciembre de 2026). En Inicio, Hemi vive en la tercera tarjeta y la recorre de lado a lado, lleve lo que lleve (`js/paseo.js`): se detiene, saluda, mira al cursor y vuelve a caminar, de perfil y con los brazos al compás (partitura `paseo` de `js/movimiento.js`); con un accesorio sin dibujo de lado, de frente con los ojos hacia donde va. No camina dormido, agotado ni indignado, ni con movimiento reducido. El fondo es provisional hasta que lleguen los de cada etapa.
+**Hemi en su cuarto** (24 de diciembre de 2026). En Inicio, Hemi vive en la tercera tarjeta y la recorre de lado a lado, lleve lo que lleve (`js/paseo.js`): se detiene, saluda, mira al cursor y vuelve a caminar, de perfil y con los brazos al compás (partitura `paseo` de `js/movimiento.js`); con un accesorio sin dibujo de lado, de frente con los ojos hacia donde va. No camina dormido, agotado ni indignado, ni con movimiento reducido.
+
+**Fondo vivo por etapa** (24 de diciembre de 2026; `js/fondos.js`, diseño en `docs/superpowers/specs/2026-12-24-fondo-cachimbo-design.md`). Cachimbo tiene el campus al atardecer: la cámara sigue a Hemi, siete grupos caminan por los senderos y otros conversan, y se mueven el cielo, las aves y las hojas. Quieto con movimiento reducido. Externo, Interno, Residente y Especialista llevan uno provisional hasta que lleguen sus láminas.
 
 **Aire arriba al saltar** (15 de diciembre de 2026): el de la explicación (`.fb-hemi`) y el de Resultados (`.res-hemi`) tienen aire encima, para que lo que lleva en la cabeza (hasta el sombrero de mago) no se corte al saltar. El indignado no salta y no lo lleva.
 
@@ -597,7 +599,8 @@ app-banqueo/
 │   ├── nube.js           ← Nube: cuentas (registro, entrar, recuperar, salir, borrar) y sincronización con Supabase
 │   ├── mascota.js        ← hemi({ etapa, salud, animo, equip, extra, ctx, cls }): Hemi en SVG por capas
 │   ├── movimiento.js     ← partituras: el movimiento fluido de Hemi
-│   ├── paseo.js          ← la caminata de Hemi por su cuarto
+│   ├── fondos.js         ← FONDOS: el fondo vivo del cuarto, por etapa
+│   ├── paseo.js          ← la caminata de Hemi por su cuarto, y la cámara del fondo
 │   ├── cuaderno.js       ← datos del Cuaderno de errores: agregar, nota personal, archivar, quitar, lista de repaso
 │   ├── vistas/
 │   │   ├── inicio.js     ← vInicio

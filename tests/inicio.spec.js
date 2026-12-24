@@ -97,9 +97,10 @@ const caminata = (page, desde, hasta) =>
         escala = 240 / anda.offsetWidth;
       anda.style.setProperty('--lugar', desde);
       const llega = caminar(anda, hasta),
-        { anim } = anda.tramo;
+        { anim, camara } = anda.tramo,
+        suelo = document.querySelector('.campus') || anda.parentElement; // el campus se corre con la cámara
       await new Promise((r) => setTimeout(r, PASEO.giro + 60)); // ya de lado
-      anim.pause();
+      [anim, ...camara].forEach((a) => a.pause());
       svg.getAnimations({ subtree: true }).forEach((a) => a instanceof CSSTransition && a.finish());
       const h = armarHemi(svg, false, PARTITURAS.paseo),
         visto = (e) => e && getComputedStyle(e).opacity === '1',
@@ -110,7 +111,7 @@ const caminata = (page, desde, hasta) =>
       let fuera = 0;
       const { activeDuration } = anim.effect.getComputedTiming();
       for (let i = 0; i <= 60; i++) {
-        anim.currentTime = PASEO.giro + (activeDuration * i) / 60.001;
+        for (const a of [anim, ...camara]) a.currentTime = PASEO.giro + (activeDuration * i) / 60.001;
         moverHemi(h, 1);
         lados.add(
           !visto(perfil)
@@ -136,7 +137,9 @@ const caminata = (page, desde, hasta) =>
           [...svg.querySelectorAll('.suero-zancada .hemi-pie')].map((e) => {
             const [x, y] = e.getAttribute('transform').match(/-?[\d.]+/g);
             return {
-              x: +x + anda.getBoundingClientRect().left * escala * signo,
+              x:
+                +x +
+                (anda.getBoundingClientRect().left - suelo.getBoundingClientRect().left) * escala * signo,
               apoyado: SUELO - y < 0.5,
             };
           }),
@@ -190,18 +193,20 @@ test('Hemi vive en su cuarto y ya no en la portada', async ({ app, page }) => {
   ).toBe(true);
 });
 
-for (const [nombre, ids, perfil] of [
+for (const [nombre, ids, perfil, xp = 1e6] of [
   ['sin nada puesto', [], true],
   ['con terno, libreta y birrete', ['ternoSustentacion'], true],
   ['con el porta-suero', ['portaSueroCompanero'], true],
   ['con el sombrero de chalán', ['sombreroChalan'], true],
   ['con el gorro de «Aprobé»', ['gorroAprobe'], false],
+  ['en el campus de Cachimbo', [], true, 150],
 ])
   test(`camina de lado a lado mirando hacia donde va, sin salirse ni resbalar: ${nombre}`, async ({
     app,
     page,
   }) => {
-    await app.abrir({ estado: con(...ids) });
+    await app.abrir({ estado: { ...con(...ids), xp } });
+    expect(await page.locator('.campus').count()).toBe(xp < 1000 ? 1 : 0);
     for (const width of [320, 390, 800, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       for (const [desde, hasta, lado, ojos] of [
@@ -270,17 +275,20 @@ test('caminar a medio saludo del sombrero de chalán no lo descoloca', async ({ 
   expect(r).not.toContain('NaN');
 });
 
-test('si el Inicio se vuelve a dibujar a medio camino, Hemi sigue donde estaba', async ({ app, page }) => {
+test('si el Inicio se vuelve a dibujar a medio camino, Hemi y el campus siguen donde estaban', async ({
+  app,
+  page,
+}) => {
   await app.abrir({ estado: neutro() });
   const r = await page.evaluate(async () => {
     clearTimeout(relojPaseo);
     const anda = document.querySelector('.anda');
     caminar(anda, 1);
-    anda.tramo.anim.currentTime = 900;
-    const x = () => document.querySelector('.anda').getBoundingClientRect().left,
+    for (const a of [anda.tramo.anim, ...anda.tramo.camara]) a.currentTime = 1500;
+    const x = () => ['.anda', '.campus'].map((s) => document.querySelector(s).getBoundingClientRect().left),
       antes = x();
     vInicio();
-    return [antes, x()];
+    return x().map((v, i) => Math.abs(v - antes[i]));
   });
-  expect(Math.abs(r[0] - r[1])).toBeLessThan(3);
+  expect(Math.max(...r)).toBeLessThan(3);
 });

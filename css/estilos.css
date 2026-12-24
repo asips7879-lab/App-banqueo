@@ -3403,9 +3403,213 @@ body.sin-sesion header .pill {
   min-height: 420px;
   padding: 0;
   overflow: hidden;
-  container-type: inline-size;
-  /* fondo provisional: faltan los de cada etapa */
+  container-type: size;
+  /* fondo provisional: faltan los de las otras etapas */
   background: linear-gradient(#cdeaf1, #e6f6f4 66%, #cfe3d3 66%, #dcebdd);
+}
+/* Fondo vivo (js/fondos.js): una lámina de 2000 × 1125 que tapa el cuarto y se corre con Hemi (--camara, como su
+   --lugar). --u es un píxel de la lámina */
+.paisaje {
+  --u: calc(max(100cqw, 100cqh * 16 / 9) / 2000);
+  --campo: min(var(--u) * 2000 - 100cqw, 120cqw); /* lo que recorre la cámara; también en js/paseo.js */
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(#a78bb5, #f5a35c 40%, #a1583f 60%, #a59584 75%);
+  pointer-events: none;
+}
+.capa-fondo {
+  --sigue: 1;
+  position: absolute;
+  bottom: 0;
+  left: calc(50cqw - var(--u) * 1000);
+  width: calc(var(--u) * 2000);
+  height: calc(var(--u) * 1125);
+  translate: calc(var(--campo) * var(--sigue) * (0.5 - var(--camara)));
+}
+.capa-fondo img {
+  position: absolute;
+  display: block;
+}
+.campus > img:first-child {
+  width: 100%;
+}
+.cielo {
+  --sigue: 0.8; /* más lejos: se corre menos */
+}
+.cielo > img:first-child {
+  left: -10%;
+  width: 120%;
+  animation: nubes 80s ease-in-out infinite alternate;
+}
+@keyframes nubes {
+  from {
+    translate: -3.75%;
+  }
+  to {
+    translate: 3.75%;
+  }
+}
+.capa-fondo .tapa {
+  left: calc(var(--u) * var(--x));
+  top: calc(var(--u) * var(--y));
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+}
+.gente {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  transform-origin: 50% 96%;
+}
+.gente:not([data-quien='banca'])::before {
+  content: '';
+  position: absolute;
+  inset: 92% 10% -1%;
+  border-radius: 50%;
+  background: rgba(45, 20, 12, 0.34);
+}
+.gente > span {
+  position: absolute;
+  inset: calc(var(--piernas) * 100%) 0 0;
+  overflow: hidden;
+}
+.gente > span img {
+  height: 100%;
+  width: 1200%;
+  animation: gente-pasos 0.9s steps(12) infinite;
+}
+.gente > img {
+  width: 100%;
+  animation: gente-rebota 0.225s ease-in-out infinite alternate;
+}
+.gente.quieta > span img {
+  animation-duration: 3s;
+}
+[data-quien='rojos'] > span img {
+  animation: none; /* de pie */
+}
+.gente.quieta > img {
+  transform-origin: 50% 70%;
+  animation: gente-conversa 1.5s ease-in-out infinite alternate;
+}
+@keyframes gente-pasos {
+  to {
+    translate: -100%;
+  }
+}
+@keyframes gente-rebota {
+  to {
+    translate: 0 -1.4%;
+  }
+}
+@keyframes gente-conversa {
+  from {
+    rotate: -1.2deg;
+  }
+  to {
+    rotate: 1.2deg;
+  }
+}
+.ave {
+  left: calc(var(--u) * 200);
+  top: calc(var(--u) * 210);
+  width: calc(var(--u) * 34);
+  animation:
+    ave-cruza 34s linear infinite,
+    ave-aletea 0.32s ease-in-out infinite alternate;
+}
+.ave:nth-of-type(3) {
+  top: calc(var(--u) * 245);
+  width: calc(var(--u) * 28);
+  animation-delay:
+    1s,
+    -0.2s;
+}
+.ave:nth-of-type(4) {
+  top: calc(var(--u) * 90);
+  width: calc(var(--u) * 54);
+  animation-delay:
+    -12s,
+    -0.1s;
+  animation-direction: reverse, alternate;
+  animation-duration: 46s, 0.7s;
+}
+@keyframes ave-cruza {
+  to {
+    translate: 4700% -200%;
+  }
+}
+@keyframes ave-aletea {
+  to {
+    transform: scaleY(0.62);
+  }
+}
+.hoja {
+  position: absolute;
+  left: calc(var(--u) * 420);
+  top: calc(var(--u) * 230);
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 9);
+  border: max(0.5px, var(--u) * 1.4) solid #4a3416;
+  border-radius: 0 100%;
+  background: #d9a23a;
+  opacity: 0;
+  animation: hoja-cae 11s linear infinite;
+}
+.hoja:nth-of-type(2) {
+  left: calc(var(--u) * 330);
+  animation-delay: -4s;
+  animation-duration: 13s;
+}
+.hoja:nth-of-type(3) {
+  left: calc(var(--u) * 1560);
+  animation-delay: -2s;
+}
+.hoja:nth-of-type(4) {
+  left: calc(var(--u) * 1650);
+  animation-delay: -8s;
+  animation-duration: 14s;
+}
+.hoja:nth-of-type(5) {
+  left: calc(var(--u) * 470);
+  top: calc(var(--u) * 90);
+  animation-delay: -6.5s;
+  animation-duration: 12s;
+}
+@keyframes hoja-cae {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  90% {
+    opacity: 1;
+  }
+  25% {
+    translate: 300% 1450%;
+    rotate: 100deg;
+  }
+  50% {
+    translate: 50% 3200%;
+    rotate: 40deg;
+  }
+  75% {
+    translate: 400% 4900%;
+    rotate: 190deg;
+  }
+  100% {
+    translate: 130% 6550%;
+    rotate: 130deg;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paisaje :is(img, i) {
+    animation: none !important;
+  }
 }
 .cuarto,
 .vestidor {
@@ -3893,6 +4097,7 @@ body.sin-sesion header .pill {
   .cuarto {
     order: -1;
     grid-column: 1 / -1;
+    height: 420px; /* solo con min-height, 100cqh vale 0 y el fondo sale chico */
   }
 }
 /* Pruébate: casillas del tiempo del simulacro, sin el marco del navegador */
