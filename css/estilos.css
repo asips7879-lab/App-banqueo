@@ -4471,6 +4471,128 @@ input[aria-invalid='true'] {
 .mascot.vivo .martillo-golpea .martillo-chispas {
   animation: martillo-chispas 8s ease-out infinite;
 }
+/* Escudo anti-preguntas trampa: la X llega por la izquierda, choca en el visor a los 0,9 s y sale rebotada; Hemi pasa de
+   serio a tranquilo. Una vez al fallar una pregunta; con su pose (.anim-visor), sin parar. El cuerpo: js/movimiento.js */
+.mascot.visor-rebota :is(.hemi-ojos, .hemi-ojos-fin + .hemi-boca) {
+  opacity: 0;
+}
+.mascot.visor-rebota :is(.hemi-ojos-fin, .hemi-boca-fin) {
+  opacity: 1;
+}
+.mascot.anim-visor {
+  --veces: infinite;
+}
+.mascot.vivo .visor-equis {
+  animation: visor-equis 3s var(--veces, 1) both;
+}
+.mascot.vivo .visor-choque {
+  animation: visor-choque 3s var(--veces, 1) both;
+}
+.mascot.vivo.visor-rebota .visor {
+  animation: visor-tiembla 3s var(--veces, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mascot.vivo.visor-rebota :is(.hemi-ojos, .hemi-ojos-fin + .hemi-boca) {
+    animation: visor-serio 3s step-end var(--veces, 1) !important;
+  }
+  .mascot.vivo.visor-rebota :is(.hemi-ojos-fin, .hemi-boca-fin) {
+    animation: visor-calma 3s step-end var(--veces, 1);
+  }
+}
+@keyframes visor-serio {
+  0% {
+    opacity: 1;
+  }
+  30%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes visor-calma {
+  0% {
+    opacity: 0;
+  }
+  30%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes visor-equis {
+  0%,
+  14% {
+    opacity: 0;
+    transform: translate(-70px, 30px) rotate(-60deg) scale(0.9);
+    animation-timing-function: ease-in;
+  }
+  16% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate(24px, 104px) rotate(14deg) scale(1);
+    animation-timing-function: ease-out;
+  }
+  32% {
+    transform: translate(27px, 105px) rotate(20deg) scale(0.94);
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: translate(-6px, 52px) rotate(-150deg) scale(0.86);
+    animation-timing-function: ease-in;
+  }
+  57% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0;
+    transform: translate(-62px, 96px) rotate(-330deg) scale(0.7);
+  }
+}
+@keyframes visor-choque {
+  0%,
+  29.9% {
+    opacity: 0;
+    transform: translate(55px, 108px) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(55px, 108px) scale(0.4);
+  }
+  33.5% {
+    transform: translate(55px, 108px) scale(1.12);
+  }
+  42% {
+    opacity: 1;
+    transform: translate(55px, 108px);
+  }
+  48%,
+  100% {
+    opacity: 0;
+    transform: translate(55px, 108px);
+  }
+}
+@keyframes visor-tiembla {
+  0%,
+  30% {
+    transform: none;
+  }
+  31.5% {
+    transform: translateX(2.2px);
+  }
+  34% {
+    transform: translateX(-1.6px);
+  }
+  36.5% {
+    transform: translateX(1px);
+  }
+  39% {
+    transform: translateX(-0.5px);
+  }
+  42%,
+  100% {
+    transform: none;
+  }
+}
 /* Mascarilla de burbujas: en cada vuelta de 10 s la ráfaga crece desde el cuerpo, por detrás de Hemi. En la tienda
    empieza gris y se pone celeste */
 .mascot.vivo :is(.burbujas-1, .burbujas-2, .burbujas-3, .burbujas-4) {
