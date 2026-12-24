@@ -333,3 +333,9 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 - **Sale:** `img/accesorios/globulo-1.webp` a `globulo-4.webp`.
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/ambo_circulacion.py`
 - **Comprobar:** `npx playwright test tests/ambo-circulacion.spec.js --project=http --project=file`.
+
+## Bisturí dorado (`bisturi.py`)
+
+`img/accesorios/bisturi.webp` desde `docs/hemi/referencias/bisturi-dorado/bisturi.webp` (fondo verde).
+
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/bisturi.py`. Imprime `BISTURI_IMG` para `js/mascota.js`.

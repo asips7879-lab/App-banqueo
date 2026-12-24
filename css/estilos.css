@@ -4186,6 +4186,57 @@ input[aria-invalid='true'] {
     transform: scale(1.02) rotate(20deg);
   }
 }
+/* Bisturí dorado (4,4 s): lo mira, lo gira y, en alto, el brillo recorre la hoja y salen los destellos. Una vez al acertar
+   una difícil (sin anim-); el brazo y el giro, en js/movimiento.js */
+.mascot.vivo .bisturi-brillo {
+  animation: bisturi-brillo 4.4s ease-in-out var(--veces, 1);
+}
+.mascot.vivo .bisturi-destellos {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bisturi-destellos 4.4s ease-out var(--veces, 1);
+}
+.mascot.anim-bisturi {
+  --veces: infinite;
+}
+.mascot.vivo.anim-bisturi .hemi-ojos {
+  animation: la-mitad 4.4s steps(1) infinite;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mascot.vivo.anim-bisturi .hemi-boca {
+    animation: la-mitad 4.4s steps(1) infinite !important;
+  }
+}
+.mascot.vivo.anim-bisturi :is(.hemi-ojos-fin, .hemi-boca-fin) {
+  animation: la-mitad 4.4s steps(1) -2.2s infinite;
+}
+@keyframes bisturi-brillo {
+  0%,
+  52% {
+    transform: none;
+  }
+  72%,
+  100% {
+    transform: translateY(-46px);
+  }
+}
+@keyframes bisturi-destellos {
+  0%,
+  54% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  61%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
 /* Medalla de platino (4 s): puño arriba con ojos brillantes; luego brazos arriba con lágrimas de alegría */
 .mascot.vivo.anim-medalla :is(.hemi-fase-0, .hemi-ojos) {
   animation: la-mitad 4s steps(1) infinite;

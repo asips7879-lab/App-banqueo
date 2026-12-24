@@ -75,6 +75,7 @@ const FOCO = 32.5;
 const ZAPATO_IMG = [-9.12, -12.46, 39.77, 21.46]; // en coordenadas del zapato
 const BOTA_IMG = [-13.27, -33.97, 32.39, 45.03]; // en coordenadas del zapato
 // El martillo y las chispas, desde donde lo agarra; la estrella del golpe, desde su centro
+const BISTURI_IMG = [-8.1, -53.9, 16.2, 89.8]; // docs/hemi/recorte/bisturi.py
 const MARTILLO_IMG = [-32.94, -65.64, 55.14, 94.18];
 const MARTILLO_CHISPAS = [-45.99, -69.42, 81.98, 42.7];
 const MARTILLO_ESTRELLA = [-12.6, -12.6, 25.5, 25.5];
@@ -1522,6 +1523,14 @@ const MIRADAS = {
     arriba: ['M74 90.4 Q94 88.6 114 89.4', 'M122 89.4 Q142 88.6 162 90.4'],
     cejas: 'flojas',
     arrugas: 'M85 109.6 Q94 113.4 103 109 M133 109 Q142 113.4 151 109.6',
+  },
+  // a la izquierda, concentrado: el bisturí
+  aLaMano: {
+    pupilas: [
+      [86.4, 91.4, 4.2],
+      [134, 91.4, 4.2],
+    ],
+    cejas: 'rectas',
   },
   // sospecha: mira por encima de los lentes de profesor
   sospecha: {
@@ -3800,6 +3809,29 @@ const DIBUJO_ACC = {
           `<g class="martillo-chispas" opacity="0" transform="translate(6.2 -52)">${imagen('img/accesorios/linterna-destello.webp', DESTELLO_IMG)}</g></g>`,
       ),
   },
+  // Premio de «Mano de cirujano». Con `c.saca` (POSE_TIENDA y al acertar una difícil) lo gira y lo levanta: PARTITURAS y
+  // POSES_FLUIDAS, bisturi; el brillo de la hoja y los destellos, en el css.
+  bisturiDorado: {
+    capa: 'mano',
+    zurda: true,
+    brazo: [
+      [55, 122],
+      [40, 140],
+      [22, 120],
+    ],
+    svg: (c) =>
+      enMano(
+        c,
+        `<g transform="rotate(${c.zurda ? -7 : 7})">` +
+          `<g class="bisturi-gira"><g${c.zurda ? '' : ' transform="scale(-1 1)"'}>${imagen('img/accesorios/bisturi.webp', BISTURI_IMG)}</g>` +
+          (c.saca && c.zurda
+            ? `<clipPath id="bi${c.k}"><path d="M3.7 -52.6 C-3.2 -48.4 -7.2 -40.4 -6.4 -31 Q-5.8 -26 -3.8 -23.6 H5 L5.7 -47.4 Q5.4 -52 3.7 -52.6 Z"/></clipPath>` +
+              `<g clip-path="url(#bi${c.k})"><path class="bisturi-brillo" d="M-10 -14 L10 -24 V-15 L-10 -5 Z" fill="#fff" fill-opacity=".9"/></g>` +
+              `<g class="bisturi-destellos" opacity="0">${destello(-25, -42, 12, '#FFD75E', '')}${destello(18, -46, 9, '#fff', '')}${destello(-29, -10, 8, '#FFD75E', '')}</g>`
+            : '') +
+          `</g></g>`,
+      ),
+  },
   // La nota del último examen (`nota`) y la racha. Con `escribe` (al terminar un examen, o la pose de la tienda) corre la
   // secuencia de Jorge: css, .historia-escribe. La tapa blanca se corre para que la nota parezca escribirse.
   historiaClinicaTuRacha: {
@@ -4288,6 +4320,16 @@ const POSE_TIENDA = {
   botasJebe: { animo: 'feliz', anim: 'anim-charco', ctx: { charco: true } },
   linternaPupilas: { animo: 'sonriente' },
   martilloReflejos: { animo: 'sonriente' },
+  // Lo mira, lo gira entre los dedos, lo levanta y sonríe
+  bisturiDorado: {
+    animo: 'sonriente',
+    ojos: 'aLaMano',
+    ojosFin: 'brillantes',
+    boca: 'cerrada',
+    bocaFin: 'abierta',
+    ctx: { saca: true },
+    anim: 'anim-bisturi',
+  },
   historiaClinicaTuRacha: { animo: 'sonriente', ctx: { nota: 18, racha: 7, escribe: true } },
   cafeGuardia: {
     animo: 'sonriente',
@@ -4337,6 +4379,7 @@ function manosLibres(id, equip) {
   const { animo, anim, brazos, fases } = POSE_TIENDA[id],
     poses = (fases || [{ brazos }]).map((f) => f.brazos || ANIMOS[animo].brazos);
   if (anim === 'anim-hierro') return false;
+  if (anim === 'anim-bisturi') return !ocupaIzquierda(otro);
   if (ocupaIzquierda(otro))
     return !fases && anim !== 'anim-n95' && poses.every((b) => ['cintura', 'saludo'].includes(b));
   return poses.every((b) => b === 'cintura' || BRAZOS[b].dObjeto);
@@ -4795,7 +4838,7 @@ function hemi({
     enMuneca(b, guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo, latex)) +
     '</g>';
 
-  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : quitaN95 ? 'n95' : rebota ? 'visor' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : zapatea ? 'zapateo' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
+  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : quitaN95 ? 'n95' : c.saca && puesto.includes('bisturiDorado') && c.zurda ? 'bisturi' : rebota ? 'visor' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : zapatea ? 'zapateo' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
   s += SOMBRA_SUELO;
   // Lo que queda en el piso cuando Hemi salta (el charco)
   s += puesto
