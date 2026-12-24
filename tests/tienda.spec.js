@@ -244,5 +244,5 @@ test('todo premio (logro o etapa) se dibuja en Hemi al ponérselo', async ({ app
     ),
   );
   // Esperan la ilustración de Jorge (salen en el taller): al llegar una, sale de esta lista
-  expect(sinDibujo).toEqual(['bisturiDorado', 'diplomaEnrollado']);
+  expect(sinDibujo).toEqual(['diplomaEnrollado']);
 });
