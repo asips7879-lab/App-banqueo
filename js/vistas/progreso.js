@@ -39,12 +39,13 @@ function tarjetaLogro(l) {
   const rangos = l.serie ? LOG.filter((x) => x.serie === l.serie) : [l],
     ganado = rangos.findLast((x) => S.logros.includes(x.id)),
     falta = rangos.find((x) => !S.logros.includes(x.id));
-  const [va, meta, unidad] = falta?.progreso?.() || [];
+  let [va, meta, unidad] = (falta || (l.serie && ganado) || {}).progreso?.() || [];
+  if (!falta) va = meta; // toda la serie ganada: barra llena
   const avance =
     meta === undefined
       ? ''
       : meta
-        ? `<div class="bar"><i style="width:${Math.min(100, Math.floor((va / meta) * 100))}%"></i></div><span class="small mute">${miles(Math.min(va, meta))} / ${miles(meta)} ${unidad}${ganado ? ` para ${falta.n} · ${premioDeLogro(falta)}` : ''}</span>`
+        ? `<div class="bar"><i style="width:${Math.min(100, Math.floor((va / meta) * 100))}%"></i></div><span class="small mute">${miles(Math.min(va, meta))} / ${miles(meta)} ${unidad}${ganado && falta ? ` para ${falta.n} · ${premioDeLogro(falta)}` : ''}</span>`
         : `<br><span class="small mute">Se podrá ganar cuando el banco tenga especialidades con ${LOGRO_ESPECIALIDAD} preguntas o más.</span>`;
   return `<div class="logro ${ganado ? 'got' : ''}"><div class="ic">${ganado ? '★' : '·'}</div><div class="t"><b>${(ganado || falta).n}</b><br><span class="small mute">${(ganado || falta).d}${ganado ? '' : ' · ' + premioDeLogro(falta)}</span>${avance}</div></div>`;
 }

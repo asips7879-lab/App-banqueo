@@ -233,6 +233,8 @@ function dueList() {
 function vigilarPendientes() {
   const n = dueList().length,
     antes = S.pendientesRecord;
+  // sin nada repasado hoy no hay mérito: las pendientes salieron del banco, o este no cargó
+  if (!n && !S.repasoHoy?.hechas.length) return false;
   if (!n && antes >= HEMOSTASIA_PENDIENTES) marcar('hemostasia');
   S.pendientesRecord = n ? Math.max(antes, n) : 0;
   return S.pendientesRecord !== antes;

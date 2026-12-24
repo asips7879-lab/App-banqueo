@@ -34,11 +34,14 @@ function entradaDe(q) {
 
 // Preguntas externas completas (logro Investigador): enunciado, opciones A a D, clave y explicación propia.
 const externasCompletas = () =>
-  S.cuaderno.filter(({ origen, nota, pregunta: p }) => {
-    const lleno = (x) => !!String(x || '').trim();
+  S.cuaderno.filter((e) => {
+    // corre en cada revisión de logros: una entrada dañada (copia de seguridad editada) no puede romper la app
+    const p = e?.pregunta,
+      lleno = (x) => !!String(x || '').trim();
     return (
-      origen === 'externa' &&
-      lleno(nota) &&
+      e?.origen === 'externa' &&
+      p &&
+      lleno(e.nota) &&
       lleno(p.enunciado) &&
       p.correcta &&
       'ABCD'.split('').every((l) => lleno(p.opciones?.[l]))

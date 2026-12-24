@@ -138,7 +138,7 @@ test('los exclusivos no se venden: se ganan con logros o etapas', async ({ app, 
   await expect(page.locator('[data-acc="corona"]')).toHaveCount(0);
   await expect(page.locator('[data-item="corona"] .meta')).toHaveText('«SatO₂ 100 %»');
   await expect(page.locator('[data-item="bataInterno"] .meta')).toHaveText('Interno · nivel 20');
-  await expect(page.locator('h2.sec:has-text("Exclusivos") ~ .shop .item.bloqueado')).toHaveCount(17);
+  await expect(page.locator('h2.sec:has-text("Exclusivos") ~ .shop .item.bloqueado')).toHaveCount(20);
 });
 
 test('las prendas de etapa se ganan al evolucionar y se pueden quitar para lucir otra cosa', async ({
@@ -243,5 +243,6 @@ test('todo premio (logro o etapa) se dibuja en Hemi al ponérselo', async ({ app
       (a) => a.id,
     ),
   );
-  expect(sinDibujo).toEqual([]);
+  // Esperan la ilustración de Jorge (salen en el taller): al llegar una, sale de esta lista
+  expect(sinDibujo).toEqual(['pulserasHierro', 'bisturiDorado', 'diplomaEnrollado']);
 });

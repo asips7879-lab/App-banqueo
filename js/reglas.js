@@ -428,7 +428,7 @@ const LOG = [
   {
     id: 'memoria',
     n: 'Memoria inmunológica',
-    d: 'Domina 50 preguntas del repaso: acierta cada una en todos sus repasos',
+    d: `Domina 50 preguntas del repaso: acierta cada una ${REPASO_DIAS.length + 1} veces seguidas`,
     progreso: () => [S.dominadas, 50, 'preguntas'],
     monedas: 80,
   },

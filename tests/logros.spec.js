@@ -368,6 +368,18 @@ test('una partida vieja gana una sola vez lo que ya cumple, con un solo aviso', 
   expect((await app.estado()).coins).toBe(610);
 });
 
+test('una entrada dañada del cuaderno no impide abrir la app', async ({ app, page }) => {
+  await app.abrir({ estado: { cuaderno: [null, { id: 'x', origen: 'externa', nota: 'n' }] } });
+  await expect(page.locator('.hero')).toBeVisible();
+  expect(await page.evaluate(() => externasCompletas())).toBe(0);
+});
+
+test('Hemostasia no se gana si las pendientes desaparecen sin repasarlas', async ({ app, page }) => {
+  const srs = Object.fromEntries(bancoGrande(24).map((q) => [q.id, { box: 0, due: HOY, danger: false }]));
+  await app.abrir({ estado: neutro({ logros: LOGROS.slice(0, 15), srs, pendientesRecord: 24 }) }); // no están en el banco
+  expect(await page.evaluate(() => [S.marcas, S.pendientesRecord])).toEqual([[], 24]);
+});
+
 // ---------- Premios sin dibujo ----------
 test('un premio sin dibujo está en el taller; ganado ya es tuyo y se destapa cuando llega', async ({
   app,
@@ -420,4 +432,11 @@ test('Progreso muestra cuánto falta; Investigador va en una sola tarjeta', asyn
   await expect(t('Investigador')).toHaveClass(/got/);
   await expect(t('Investigador').locator('b')).toHaveText('Investigador III');
   await expect(t('Investigador')).toContainText('90 / 115 preguntas para Investigador IV · +125 monedas');
+  await page.evaluate(() => {
+    S.cuaderno = [];
+    S.logros.push('investigador4', 'investigador5');
+    route();
+  });
+  await expect(t('Investigador').locator('b')).toHaveText('Investigador V');
+  await expect(t('Investigador').locator('.bar i')).toHaveAttribute('style', 'width:100%');
 });
