@@ -3382,12 +3382,16 @@ body.sin-sesion header .pill {
   /* fondo provisional: faltan los de cada etapa */
   background: linear-gradient(#cdeaf1, #e6f6f4 66%, #cfe3d3 66%, #dcebdd);
 }
-.anda {
+.cuarto,
+.vestidor {
   --hemi: min(300px, 58cqw);
-  --saliente: 0px; /* lo que asoma a su izquierda */
+  --saliente: 0px; /* lo que asoma a la izquierda de Hemi */
+  --piso: max(72px, 13%); /* a qué altura pisa: por encima del botón del Armario */
+}
+.anda {
   position: absolute;
   left: var(--saliente);
-  bottom: max(52px, 10%); /* los pies, por encima del botón del Armario */
+  bottom: calc(var(--piso) - var(--hemi) * 0.09);
   width: var(--hemi);
   translate: calc((100cqw - var(--hemi) - var(--saliente)) * var(--lugar));
 }
@@ -3397,8 +3401,16 @@ body.sin-sesion header .pill {
   aspect-ratio: 1;
 }
 /* el porta-suero sale por la izquierda */
-.anda:has(.suero-inclina) {
+.cuarto:has(.suero-inclina) {
+  --hemi: min(280px, 50cqw);
   --saliente: calc(var(--hemi) * 0.2);
+}
+/* mantener presionado a Hemi lleva al Armario: que no salga la lupa ni el menú del celular */
+.cuarto .mascot {
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .cuarto .ayuda-btn {
   top: auto;
@@ -3465,6 +3477,383 @@ body.sin-sesion header .pill {
   }
   to {
     transform: rotate(3deg);
+  }
+}
+/* ---------- Armario ---------- */
+.armario-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+.armario-cabeza h1 {
+  margin: 0;
+  outline: 0;
+}
+.armario {
+  position: relative;
+}
+:is(.armario, .armario-cabeza) .btn {
+  display: inline-block;
+  text-decoration: none;
+}
+.ropero .btn.mini {
+  min-height: 44px;
+  margin-top: 10px;
+}
+.vestidor {
+  position: sticky;
+  top: 62px;
+  z-index: 1;
+  height: clamp(270px, 40dvh, 420px);
+  border-radius: 18px;
+  overflow: hidden;
+  container-type: inline-size;
+  background: url(../img/armario/vestidor-celular.webp) bottom / cover;
+  --hemi: min(58cqw, 230px);
+  --piso: 16cqw;
+  --alfombra: 0.5;
+  --entra: -0.12; /* donde aparece el casillero */
+}
+.vestidor .anda {
+  --lugar: var(--alfombra);
+}
+.ropero {
+  margin-top: 14px;
+}
+.ropero h2 {
+  margin: 14px 0 8px;
+  font-size: 1.05rem;
+}
+.ropero > :first-child {
+  margin-top: 0;
+}
+.perchero {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+.prenda {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.prenda span {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: light-dark(#eef3f4, #3a4d52); /* que se vean los sombreros negros */
+}
+.prenda .mascot {
+  display: block;
+  width: 76px;
+  height: 76px;
+}
+.prenda:hover {
+  border-color: var(--teal);
+}
+.prenda[aria-pressed='true'] {
+  border-color: var(--teal);
+  background: light-dark(#e1f3f4, #12363a);
+}
+.prenda[aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--teal);
+  color: var(--sobre);
+  font-weight: 900;
+}
+/* en pantallas anchas o echadas, el vestidor entero, con la lista sobre la pared libre de la derecha */
+@media (min-width: 900px), (min-width: 600px) and (orientation: landscape) {
+  .armario {
+    width: min(100%, max(640px, (100dvh - 170px) * 16 / 9));
+    margin: 0 auto;
+  }
+  .vestidor {
+    position: relative;
+    top: 0;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background-image: url(../img/armario/vestidor.webp);
+    --hemi: 34cqw;
+    --piso: 7.2cqw;
+    --alfombra: 0.255;
+    --entra: -0.06;
+  }
+  .ropero {
+    position: absolute;
+    z-index: 2;
+    top: 4%;
+    right: 2%;
+    width: 35%;
+    max-height: 92%;
+    margin: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+.brillos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.brillos i {
+  position: absolute;
+  left: 49%;
+  top: 45%;
+  color: #ffd41f;
+  font-style: normal;
+  font-size: calc(var(--hemi) * 0.11);
+  line-height: 1;
+  text-shadow: 0 0 6px #fff3b0;
+  rotate: calc(var(--n) * 45deg);
+  animation: brillo 0.7s ease-out both;
+}
+@keyframes brillo {
+  from {
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, calc(var(--hemi) * -0.5)) scale(1);
+    opacity: 0;
+  }
+}
+/* El viaje: el casillero va en el cuarto, el fondo detrás de Hemi y la puerta delante; el hueco queda en --en (js/paseo.js:
+   0 a 1). Medidas, de la imagen de 1400 × 1700 */
+.casillero {
+  --ancho-c: calc(var(--hemi) * 1.22);
+  --hueco: 0.373;
+  position: absolute;
+  width: var(--ancho-c);
+  aspect-ratio: 1400 / 1700;
+  left: calc(
+    var(--saliente) + (100cqw - var(--hemi) - var(--saliente)) * var(--en) + var(--hemi) * 0.49 -
+      var(--ancho-c) * var(--hueco)
+  );
+  bottom: calc(var(--piso) + var(--hemi) * 0.03 - var(--ancho-c) * 0.079);
+  transform-origin: calc(var(--hueco) * 100%) 90%;
+  pointer-events: none;
+}
+.casillero.al-reves {
+  --hueco: 0.627;
+}
+.casillero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.casillero.al-reves img {
+  scale: -1 1;
+}
+/* abierta del todo, la puerta ya viene en la imagen del fondo; antes no debe verse */
+.fondo:not([data-estado='abierto']) img {
+  clip-path: inset(0 32.8% 0 0);
+}
+.puerta[data-estado='abierto'] > *,
+.puerta[data-estado='cerrado'] [data-estado='puerta'],
+.puerta[data-estado='puerta'] > :not([data-estado='puerta']) {
+  visibility: hidden;
+}
+.placa {
+  position: absolute;
+  left: calc(var(--hueco) * 100%);
+  top: 34.2%;
+  translate: -50% -50%;
+  color: #10232a;
+  font-weight: 900;
+  font-size: min(var(--hemi) * 0.06, var(--ancho-c) * 0.3 / var(--letras));
+  line-height: 1;
+  white-space: nowrap;
+}
+.viaje {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+  cursor: pointer;
+  font: inherit;
+  touch-action: none;
+}
+.viaje:focus-visible {
+  outline: 0; /* ocupa toda la pantalla: el foco lo marca la pista */
+}
+.pista {
+  position: absolute;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  translate: -50%;
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: #10232ad9;
+  color: #fff;
+  font-weight: 700;
+}
+.viaje:focus-visible .pista {
+  outline: 3px solid var(--gold);
+}
+.energia {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+.energia::before {
+  content: '';
+  position: absolute;
+  width: 420px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(190 250 255 / 0.85), rgb(120 235 245 / 0.45) 40%, transparent 68%);
+  animation: energia 0.8s ease-in both;
+}
+.energia i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #1c6d8c;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #a5dcf5 55%, #7cc4e6);
+  color: #14506a;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+  animation: burbuja-viaje 0.8s ease-out both;
+}
+.energia i:nth-child(1) {
+  --bx: -130px;
+}
+.energia i:nth-child(2) {
+  --bx: 96px;
+  scale: 0.8;
+}
+.energia i:nth-child(3) {
+  --bx: -70px;
+  scale: 0.6;
+}
+.energia i:nth-child(4) {
+  --bx: 50px;
+  scale: 1.1;
+}
+.energia i:nth-child(5) {
+  --bx: -100px;
+  scale: 1.2;
+}
+.energia i:nth-child(6) {
+  --bx: 130px;
+  scale: 0.7;
+}
+@keyframes energia {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+@keyframes burbuja-viaje {
+  from {
+    transform: translate(calc(var(--bx) * 0.4), 60px) scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: translate(var(--bx), -130px);
+  }
+}
+.fogonazo {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 260vmax;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 45%, #d9fbff 58%, transparent 70%);
+  animation: fogonazo 0.75s ease-in both;
+}
+@keyframes fogonazo {
+  from {
+    transform: scale(0);
+  }
+  45%,
+  60% {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.vaso {
+  position: absolute;
+  inset: 0;
+  background: #7d0f1f;
+}
+.tunel {
+  position: absolute;
+  inset: 0;
+  background: url(../img/armario/vaso.webp) center / cover;
+  animation: tunel 1.7s ease-in both;
+}
+@keyframes tunel {
+  to {
+    transform: scale(2.6) rotate(8deg);
+  }
+}
+.vuela {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(46vw, 46vh);
+  translate: -50% -50%;
+  animation: vuela 1.7s ease-in-out both;
+}
+.vuela .mascot {
+  display: block;
+  width: 100%;
+}
+@keyframes vuela {
+  from {
+    transform: scale(1.5) rotate(-14deg);
+  }
+  35% {
+    transform: translate(9%, -6%) scale(1) rotate(8deg);
+  }
+  70% {
+    transform: translate(-7%, 5%) scale(0.72) rotate(-8deg);
+  }
+  to {
+    transform: scale(0.04) rotate(20deg);
   }
 }
 /* en celular y tableta, el cuarto va justo debajo de la portada */

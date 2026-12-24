@@ -45,6 +45,14 @@ const ASOMAN = {
 // (llegan los datos de la nube), sigue donde iba
 let primerInicio = null;
 
+// Hemi como está hoy, para el Inicio y el Armario. saluda: el sombrero de chalán lo hace al abrir la app
+const hemiDeInicio = (saluda = false) =>
+  hemiAhora({
+    cls: 'vivo mira',
+    paseante: true,
+    ...(indignado() ? { indignado: true } : { pose: poseInicio(animo(), S.equip, saluda) }),
+  });
+
 function vInicio() {
   primerInicio ??= performance.now();
   const saludo = performance.now() - primerInicio;
@@ -103,7 +111,7 @@ function vInicio() {
    <button class="btn gold" data-claim="all" ${!allDone || d.claimed.includes('all') ? 'disabled' : ''}>${d.claimed.includes('all') ? 'Abierto' : 'Abrir'}</button></div>
   </div>
   <section class="card cuarto" aria-label="El cuarto de ${esc(S.name)}" style="--saludo:${-Math.round(saludo)}ms">
-   <div class="anda" style="--lugar:${enojo ? 0.5 : lugarHemi}">${enojo ? '<p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>' : ''}${hemiAhora({ cls: 'vivo mira', paseante: true, ...(enojo ? { indignado: true } : { pose: poseInicio(an, S.equip, saludo < 5000) }) })}</div>
+   <div class="anda" style="--lugar:${enojo ? 0.5 : lugarHemi}">${enojo ? '<p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>' : ''}${hemiDeInicio(saludo < 5000)}</div>
    <button type="button" class="ayuda-btn" id="armario-btn" aria-label="Ir al Armario" title="Ir al Armario"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 6.4a2.4 2.4 0 113.6 2.1c-.8.5-1.2 1-1.2 1.9M12 10.4l9 5.6c1 .7.6 2.2-.7 2.2H3.7C2.4 18.2 2 16.7 3 16z"/></svg></button>
   </section>
  </div>`;
@@ -129,14 +137,12 @@ function vInicio() {
   // Terminado el saludo, vuelve la pose de siempre, que sí se mueve
   anda.onanimationend = (e) => {
     if (e.animationName !== 'chalan-puesto') return;
-    e.target.closest('svg').outerHTML = hemiAhora({
-      cls: 'vivo mira',
-      paseante: true,
-      pose: poseInicio(an, S.equip),
-    });
+    e.target.closest('svg').outerHTML = hemiDeInicio();
     pasear(anda);
   };
   pasear(anda);
+  enlazarArmario(anda.parentElement);
+  if (viaje) viaje(); // se volvió a dibujar a medio viaje: que llegue ya
   clearInterval(relojAsoma);
   if (!sinMovimiento())
     relojAsoma = setInterval(() => {

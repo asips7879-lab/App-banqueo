@@ -62,9 +62,10 @@ const VIEWS = {
   progreso: vProgreso,
   ajustes: vAjustes,
   cuaderno: vCuaderno, // se entra desde Repaso
+  armario: vArmario, // se entra desde Inicio, con Hemi
 };
 // Vistas sin pestaña propia: qué pestaña queda marcada en la navegación.
-const PESTANA_DE = { cuaderno: 'repaso' };
+const PESTANA_DE = { cuaderno: 'repaso', armario: 'inicio' };
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', (e) => {
   if (

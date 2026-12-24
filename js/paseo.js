@@ -12,13 +12,13 @@ let lugarHemi = 0.5; // 0, a la izquierda del cuarto; 1, a la derecha
 let relojPaseo = 0;
 
 const sitioLibre = (anda) => anda.parentElement.clientWidth - anda.offsetWidth - anda.offsetLeft;
-function dondeEsta({ tramo, style }) {
-  if (!tramo) return +style.getPropertyValue('--lugar');
-  const { desde, hasta, anim } = tramo;
+function dondeEsta(anda) {
+  if (!anda.tramo) return +getComputedStyle(anda).getPropertyValue('--lugar');
+  const { desde, hasta, anim } = anda.tramo;
   return desde + (hasta - desde) * anim.effect.getComputedTiming().progress;
 }
 
-async function caminar(anda, hasta) {
+async function caminar(anda, hasta, velocidad = PASEO.velocidad) {
   const desde = dondeEsta(anda),
     svg = anda.querySelector('svg.mascot'),
     largo = (Math.abs(hasta - desde) * sitioLibre(anda) * 240) / anda.offsetWidth;
@@ -26,7 +26,7 @@ async function caminar(anda, hasta) {
   const en = (x) => ({ translate: `calc((100cqw - var(--hemi) - var(--saliente)) * ${x})` });
   const anim = anda.animate([en(desde), en(hasta)], {
     delay: PASEO.giro,
-    duration: Math.max(700, (largo / PASEO.velocidad) * 1000),
+    duration: Math.max(700, (largo / velocidad) * 1000),
     easing: 'cubic-bezier(0.35, 0, 0.65, 1)',
     fill: 'both',
   });
@@ -40,6 +40,7 @@ async function caminar(anda, hasta) {
     if (anda.isConnected) lugarHemi = hasta;
     anim.cancel();
   } catch (e) {} // lo detuvieron a medio camino
+  if (anda.tramo.anim !== anim) return; // ya va a otro lado
   anda.tramo = null;
   svg.classList.remove('camina', 'gira');
 }
