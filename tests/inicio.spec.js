@@ -103,7 +103,8 @@ const caminata = (page, desde, hasta) =>
         visto = (e) => e && getComputedStyle(e).opacity === '1',
         perfil = svg.querySelector('.suero-perfil'),
         lados = new Set(),
-        pasos = [];
+        pasos = [],
+        pies = [];
       let fuera = 0;
       const { activeDuration } = anim.effect.getComputedTiming();
       for (let i = 0; i <= 60; i++) {
@@ -123,6 +124,11 @@ const caminata = (page, desde, hasta) =>
           const r = e.getBoundingClientRect();
           fuera = Math.max(fuera, cuarto.left - r.left, r.right - cuarto.right);
         }
+        // de frente, qué pie levanta
+        const alto = [...svg.querySelectorAll('.hemi-pie')]
+          .slice(0, 2)
+          .findIndex((e) => SUELO - e.getAttribute('transform').match(/-?[\d.]+/g)[1] > 5);
+        if (alto >= 0 && pies.at(-1) !== alto) pies.push(alto);
         const signo = hasta < desde ? -1 : 1;
         pasos.push(
           [...svg.querySelectorAll('.suero-zancada .hemi-pie')].map((e) => {
@@ -146,6 +152,7 @@ const caminata = (page, desde, hasta) =>
       anim.finish();
       await llega;
       return {
+        pies: pies.join(''),
         lados: [...lados].join(' '),
         fuera,
         resbala: Math.max(...resbala),
@@ -208,7 +215,7 @@ for (const [nombre, ids, perfil] of [
         if (perfil) {
           expect.soft(r.levanta).toBe(true);
           expect.soft(r.resbala, `${width} px`).toBeLessThan(1);
-        }
+        } else expect.soft(r.pies, `${width} px`).toMatch(/01|10/); // un pie y luego el otro
       }
     }
   });
