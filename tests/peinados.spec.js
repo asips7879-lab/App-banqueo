@@ -209,6 +209,20 @@ test('ternoSustentacion: deja ver ojos, cejas, mochila y burbujas', async ({ app
       .toEqual([]);
 });
 
+test('amboCirculacion: deja ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
+  await app.abrir();
+  const casos = await page.evaluate((caras) => {
+    const equip = ['amboCirculacion'],
+      pose = POSE_TIENDA.amboCirculacion;
+    return [...caras, { animo: pose.animo, pose }].map((c) => [
+      JSON.stringify(c),
+      hemi({ ...c, equip }),
+      hemi(c),
+    ]);
+  }, CARAS);
+  for (const [cara, svg, sin] of casos) expect.soft(await tapadosPx(page, svg, sin), cara).toEqual([]);
+});
+
 // Al celebrar zapatea con las manos en alto: se compara con esa misma postura sin los zapatos
 test('zapatosGraduacion: dejan ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
   await app.abrir();
