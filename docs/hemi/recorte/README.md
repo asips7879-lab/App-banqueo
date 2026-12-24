@@ -308,6 +308,15 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/n95.py`
 - **Comprobar:** `npx playwright test tests/n95.spec.js --project=http --project=file`.
 
+## Escudo anti-preguntas trampa (`visor.py`)
+
+- **Entra:** `docs/hemi/referencias/visor/` (`visor.webp`, `equis.webp` y `choque.webp`, con su propia transparencia;
+  `hemi.webp` y `hemi-rebote.webp` son solo referencia).
+- **Sale:** `img/accesorios/visor.webp`, `visor-equis.webp` y `visor-choque.webp`.
+- **Medidas:** el script imprime las cajas de `VISOR_IMG` (`js/mascota.js`). Baja la banda y aclara la lámina.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/visor.py`
+- **Comprobar:** `npx playwright test tests/visor.spec.js --project=http --project=file`.
+
 ## Zapatos de graduación (`zapatos.py`)
 
 - **Entra:** `docs/hemi/referencias/zapatos-graduacion/` (`zapato.webp`, con su propia transparencia; `hemi.webp` y
