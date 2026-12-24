@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, chalan.py y pulseras.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py y pulseras.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -43,6 +43,14 @@ const BUFANDA_IMG = [42, 100, 152, 78];
 const PUNTAS_IMG = [52, 157, 50, 60];
 const POLO_IMG = [48, 124, 140, 62];
 const BATA_CAFE_IMG = [46, 120, 144, 66];
+// N95 de batalla: la puesta y la marca, desde su centro (N95_EN, en la cara); la que cuelga, desde donde la agarra
+const N95_IMG = {
+  n95: [-37.83, -32.28, 75.66, 64.79],
+  'n95-mano': [-17.94, -3.68, 42.78, 73.69],
+  'n95-marca': [-36.74, -30.44, 73.48, 51.09],
+};
+const N95_EN = [118, 132.5];
+const n95 = (n) => imagen(`img/accesorios/${n}.webp`, N95_IMG[n]);
 // Las cuatro manchas de café, de la gotita a la enorme, desde su centro
 const MANCHAS_IMG = [
   [-2.52, -2.27, 5, 4.62],
@@ -1089,6 +1097,16 @@ for (const [id, i, ai] of [
   ],
 ])
   BRAZOS[id] = { ...BRAZOS.saludo, i, ai, gi: 'pinza' };
+// Se quitó la N95 y la sostiene de una tira
+const N95_CUELGA = {
+  i: [
+    [55, 120],
+    [37, 117],
+    [17, 99],
+  ],
+  ai: 0,
+  gi: 'puno',
+};
 // El pulgar de la 'pinza': se dibuja antes que el sombrero para que el ala quede entre él y los dedos
 const pulgarPinza = (id) => {
   const { i, ai } = BRAZOS[id],
@@ -3008,6 +3026,27 @@ const DIBUJO_ACC = {
       );
     },
   },
+  // Al terminar un examen y en la tienda (`c.quitaN95`) se la quita y le queda la marca unos segundos: PARTITURAS.n95 en
+  // js/movimiento.js la lleva de la cara a la mano. Sin animación queda en la mano, con la marca.
+  n95Batalla: {
+    capa: 'cara',
+    tapaBoca: true,
+    corrido: [0, 0],
+    svg: (c) => {
+      const tiras = [
+        'M87 122 C78 118 62 112 44 107',
+        'M87 137 C78 139 66 140 48 139',
+        'M149 122 C160 118 178 112 194 107',
+        'M149 137 C160 139 172 140 190 139',
+      ];
+      return (
+        `<g class="n95-cara"${c.quitaN95 ? ' style="display:none"' : ''}>` +
+        `<clipPath id="n95${c.k}"><ellipse cx="${CU.x - GIRO}" cy="${CU.y}" rx="${CU.rx + 1.4}" ry="${CU.ry + 1.4}"/></clipPath>` +
+        `<g clip-path="url(#n95${c.k})">${tiras.map((d) => cordel(d, '#F5BE12', 2.8)).join('')}</g>` +
+        `<g transform="translate(${N95_EN})">${n95('n95')}</g></g>`
+      );
+    },
+  },
   // Burbujas celestes; grises (CO₂) si Hemi está pálido. La ráfaga sale por detrás del cuerpo (css, .burbujas-*):
   // sano suelta los cuadros 2 a 4, pálido el 1 y en la tienda (c.muestra) corren los cuatro, de gris a celeste
   mascarillaBurbujas: {
@@ -3987,6 +4026,7 @@ const POSE_TIENDA = {
   lupasCirujano: { animo: 'sonriente', ojos: 'brillantes', brazos: 'cirujano', anim: 'anim-cirujano' },
   lentesEsp: { animo: 'sonriente', brazos: 'gafas', anim: 'anim-gafas' },
   mascarillaBurbujas: { animo: 'sonriente', ctx: { muestra: true } },
+  n95Batalla: { animo: 'sonriente', anim: 'anim-n95', ctx: { suelta: true } },
   mascarillaTurno: { animo: 'sonriente', brazos: 'cirujano', anim: 'anim-cirujano' },
   bigoteDoctorCabecera: { animo: 'sonriente', brazos: 'menton', anim: 'anim-piensa' },
   bigoteProfeFisiologia: { animo: 'pensando', anim: 'anim-piensa' },
@@ -4462,11 +4502,23 @@ function hemi({
     mochila || BRAZOS[id].d !== BRAZOS.saludo.d
       ? BRAZOS[id]
       : { ...BRAZOS[id], d: BRAZOS.caidos.d, gd: BRAZOS.caidos.gd };
-  const brazos = postura(a.brazos);
-  const piernas = PIERNAS[a.piernas || 'quieto'];
   // Lo que sale solo esta vez toma el sitio de lo que llevaba ahí (el birrete no va encima de otro gorro)
   const tapa = extra.map((id) => DIBUJO_ACC[id].capa);
   const puesto = [...equip.filter((id) => DIBUJO_ACC[id] && !tapa.includes(DIBUJO_ACC[id].capa)), ...extra];
+  // La N95 se la quita con la mano izquierda: si la tiene ocupada, salta en el charco, cruza los brazos o hace otro gesto
+  // (la solapa del terno), sigue puesta
+  const suCtx = { ...ctx, ...pose?.ctx };
+  const quitaN95 =
+    puesto.includes('n95Batalla') &&
+    suCtx.suelta &&
+    !suCtx.charco &&
+    !indignado &&
+    !a.fases &&
+    (!a.anim || a.anim === 'anim-n95') &&
+    !puesto.some(ocupaIzquierda);
+  if (quitaN95 && a.piernas === 'correr') a.piernas = 'quieto'; // se la quita de pie
+  const brazos = quitaN95 ? { ...postura(a.brazos), ...N95_CUELGA } : postura(a.brazos);
+  const piernas = PIERNAS[a.piernas || 'quieto'];
   const de = (capa) => puesto.filter((id) => DIBUJO_ACC[id].capa === capa);
   // Con algo en la mano, la derecha lo agarra con el puño
   const conObjeto = de('mano').length > 0;
@@ -4504,8 +4556,8 @@ function hemi({
     racha: 0,
     hora: 12,
     color: 'rosado',
-    ...ctx,
-    ...(pose || {}).ctx,
+    ...suCtx,
+    quitaN95,
   };
   const latex = puesto.some((id) => DIBUJO_ACC[id].latex?.(c));
   const capa = (nombre) =>
@@ -4535,13 +4587,14 @@ function hemi({
           .join('');
     return parte('detras') + mano + parte('svg');
   };
-  const brazo = (b, item = '') =>
+  const brazo = (b, item = '', antes = '') =>
     recto(b.ps) +
+    antes +
     `<g class="hemi-mano" data-brazo="${b.ps.flat().join(' ')}" data-giro="${red1(b.ang)}"${latex ? ' data-latex="1"' : ''}>${item}` +
     enMuneca(b, guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo, latex)) +
     '</g>';
 
-  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
+  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : quitaN95 ? 'n95' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
   s += SOMBRA_SUELO;
   // Lo que queda en el piso cuando Hemi salta (el charco)
   s += puesto
@@ -4589,6 +4642,8 @@ function hemi({
   // Cuerpo bicóncavo, ropa y ojeras
   const mewing = puesto.includes('caraMewing') && caraVisible(animo, indignado);
   s += cuerpoHemi(p, k, mewing) + (salud === 'hierro' ? granulosHierro() : '');
+  if (quitaN95)
+    s += `<g class="n95-marca" transform="translate(${N95_EN[0] + GIRO} ${N95_EN[1]})">${n95('n95-marca')}</g>`; // en la piel, bajo la ropa
   s += capa('cuerpo');
   if (dePerfil) s += '<g class="suero-cara">';
   s += `<g transform="translate(${GIRO} 0)">`; // la cara, en 3/4
@@ -4605,7 +4660,7 @@ function hemi({
   const cejas = indignado && CARA_PROPIA.includes(animo) ? 'indignada' : undefined;
   // ojosFin: un segundo juego de ojos (con sus propios ids) que el CSS alterna con el primero (el guiño de la melena)
   const cara = (c) => imagen(`img/caras/mewing-${c}-${salud}.webp`, CARA_IMG);
-  const tapaBoca = puesto.some((id) => DIBUJO_ACC[id].tapaBoca);
+  const tapaBoca = !quitaN95 && puesto.some((id) => DIBUJO_ACC[id].tapaBoca);
   const boca = (tipo, k) => (tapaBoca ? '' : `<g class="hemi-boca">${bocaHemi(tipo, k)}</g>`);
   if (mewing)
     s +=
@@ -4637,7 +4692,11 @@ function hemi({
       (a.bocaFin && !tapaBoca
         ? `<g class="hemi-boca-fin" opacity="0">${bocaHemi(a.bocaFin, k + 'f')}</g>`
         : '');
-  s += capa('cara') + '</g>' + (dePerfil ? '</g>' : '') + capa('cuello');
+  // La cinta del fotocheck y la corbata pasan por debajo de la N95; lo demás del cuello, por encima
+  const bajoN95 =
+    puesto.includes('n95Batalla') && ['fotocheck', 'corbataCasoClinico'].includes(de('cuello')[0]);
+  if (bajoN95) s += `<g transform="translate(${-GIRO} 0)">${capa('cuello')}</g>`;
+  s += capa('cara') + '</g>' + (dePerfil ? '</g>' : '') + (bajoN95 ? '' : capa('cuello'));
   // Asa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   if (mochila) s += asaHemi();
   if (dePerfil)
@@ -4654,10 +4713,19 @@ function hemi({
       (dedos ? dedos(latex ? GUANTE_LATEX : GUANTE) : '')
     );
   };
+  // La N95 colgando de la mano y la que va de la cara a la mano (js/movimiento.js)
+  const cuelga = (b) =>
+    `<g class="n95-cuelga" data-accesorio="n95Batalla" data-palma="${b.palma.join(' ')}"><g transform="translate(${b.palma.join(' ')})">${n95('n95-mano')}</g></g>`;
+  const izquierdoLibre = (b) => {
+    const suyo = datosBrazo(b.i, b.gi, false, b.ai);
+    return quitaN95
+      ? brazo(suyo, cuelga(suyo), `<g class="n95-frente" style="display:none">${n95('n95')}</g>`)
+      : brazo(suyo);
+  };
   const brazosDe = (b) => [
     escudo
       ? `<g class="hemi-brazo-escudo">${conEscudo()}</g>`
-      : `<g class="hemi-brazo-i${golpe ? ' martillo-golpea' : ''}">${zurda ? brazo(izquierdo(b), capa('mano')) : brazo(datosBrazo(b.i, b.gi, false, b.ai))}${golpe ? golpe.estrella() : ''}</g>`,
+      : `<g class="hemi-brazo-i${golpe ? ' martillo-golpea' : ''}">${zurda ? brazo(izquierdo(b), capa('mano')) : izquierdoLibre(b)}${golpe ? golpe.estrella() : ''}</g>`,
     frente(`<g class="hemi-brazo-d">${brazo(derecho(b), zurda ? '' : capa('mano'))}</g>`),
   ];
   // Pose en fases (cara de mewing, medalla de platino, escudo, halo): cada fase trae sus brazos y su efecto. El CSS las alterna y

@@ -69,7 +69,7 @@ const CASOS = [
   ['termometroRacha', 1, {}, null],
   ['poloYoHemoglobina', 1, {}, null],
   ['linternaPupilas', 1, {}, null],
-  ['n95Batalla', 1, {}, { motivo: 'taller', fase: 0 }],
+  ['escudoAntiPreguntasTrampa', 1, {}, { motivo: 'taller', fase: 0 }],
   ['aureolaSantoGuardia', 36, {}, { motivo: 'taller', fase: 0 }],
   ['bataInterno', 12, {}, { motivo: 'prenda', etapa: 2, faltan: 8, fase: 2 }],
   ['afroBolsillos', 1, { owned: ['afroBolsillos'] }, null],
@@ -141,7 +141,9 @@ test('comprar: lo bloqueado no se compra y nada cambia; un doble toque cobra una
   const r = await page.evaluate(() => {
     const foto = () => JSON.stringify([S.coins, S.owned, S.equip]);
     const antes = foto();
-    const negados = ['rulosEsponjosos', 'n95Batalla', 'corona', 'noExiste'].map(comprarAccesorio);
+    const negados = ['rulosEsponjosos', 'escudoAntiPreguntasTrampa', 'corona', 'noExiste'].map(
+      comprarAccesorio,
+    );
     const igual = foto() === antes;
     const toques = [comprarAccesorio('pelitoSuerte'), comprarAccesorio('pelitoSuerte')];
     return { negados, igual, toques, coins: S.coins, owned: S.owned };
@@ -223,7 +225,7 @@ test('la tarjeta bloqueada dice cuándo se abre y cuánto falta, con la grieta d
   };
   await ver('gorroEquipoHemi', 'Se abre en', 'Interno · nivel 20', 'Falta 1 nivel', 4);
   await ver('afroBolsillos', 'Se abre en', 'Residente · nivel 28', 'Faltan 9 niveles', 0);
-  await ver('n95Batalla', 'Todavía en el taller', 'Llega pronto', '', 0);
+  await ver('escudoAntiPreguntasTrampa', 'Todavía en el taller', 'Llega pronto', '', 0);
   await ver('bataInterno', 'Llega gratis en', 'Interno · nivel 20', 'Falta 1 nivel', 4);
   await ver('medallaPlata', 'Se gana con el logro', '«Hematopoyesis»', 'Vas 1200 de 5000 preguntas', 1);
 });
@@ -312,6 +314,7 @@ test('sin animaciones: nada se despega y todo queda marcado', async ({ app, page
     'martilloReflejos',
     'mascarillaBurbujas',
     'monoConcentracion',
+    'n95Batalla',
     'rulosEsponjosos',
     'sombreroSerums',
     'zuecosQuirofano',
