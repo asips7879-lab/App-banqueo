@@ -325,3 +325,12 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 - **Medidas:** el script imprime `ZAPATO_IMG` (`js/mascota.js`), en coordenadas del zapato.
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/zapatos.py`
 - **Comprobar:** `npx playwright test tests/zapatos-graduacion.spec.js --project=http --project=file`.
+
+## Bigote de morsa sabia (`morsa.py`)
+
+- **Entra:** `docs/hemi/referencias/bigote-morsa/` (`caido.webp`, `alto.webp` y `soplo.webp`, con su propia transparencia;
+  `hemi.webp` y `hemi-suspiro.webp` son solo referencia).
+- **Sale:** `img/accesorios/morsa.webp`, `morsa-alto.webp` (solo la mitad izquierda) y `morsa-soplo.webp`.
+- **Medidas:** el script imprime las cajas de `MORSA_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/morsa.py`
+- **Comprobar:** `npx playwright test tests/morsa.spec.js --project=http --project=file`.
