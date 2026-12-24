@@ -2897,6 +2897,28 @@ svg.mascot {
     transform: scale(1);
   }
 }
+/* Zapatos de graduación: un destello en la punta cada 5 s, primero un pie y luego el otro */
+.mascot.vivo .zapato-brillo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zapato-brillo 5s ease-in-out infinite;
+}
+.mascot.vivo .hemi-pie:nth-of-type(even) .zapato-brillo {
+  animation-delay: 0.35s;
+}
+@keyframes zapato-brillo {
+  0%,
+  60%,
+  78%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-30deg);
+  }
+  69% {
+    opacity: 1;
+    transform: none;
+  }
+}
 /* Terno de sustentación: la solapa se levanta con cada tirón, a la par de POSES_FLUIDAS.solapa (js/movimiento.js) */
 .terno-solapa {
   transform-origin: 118px 156px;

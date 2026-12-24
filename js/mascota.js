@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py y pulseras.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py y zapatos.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -65,6 +65,7 @@ const LINTERNA_IMG = [-10.45, -34.96, 24.32, 68.78];
 const HAZ_IMG = [-12.92, -17.29, 25.84, 19];
 const DESTELLO_IMG = [-4.94, -3.33, 9.88, 9.88];
 const FOCO = 32.5;
+const ZAPATO_IMG = [-9.12, -12.46, 39.77, 21.46]; // en coordenadas del zapato
 const BOTA_IMG = [-13.27, -33.97, 32.39, 45.03]; // en coordenadas del zapato
 // El martillo y las chispas, desde donde lo agarra; la estrella del golpe, desde su centro
 const MARTILLO_IMG = [-32.94, -65.64, 55.14, 94.18];
@@ -3590,6 +3591,23 @@ const DIBUJO_ACC = {
       return enPies(c, zapatillaSVG('#273244', '#151C28', color, color, '#E5E7EB', true));
     },
   },
+  // Un destello los recorre cada cierto rato (css, .zapato-brillo). Cuando Hemi celebra (`zapatea`, en hemi) zapatea y salen
+  // las rayitas del golpe: js/movimiento.js, golpeDe
+  zapatosGraduacion: {
+    capa: 'pies',
+    calzado: () => imagen('img/accesorios/zapato-graduacion.webp', ZAPATO_IMG),
+    perfil: {},
+    svg: (c) =>
+      enPies(
+        c,
+        () =>
+          DIBUJO_ACC.zapatosGraduacion.calzado() +
+          `<g class="zapato-brillo" opacity="0">${destello(21, -1.4, 5.4, '#fff', '')}</g>` +
+          (c.zapatea
+            ? `<g class="zapato-tap" opacity="0">${cordel('M28 -9.6 L30.4 -15.4 M33 -6 L38.4 -10.6 M34.6 -0.6 L41 -1.6', '#FFD95E', 2)}</g>`
+            : ''),
+      ),
+  },
   // Caña alta (`cana`, ver conBotas): la pierna va entre la bota y su frente. Con `charco` (examen de 40 preguntas o más,
   // o la pose de la tienda) salta en el agua como en la secuencia de Jorge (PARTITURAS.charco).
   botasJebe: {
@@ -4124,6 +4142,13 @@ const POSE_TIENDA = {
     piernas: 'correr',
     anim: 'anim-corre',
   },
+  zapatosGraduacion: {
+    animo: 'celebrando',
+    ojos: 'sonrientes',
+    boca: 'abierta',
+    extra: '',
+    anim: 'anim-zapateo',
+  },
   zuecosQuirofano: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-camina' },
   zapatillasRacha: { animo: 'euforico', brazos: 'correr', piernas: 'correr', anim: 'anim-corre' },
   botasJebe: { animo: 'feliz', anim: 'anim-charco', ctx: { charco: true } },
@@ -4396,12 +4421,13 @@ function perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon
     tristes: [76, 69],
     llorosos: [76, 69],
   }[a.ojos];
+  const calzado = puesto.map((id) => DIBUJO_ACC[id].calzado).find(Boolean);
   // La de allá y la de acá, a medio ciclo una de otra: js/movimiento.js las mueve
   const piernas = [0.5, 0]
     .map((t) => {
       const z = zancada(t, 0);
       c.zapatos = [z.zapato];
-      return `<g class="suero-zancada">${pierna(z.ps, p, pantalon)}${enPies(c, () => zapatoHemi(p.zapato))}</g>`;
+      return `<g class="suero-zancada">${pierna(z.ps, p, pantalon)}${enPies(c, calzado || (() => zapatoHemi(p.zapato)))}</g>`;
     })
     .join('');
   const libre = (ps) => {
@@ -4495,6 +4521,16 @@ function hemi({
     ? caraIndignada(ANIMOS[animo] ? animo : 'feliz')
     : { ...(ANIMOS[animo] || ANIMOS.feliz), ...(pose || {}) };
   if (a.boca === 'recta' && equip.includes('lentesProfesorAnatomia')) a.boca = 'rectaBaja';
+  // Con los zapatos de graduación no salta: zapatea con las manos en alto (o en la solapa del terno). De paseo, no
+  const zapatea =
+    animo === 'celebrando' &&
+    !indignado &&
+    equip.includes('zapatosGraduacion') &&
+    !equip.some((id) => DIBUJO_ACC[id]?.pasea);
+  if (zapatea) {
+    if (a.piernas === 'correr') a.piernas = 'quieto';
+    if (!pose?.brazos) a.brazos = 'arriba';
+  }
   if (indignado) cls += ' indignado';
   if (pose && pose.anim) cls += ' ' + pose.anim;
   // Al saludar, la mano derecha sujeta la correa; sin mochila, el brazo cae suelto
@@ -4553,6 +4589,7 @@ function hemi({
     mano: zurda ? [zx, zy] : bd.palma,
     zurda,
     zapatos: piernas.zapatos,
+    zapatea,
     racha: 0,
     hora: 12,
     color: 'rosado',
@@ -4594,7 +4631,7 @@ function hemi({
     enMuneca(b, guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo, latex)) +
     '</g>';
 
-  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : quitaN95 ? 'n95' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
+  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : quitaN95 ? 'n95' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : zapatea ? 'zapateo' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
   s += SOMBRA_SUELO;
   // Lo que queda en el piso cuando Hemi salta (el charco)
   s += puesto

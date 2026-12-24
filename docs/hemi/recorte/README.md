@@ -307,3 +307,12 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 - **Medidas:** el script imprime las cajas de `N95_IMG` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/n95.py`
 - **Comprobar:** `npx playwright test tests/n95.spec.js --project=http --project=file`.
+
+## Zapatos de graduación (`zapatos.py`)
+
+- **Entra:** `docs/hemi/referencias/zapatos-graduacion/` (`zapato.webp`, con su propia transparencia; `hemi.webp` y
+  `hemi-tap.webp` son solo referencia).
+- **Sale:** `img/accesorios/zapato-graduacion.webp`.
+- **Medidas:** el script imprime `ZAPATO_IMG` (`js/mascota.js`), en coordenadas del zapato.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/zapatos.py`
+- **Comprobar:** `npx playwright test tests/zapatos-graduacion.spec.js --project=http --project=file`.
