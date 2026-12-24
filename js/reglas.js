@@ -109,6 +109,7 @@ const ESPACIOS = {
   cuerpo: 'Cuerpo',
   pies: 'Pies',
   mano: 'Mano',
+  muneca: 'Muñecas',
   efecto: 'Efecto',
 };
 const RAREZAS = ['Básico', 'Común', 'Raro', 'Épico', 'Exclusivo'];
@@ -453,7 +454,7 @@ const LOG = [
     d: 'Lleva puesto a la vez algo en cabeza, ojos, cara, cuello, cuerpo, pies y mano',
     progreso: () => {
       const puestos = new Set(S.equip.map((id) => accesorio(id)?.espacio));
-      const ropa = Object.keys(ESPACIOS).filter((e) => e !== 'efecto');
+      const ropa = Object.keys(ESPACIOS).filter((e) => e !== 'efecto' && e !== 'muneca');
       return [ropa.filter((e) => puestos.has(e)).length, ropa.length, 'espacios'];
     },
     monedas: 80,

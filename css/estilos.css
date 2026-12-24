@@ -3798,7 +3798,7 @@ input[aria-invalid='true'] {
     translate: 22px; /* para que el sombrero en alto no pise el texto */
   }
 }
-.mascot.anim-chalan.tienda {
+.mascot:is(.anim-chalan, .anim-hierro).tienda {
   --veces: infinite;
 }
 .mascot.vivo.anim-chalan .hemi-fase-0 {
@@ -3884,6 +3884,131 @@ input[aria-invalid='true'] {
   }
   20% {
     opacity: 0;
+  }
+}
+/* Pulseras de hierro: brillo suave de siempre y, en el gesto de poder (5 s, a la par de la partitura «hierro»), la sorpresa,
+   el brillo que crece, la onda y las moléculas */
+.mascot.vivo .pulsera-brillo {
+  animation: hierro-late 3.4s ease-in-out infinite alternate;
+}
+.mascot .suero-voltea .pulsera-fe {
+  transform-box: fill-box;
+  transform-origin: center; /* de perfil hacia el otro lado se vuelve a voltear: la «Fe» se lee */
+}
+:is(.hero, .vitrina) .mascot.vivo .suero-voltea .pulsera-fe {
+  animation: suero-voltea 12s step-end infinite;
+}
+.mascot.vivo.anim-hierro .pulsera-brillo {
+  animation: hierro-brillo 5s ease-in-out var(--saludo, 0s) var(--veces, 1);
+}
+.mascot.vivo.anim-hierro :is(.hemi-ojos-fin, .hemi-boca-fin) {
+  animation: hierro-sorpresa 5s step-end var(--saludo, 0s) var(--veces, 1);
+}
+.mascot.vivo.anim-hierro .hemi-ojos {
+  animation: hierro-calma 5s step-end var(--saludo, 0s) var(--veces, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mascot.vivo.anim-hierro .hemi-boca {
+    animation: hierro-calma 5s step-end var(--saludo, 0s) var(--veces, 1) !important;
+  }
+}
+.mascot.vivo.anim-hierro .hierro-onda {
+  animation: hierro-onda 5s ease-out var(--saludo, 0s) var(--veces, 1);
+}
+.mascot.vivo.anim-hierro .hierro-onda + .hierro-onda {
+  animation-name: hierro-onda-plata;
+}
+.mascot.vivo.anim-hierro .hierro-moleculas {
+  animation: hierro-moleculas 5s ease-out var(--saludo, 0s) var(--veces, 1);
+}
+@keyframes hierro-late {
+  from {
+    opacity: 0.55;
+  }
+}
+@keyframes hierro-brillo {
+  0%,
+  6%,
+  90%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  16%,
+  30% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  46%,
+  66% {
+    opacity: 1;
+    transform: scale(1.9);
+  }
+}
+@keyframes hierro-sorpresa {
+  0%,
+  33%,
+  100% {
+    opacity: 0;
+  }
+  9% {
+    opacity: 1;
+  }
+}
+@keyframes hierro-calma {
+  0%,
+  33%,
+  100% {
+    opacity: 1;
+  }
+  9% {
+    opacity: 0;
+  }
+}
+@keyframes hierro-onda {
+  0%,
+  47% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  54% {
+    opacity: 0.9;
+  }
+  74%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes hierro-onda-plata {
+  0%,
+  51% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  58% {
+    opacity: 0.9;
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+@keyframes hierro-moleculas {
+  0%,
+  47% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-30deg);
+  }
+  56%,
+  74% {
+    opacity: 1;
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: scale(1.02) rotate(20deg);
   }
 }
 /* Medalla de platino (4 s): puño arriba con ojos brillantes; luego brazos arriba con lágrimas de alegría */

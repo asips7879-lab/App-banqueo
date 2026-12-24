@@ -360,7 +360,7 @@ test('una partida vieja gana una sola vez lo que ya cumple, con un solo aviso', 
   };
   await app.abrir({ estado });
   await expect(app.toasts().locator('.toast', { hasText: 'logro' })).toHaveText([
-    /^Ganaste 4 logros: Ritmo sinusal, Primera guardia, Policitemia vera, Hemograma normal \(\+610 monedas y Pulseras de hierro, en el taller\)$/,
+    /^Ganaste 4 logros: Ritmo sinusal, Primera guardia, Policitemia vera, Hemograma normal \(\+610 monedas y Pulseras de hierro\)$/,
   ]);
   const uno = await app.estado();
   expect(uno.coins).toBe(610);
@@ -411,9 +411,7 @@ test('Progreso muestra cuánto falta; Investigador va en una sola tarjeta', asyn
   await expect(t('Primera guardia').locator('.bar i')).toHaveAttribute('style', 'width:62%');
   await expect(t('Policitemia vera')).toContainText('12 340 / 25 000 preguntas');
   await expect(t('Médula activa').locator('.bar')).toHaveCount(0); // ya ganado
-  await expect(t('Policitemia vera')).toContainText(
-    '+400 monedas y Pulseras de hierro (exclusivo, en el taller)',
-  );
+  await expect(t('Policitemia vera')).toContainText('+400 monedas y Pulseras de hierro (exclusivo)');
   await expect(t('RCE').locator('.bar')).toHaveCount(0); // sin número
   await expect(t('Investigador')).toHaveCount(1);
   await expect(t('Investigador')).toContainText('0 / 25 preguntas');

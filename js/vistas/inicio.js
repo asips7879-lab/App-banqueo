@@ -27,7 +27,7 @@ const MENSAJES_REPASO = {
   muy_triste: 'Pensé que no volverías… y tus repasos se acumularon.',
 };
 
-// Al abrir la app, el sombrero de chalán saluda una vez (5 s); si el Inicio se vuelve a dibujar a medio saludo
+// Al abrir la app, el sombrero de chalán o las pulseras de hierro hacen lo suyo una vez (5 s); si el Inicio se vuelve a dibujar a medio saludo
 // (llegan los datos de la nube), sigue donde iba
 let primerInicio = null;
 
@@ -108,7 +108,7 @@ function vInicio() {
   enlazarBotiquin();
   // Terminado el saludo, vuelve la pose de siempre, que sí se mueve
   $('.hero').onanimationend = (e) => {
-    if (e.animationName === 'chalan-puesto')
+    if (['chalan-puesto', 'hierro-brillo'].includes(e.animationName))
       e.target.closest('svg').outerHTML = hemiAhora({ cls: 'vivo mira', pose: poseInicio(an, S.equip) });
   };
   $('#ayuda-btn').onclick = abrirAyuda;

@@ -44,6 +44,17 @@ const POSES_BRAZO = {
     ],
     giro: 6,
   },
+  // pulseras de hierro: las muñecas delante para mirarlas y los puños abajo, juntando fuerza
+  miraMunecas: enLosDos([
+    [54, 124],
+    [22, 150],
+    [38, 122],
+  ]),
+  cargaPoder: enLosDos([
+    [54, 124],
+    [18, 134],
+    [32, 162],
+  ]),
   cirujano: { i: BRAZOS.cirujano.i, d: BRAZOS.cirujano.d },
   // N95: la agarra por el borde y la jala hacia afuera
   n95Agarra: {
@@ -1122,6 +1133,20 @@ const POSES_FLUIDAS = {
     cejas: [[0, 0], [0.7, 1], [1.3, -4], [2.3, -3.4], [3, 0.6], [3.55, 0.6], [4.2, -2.4], [4.8, 0]],
     boca: [[0, 1], [2.5, 1], [3, 0.8], [3.6, 0.9], [4.2, 1.1], [4.8, 1]],
   },
+  // Pulseras de hierro: las mira, junta fuerza agachándose, la suelta con los puños en alto y queda sereno
+  hierro: {
+    dur: 5,
+    y: [[0, 0], [0.75, -1.4], [1.35, 0], [1.9, 7], [2.3, 9], [2.62, -5], [3.2, -4], [3.9, 1], [4.4, 0]],
+    x: [[0, 0], [1.8, 0], [1.9, 0.7], [2, -0.7], [2.1, 0.8], [2.2, -0.8], [2.3, 0]],
+    r: [[0, 0], [0.8, -2], [1.2, 2], [1.7, 0], [2.7, 0], [3.9, -2], [4.5, -1]],
+    s: [[0, 0], [1.4, 0], [2.3, 0.04], [2.62, -0.03], [3.2, -0.01], [3.9, 0.01], [4.4, 0]],
+    i: [[0, 'R'], [0.25, 'R'], [0.75, 'miraMunecas', -3], [1.35, 'miraMunecas', 4], [1.85, 'cargaPoder'], [2.3, 'cargaPoder', 3], [2.7, 'alto', 3], [3.2, 'alto', -4], [3.85, 'R'], [4.5, 'R', 2]],
+    d: [[0, 'R'], [0.25, 'R'], [0.75, 'miraMunecas', 3], [1.35, 'miraMunecas', -4], [1.85, 'cargaPoder'], [2.3, 'cargaPoder', -3], [2.7, 'alto', -3], [3.2, 'alto', 4], [3.85, 'R'], [4.5, 'R', -2]],
+    gi: [[0, 'R'], [0.5, 'abierta'], [1.6, 'R']],
+    gd: [[0, 'R'], [0.5, 'abierta'], [1.6, 'R']],
+    cejas: [[0, -1.4], [0.7, -3], [1.4, -2], [2.1, 1.4], [2.7, -4], [3.4, -3.4], [4.2, -1.4]],
+    boca: [[0, 1], [0.7, 1], [1.7, 0.85], [2.2, 0.75], [2.7, 1.22], [3.3, 1.1], [4.2, 1]],
+  },
   halo: {
     dur: 6,
     ...brincos([[1.86, 6], [3.36, 6], [4.8, 8], [5.34, 6]]),
@@ -1216,7 +1241,7 @@ function armarBrazo(g, izq, part, escenas) {
   const propio = dibujado(g, izq),
     { mano, ps, giro0 } = propio;
   // Con algo en la mano no la suelta: se queda en su pose y acompaña (la tienda y las secuencias propias cuentan con ello)
-  const libre = part.tienda || !mano.querySelector('[data-accesorio]');
+  const libre = part.tienda || !mano.querySelector('[data-accesorio]:not(.hemi-pulsera)');
   const lado = izq ? 'i' : 'd';
   const claves =
     (libre && part[lado]) ||
@@ -1230,12 +1255,14 @@ function armarBrazo(g, izq, part, escenas) {
     return [t, v.map((x, i) => (i === 2 || i === 4 || i === 6 ? x + giro : x))];
   };
   const guantes = (libre && part['g' + lado]) || null;
-  const propios = guantes && [...mano.children];
+  // lo de la muñeca no se cambia con el guante y queda encima
+  const propios = guantes && [...mano.children].filter((e) => !e.matches('.hemi-pulsera'));
   const otros = {};
   guantes?.forEach(([, tipo]) => {
     if (tipo === 'R' || otros[tipo]) return;
-    mano.insertAdjacentHTML('beforeend', guante(...ps.at(-1), giro0, tipo, !izq, 'latex' in mano.dataset));
-    otros[tipo] = mano.lastElementChild;
+    const ultimo = propios.at(-1);
+    ultimo.insertAdjacentHTML('afterend', guante(...ps.at(-1), giro0, tipo, !izq, 'latex' in mano.dataset));
+    otros[tipo] = ultimo.nextElementSibling;
   });
   return {
     curva: pista(claves.map(pose), part.dur),
@@ -1248,6 +1275,7 @@ function armarBrazo(g, izq, part, escenas) {
     guantes,
     propios,
     otros,
+    derechas: mano.querySelectorAll('.pulsera-fe'),
   };
 }
 
@@ -1524,6 +1552,7 @@ function moverHemi(h, t) {
     const lleva = `translate(${ps[3][0].toFixed(2)} ${ps[3][1].toFixed(2)}) rotate(${(giro - b.giro0).toFixed(2)}) translate(${-mx} ${-my})`;
     b.mano.setAttribute('transform', lleva);
     b.lleva?.setAttribute('transform', lleva);
+    b.derechas.forEach((e) => e.setAttribute('transform', `rotate(${(-giro).toFixed(2)})`));
     if (b.izq) [muneca, giroIzq] = [ps[3], giro];
     if (b.guantes) {
       const u = ((t % h.part.dur) + h.part.dur) % h.part.dur,
@@ -1641,9 +1670,10 @@ function calmar(antes, svg) {
     for (const svg of document.querySelectorAll('svg.mascot.vivo')) {
       if (!hemis.has(svg)) {
         svg.classList.add('fluido');
-        // si el Inicio se vuelve a dibujar a medio saludo, el del sombrero sigue donde iba (--saludo, en ms)
-        const va =
-          animDe(svg) === 'chalan' ? parseFloat(getComputedStyle(svg).getPropertyValue('--saludo')) || 0 : 0;
+        // si el Inicio se vuelve a dibujar a medio saludo, este sigue donde iba (--saludo, en ms)
+        const va = ['chalan', 'hierro'].includes(animDe(svg))
+          ? parseFloat(getComputedStyle(svg).getPropertyValue('--saludo')) || 0
+          : 0;
         hemis.set(svg, { h: armarHemi(svg), desde: performance.now() + va, visible: true });
         visibles.observe(svg);
       } else if (hemis.get(svg).pausa)
