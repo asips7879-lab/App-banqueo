@@ -45,6 +45,21 @@ const POSES_BRAZO = {
     giro: 6,
   },
   cirujano: { i: BRAZOS.cirujano.i, d: BRAZOS.cirujano.d },
+  // N95: la agarra por el borde y la jala hacia afuera
+  n95Agarra: {
+    i: [
+      [55, 121],
+      [30, 152],
+      [66, 146],
+    ],
+  },
+  n95Jala: {
+    i: [
+      [55, 121],
+      [26, 146],
+      [44, 136],
+    ],
+  },
   // martillazo en la rodilla: por fuera, cayendo y golpe
   martilloFuera: {
     i: [
@@ -747,6 +762,25 @@ const SUELTO = [
   [0.5, 'R', 4],
 ];
 const alCompas = (dur, claves = SUELTO) => claves.map(([t, ...v]) => [red2(t * dur), ...v]);
+// N95 de batalla: la agarra, se la quita y queda colgando; la marca se borra a los 5 s. repite (la tienda): se la vuelve a
+// poner. quita: 0, en la cara; 1, en la mano. cuelga: cuánto se mece
+// prettier-ignore
+const quitarseN95 = (dur, repite) => ({
+  dur,
+  tienda: true, // usa la mano que la sostiene
+  y: [[0, 0], [0.5, 0.6], [0.98, 2], [1.25, -3.5], [1.7, 0], [2.2, 1.6], [2.8, -2], [3.6, 1], [4.6, -1.2], [dur - 0.4, 0]],
+  r: [[0, 0], [0.78, -2], [0.98, -3], [1.28, 4], [1.8, 1], [2.8, -1], [3.8, 1.4], [4.8, -1], [dur - 0.4, 0]],
+  i: [[0, 'abajo'], [0.4, 'abajo', 4], [0.78, 'n95Agarra'], [0.98, 'n95Agarra', -3], [1.18, 'n95Jala', 4], [1.5, 'R', -8], [1.75, 'R', 5], [2, 'R'], [3.2, 'R', 4], [4.4, 'R', -2], [5.6, 'R', 3],
+    ...(repite ? [[6.5, 'R', -3], [6.85, 'n95Jala'], [7.1, 'n95Agarra'], [7.35, 'n95Agarra', -2], [7.7, 'abajo']] : [[dur - 0.001, 'R']])],
+  d: alCompas(dur),
+  gi: [[0, 'abierta'], [0.6, 'pinza'], [1.3, 'R'], ...(repite ? [[6.7, 'pinza'], [7.5, 'abierta']] : [])],
+  quita: [[0, 0], [0.98, 0], [1.3, 1], ...(repite ? [[6.7, 1], [7.2, 0]] : [[dur - 0.001, 1]])],
+  cuelga: [[1.3, -28], [1.62, 14], [2.05, -10], [2.5, 6], [3, -4], [3.7, 3], [4.6, -2.4], [5.6, 2.4], ...(repite ? [[6.4, -14]] : [[6.2, 0], [dur - 0.001, 0]])],
+  marca: [[0, 0], [0.97, 0], [0.98, 1], [5, 1], [6.1, 0]],
+  cejas: [[0, 0], [0.78, 1.6], [0.98, 2], [1.3, -4], [2, -2], [2.8, -3], [4, -1], [dur - 0.4, 0]],
+  boca: [[0, 1], [1, 0.8], [1.35, 1.2], [2.2, 0.9], [2.9, 1.12], [4, 1]],
+});
+PARTITURAS.n95 = { ...quitarseN95(6.6), vueltas: 1 }; // al terminar un examen
 // Accesorios con su propia secuencia
 // prettier-ignore
 Object.assign(PARTITURAS, {
@@ -791,6 +825,7 @@ Object.assign(PARTITURAS, {
 // prettier-ignore
 const POSES_FLUIDAS = {
   guantes: ponerseGuantes(5, 'abajo'),
+  n95: quitarseN95(8, true),
   piensa: PARTITURAS.pensando,
   porra: PARTITURAS.celebrando,
   charco: PARTITURAS.charco,
@@ -1248,6 +1283,9 @@ function armarHemi(svg, calmado) {
           ['boca', suelta('boca', 1)],
           ['escudo', suelta('escudo', [0, 0, 1])],
           ['sombrero', suelta('sombrero')],
+          ['quita', suelta('quita', 1)],
+          ['cuelga', suelta('cuelga')],
+          ['marca', suelta('marca')],
         ]),
     ),
     // Las poses de correr no pisan: si la partitura no salta, van siempre en el aire
@@ -1286,6 +1324,9 @@ function armarHemi(svg, calmado) {
     mochila: de('mochila'),
     cabeza: !part.enMano && svg.querySelector('.hemi-cabeza:not(.hemi-pelo)'),
     boca,
+    n95:
+      svg.querySelector('.n95-cuelga') &&
+      ['cara', 'frente', 'cuelga', 'marca'].map((n) => svg.querySelector('.n95-' + n)),
     sombreros: part.enMano && [...svg.querySelectorAll('[data-centro]')],
     cerrada,
     cejas: svg.querySelectorAll('.hemi-cejas'),
@@ -1446,7 +1487,7 @@ function moverHemi(h, t) {
   h.sombra.style.transform = `translate(${118 + x * 0.5}px,218px) scale(${1 - alto * 0.3 + Math.max(0, y) * 0.004}) translate(-118px,-218px)`;
   h.sombra.style.opacity = 1 - alto * 0.45;
 
-  let muneca;
+  let muneca, giroIzq;
   // Brazos: el codo va a tiempo, la muñeca llega 0,05 s después y la mano se queda atrás al barrer
   for (const b of h.brazos) {
     const v = b.curva(t),
@@ -1469,7 +1510,7 @@ function moverHemi(h, t) {
     const lleva = `translate(${ps[3][0].toFixed(2)} ${ps[3][1].toFixed(2)}) rotate(${(giro - b.giro0).toFixed(2)}) translate(${-mx} ${-my})`;
     b.mano.setAttribute('transform', lleva);
     b.lleva?.setAttribute('transform', lleva);
-    if (b.izq) muneca = ps[3];
+    if (b.izq) [muneca, giroIzq] = [ps[3], giro];
     if (b.guantes) {
       const u = ((t % h.part.dur) + h.part.dur) % h.part.dur,
         tipo = b.guantes.findLast(([desde]) => desde <= u)[1];
@@ -1478,6 +1519,26 @@ function moverHemi(h, t) {
     }
   }
 
+  if (h.n95) {
+    const [cara, frente, cuelga, marca] = h.n95,
+      e = c('quita'),
+      enMano = cuelga.style.display !== 'none'; // la muestra o la esconde la pista `gi`
+    const [px, py] = numeros(cuelga.dataset.palma),
+      [x0, y0] = [N95_EN[0] + GIRO, N95_EN[1]];
+    cara.style.display = e < 0.001 ? '' : 'none';
+    frente.style.display = e < 0.001 || enMano ? 'none' : '';
+    const k = 1 - 0.14 * e + Math.sin(Math.PI * e) * 0.1; // se acerca un poco y se pone de lado
+    frente.setAttribute(
+      'transform',
+      `translate(${mezcla([x0, y0], [muneca[0] + 8, muneca[1] + 26], e).map((v) => v.toFixed(2))}) rotate(${(-26 * e).toFixed(2)}) scale(${(k * (1 - 0.35 * e)).toFixed(3)} ${k.toFixed(3)})`,
+    );
+    // cuelga derecha aunque la mano gire
+    cuelga.setAttribute(
+      'transform',
+      `rotate(${(c('cuelga') + h.brazos[0].giro0 - giroIzq).toFixed(2)} ${px} ${py})`,
+    );
+    marca.style.opacity = c('marca');
+  }
   if (h.sombreros) {
     const u = t % h.part.dur,
       [desde, hasta] = h.part.enMano,
@@ -1515,13 +1576,13 @@ function moverHemi(h, t) {
   }
 }
 
-// Al acabar en el charco o de ponerse los guantes, en medio segundo pasa a moverse según su ánimo
+// Al acabar en el charco, de ponerse los guantes o de quitarse la N95, en medio segundo pasa a moverse según su ánimo
 function calmar(antes, svg) {
-  if (svg.dataset.mueve === 'guantes') svg.dataset.mueve = svg.dataset.animo; // ya se los puso
+  if (['guantes', 'n95'].includes(svg.dataset.mueve)) svg.dataset.mueve = svg.dataset.animo; // ya se los puso, ya se la quitó
   const h = armarHemi(svg, true),
     t0 = h.part.inicio || 0;
   const pasa = (vieja, nueva) => {
-    const de = vieja(0);
+    const de = vieja(antes.part.dur - 0.001); // donde se quedó
     return (t) => {
       const u = Math.max(0, Math.min(1, (t - t0) / 0.5));
       return mezcla(de, nueva(t), u * u * (3 - 2 * u));
