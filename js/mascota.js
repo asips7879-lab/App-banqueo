@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py y visor.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py y ambo_circulacion.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -396,8 +396,17 @@ function trazosExtremidad(ps, w) {
   ];
 }
 
+// Glóbulos que avanzan a lo largo de un trazo: rayas cortas que el CSS corre (.flujo)
+const flujoSVG = (d) =>
+  [
+    [LINEA, 8],
+    ['#E2383A', 5.4],
+    ['#A81E28', 2.2],
+  ]
+    .map(([color, w]) => trazo(d, color, w, 'class="flujo" stroke-dasharray="1.8 14.2"'))
+    .join('');
 // Manga de la prenda puesta, sobre la primera parte del brazo.
-function manga(ps, { color, sombra, largo, img, puno }) {
+function manga(ps, { color, sombra, largo, img, puno, flujo }) {
   if (img) return `<g class="hemi-manga" transform="${giroManga(ps)}">${imagen(img, MANGA_IMG)}</g>`;
   const [relleno, pliegue, borde, camisa, gemelo, botones] = trazosManga(ps, largo, puno);
   return (
@@ -409,6 +418,7 @@ function manga(ps, { color, sombra, largo, img, puno }) {
         trazo(gemelo, ORO.base, 2.6) +
         trazo(botones, ORO.base, 1.9, 'stroke-dasharray="0 3.4"')
       : '') +
+    (flujo ? flujoSVG(camisa) : '') +
     '</g>'
   );
 }
@@ -433,7 +443,8 @@ function trazosManga(ps, largo, puno) {
     .map((q, i) => [pts[i][0] + (q[0] - pts[i][0]) * 0.45, pts[i][1] + (q[1] - pts[i][1]) * 0.45])
     .slice(2, -1);
   const trazos = [`M${ida} L${vuelta} Z`, `M${polilinea(pliegue)}`, `M${ida} L${vuelta}`];
-  if (!puno) return trazos;
+  // sin puño, el centro de la manga: por ahí van los glóbulos del ambo (flujoSVG, tres trazos)
+  if (!puno) return [...trazos, ...Array(3).fill(`M${polilinea(pts.slice(0, -1))}`)];
   const asoma = todos.slice(corte, Math.round(20 * puno) + 1),
     camisa = bordesConGrosor(asoma, () => 9.6),
     medio = asoma[1];
@@ -1322,6 +1333,7 @@ const pierna = (ps, p, pantalon) =>
   `<g class="hemi-pierna">` +
   trazo(trazoPierna(ps), LINEA, pantalon ? 18 : 9.8) +
   trazo(trazoPierna(ps), pantalon ? pantalon.color : p.hondo, pantalon ? 13 : 4.9) +
+  (pantalon?.flujo ? flujoSVG(trazoPierna(ps)) : '') +
   '</g>';
 function trazoPierna([cadera, rodilla, tobillo]) {
   const cerca = ([x, y]) => {
@@ -2278,6 +2290,103 @@ const TERNO_PERFIL = {
         `<path d="${d}" fill="${color}" stroke="${LINEA}" stroke-width="${w}" stroke-linejoin="round"/>`,
     )
     .join(''),
+};
+
+// Ambo «Circulación», calcado de la ilustración de Jorge. Los glóbulos dan la vuelta alrededor del centro del cuerpo, en dos
+// corrientes (css, .globulo): giro es dónde está cada uno, de un hombro (92) al otro (-92)
+const AMBO = { tela: '#F5EACD', hondo: '#E3D2A2', costura: '#5B4A2B' };
+const CORRIENTES = [
+  {
+    r: 60,
+    globulos: [
+      [1, 12],
+      [3, 8],
+      [4, 14],
+      [2, 8],
+      [2, 13.4],
+      [3, 8],
+      [1, 11.4],
+      [4, 9],
+      [3, 13.4],
+      [2, 8],
+      [4, 13],
+      [1, 8],
+    ],
+  },
+  {
+    r: 47,
+    globulos: [
+      [2, 9],
+      [3, 13.4],
+      [1, 8],
+      [4, 13],
+      [2, 8],
+      [3, 13],
+      [1, 9],
+      [2, 13],
+    ],
+  },
+];
+const costura = (d) => trazo(d, AMBO.costura, 1, 'stroke-dasharray="2.6 2.6"');
+function corriente({ r, globulos }, n) {
+  const ola = (giro) => 2.4 * Math.cos((giro * Math.PI * 6) / 184);
+  const vena = Array.from({ length: 47 }, (_, i) => {
+    const giro = 92 - 4 * i,
+      d = r + ola(giro);
+    return [-d * Math.sin((giro * Math.PI) / 180), d * Math.cos((giro * Math.PI) / 180)];
+  });
+  return (
+    trazo(`M${polilinea(vena)}`, '#E9A39A', 1.6, 'stroke-opacity=".6"') +
+    globulos
+      .map(([tipo, w], i) => {
+        const va = (i + n / 2) / globulos.length,
+          giro = 92 - 184 * va;
+        return (
+          `<g class="globulo" transform="rotate(${red1(giro)})" style="--va:${va.toFixed(3)}">` +
+          `<g transform="translate(0 ${red1(r + ola(giro))}) rotate(${((i * 37) % 50) - 25})">` +
+          `${imagen(`img/accesorios/globulo-${tipo}.webp`, [-w / 2, -w / 2, w, w])}</g></g>`
+        );
+      })
+      .join('')
+  );
+}
+function amboSVG(c) {
+  const orilla = Array.from({ length: 41 }, (_, i) => {
+    const [x, y] = enCuerpo(166 - 3.8 * i, 3);
+    return [x, y + (3 * (y - CU.y)) / CU.ry];
+  });
+  const ruedo = orilla.slice(8, 33).map(([x, y]) => [CU.x + (x - CU.x) * 0.95, y - 4.6]);
+  const tela = `M61 112.6 L55.6 115.4 Q48.6 116.6 ${polilinea(orilla)} Q187.4 116.6 180.4 115.4 L175 112.6 C161 128 140 141.4 118 150.6 C96 141.4 75 128 61 112.6 Z`;
+  const banda = (d) =>
+    `<path d="${d}" fill="${AMBO.tela}" stroke="${LINEA}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  return (
+    conVolumen(`ac${c.k}`, tela, AMBO.tela, AMBO.hondo, {
+      dx: -5,
+      dy: -4,
+      dentro: `<g transform="translate(${CU.x} ${CU.y}) scale(1.06 1)">${CORRIENTES.map(corriente).join('')}</g>`,
+    }) +
+    costura(`M${polilinea(ruedo)}`) +
+    // cuello cruzado
+    banda('M61 112.6 C75 128 96 141.4 118 150.6 L122.4 156.8 L118 158.6 C93 148.6 70 134 55.6 116.6 Z') +
+    banda(
+      'M175 112.6 C161 128 140 141.4 118 150.6 L111.6 153.2 L118 158.6 C143 148.6 166 134 180.4 116.6 Z',
+    ) +
+    costura('M57.6 122 C72 137.4 94 150 118 161.2') +
+    costura('M178.4 122 C164 137.4 142 150 118 161.2') +
+    // bolsillo
+    '<g transform="rotate(-9 150 155)">' +
+    banda('M142.4 149 H158.6 V160.4 L156 163.4 H145 L142.4 160.4 Z') +
+    costura('M143.6 152.4 H157.6') +
+    '</g>'
+  );
+}
+const AMBO_PERFIL = {
+  delante:
+    `<path d="M73.6 97 C86 114 108 133 134.8 143.4 C134.4 150 133.4 155 131.8 158 C127 166 118 171.4 108 171.4 C96 171 87 166 81.4 154.6 C74 140 71.8 118 73.6 97 Z" fill="${AMBO.tela}" stroke="${LINEA}" stroke-width="2.6" stroke-linejoin="round"/>` +
+    flujoSVG('M79 114 C82 138 92 156 126 159') +
+    flujoSVG('M88 121 C96 138 108 147 128 151') +
+    costura('M84.6 153 C92 165.6 110 169.4 127 158.6') +
+    `<path d="M73.6 97 C86 114 108 133 134.8 143.4 L133.8 149.4 C108 140 86 124 73.2 105.4 Z" fill="${AMBO.tela}" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>`,
 };
 
 const DIBUJO_ACC = {
@@ -3404,6 +3513,15 @@ const DIBUJO_ACC = {
     svg: ternoSVG,
     perfil: TERNO_PERFIL,
   },
+  // Los glóbulos circulan sin parar: más lento en las preguntas y rápido al celebrar (css, --flujo)
+  amboCirculacion: {
+    capa: 'cuerpo',
+    variante: (c) => (c.examen ? 'lento' : c.animo === 'celebrando' ? 'rapido' : ''),
+    manga: { color: AMBO.tela, sombra: AMBO.hondo, largo: 0.42, flujo: true },
+    pantalon: { color: AMBO.tela, sombra: AMBO.hondo, flujo: true },
+    svg: amboSVG,
+    perfil: AMBO_PERFIL,
+  },
   bataInterno: {
     capa: 'cuerpo',
     manga: { color: '#FFFFFF', sombra: '#D5DEE6', largo: 0.55 },
@@ -4137,6 +4255,7 @@ const POSE_TIENDA = {
   bataManchadaCafe: { animo: 'sonriente', brazos: 'cintura', asombro: [0, 1, 2, 3], ctx: { crece: true } },
   bataInterno: { animo: 'sonriente', brazos: 'cintura', anim: 'anim-presume' },
   bataLarga: { animo: 'sonriente', piernas: 'paso', anim: 'anim-camina' },
+  amboCirculacion: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
   amboInterno: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
   pijamaPostGuardia: { animo: 'dormido', boca: 'bostezo', brazos: 'arriba', anim: 'anim-bostezo' },
   chalecoAmbulancia: {

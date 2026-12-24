@@ -2897,6 +2897,35 @@ svg.mascot {
     transform: scale(1);
   }
 }
+/* Ambo «Circulación»: --flujo es lo que tarda un glóbulo en cruzar la chaqueta; --va, por dónde empieza */
+.mascot {
+  --flujo: 18s;
+}
+.mascot:has([data-accesorio='amboCirculacion'][data-variante='lento']) {
+  --flujo: 40s;
+}
+.mascot:has([data-accesorio='amboCirculacion'][data-variante='rapido']) {
+  --flujo: 7s;
+}
+.mascot.vivo .globulo {
+  animation: circula var(--flujo) linear calc(var(--va) * var(--flujo) * -1) infinite;
+}
+@keyframes circula {
+  from {
+    transform: rotate(92deg);
+  }
+  to {
+    transform: rotate(-92deg);
+  }
+}
+.mascot.vivo .flujo {
+  animation: flujo calc(var(--flujo) / 9) linear infinite;
+}
+@keyframes flujo {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
 /* Zapatos de graduación: un destello en la punta cada 5 s, primero un pie y luego el otro */
 .mascot.vivo .zapato-brillo {
   transform-box: fill-box;
