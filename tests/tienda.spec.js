@@ -103,7 +103,7 @@ test('en el celular, los filtros de la tienda miden 44 px o más de alto', async
   const altos = await page
     .locator('.chip')
     .evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect().height));
-  expect(altos.length).toBe(9);
+  expect(altos.length).toBe(10);
   for (const h of altos) expect(h).toBeGreaterThanOrEqual(44);
 });
 
