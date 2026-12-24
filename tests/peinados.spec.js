@@ -148,6 +148,28 @@ test('gafasAntiKrebs: dejan ver ojos, mochila y burbujas, y las cejas salvo al e
   }
 });
 
+// En la tienda levanta las manos con otros guantes: solo cambian los puntos que la mano ya tapaba en esa pose
+test('amboSalaOperaciones: deja ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
+  await app.abrir();
+  const [casos, [tienda, blancos, quieto]] = await page.evaluate((caras) => {
+    const equip = ['amboSalaOperaciones'],
+      pose = POSE_TIENDA.amboSalaOperaciones,
+      brazos = { brazos: pose.brazos };
+    return [
+      caras.map((c) => [JSON.stringify(c), hemi({ ...c, equip }), hemi(c)]),
+      [
+        hemi({ animo: 'sonriente', equip, pose }),
+        hemi({ animo: 'sonriente', pose: brazos }),
+        hemi({ animo: 'sonriente' }),
+      ],
+    ];
+  }, CARAS);
+  for (const [cara, svg, sin] of casos) expect.soft(await tapadosPx(page, svg, sin), cara).toEqual([]);
+  const deLaMano = await tapadosPx(page, blancos, quieto);
+  const tapado = await tapadosPx(page, tienda, blancos);
+  expect(tapado.filter((t) => !deLaMano.includes(t))).toEqual([]);
+});
+
 // Con los ojos a medio cerrar los lentes bajan, y el marco cruza el borde de abajo del ojo (como en el dibujo de Jorge)
 test('lentesProfesorAnatomia: dejan ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
   await app.abrir();

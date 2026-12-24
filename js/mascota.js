@@ -458,27 +458,41 @@ const MANOS = {
     pliegues: 'M-3.2 -7.4 V-11.5 M0.6 -7.4 V-12',
   },
 };
-function guante(x, y, ang, tipo = 'abierta', espejo = false) {
+// latex: con los guantes celestes del ambo de sala de operaciones. Abierta es la ilustración de Jorge; las demás manos, las
+// de siempre en celeste. `estira` y `plac` son de cuando se los pone y `blanca`, la mano antes de ponérselo
+MANOS.blanca = MANOS.abierta;
+const GUANTE_LATEX = { blanco: '#6CCBFB', sombra: '#2AA5E8', linea: '#1C7FB8' };
+const latexAbierto = imagen('img/accesorios/guante.webp', [-18.2, -32.3, 38.2, 36.6]);
+const LATEX = {
+  abierta: latexAbierto,
+  estira: `<g class="latex-estira">${imagen('img/accesorios/guante-estira.webp', [-18.2, -32.3, 38.2, 45.6])}</g>`,
+  plac: `<g class="latex-plac">${imagen('img/accesorios/plac.webp', [-26.2, -25.4, 52.5, 50.7])}</g>${latexAbierto}`,
+};
+function guante(x, y, ang, tipo = 'abierta', espejo = false, latex = false) {
+  const lugar = `translate(${red1(x)} ${red1(y)}) rotate(${red1(ang)})`;
+  if (latex && LATEX[tipo])
+    return `<g transform="${lugar}${espejo ? ' scale(-1 1)' : ''}">${LATEX[tipo]}</g>`;
+  const color = latex && tipo !== 'blanca' ? GUANTE_LATEX : GUANTE;
   const { palma, dedos, pliegues } = MANOS[tipo];
-  const capsula = (a, b, w, color) =>
-    `<path d="M${a} L${b}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const capsula = (a, b, w, tinta) =>
+    `<path d="M${a} L${b}" stroke="${tinta}" stroke-width="${w}" stroke-linecap="round"/>`;
   const svg =
     dedos.map(([a, b, w]) => capsula(a, b, w + 5, LINEA)).join('') +
     `<path d="${palma}" fill="${LINEA}" stroke="${LINEA}" stroke-width="5" stroke-linejoin="round"/>` +
-    dedos.map(([a, b, w]) => capsula(a, b, w, GUANTE.blanco)).join('') +
-    `<path d="${palma}" fill="${GUANTE.blanco}"/>` +
-    trazo('M6 -4.8 C8 -8 8.4 -11.6 7 -15', GUANTE.sombra, 2.2) +
+    dedos.map(([a, b, w]) => capsula(a, b, w, color.blanco)).join('') +
+    `<path d="${palma}" fill="${color.blanco}"/>` +
+    trazo('M6 -4.8 C8 -8 8.4 -11.6 7 -15', color.sombra, 2.2) +
     (pliegues
-      ? trazo(pliegues, GUANTE.linea, 1.2)
+      ? trazo(pliegues, color.linea, 1.2)
       : // nudillos y pulgar por delante del puño
         trazo('M-2.8 -21 L-2.7 -15.6 M2.7 -20.8 L2.6 -15.4', LINEA, 1.3) +
         capsula('-6.4 -7.8', '1.4 -11', 9.4, LINEA) +
-        capsula('-6.4 -7.8', '1.4 -11', 4.8, GUANTE.blanco)) +
+        capsula('-6.4 -7.8', '1.4 -11', 4.8, color.blanco)) +
     // puño enrollado
-    `<path d="M-7.4 -5.2 C-10 -4.8 -10.2 1.4 -7.8 2 C-3 3.6 3 3.6 7.8 2 C10.2 1.4 10 -4.8 7.4 -5.2 C3 -6.6 -3 -6.6 -7.4 -5.2 Z" fill="${GUANTE.blanco}" stroke="${LINEA}" stroke-width="2.5" stroke-linejoin="round"/>` +
-    trazo('M-6.6 0.2 C-2.4 1.6 2.8 1.6 7 0', GUANTE.sombra, 1.8);
+    `<path d="M-7.4 -5.2 C-10 -4.8 -10.2 1.4 -7.8 2 C-3 3.6 3 3.6 7.8 2 C10.2 1.4 10 -4.8 7.4 -5.2 C3 -6.6 -3 -6.6 -7.4 -5.2 Z" fill="${color.blanco}" stroke="${LINEA}" stroke-width="2.5" stroke-linejoin="round"/>` +
+    trazo('M-6.6 0.2 C-2.4 1.6 2.8 1.6 7 0', color.sombra, 1.8);
   const e = espejo ? -ESCALA_GUANTE : ESCALA_GUANTE;
-  return `<g transform="translate(${red1(x)} ${red1(y)}) rotate(${red1(ang)}) scale(${e} ${ESCALA_GUANTE})">${svg}</g>`;
+  return `<g transform="${lugar} scale(${e} ${ESCALA_GUANTE})">${svg}</g>`;
 }
 
 // Zapato de Hemi, liso y del color de su piel: el tobillo en (0, 0), la punta hacia +x y la suela en y ≈ 7.5.
@@ -3150,6 +3164,14 @@ const DIBUJO_ACC = {
       );
     },
   },
+  // latex: durante el examen y en la tienda lleva los guantes celestes. Se los pone en la primera pregunta (js/movimiento.js,
+  // PARTITURAS.guantes)
+  amboSalaOperaciones: {
+    capa: 'cuerpo',
+    manga: { img: 'img/accesorios/ambo-manga.webp' },
+    latex: (c) => c.examen || c.opera,
+    svg: () => imagen('img/accesorios/ambo.webp', BATA_CAFE_IMG),
+  },
   bataInterno: {
     capa: 'cuerpo',
     manga: { color: '#FFFFFF', sombra: '#D5DEE6', largo: 0.55 },
@@ -3584,17 +3606,17 @@ const DIBUJO_ACC = {
     ],
     giro: -31,
     // La palma queda detrás del tubo; los dedos lo rodean por delante y el pulgar cierra por arriba
-    dedos: () =>
+    dedos: (color) =>
       ['M5.4 124.4 H14', 'M4.2 118.2 H14.4', 'M4.8 112 H14']
         .map(
           (d) =>
             trazo(d, LINEA, 9.2) +
-            trazo(d, GUANTE.blanco, 5) +
-            trazo(d, GUANTE.sombra, 1, 'transform="translate(0 1.7)"'),
+            trazo(d, color.blanco, 5) +
+            trazo(d, color.sombra, 1, 'transform="translate(0 1.7)"'),
         )
         .join('') +
       trazo('M20 109.4 L10.4 106.6', LINEA, 9.6) +
-      trazo('M20 109.4 L10.4 106.6', GUANTE.blanco, 5.2),
+      trazo('M20 109.4 L10.4 106.6', color.blanco, 5.2),
     svg: (c) => {
       const pieza = (n) => imagen(`img/accesorios/suero-${n}.webp`, SUERO_IMG[n]),
         gota = `<g class="suero-gota">${pieza('gota')}</g>`,
@@ -3620,18 +3642,18 @@ const DIBUJO_ACC = {
     ],
     giro: -40,
     // La palma queda detrás del tubo; por delante asoman tres dedos por un lado y el pulgar por el otro
-    dedos: () =>
+    dedos: (color) =>
       ['M0.6 115.2 H5', 'M-0.2 109 H5.6', 'M0.6 102.8 H5.4']
         .map(
           (d) =>
             trazo(d, LINEA, 9.4) +
-            trazo(d, GUANTE.blanco, 5) +
-            trazo(d, GUANTE.sombra, 1, 'transform="translate(0 1.7)"'),
+            trazo(d, color.blanco, 5) +
+            trazo(d, color.sombra, 1, 'transform="translate(0 1.7)"'),
         )
         .join('') +
-      `<path d="M15.4 109 C12 106 16.6 99.8 22.4 99.6 C28 99.4 30 104 29.4 109 L28.4 117.6 Q24.4 119.6 20.6 118 L20.8 109.4 C19.4 109.4 17.6 110.4 15.4 109 Z" fill="${GUANTE.blanco}" stroke="${LINEA}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `<path d="M15.4 109 C12 106 16.6 99.8 22.4 99.6 C28 99.4 30 104 29.4 109 L28.4 117.6 Q24.4 119.6 20.6 118 L20.8 109.4 C19.4 109.4 17.6 110.4 15.4 109 Z" fill="${color.blanco}" stroke="${LINEA}" stroke-width="2.4" stroke-linejoin="round"/>` +
       trazo('M20.8 109.4 C22.6 109 23.8 107.8 24.4 106', LINEA, 1.8) +
-      trazo('M27.4 107 L26.4 116', GUANTE.sombra, 1.8),
+      trazo('M27.4 107 L26.4 116', color.sombra, 1.8),
     svg: (c) => {
       const pieza = (n, caja) => imagen(`img/accesorios/termometro${n}.webp`, caja),
         baja = red1(TERMO_DIA * (7 - Math.min(c.racha, 7))),
@@ -3841,6 +3863,7 @@ const POSE_TIENDA = {
     anim: 'anim-halo',
   },
   poloYoHemoglobina: { animo: 'feliz', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
+  amboSalaOperaciones: { animo: 'sonriente', brazos: 'cirujano', anim: 'anim-guantes', ctx: { opera: true } },
   bataManchadaCafe: { animo: 'sonriente', brazos: 'cintura', asombro: [0, 1, 2, 3], ctx: { crece: true } },
   bataInterno: { animo: 'sonriente', brazos: 'cintura', anim: 'anim-presume' },
   bataLarga: { animo: 'sonriente', piernas: 'paso', anim: 'anim-camina' },
@@ -4271,6 +4294,7 @@ function hemi({
     ...ctx,
     ...(pose || {}).ctx,
   };
+  const latex = puesto.some((id) => DIBUJO_ACC[id].latex?.(c));
   const capa = (nombre) =>
     de(nombre)
       .map((id) => {
@@ -4288,11 +4312,11 @@ function hemi({
   const frente = (svg) => (dePerfil ? `<g class="suero-frente"><g class="suero-gira">${svg}</g></g>` : svg);
   const brazo = (b, item = '') =>
     recto(b.ps) +
-    `<g class="hemi-mano" data-brazo="${b.ps.flat().join(' ')}" data-giro="${red1(b.ang)}">${item}` +
-    guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo) +
+    `<g class="hemi-mano" data-brazo="${b.ps.flat().join(' ')}" data-giro="${red1(b.ang)}"${latex ? ' data-latex="1"' : ''}>${item}` +
+    guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo, latex) +
     '</g>';
 
-  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
+  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
   s += SOMBRA_SUELO;
   // Lo que queda en el piso cuando Hemi salta (el charco)
   s += puesto
@@ -4396,10 +4420,10 @@ function hemi({
     const b = datosBrazo(ps, 'puno', false, giro);
     return (
       (dePerfil
-        ? `<g class="suero-frente">${recto(ps)}</g><g class="suero-perfil" opacity="0"><g class="suero-ida">${recto(PERFIL.jala)}</g></g>${guante(...ps.at(-1), b.ang, b.tipo, b.espejo)}`
+        ? `<g class="suero-frente">${recto(ps)}</g><g class="suero-perfil" opacity="0"><g class="suero-ida">${recto(PERFIL.jala)}</g></g>${guante(...ps.at(-1), b.ang, b.tipo, b.espejo, latex)}`
         : brazo(b)) +
       capa('escudo') +
-      (dedos ? dedos() : '')
+      (dedos ? dedos(latex ? GUANTE_LATEX : GUANTE) : '')
     );
   };
   const brazosDe = (b) => [

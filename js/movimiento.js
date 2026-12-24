@@ -44,6 +44,7 @@ const POSES_BRAZO = {
     ],
     giro: 6,
   },
+  cirujano: { i: BRAZOS.cirujano.i, d: BRAZOS.cirujano.d },
   // martillazo en la rodilla: por fuera, cayendo y golpe
   martilloFuera: {
     i: [
@@ -725,6 +726,22 @@ PARTITURAS.suero = {
 };
 PARTITURAS.feliz = { ...PARTITURAS.sonriente, cerrada: null };
 
+// Ambo de sala de operaciones: estira un guante de látex, lo suelta (¡plac!), hace lo mismo con el otro y queda con las
+// manos arriba, como cirujano. reposo: de dónde salen y adónde vuelven los brazos
+// prettier-ignore
+const ponerseGuantes = (dur, reposo) => ({
+  dur,
+  y: [[0, 0], [0.5, -2], [1.05, 2.4], [1.24, -3.4], [1.5, 0], [2.05, 2.4], [2.24, -3.4], [2.6, -1.6], [3.2, -2.4], [dur - 0.2, 0]],
+  r: [[0, -4], [0.5, 0], [1.05, -4], [1.24, 2], [1.5, 1], [2.05, 4], [2.24, -2], [2.8, 0], [dur, -4]],
+  i: [[0, reposo], [0.45, 'cirujano', -3], [0.7, 'cirujano'], [1.1, 'cirujano', 9], [1.24, 'cirujano', -7], [1.5, 'cirujano'], [2.4, 'cirujano', 2], [2.9, 'cirujano', -4],
+    [dur - 0.75, 'cirujano'], [dur - 0.1, reposo]],
+  d: [[0, reposo], [0.45, 'cirujano', 3], [1.5, 'cirujano'], [1.7, 'cirujano'], [2.1, 'cirujano', -9], [2.24, 'cirujano', 7], [2.5, 'cirujano'], [2.9, 'cirujano', 4],
+    [dur - 0.75, 'cirujano'], [dur - 0.1, reposo]],
+  gi: [[0, 'blanca'], [0.65, 'estira'], [1.2, 'plac'], [1.6, 'abierta'], [dur - 0.4, reposo === 'R' ? 'R' : 'blanca']],
+  gd: [[0, 'blanca'], [1.65, 'estira'], [2.2, 'plac'], [2.6, 'abierta'], [dur - 0.4, reposo === 'R' ? 'R' : 'blanca']],
+  cejas: [[0, 0], [1.05, 1.4], [1.24, -3.4], [1.6, 0], [2.05, 1.4], [2.24, -3.4], [2.9, -2], [dur - 0.2, 0]],
+});
+PARTITURAS.guantes = { ...ponerseGuantes(4, 'R'), vueltas: 1 }; // en la primera pregunta
 const SUELTO = [
   [0, 'R', -3],
   [0.5, 'R', 4],
@@ -773,6 +790,7 @@ Object.assign(PARTITURAS, {
 // Poses de la tienda (clase anim-…). paso: camina en el sitio, trote: corre; los dos, segundos por ciclo
 // prettier-ignore
 const POSES_FLUIDAS = {
+  guantes: ponerseGuantes(5, 'abajo'),
   piensa: PARTITURAS.pensando,
   porra: PARTITURAS.celebrando,
   charco: PARTITURAS.charco,
@@ -1169,7 +1187,7 @@ function armarBrazo(g, izq, part, escenas) {
   const otros = {};
   guantes?.forEach(([, tipo]) => {
     if (tipo === 'R' || otros[tipo]) return;
-    mano.insertAdjacentHTML('beforeend', guante(...ps.at(-1), giro0, tipo, !izq));
+    mano.insertAdjacentHTML('beforeend', guante(...ps.at(-1), giro0, tipo, !izq, 'latex' in mano.dataset));
     otros[tipo] = mano.lastElementChild;
   });
   return {
@@ -1497,8 +1515,9 @@ function moverHemi(h, t) {
   }
 }
 
-// Al acabar en el charco, en medio segundo pasa a moverse según su ánimo
+// Al acabar en el charco o de ponerse los guantes, en medio segundo pasa a moverse según su ánimo
 function calmar(antes, svg) {
+  if (svg.dataset.mueve === 'guantes') svg.dataset.mueve = svg.dataset.animo; // ya se los puso
   const h = armarHemi(svg, true),
     t0 = h.part.inicio || 0;
   const pasa = (vieja, nueva) => {

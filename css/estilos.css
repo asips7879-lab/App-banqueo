@@ -1322,6 +1322,14 @@ svg.mascot {
 .mascot.vivo .cafe-turno {
   animation: cafe-turno 8s calc(var(--turno) * 2s - 8s) infinite;
 }
+/* Ambo de sala de operaciones: el guante se estira desde la muñeca y el «plac» salta. Empiezan cuando
+   js/movimiento.js los muestra: sin el :not correrían escondidos desde el principio */
+.mascot.vivo .hemi-mano > :not([style*='none']) > .latex-estira {
+  animation: latex-estira 0.5s ease-in both;
+}
+.mascot.vivo .hemi-mano > :not([style*='none']) > .latex-plac {
+  animation: latex-plac 0.4s ease-out both;
+}
 /* Historia clínica: el lapicero escribe la nota (la tapa blanca se corre) y cae el sello con los brillos. Una vez al
    terminar un examen; en la tienda, sin parar. Las distancias van en píxeles del dibujo */
 .mascot .historia-tapa {
@@ -2880,6 +2888,24 @@ svg.mascot {
   }
   100% {
     transform: scale(1);
+  }
+}
+@keyframes latex-estira {
+  from {
+    transform: scaleY(0.82);
+  }
+}
+@keyframes latex-plac {
+  from {
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.2);
   }
 }
 @keyframes cafe-susto {
