@@ -170,6 +170,24 @@ test('amboSalaOperaciones: deja ver ojos, cejas, mochila y burbujas', async ({ a
   expect(tapado.filter((t) => !deLaMano.includes(t))).toEqual([]);
 });
 
+// Al quitársela, el brazo izquierdo cambia de sitio: se compara con el mismo brazo y sin la N95
+test('n95Batalla: deja ver ojos, cejas, mochila y burbujas, puesta y en la mano', async ({ app, page }) => {
+  await app.abrir();
+  const casos = await page.evaluate((caras) => {
+    const equip = ['n95Batalla'];
+    BRAZOS.pruebaN95 = { ...BRAZOS.saludo, ...N95_CUELGA };
+    return [
+      ...caras.map((c) => [JSON.stringify(c), hemi({ ...c, equip }), hemi(c)]),
+      [
+        'en la mano',
+        hemi({ animo: 'sonriente', equip, pose: { ctx: { suelta: true } } }),
+        hemi({ animo: 'sonriente', pose: { brazos: 'pruebaN95' } }),
+      ],
+    ];
+  }, CARAS);
+  for (const [cara, svg, sin] of casos) expect.soft(await tapadosPx(page, svg, sin), cara).toEqual([]);
+});
+
 // La manga larga viste el brazo que sujeta la correa: ese punto de la mochila ya lo tapaba el brazo, solo cambia de color
 test('ternoSustentacion: deja ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
   await app.abrir();
