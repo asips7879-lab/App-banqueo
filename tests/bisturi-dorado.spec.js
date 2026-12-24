@@ -103,6 +103,9 @@ test('al acertar una Difícil o Muy difícil lo gira una vez; en las demás, no'
   expect(await responde('Media', true)).not.toBe('bisturi');
   expect(await responde('Difícil', true)).toBe('bisturi');
   await expect(page.locator('.fb-hemi svg')).toHaveAttribute('data-mueve', 'feliz', { timeout: 7000 });
+  // al volver a Banquear, la respuesta ya vista no repite el giro
+  await page.evaluate(() => route());
+  await expect(page.locator('.fb-hemi svg')).toHaveAttribute('data-mueve', 'feliz');
 });
 
 test('con reducir movimiento lo lleva quieto y sin destellos', async ({ app, page }) => {

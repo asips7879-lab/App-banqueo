@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py y zapatos.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py y visor.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -50,6 +50,13 @@ const N95_IMG = {
   'n95-marca': [-36.74, -30.44, 73.48, 51.09],
 };
 const N95_EN = [118, 132.5];
+// Escudo anti-preguntas trampa: el visor, en su sitio; la X y el choque, desde su centro
+const VISOR_IMG = {
+  visor: [62.52, 43, 110.95, 107],
+  'visor-equis': [-29.87, -29.87, 59.74, 59.74],
+  'visor-choque': [-27.06, -26.82, 54.13, 53.64],
+};
+const visorImg = (n) => imagen(`img/accesorios/${n}.webp`, VISOR_IMG[n]);
 const n95 = (n) => imagen(`img/accesorios/${n}.webp`, N95_IMG[n]);
 // Las cuatro manchas de café, de la gotita a la enorme, desde su centro
 const MANCHAS_IMG = [
@@ -3057,6 +3064,13 @@ const DIBUJO_ACC = {
       );
     },
   },
+  // Transparente: detrás se ven los lentes y toda la cara. Al fallar una pregunta (`c.rebota`) una X choca y sale rebotada:
+  // la dibuja hemi() encima de todo y la mueve el css (.visor-*)
+  escudoAntiPreguntasTrampa: {
+    capa: 'cara',
+    corrido: [0, 0],
+    svg: () => `<g class="visor">${visorImg('visor')}</g>`,
+  },
   // Burbujas celestes; grises (CO₂) si Hemi está pálido. La ráfaga sale por detrás del cuerpo (css, .burbujas-*):
   // sano suelta los cuadros 2 a 4, pálido el 1 y en la tienda (c.muestra) corren los cuatro, de gris a celeste
   mascarillaBurbujas: {
@@ -4077,6 +4091,7 @@ const POSE_TIENDA = {
   lentesEsp: { animo: 'sonriente', brazos: 'gafas', anim: 'anim-gafas' },
   mascarillaBurbujas: { animo: 'sonriente', ctx: { muestra: true } },
   n95Batalla: { animo: 'sonriente', anim: 'anim-n95', ctx: { suelta: true } },
+  escudoAntiPreguntasTrampa: { animo: 'serio', anim: 'anim-visor', ctx: { rebota: true } },
   mascarillaTurno: { animo: 'sonriente', brazos: 'cirujano', anim: 'anim-cirujano' },
   bigoteDoctorCabecera: { animo: 'sonriente', brazos: 'menton', anim: 'anim-piensa' },
   bigoteProfeFisiologia: { animo: 'pensando', anim: 'anim-piensa' },
@@ -4619,6 +4634,12 @@ function hemi({
     !a.fases &&
     (!a.anim || a.anim === 'anim-n95') &&
     !puesto.some(ocupaIzquierda);
+  // La X rebota en el visor y Hemi pasa de serio a tranquilo (la cara de mewing se queda como está)
+  const conVisor = puesto.includes('escudoAntiPreguntasTrampa');
+  const rebota = conVisor && suCtx.rebota && !indignado && !a.fases && (!a.anim || a.anim === 'anim-visor');
+  const mewing = puesto.includes('caraMewing') && caraVisible(animo, indignado);
+  if (rebota) cls += ' visor-rebota';
+  if (rebota && !mewing) Object.assign(a, { ojosFin: 'sospecha', bocaFin: 'ladeada' });
   if (quitaN95 && a.piernas === 'correr') a.piernas = 'quieto'; // se la quita de pie
   const brazos = quitaN95 ? { ...postura(a.brazos), ...N95_CUELGA } : postura(a.brazos);
   const piernas = PIERNAS[a.piernas || 'quieto'];
@@ -4698,7 +4719,7 @@ function hemi({
     enMuneca(b, guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo, latex)) +
     '</g>';
 
-  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : quitaN95 ? 'n95' : c.saca && puesto.includes('bisturiDorado') && c.zurda ? 'bisturi' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : zapatea ? 'zapateo' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
+  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : quitaN95 ? 'n95' : c.saca && puesto.includes('bisturiDorado') && c.zurda ? 'bisturi' : rebota ? 'visor' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : zapatea ? 'zapateo' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
   s += SOMBRA_SUELO;
   // Lo que queda en el piso cuando Hemi salta (el charco)
   s += puesto
@@ -4744,7 +4765,6 @@ function hemi({
   s += dePie(piernas);
   s += '</g>';
   // Cuerpo bicóncavo, ropa y ojeras
-  const mewing = puesto.includes('caraMewing') && caraVisible(animo, indignado);
   s += cuerpoHemi(p, k, mewing) + (salud === 'hierro' ? granulosHierro() : '');
   if (quitaN95)
     s += `<g class="n95-marca" transform="translate(${N95_EN[0] + GIRO} ${N95_EN[1]})">${n95('n95-marca')}</g>`; // en la piel, bajo la ropa
@@ -4800,6 +4820,7 @@ function hemi({
   const bajoN95 =
     puesto.includes('n95Batalla') && ['fotocheck', 'corbataCasoClinico'].includes(de('cuello')[0]);
   if (bajoN95) s += `<g transform="translate(${-GIRO} 0)">${capa('cuello')}</g>`;
+  if (conVisor) s += capa('ojos'); // los lentes, detrás del visor
   s += capa('cara') + '</g>' + (dePerfil ? '</g>' : '') + (bajoN95 ? '' : capa('cuello'));
   // Asa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   if (mochila) s += asaHemi();
@@ -4853,14 +4874,20 @@ function hemi({
   if (!delante) s += brazosSvg;
   // Los peinados de imagen no rebotan aparte (css: .hemi-pelo): se despegarían de la cabeza
   s +=
-    `<g transform="translate(${GIRO} 0)">${capa('ojos')}</g>` +
+    `<g transform="translate(${GIRO} 0)">${conVisor ? '' : capa('ojos')}</g>` +
     `<g class="hemi-cabeza${pelo ? ' hemi-pelo' : ''}">${frente(capa('cabeza'))}</g>` +
     capa('halo');
   if (pelo) s += burbujas;
   if (delante) s += brazosSvg;
   if (a.extra) s += `<g class="hemi-efecto">${EFECTOS[a.extra]()}</g>`;
   if (a.fases) s += a.fases.map((f, i) => (f.extra ? enFase(i, EFECTOS[f.extra]()) : '')).join('');
-  return s + '</g></g></svg>';
+  s += '</g>';
+  // Tal cual, la foto del choque: así queda sin animación
+  if (rebota)
+    s +=
+      `<g class="visor-choque" transform="translate(55 108)">${visorImg('visor-choque')}</g>` +
+      `<g class="visor-equis" transform="translate(24 104) rotate(14)">${visorImg('visor-equis')}</g>`;
+  return s + '</g></svg>';
 }
 
 // Mirada que sigue al cursor (Hemi con la clase "mira", en el Inicio y en la pantalla de cuenta): las
