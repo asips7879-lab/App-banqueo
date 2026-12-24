@@ -225,11 +225,13 @@ Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno
 |---|---|---|---|
 | 0 | Cachimbo | 1 | Hemi base: solo la mochila de O₂ |
 | 1 | Externo | 8 | Fotocheck de externo (cuello) y libreta de externo (mano) |
-| 2 | Interno | 20 | Bata de interno (cuerpo). Deja la mochila |
-| 3 | Residente | 28 | Estetoscopio de residente (cuello) y ojeras leves (rasgo de la etapa) |
+| 2 | Interno | 20 | Bata de interno (cuerpo) y ojeras. Deja la mochila |
+| 3 | Residente | 28 | Estetoscopio de residente (cuello) y, otra vez, ojeras |
 | 4 | Especialista | 36 | Bata larga «Dr. Hemi» (cuerpo) y birrete (cabeza; aparece en la animación de graduación y queda para siempre) |
 
 Las prendas se ganan al llegar a la etapa (`otorgarPrendas()`) y se ponen solas, reemplazando lo que haya en su espacio; el birrete solo se pone si la cabeza está libre. Como son accesorios, se pueden quitar desde la Tienda para lucir otra cosa. La etapa cambia la ropa, **nunca el color**.
+
+**Ojeras** (24 de diciembre de 2026). Interno y Residente (`ETAPAS_CON_OJERAS`) empiezan su etapa con ojeras, que se borran un octavo por nivel: enteras en el 20 y en el 28, apenas visibles en el 27 y en el 35, y ninguna en el 36. La guía muestra cada etapa en su primer nivel.
 
 **Mochila** (22 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-22-mochila-interno-design.md`). Desde Interno (`ETAPA_SIN_MOCHILA`) Hemi no lleva mochila ni correa en ninguna pantalla y la mano que la sujetaba queda suelta. Las burbujas de O₂ y CO₂ se quedan, porque indican la salud. Quien la quiera la activa en Ajustes → «Tu mascota» → «Llevar la mochila» (`S.mochila`, apagada al inicio; la opción solo sale desde Interno). Al evolucionar a Interno, Resultados lo avisa.
 

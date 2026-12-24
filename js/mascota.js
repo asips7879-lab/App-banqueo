@@ -5,7 +5,7 @@
 // guantes blancos (parte de su ropa de siempre), zapatos vino y una mochila pequeña de la que salen
 // burbujas de O₂.
 //
-// hemi({ etapa, salud, animo, equip, extra, ctx, cls, nombre }) devuelve el SVG como texto.
+// hemi({ etapa, nivel, salud, animo, equip, extra, ctx, cls, nombre }) devuelve el SVG como texto.
 //   etapa  0 Cachimbo · 1 Externo · 2 Interno · 3 Residente · 4 Especialista (la etapa cambia la ropa,
 //          nunca el color: el color es la salud)
 //   salud  'normal' | 'hierro' | 'palido' | 'blanco'
@@ -4262,7 +4262,14 @@ const PERFIL = {
     [116, 148],
   ],
 };
-function perfilHemi({ p, k, c, a, etapa, mochila, puesto, recto, pantalon }) {
+// Ojeras de Interno y Residente: se borran nivel a nivel hasta desaparecer en la etapa que sigue
+function ojeras(etapa, nivel, d, p) {
+  if (!ETAPAS_CON_OJERAS.includes(etapa)) return '';
+  const { min } = STAGES[etapa],
+    fin = STAGES[etapa + 1].min;
+  return `<g class="hemi-ojeras" opacity="${+((fin - nivel) / (fin - min)).toFixed(3)}">${trazo(d, p.oscuro, 2.4, 'stroke-opacity=".7"')}</g>`;
+}
+function perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon }) {
   const ropa = (parte) => puesto.map((id) => DIBUJO_ACC[id].perfil[parte] || '').join('');
   const abierta = ['sonrisa', 'abierta', 'grande', 'grito', 'risa', 'euforia', 'llanto'].includes(a.boca);
   const cuerpo = PERFIL.lomo + (abierta ? PERFIL.abierta : PERFIL.cerrada);
@@ -4328,7 +4335,7 @@ function perfilHemi({ p, k, c, a, etapa, mochila, puesto, recto, pantalon }) {
       : '') +
     `<ellipse cx="130.2" cy="90.4" rx="10.7" ry="16.1" fill="none" stroke="${LINEA}" stroke-width="2.4"/>` +
     (ceja ? trazo(`M120 ${ceja[0]} L137 ${ceja[1]}`, LINEA, 4) : '') +
-    (etapa === 3 ? trazo('M120 107 Q128 112 135 109', p.oscuro, 2.4, 'stroke-opacity=".7"') : '') +
+    ojeras(etapa, nivel, 'M120 107 Q128 112 135 109', p) +
     ropa('delante') +
     (mochila ? trazo(PERFIL.correa, LINEA, 9) + trazo(PERFIL.correa, CUERO.base, 4.6) : '') +
     ropa('encima') +
@@ -4355,6 +4362,7 @@ const BATA_PERFIL = (cerca, sombra, lejos, dentro) => ({
 
 function hemi({
   etapa = 0,
+  nivel = STAGES[etapa].min, // solo cuenta para las ojeras
   salud = 'normal',
   animo = 'feliz',
   equip = [],
@@ -4491,21 +4499,21 @@ function hemi({
   };
   s += dePie(piernas);
   s += '</g>';
-  // Cuerpo bicóncavo, ropa y ojeras del residente
+  // Cuerpo bicóncavo, ropa y ojeras
   const mewing = puesto.includes('caraMewing') && caraVisible(animo, indignado);
   s += cuerpoHemi(p, k, mewing) + (salud === 'hierro' ? granulosHierro() : '');
   s += capa('cuerpo');
   if (dePerfil) s += '<g class="suero-cara">';
   s += `<g transform="translate(${GIRO} 0)">`; // la cara, en 3/4
-  if (etapa === 3 && !mewing)
-    s += OJOS.map((o) =>
-      trazo(
-        `M${o.x - 12} ${o.y + o.r + 3} Q${o.x} ${o.y + o.r + 8} ${o.x + 12} ${o.y + o.r + 3}`,
-        p.oscuro,
-        2.4,
-        'stroke-opacity=".7"',
-      ),
-    ).join('');
+  if (!mewing)
+    s += ojeras(
+      etapa,
+      nivel,
+      OJOS.map(
+        (o) => `M${o.x - 12} ${o.y + o.r + 3} Q${o.x} ${o.y + o.r + 8} ${o.x + 12} ${o.y + o.r + 3}`,
+      ).join(' '),
+      p,
+    );
   // Cara
   const cejas = indignado && CARA_PROPIA.includes(animo) ? 'indignada' : undefined;
   // ojosFin: un segundo juego de ojos (con sus propios ids) que el CSS alterna con el primero (el guiño de la melena)
@@ -4545,7 +4553,7 @@ function hemi({
   s += capa('cara') + '</g>' + (dePerfil ? '</g>' : '') + capa('cuello');
   // Asa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   if (mochila) s += asaHemi();
-  if (dePerfil) s += '</g></g>' + perfilHemi({ p, k, c, a, etapa, mochila, puesto, recto, pantalon });
+  if (dePerfil) s += '</g></g>' + perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon });
   const escudo = de('escudo')[0];
   const conEscudo = () => {
     const { brazo: ps, giro, dedos } = DIBUJO_ACC[escudo];
