@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py y visor.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py y morsa.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -50,6 +50,14 @@ const N95_IMG = {
   'n95-marca': [-36.74, -30.44, 73.48, 51.09],
 };
 const N95_EN = [118, 132.5];
+// Bigote de morsa sabia, desde su centro (MORSA_EN): la mitad izquierda, caída y levantada, y el soplido
+const MORSA_IMG = {
+  morsa: [-42.09, -2.37, 42.98, 36.16],
+  'morsa-alto': [-48.12, -11.36, 49, 29.54],
+  'morsa-soplo': [-35.67, -24.1, 67.91, 43.17],
+};
+const MORSA_EN = [118, 108.4];
+const morsaImg = (n) => imagen(`img/accesorios/${n}.webp`, MORSA_IMG[n]);
 // Escudo anti-preguntas trampa: el visor, en su sitio; la X y el choque, desde su centro
 const VISOR_IMG = {
   visor: [62.52, 43, 110.95, 107],
@@ -255,6 +263,9 @@ function caraIndignada(animo) {
   const { ojos, boca, extra } = ANIMOS[animo];
   return { ojos, boca, brazos: 'cruzados', extra };
 }
+
+// Con el bigote de morsa sabia, de estos ánimos suspira cada cierto rato (conSuspiro, js/movimiento.js)
+const SUSPIRAN = ['sonriente', 'feliz', 'serio', 'pensando', 'triste', 'muy_triste', 'cansado', 'agotado'];
 
 let hemiSerie = 0; // para que los recortes (clipPath) de cada dibujo tengan id único
 
@@ -1912,6 +1923,8 @@ function bocaHemi(tipo, k) {
         lengua('M106 142 C107 132 114 131 118.4 133.6 C123 131 129.6 132.6 131 142 Z') +
           dientes([110.6, 117.4, 113.6], [118.6, 125.8, 113.2]),
       );
+    case 'suspiro': // la «o» de soplar, bajo el bigote de morsa
+      return `<ellipse cx="118" cy="125.5" rx="5" ry="4.6" fill="#4A1518" stroke="${LINEA}" stroke-width="2.2"/><ellipse cx="118" cy="127.3" rx="2.4" ry="1.5" fill="#E8707A"/>`;
     case 'ladeada': // sonrisa de lado (cancherita)
       return (
         gruesa('102.6 117.4 113 122.6 127 121.6 137.4 111.4', 3.6) +
@@ -3116,6 +3129,18 @@ const DIBUJO_ACC = {
       trazo('M107 122.6 L117 121.6 M129.4 121.6 L139.4 122.6', '#5E5660', 0.9) +
       trazo('M123.2 117.8 V121.4', '#120E10', 1.2),
   },
+  // Caído; js/movimiento.js lo mece y, cuando Hemi suspira, lo levanta (.morsa-alto). La mitad derecha es el reflejo
+  bigoteMorsaSabia: {
+    capa: 'cara',
+    corrido: [0, 0],
+    svg: () => {
+      const par = (clase, n) => {
+        const mitad = `<g class="morsa-mitad">${morsaImg(n)}</g>`;
+        return `<g class="${clase}"${n === 'morsa' ? '' : ' style="display:none"'}>${mitad}<g transform="scale(-1 1)">${mitad}</g></g>`;
+      };
+      return `<g transform="translate(${MORSA_EN})">${par('morsa-caido', 'morsa')}${par('morsa-alto', 'morsa-alto')}</g>`;
+    },
+  },
   bigoteProfeFisiologia: {
     capa: 'cara',
     svg: (c) =>
@@ -4094,6 +4119,7 @@ const POSE_TIENDA = {
   escudoAntiPreguntasTrampa: { animo: 'serio', anim: 'anim-visor', ctx: { rebota: true } },
   mascarillaTurno: { animo: 'sonriente', brazos: 'cirujano', anim: 'anim-cirujano' },
   bigoteDoctorCabecera: { animo: 'sonriente', brazos: 'menton', anim: 'anim-piensa' },
+  bigoteMorsaSabia: { animo: 'sonriente', brazos: 'caidos', anim: 'anim-suspiro' },
   bigoteProfeFisiologia: { animo: 'pensando', anim: 'anim-piensa' },
   barbaJefeServicio: { animo: 'sonriente', ojos: 'entrecerrados', brazos: 'menton', anim: 'anim-piensa' },
   bufandaMadrugada: { animo: 'sonriente', piernas: 'paso', anim: 'anim-camina', ctx: { hora: 0 } },
@@ -4638,6 +4664,16 @@ function hemi({
   const conVisor = puesto.includes('escudoAntiPreguntasTrampa');
   const rebota = conVisor && suCtx.rebota && !indignado && !a.fases && (!a.anim || a.anim === 'anim-visor');
   const mewing = puesto.includes('caraMewing') && caraVisible(animo, indignado);
+  const conMorsa = puesto.includes('bigoteMorsaSabia');
+  const suspira =
+    conMorsa &&
+    SUSPIRAN.includes(animo) &&
+    !mewing &&
+    !indignado &&
+    !a.fases &&
+    !a.asombro &&
+    (!a.anim || a.anim === 'anim-suspiro');
+  if (suspira) Object.assign(a, { ojosFin: 'dormidos', bocaFin: 'suspiro' });
   if (rebota) cls += ' visor-rebota';
   if (rebota && !mewing) Object.assign(a, { ojosFin: 'sospecha', bocaFin: 'ladeada' });
   if (quitaN95 && a.piernas === 'correr') a.piernas = 'quieto'; // se la quita de pie
@@ -4812,16 +4848,22 @@ function hemi({
       : ojosHemi(a.ojos, p, k, cejas);
   if (!mewing && !a.asombro)
     s +=
+      // detrás del bigote de morsa la boca solo asoma por debajo
+      (conMorsa
+        ? `<clipPath id="morsa${k}"><rect x="60" y="113" width="116" height="60"/></clipPath><g clip-path="url(#morsa${k})">`
+        : '') +
       boca(a.boca, k) +
       (a.bocaFin && !tapaBoca
         ? `<g class="hemi-boca-fin" opacity="0">${bocaHemi(a.bocaFin, k + 'f')}</g>`
-        : '');
-  // La cinta del fotocheck y la corbata pasan por debajo de la N95; lo demás del cuello, por encima
-  const bajoN95 =
-    puesto.includes('n95Batalla') && ['fotocheck', 'corbataCasoClinico'].includes(de('cuello')[0]);
-  if (bajoN95) s += `<g transform="translate(${-GIRO} 0)">${capa('cuello')}</g>`;
+        : '') +
+      (conMorsa ? '</g>' : '');
+  // La cinta del fotocheck y la corbata pasan por debajo de la N95; con el bigote de morsa, todo lo del cuello
+  const bajoCara =
+    conMorsa ||
+    (puesto.includes('n95Batalla') && ['fotocheck', 'corbataCasoClinico'].includes(de('cuello')[0]));
+  if (bajoCara) s += `<g transform="translate(${-GIRO} 0)">${capa('cuello')}</g>`;
   if (conVisor) s += capa('ojos'); // los lentes, detrás del visor
-  s += capa('cara') + '</g>' + (dePerfil ? '</g>' : '') + (bajoN95 ? '' : capa('cuello'));
+  s += capa('cara') + '</g>' + (dePerfil ? '</g>' : '') + (bajoCara ? '' : capa('cuello'));
   // Asa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   if (mochila) s += asaHemi();
   if (dePerfil)
@@ -4881,6 +4923,7 @@ function hemi({
   if (delante) s += brazosSvg;
   if (a.extra) s += `<g class="hemi-efecto">${EFECTOS[a.extra]()}</g>`;
   if (a.fases) s += a.fases.map((f, i) => (f.extra ? enFase(i, EFECTOS[f.extra]()) : '')).join('');
+  if (suspira) s += `<g class="morsa-soplo" opacity="0">${morsaImg('morsa-soplo')}</g>`;
   s += '</g>';
   // Tal cual, la foto del choque: así queda sin animación
   if (rebota)
