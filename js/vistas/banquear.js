@@ -287,10 +287,10 @@ function calificar() {
   }
   Q.res.push({ q, sel: Q.sel, ok, conf: Q.conf });
   if (Q.mode === 'simulacro') return next();
-  mostrarRespuesta();
+  mostrarRespuesta(true);
 }
-// Pinta la respuesta y la explicación de la pregunta actual (ya registrada en Q.res).
-function mostrarRespuesta() {
+// Pinta la respuesta y la explicación de la pregunta actual (ya registrada en Q.res). recien: la acaba de responder.
+function mostrarRespuesta(recien) {
   const { q, sel, ok, conf } = Q.res[Q.i];
   Q.shown = true;
   document.querySelectorAll('.opt').forEach((b) => {
@@ -298,15 +298,16 @@ function mostrarRespuesta() {
     else if (b.dataset.l === sel) b.classList.add('bad');
   });
   document.querySelector('.mini-hemi .krebs-vaho')?.remove();
-  // Con los lentes de profesor, fallar una fácil merece la mirada de la tienda
+  // Con los lentes de profesor, fallar una fácil merece la mirada de la tienda; con el visor, rebota la X
   const sospecha =
     !ok &&
     q.dificultad === 'Fácil' &&
     S.equip.includes('lentesProfesorAnatomia') &&
+    !S.equip.includes('escudoAntiPreguntasTrampa') &&
     POSE_TIENDA.lentesProfesorAnatomia;
   $('#fb').innerHTML = fbHtml(q, ok, conf, {
     ...sospecha,
-    ctx: { limpia: Q.empano, gira: Q.giro === Q.i, examen: true },
+    ctx: { limpia: Q.empano, gira: Q.giro === Q.i, examen: true, rebota: recien && !ok },
   });
   $('#ok').disabled = false;
   $('#ok').textContent = Q.i + 1 < Q.list.length ? 'Siguiente' : 'Ver resultados';

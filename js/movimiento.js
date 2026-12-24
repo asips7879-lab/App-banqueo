@@ -792,6 +792,18 @@ const quitarseN95 = (dur, repite) => ({
   boca: [[0, 1], [1, 0.8], [1.35, 1.2], [2.2, 0.9], [2.9, 1.12], [4, 1]],
 });
 PARTITURAS.n95 = { ...quitarseN95(6.6), vueltas: 1 }; // al terminar un examen
+// Escudo anti-preguntas trampa: espera la X, el golpe lo empuja a los 0,9 s y se recompone (la X y la cara: css, .visor-rebota)
+// prettier-ignore
+PARTITURAS.visor = {
+  dur: 3,
+  vueltas: 1, // al fallar una pregunta; en la tienda, sin parar
+  y: [[0, 0], [0.8, 0.6], [0.98, -2.4], [1.25, 1.2], [1.7, 0]],
+  x: [[0, 0], [0.78, 0], [0.98, 6], [1.22, -2], [1.5, 0]],
+  r: [[0, 0], [0.78, -1.5], [0.98, 7], [1.24, -3], [1.52, 1.2], [1.85, 0]],
+  i: [[0, 'R'], [0.9, 'R'], [1.02, 'R', -8], [1.3, 'R', 4], [1.7, 'R']],
+  d: [[0, 'R'], [0.9, 'R'], [1.02, 'R', 8], [1.3, 'R', -4], [1.7, 'R']],
+  cejas: [[0, 0], [0.8, -2.5], [1, -1], [1.4, 0]],
+};
 // Accesorios con su propia secuencia
 // prettier-ignore
 Object.assign(PARTITURAS, {
@@ -837,6 +849,7 @@ Object.assign(PARTITURAS, {
 const POSES_FLUIDAS = {
   guantes: ponerseGuantes(5, 'abajo'),
   n95: quitarseN95(8, true),
+  visor: PARTITURAS.visor,
   piensa: PARTITURAS.pensando,
   porra: PARTITURAS.celebrando,
   charco: PARTITURAS.charco,
@@ -1619,9 +1632,9 @@ function moverHemi(h, t) {
   }
 }
 
-// Al acabar en el charco, de ponerse los guantes o de quitarse la N95, en medio segundo pasa a moverse según su ánimo
+// Al acabar en el charco, de ponerse los guantes, de quitarse la N95 o del rebote en el visor, en medio segundo pasa a moverse según su ánimo
 function calmar(antes, svg) {
-  if (['guantes', 'n95'].includes(svg.dataset.mueve)) svg.dataset.mueve = svg.dataset.animo; // ya se los puso, ya se la quitó
+  if (['guantes', 'n95', 'visor'].includes(svg.dataset.mueve)) svg.dataset.mueve = svg.dataset.animo; // ya acabó
   const h = armarHemi(svg, true);
   return enlazar(h, antes, antes.part.dur - 0.001, h.part.inicio || 0); // donde se quedó
 }
