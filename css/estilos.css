@@ -2897,6 +2897,26 @@ svg.mascot {
     transform: scale(1);
   }
 }
+/* Terno de sustentación: la solapa se levanta con cada tirón, a la par de POSES_FLUIDAS.solapa (js/movimiento.js) */
+.terno-solapa {
+  transform-origin: 118px 156px;
+}
+.mascot.vivo.anim-solapa .terno-solapa {
+  animation: terno-solapa 5s ease-in-out infinite;
+}
+@keyframes terno-solapa {
+  0%,
+  26%,
+  40%,
+  55%,
+  100% {
+    transform: none;
+  }
+  32.4%,
+  46.4% {
+    transform: scale(1.07) rotate(-2deg);
+  }
+}
 @keyframes latex-estira {
   from {
     transform: scaleY(0.82);
