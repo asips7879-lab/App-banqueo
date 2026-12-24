@@ -306,7 +306,12 @@ function mostrarRespuesta() {
     POSE_TIENDA.lentesProfesorAnatomia;
   $('#fb').innerHTML = fbHtml(q, ok, conf, {
     ...sospecha,
-    ctx: { limpia: Q.empano, gira: Q.giro === Q.i, examen: true },
+    ctx: {
+      limpia: Q.empano,
+      saca: ok && ['Difícil', 'Muy difícil'].includes(q.dificultad), // el bisturí dorado
+      gira: Q.giro === Q.i,
+      examen: true,
+    },
   });
   $('#ok').disabled = false;
   $('#ok').textContent = Q.i + 1 < Q.list.length ? 'Siguiente' : 'Ver resultados';

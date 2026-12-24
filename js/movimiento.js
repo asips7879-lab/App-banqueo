@@ -72,6 +72,20 @@ const POSES_BRAZO = {
     ],
   },
   // martillazo en la rodilla: por fuera, cayendo y golpe
+  bisturiGira: {
+    i: [
+      [55, 122],
+      [34, 138],
+      [14, 112],
+    ],
+  },
+  bisturiAlto: {
+    i: [
+      [55, 121],
+      [34, 110],
+      [21, 70],
+    ],
+  },
   martilloFuera: {
     i: [
       [55, 122],
@@ -792,6 +806,22 @@ const quitarseN95 = (dur, repite) => ({
   boca: [[0, 1], [1, 0.8], [1.35, 1.2], [2.2, 0.9], [2.9, 1.12], [4, 1]],
 });
 PARTITURAS.n95 = { ...quitarseN95(6.6), vueltas: 1 }; // al terminar un examen
+// Bisturí dorado: lo mira, dos vueltas entre los dedos y arriba. bisturi: giro en la mano (al final vuelve a 0 sin
+// desenrollarse)
+// prettier-ignore
+const sacarBisturi = {
+  dur: 4.4,
+  tienda: true, // usa la mano que lo sostiene
+  y: [[0, 0], [0.8, 1.6], [1.8, 2.8], [2.15, -4], [2.8, -3], [3.8, 0.8]],
+  r: [[0, 0], [0.8, -3], [1.8, -2.4], [2.2, 3], [3.1, 2], [3.9, 0]],
+  s: [[0, 0], [1.8, 0.02], [2.15, -0.025], [2.8, 0], [3.8, 0.006]],
+  i: [[0, 'R'], [0.6, 'R', 3], [0.95, 'bisturiGira'], [1.4, 'bisturiGira', 3], [1.8, 'bisturiGira', -4], [2.2, 'bisturiAlto', 3], [2.5, 'bisturiAlto'], [3.3, 'bisturiAlto', 2], [3.9, 'R', -3]],
+  d: alCompas(4.4),
+  bisturi: [[0, 0], [0.9, 0], [1, -40], [1.8, -700], [2.1, -728], [2.4, -744], [3.3, -744], [3.9, -720], [4.398, -720], [4.399, 0]],
+  cejas: [[0, 0], [0.8, 2], [1.8, 1.4], [2.2, -4], [3.3, -3], [4, 0]],
+  boca: [[0, 1], [2.1, 0.8], [2.5, 1.12], [3.3, 1.05], [4, 1]],
+};
+PARTITURAS.bisturi = { ...sacarBisturi, vueltas: 1 }; // al acertar una difícil
 // Accesorios con su propia secuencia
 // prettier-ignore
 Object.assign(PARTITURAS, {
@@ -872,6 +902,7 @@ const RAYAS_TAP = pista(
 const POSES_FLUIDAS = {
   guantes: ponerseGuantes(5, 'abajo'),
   n95: quitarseN95(8, true),
+  bisturi: sacarBisturi,
   piensa: PARTITURAS.pensando,
   porra: PARTITURAS.celebrando,
   charco: PARTITURAS.charco,
@@ -1360,6 +1391,7 @@ function armarHemi(svg, calmado) {
           ['escudo', suelta('escudo', [0, 0, 1])],
           ['sombrero', suelta('sombrero')],
           ['quita', suelta('quita', 1)],
+          ['bisturi', suelta('bisturi')],
           ['cuelga', suelta('cuelga')],
           ['marca', suelta('marca')],
         ]),
@@ -1401,6 +1433,7 @@ function armarHemi(svg, calmado) {
     mochila: de('mochila'),
     cabeza: !part.enMano && svg.querySelector('.hemi-cabeza:not(.hemi-pelo)'),
     boca,
+    bisturi: svg.querySelector('.bisturi-gira'),
     n95:
       svg.querySelector('.n95-cuelga') &&
       ['cara', 'frente', 'cuelga', 'marca'].map((n) => svg.querySelector('.n95-' + n)),
@@ -1604,6 +1637,12 @@ function moverHemi(h, t) {
     }
   }
 
+  if (h.bisturi) {
+    // de lado se ve más corto, como si girara hacia quien mira: así no llega a la cara ni al texto
+    const g = c('bisturi'),
+      largo = 1 - 0.45 * Math.sin((g * Math.PI) / 180) ** 2;
+    h.bisturi.setAttribute('transform', `rotate(${g.toFixed(1)}) scale(1 ${largo.toFixed(3)})`);
+  }
   if (h.n95) {
     const [cara, frente, cuelga, marca] = h.n95,
       e = c('quita'),
@@ -1661,9 +1700,9 @@ function moverHemi(h, t) {
   }
 }
 
-// Al acabar en el charco, de ponerse los guantes o de quitarse la N95, en medio segundo pasa a moverse según su ánimo
+// Al acabar en el charco, de ponerse los guantes, de quitarse la N95 o de girar el bisturí, en medio segundo pasa a moverse según su ánimo
 function calmar(antes, svg) {
-  if (['guantes', 'n95'].includes(svg.dataset.mueve)) svg.dataset.mueve = svg.dataset.animo; // ya se los puso, ya se la quitó
+  if (['guantes', 'n95', 'bisturi'].includes(svg.dataset.mueve)) svg.dataset.mueve = svg.dataset.animo; // ya se los puso, ya se la quitó
   const h = armarHemi(svg, true);
   return enlazar(h, antes, antes.part.dur - 0.001, h.part.inicio || 0); // donde se quedó
 }
