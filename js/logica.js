@@ -393,7 +393,8 @@ function cumplido(l) {
   return meta > 0 && va >= meta;
 }
 const secretosRevelados = () => S.marcas.includes('secretos');
-const modoLeyenda = () => S.leyendaActiva && S.logros.includes('leyenda');
+// S.leyendaActiva solo existe al usar el interruptor: la copia de seguridad no debe delatar el modo
+const modoLeyenda = () => S.leyendaActiva !== false && S.logros.includes('leyenda');
 // Da los logros cumplidos que faltan. Devuelve si cambió algo.
 function checkLog() {
   const antes = S.logros.length,
@@ -413,7 +414,7 @@ function checkLog() {
     for (const id of itemsDe(l))
       if (!S.owned.includes(id)) {
         S.owned.push(id);
-        premio.push(accesorio(id).n + (DIBUJO_ACC[id] ? '' : ', en el taller'));
+        premio.push(accesorio(id).n + (DIBUJO_ACC[id] ? '' : ' aún en el taller'));
       }
     if (l.premio) premio.push(l.premio);
     if (l.equipa)

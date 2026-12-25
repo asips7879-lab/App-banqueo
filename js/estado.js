@@ -60,7 +60,6 @@ const def = () => ({
   dominadas: 0, // preguntas que salieron del repaso por acertarlas todas las veces
   pendientesRecord: 0, // máximo de pendientes desde la última vez que llegaron a cero
   rachaSeguro: 0, // respuestas «Seguro» y correctas seguidas
-  leyendaActiva: true, // Modo Leyenda encendido (solo vale con el logro «Leyenda de la hemoglobina»)
   repasoHoy: null, // lista de repaso del día { fecha, ids, hechas, atrasado } (js/logica.js: armarRepasoHoy)
 });
 let S = def();

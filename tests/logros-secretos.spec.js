@@ -258,7 +258,7 @@ test('una partida vieja llega con el Modo Leyenda encendido, pero solo vale con 
   page,
 }) => {
   await app.abrir({ estado: { xp: 10 } });
-  expect(await page.evaluate(() => [S.leyendaActiva, modoLeyenda()])).toEqual([true, false]);
+  expect(await page.evaluate(() => modoLeyenda())).toBe(false);
   expect(await page.evaluate(() => (S.logros.push('leyenda'), modoLeyenda()))).toBe(true);
   expect(await page.evaluate(() => ((S.leyendaActiva = false), modoLeyenda()))).toBe(false);
 });
@@ -392,4 +392,35 @@ test('Leyenda no cambia el cuerpo: enfermo, el color y las burbujas son los de s
     }, salud);
     expect(b.replace(' leyenda"', '"')).toBe(a);
   }
+});
+
+test('la barra de Megacariocito sigue la racha viva; con la racha cortada vuelve a cero', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ vista: 'progreso', estado: { ...REVELADO, streak: 200, lastDay: dia(-10) } });
+  await expect(page.locator('.logro', { hasText: 'Megacariocito' })).not.toContainText('200 / 365 días');
+  await app.abrir({ vista: 'progreso', estado: { ...REVELADO, streak: 200, lastDay: dia(-1) } });
+  await expect(page.locator('.logro', { hasText: 'Megacariocito' })).toContainText('200 / 365 días');
+});
+
+test('el aviso con varios premios en el taller se lee bien', async ({ app, page }) => {
+  await app.abrir();
+  const xp = await page.evaluate(() => xpDelNivel(40));
+  await app.abrir({ estado: { ...REVELADO, xp } });
+  await expect(app.toasts()).toContainText(
+    'Logro: Jefe de servicio (+2\u00a0000 monedas, Bata de jefe de servicio aún en el taller, Credencial dorada de jefe aún en el taller y la etapa Jefe de servicio)',
+  );
+});
+
+test('la copia de seguridad no delata el Modo Leyenda antes de tiempo', async ({ app, page }) => {
+  await app.abrir({ vista: 'ajustes' });
+  expect((await page.locator('#bk').inputValue()).toLowerCase()).not.toContain('leyenda');
+});
+
+test('cambiar el Modo Leyenda no borra lo escrito en Ajustes', async ({ app, page }) => {
+  await app.abrir({ vista: 'ajustes', estado: LEYENDA });
+  await page.fill('#mn', 'Hemoglobino');
+  await page.getByRole('switch', { name: 'Modo Leyenda' }).uncheck();
+  await expect(page.locator('#mn')).toHaveValue('Hemoglobino');
 });
