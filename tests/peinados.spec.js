@@ -209,6 +209,20 @@ test('ternoSustentacion: deja ver ojos, cejas, mochila y burbujas', async ({ app
       .toEqual([]);
 });
 
+test('estetoscopioDorado: deja ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
+  await app.abrir();
+  const casos = await page.evaluate((caras) => {
+    const equip = ['estetoscopioDorado'],
+      pose = POSE_TIENDA.estetoscopioDorado;
+    return [...caras, { animo: pose.animo, pose }].map((c) => [
+      JSON.stringify(c),
+      hemi({ ...c, equip }),
+      hemi(c),
+    ]);
+  }, CARAS);
+  for (const [cara, svg, sin] of casos) expect.soft(await tapadosPx(page, svg, sin), cara).toEqual([]);
+});
+
 test('amboCirculacion: deja ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
   await app.abrir();
   const casos = await page.evaluate((caras) => {
@@ -682,7 +696,7 @@ test('los rulos no pesan más que antes', async ({ app, page }) => {
 test('el estetoscopio no tapa el nombre bordado de las batas', async ({ app, page }) => {
   await app.abrir();
   for (const bata of ['bataInterno', 'bataLarga'])
-    for (const esteto of ['estetoscopio', 'estetoscopioArcoiris'])
+    for (const esteto of ['estetoscopio', 'estetoscopioArcoiris', 'estetoscopioDorado'])
       for (const animo of ['sonriente', 'serio']) {
         await pintar(page, await page.evaluate((o) => hemi(o), { animo, equip: [bata, esteto] }));
         const tapadas = await page.evaluate(
