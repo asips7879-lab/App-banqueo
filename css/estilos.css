@@ -5182,6 +5182,43 @@ input[aria-invalid='true'] {
     transform: scale(1.02) rotate(20deg);
   }
 }
+/* Diploma (5,6 s): los destellos, con el sello puesto. Una vez en los resultados (sin anim-); lo demás, en js/movimiento.js */
+.mascot.vivo .diploma-destellos {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: diploma-destellos 5.6s ease-out var(--veces, 1);
+}
+.mascot.anim-diploma {
+  --veces: infinite;
+}
+.mascot.vivo.anim-diploma .hemi-ojos {
+  animation: la-mitad 5.6s steps(1) infinite;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mascot.vivo.anim-diploma .hemi-boca {
+    animation: la-mitad 5.6s steps(1) infinite !important;
+  }
+}
+.mascot.vivo.anim-diploma :is(.hemi-ojos-fin, .hemi-boca-fin) {
+  animation: la-mitad 5.6s steps(1) -2.8s infinite;
+}
+@keyframes diploma-destellos {
+  0%,
+  52% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  58%,
+  74% {
+    opacity: 1;
+    transform: none;
+  }
+  79%,
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
 /* Bisturí dorado (4,4 s): lo mira, lo gira y, en alto, el brillo recorre la hoja y salen los destellos. Una vez al acertar
    una difícil (sin anim-); el brazo y el giro, en js/movimiento.js */
 .mascot.vivo .bisturi-brillo {

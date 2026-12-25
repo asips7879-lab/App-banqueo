@@ -358,6 +358,14 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/bisturi.py`. Imprime `BISTURI_IMG` para `js/mascota.js`.
 
+## Diploma enrollado (`diploma.py`)
+
+De `docs/hemi/referencias/diploma-enrollado/` (`enrollado.webp` y `abierto.webp`, fondo verde) saca cinco piezas para poder
+desplegarlo: `diploma-rollo`, `-lazo`, `-hoja`, `-rodillo` y `-sello`. Lo que tapaban el lazo y el sello se rellena con el
+papel de al lado; solo se ve un instante, mientras se mueve.
+
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/diploma.py`. Imprime `DIPLOMA_IMG` para `js/mascota.js`.
+
 ## Monóculo del diagnóstico diferencial (`monoculo.py`)
 
 - **Entra:** `docs/hemi/referencias/monoculo/` (`aro.webp` y `cadena.webp`, con su propia transparencia; `hemi.webp` y
