@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, ambo_circulacion.py, monoculo.py y patines.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, ambo_circulacion.py, monoculo.py, estetoscopio.py y patines.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -95,6 +95,8 @@ const HAZ_IMG = [-12.92, -17.29, 25.84, 19];
 const DESTELLO_IMG = [-4.94, -3.33, 9.88, 9.88];
 const FOCO = 32.5;
 const ZAPATO_IMG = [-9.12, -12.46, 39.77, 21.46]; // en coordenadas del zapato
+const ESTETO_TUBO = [48.86, 75.64, 132.29, 76.05];
+const ESTETO_CAMPANA = [-12.57, -16.16, 25.13, 28.8]; // desde su centro, que está en (115, 161)
 const BOTA_IMG = [-13.27, -33.97, 32.39, 45.03]; // en coordenadas del zapato
 // El martillo y las chispas, desde donde lo agarra; la estrella del golpe, desde su centro
 const BISTURI_IMG = [-8.1, -53.9, 16.2, 89.8]; // docs/hemi/recorte/bisturi.py
@@ -493,7 +495,8 @@ function trazosManga(ps, largo, puno) {
 
 // Guante blanco de caricatura, con el puño enrollado. Coordenadas locales: la muñeca en (0, 0) y los dedos hacia
 // arriba (−y). tipo: 'abierta' (saluda), 'suelta' (mano relajada), 'puno', 'indice' o 'pulgar' (puño con ese dedo
-// estirado), 'pinza' (tres dedos juntos sobre un borde, como el ala de un sombrero; el pulgar va por detrás: `pulgarPinza`).
+// estirado), 'pinza' (tres dedos juntos sobre un borde, como el ala de un sombrero; el pulgar va por detrás: `pulgarPinza`) o 'aro' (rodea
+// un disco con el índice y el pulgar).
 const GUANTE = { blanco: '#FFFFFF', sombra: '#D3DBE5', linea: '#8C98A8' };
 const ESCALA_GUANTE = 0.9;
 const PUNO_D =
@@ -543,6 +546,16 @@ const MANOS = {
     ],
     pliegues: 'M-3.2 -7.4 V-11.5 M0.6 -7.4 V-12',
   },
+  aro: {
+    palma: 'M-7 -3 C-9.6 -7 -9.8 -12 -8 -15 C-3 -17 4 -17 8 -15 C9.8 -12 9.4 -7 7 -3 C2 -2.2 -2 -2.2 -7 -3 Z',
+    dedos: [
+      ['-6 -13', '-6 -13 Q-17 -20 -13 -31.4', 5],
+      ['6 -13', '6 -13 Q17 -20 13 -31.4', 5],
+      ['-3 -14', '-3 -17.4', 4.4],
+      ['3 -14', '3 -17.4', 4.4],
+    ],
+    pliegues: 'M-3.2 -7.4 V-11 M0.6 -7.4 V-11.4',
+  },
 };
 // latex: con los guantes celestes del ambo de sala de operaciones. Abierta es la ilustración de Jorge; las demás manos, las
 // de siempre en celeste. `estira` y `plac` son de cuando se los pone y `blanca`, la mano antes de ponérselo
@@ -561,7 +574,7 @@ function guante(x, y, ang, tipo = 'abierta', espejo = false, latex = false) {
   const color = latex && tipo !== 'blanca' ? GUANTE_LATEX : GUANTE;
   const { palma, dedos, pliegues } = MANOS[tipo];
   const capsula = (a, b, w, tinta) =>
-    `<path d="M${a} L${b}" stroke="${tinta}" stroke-width="${w}" stroke-linecap="round"/>`;
+    `<path d="M${a} L${b}" fill="none" stroke="${tinta}" stroke-width="${w}" stroke-linecap="round"/>`;
   const svg =
     dedos.map(([a, b, w]) => capsula(a, b, w + 5, LINEA)).join('') +
     `<path d="${palma}" fill="${LINEA}" stroke="${LINEA}" stroke-width="5" stroke-linejoin="round"/>` +
@@ -844,6 +857,27 @@ const BRAZOS = {
     ai: 0,
     gi: 'pinza',
     gd: 'puno',
+  },
+  // Toma por el borde la campana del estetoscopio dorado
+  campana: {
+    i: [
+      [55, 122],
+      [12, 146],
+      [40, 165],
+      [85, 161],
+    ],
+    d: [
+      [181, 126],
+      [205, 138],
+      [200, 168],
+    ],
+    dObjeto: [
+      [181, 126],
+      [214, 132],
+      [208, 104],
+    ],
+    gi: 'aro',
+    gd: 'suelta',
   },
   desmayo: {
     i: [
@@ -2188,6 +2222,69 @@ const estetoscopioSVG = (tubo, pieza, piezaS) =>
   `<circle cx="122" cy="165" r="3.8" fill="none" stroke="${piezaS}" stroke-width="1.6"/>` +
   brilloD('M117.6 161.6 a5 5 0 0 1 3.6 -2.4', 1.6, 0.9);
 
+const ESTETO_PERFIL = (tubo, pieza, metal) => ({
+  // por delante del pecho asoman la Y y las olivas; por el costado baja el tubo con la campana
+  atras:
+    cordel(
+      'M142.3 134.9 C142.6 136.2 143.1 140.4 144 142.6 C145 144.8 147 147 148 148.1 L143.4 149.4 M149.9 132.7 C150.1 134.4 151.1 140 150.8 142.6 L148 148.1 L153.9 146.3',
+      metal,
+      1.4,
+    ) +
+    '<circle cx="143" cy="149.6" r="2.4" fill="#1F2937"/><circle cx="154.4" cy="146.2" r="2.4" fill="#1F2937"/>' +
+    cordel(
+      'M137.8 106.3 L143.7 122.6 M142.3 134.9 C141.4 129 141.8 124 145 122.4 C148.6 122 150.2 128 149.9 132.7',
+      tubo,
+      2.8,
+    ),
+  encima:
+    cordel(
+      'M75.7 87.8 C74 92.5 75.1 97.2 79.1 101.9 C85.1 107.9 90 114.5 93.7 121.6 C95.3 125.4 96.6 130 97.1 132',
+      tubo,
+      3,
+    ) +
+    `<circle cx="98.2" cy="136.7" r="6" fill="${metal}" stroke="${LINEA}" stroke-width="2.2"/><circle cx="98.2" cy="136.7" r="3.4" fill="${pieza}"/>`,
+});
+// Estetoscopio dorado: la campana late detrás del tubo y la estela corre por él hasta las olivas (css, .esteto-*)
+const ESTELA_D = curvaSuave(
+  [
+    [108.3, 146.1],
+    [86.1, 142.6],
+    [65.4, 131.5],
+    [56.6, 117.2],
+    [54.4, 102.9],
+    [60.3, 86.7],
+  ],
+  false,
+);
+function estetoDoradoSVG() {
+  const lado =
+    `<g class="esteto-estela" opacity="0">` +
+    trazo(ESTELA_D, '#FFE066', 9, 'pathLength="100" stroke-dasharray="26 200" stroke-opacity=".45"') +
+    trazo(ESTELA_D, '#FFFBE0', 4, 'pathLength="100" stroke-dasharray="26 200"') +
+    '</g>' +
+    [
+      [80, 134, 4],
+      [51, 121, 3.4],
+      [50, 98, 4.2],
+    ]
+      .map(
+        ([x, y, w], i) =>
+          `<g class="esteto-chispa" opacity="0" style="--n:${i}">${destello(x, y, w, '#FFE066', '')}</g>`,
+      )
+      .join('');
+  return (
+    `<g class="esteto-campana"><g transform="translate(115 161)">${imagen('img/accesorios/esteto-campana.webp', ESTETO_CAMPANA)}</g></g>` +
+    imagen('img/accesorios/esteto-dorado.webp', ESTETO_TUBO) +
+    lado +
+    `<g transform="translate(230 0) scale(-1 1)">${lado}</g>` +
+    '<g class="esteto-ondas" opacity="0">' +
+    cordel('M131.6 153.4 A18 18 0 0 1 131.6 166.6', ORO.base, 2.4) +
+    cordel('M137.4 150.6 A25 25 0 0 1 137.4 168', ORO.base, 2.4) +
+    `<path d="M150 163.4 C143 158.4 143.4 151.6 147 151.4 C148.8 151.4 149.8 152.8 150 154 C150.4 152.8 151.6 151.6 153.2 151.8 C156.8 152.4 156.4 159 150 163.4 Z" fill="#FFE066" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>` +
+    '</g>'
+  );
+}
+
 function medallaSVG(c, metal, metalS, cinta, cintaS) {
   return (
     `<path d="M104 145 L117 168 L124 164 L112.6 143 Z" fill="${cinta}" stroke="${LINEA}" stroke-width="2" stroke-linejoin="round"/>` +
@@ -3438,32 +3535,18 @@ const DIBUJO_ACC = {
     variante: (c) => (ESTETO_COLORES[c.color] ? c.color : 'rosado'),
     svg: (c, v) => estetoscopioSVG(ESTETO_COLORES[v], ORO.base, ORO.sombra),
   },
+  // En calma late cada 6 s; con la pose de la tienda (también al abrir la app) Hemi toma la campana y se escucha
+  estetoscopioDorado: {
+    capa: 'cuello',
+    corrido: [0, 0],
+    svg: estetoDoradoSVG,
+    perfil: ESTETO_PERFIL('#E79A12', '#FBE27A', ORO.base),
+  },
   estetoscopio: {
     capa: 'cuello',
     corrido: [0, 0],
     svg: () => estetoscopioSVG('#374151', '#E2E8F0', '#94A3B8'),
-    perfil: {
-      // por delante del pecho asoman la Y y las olivas; por el costado baja el tubo con la campana
-      atras:
-        cordel(
-          'M142.3 134.9 C142.6 136.2 143.1 140.4 144 142.6 C145 144.8 147 147 148 148.1 L143.4 149.4 M149.9 132.7 C150.1 134.4 151.1 140 150.8 142.6 L148 148.1 L153.9 146.3',
-          '#94A3B8',
-          1.4,
-        ) +
-        '<circle cx="143" cy="149.6" r="2.4" fill="#1F2937"/><circle cx="154.4" cy="146.2" r="2.4" fill="#1F2937"/>' +
-        cordel(
-          'M137.8 106.3 L143.7 122.6 M142.3 134.9 C141.4 129 141.8 124 145 122.4 C148.6 122 150.2 128 149.9 132.7',
-          '#374151',
-          2.8,
-        ),
-      encima:
-        cordel(
-          'M75.7 87.8 C74 92.5 75.1 97.2 79.1 101.9 C85.1 107.9 90 114.5 93.7 121.6 C95.3 125.4 96.6 130 97.1 132',
-          '#374151',
-          3,
-        ) +
-        `<circle cx="98.2" cy="136.7" r="6" fill="#94A3B8" stroke="${LINEA}" stroke-width="2.2"/><circle cx="98.2" cy="136.7" r="3.4" fill="#E2E8F0"/>`,
-    },
+    perfil: ESTETO_PERFIL('#374151', '#E2E8F0', '#94A3B8'),
   },
   fotocheck: {
     capa: 'cuello',
@@ -4335,6 +4418,13 @@ const POSE_TIENDA = {
   corbatinPediatra: { animo: 'celebrando', anim: 'anim-porra' },
   corbataCasoClinico: { animo: 'sonriente', brazos: 'pecho', anim: 'anim-pecho' },
   estetoscopioArcoiris: { animo: 'pensando', boca: 'sonrisa', brazos: 'pecho', anim: 'anim-escucha' },
+  estetoscopioDorado: {
+    animo: 'sonriente',
+    ojos: 'entrecerrados',
+    boca: 'cerrada',
+    brazos: 'campana',
+    anim: 'anim-ausculta',
+  },
   estetoscopio: { animo: 'pensando', boca: 'sonrisa', brazos: 'pecho', anim: 'anim-escucha' },
   fotocheck: { animo: 'sonriente', brazos: 'pecho', anim: 'anim-pecho' },
   bandana: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-baile' },

@@ -3007,6 +3007,164 @@ svg.mascot {
     transform: none;
   }
 }
+/* Estetoscopio dorado: la campana da un doble latido («lub-dub») y una estela corre por el tubo hasta las olivas. En calma,
+   cada 6 s; cuando Hemi se escucha, tres veces en 5 s, a la par de POSES_FLUIDAS.ausculta (js/movimiento.js) */
+.esteto-campana {
+  transform-origin: 115px 161px;
+}
+.mascot.vivo .esteto-campana {
+  animation: esteto-late 6s ease-in-out infinite;
+}
+.mascot.vivo .esteto-estela {
+  animation: esteto-estela 6s ease-out infinite;
+}
+.esteto-chispa {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot.vivo.anim-ausculta .esteto-campana {
+  animation: esteto-ausculta 5s ease-in-out infinite;
+}
+.mascot.vivo.anim-ausculta .esteto-estela {
+  animation: esteto-estela-ausculta 5s ease-out infinite;
+}
+.mascot.vivo.anim-ausculta .esteto-ondas {
+  animation: esteto-ondas 5s ease-out infinite;
+}
+.mascot.vivo.anim-ausculta .esteto-chispa {
+  animation: esteto-chispa 5s ease-out calc(var(--n) * 0.13s) infinite;
+}
+@keyframes esteto-late {
+  0%,
+  40%,
+  43.5%,
+  48%,
+  100% {
+    transform: none;
+  }
+  41.5% {
+    transform: scale(1.1);
+  }
+  45.5% {
+    transform: scale(1.06);
+  }
+}
+@keyframes esteto-estela {
+  0%,
+  41% {
+    opacity: 0;
+    stroke-dashoffset: 26;
+  }
+  42% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes esteto-ausculta {
+  0%,
+  28%,
+  32%,
+  36%,
+  44%,
+  48%,
+  52%,
+  60%,
+  64%,
+  68%,
+  100% {
+    transform: none;
+  }
+  30%,
+  46%,
+  62% {
+    transform: scale(1.12);
+  }
+  34%,
+  50%,
+  66% {
+    transform: scale(1.07);
+  }
+}
+@keyframes esteto-estela-ausculta {
+  0%,
+  29%,
+  45%,
+  61% {
+    opacity: 0;
+    stroke-dashoffset: 26;
+  }
+  30%,
+  41%,
+  46%,
+  57%,
+  62%,
+  73% {
+    opacity: 1;
+  }
+  44.9%,
+  60.9%,
+  77%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes esteto-ondas {
+  0%,
+  29%,
+  45%,
+  61% {
+    opacity: 0;
+    transform: translateX(-5px);
+  }
+  32%,
+  48%,
+  64% {
+    opacity: 1;
+  }
+  39%,
+  55%,
+  71% {
+    opacity: 1;
+    transform: none;
+  }
+  44.9%,
+  60.9%,
+  78%,
+  100% {
+    opacity: 0;
+    transform: translateX(2px);
+  }
+}
+@keyframes esteto-chispa {
+  0%,
+  31%,
+  47%,
+  63% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  36%,
+  52%,
+  68% {
+    opacity: 1;
+    transform: none;
+  }
+  46.9%,
+  62.9%,
+  86%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(40deg);
+  }
+}
 /* Terno de sustentación: la solapa se levanta con cada tirón, a la par de POSES_FLUIDAS.solapa (js/movimiento.js) */
 .terno-solapa {
   transform-origin: 118px 156px;
