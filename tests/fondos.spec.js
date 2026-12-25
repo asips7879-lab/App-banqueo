@@ -1,45 +1,56 @@
-// Fondo vivo del cuarto de Hemi, por etapa (js/fondos.js): el campus de Cachimbo con su gente en movimiento.
+// Fondo vivo del cuarto de Hemi, por etapa (js/fondos.js): el campus de Cachimbo y el laboratorio de Externo, con su gente en
+// movimiento.
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect } = require('./ayudantes');
 
-const ESPECIALISTA = { xp: 1e6 };
+const EXTERNO = { xp: 12000 };
+const ETAPAS = [
+  ['cachimbo', { xp: 150 }],
+  ['externo', EXTERNO],
+];
 
-test('las imágenes del campus existen y pesan poco', () => {
-  const dir = path.join(__dirname, '..', 'img/fondos/cachimbo');
-  const kb = fs.readdirSync(dir).map((f) => fs.statSync(path.join(dir, f)).size / 1024);
-  expect(kb.length).toBeGreaterThan(20);
-  expect(Math.max(...kb)).toBeLessThan(400);
-  expect(kb.reduce((a, b) => a + b)).toBeLessThan(700);
-});
-
-test('Cachimbo ve el campus; las otras etapas, el fondo provisional', async ({ app, page }) => {
-  await app.abrir();
-  await expect(page.locator('.cuarto .campus')).toHaveCount(1);
-  await expect(page.locator('.cuarto .paisaje')).toHaveAttribute('aria-hidden', 'true');
-  const rotas = await page.locator('.paisaje img').evaluateAll(async (is) =>
-    (
-      await Promise.all(
-        is.map((i) =>
-          i.decode().then(
-            () => 0,
-            () => i.src,
+for (const [lugar, estado] of ETAPAS)
+  test(`${lugar}: las imágenes existen, se ven todas y pesan poco`, async ({ app, page }) => {
+    const dir = path.join(__dirname, '..', 'img/fondos', lugar);
+    const kb = fs.readdirSync(dir).map((f) => fs.statSync(path.join(dir, f)).size / 1024);
+    expect(kb.length).toBeGreaterThan(20);
+    expect(Math.max(...kb)).toBeLessThan(400);
+    expect(kb.reduce((a, b) => a + b)).toBeLessThan(700);
+    await app.abrir({ estado });
+    await expect(page.locator('.cuarto .paisaje')).toHaveAttribute('aria-hidden', 'true');
+    const { rotas, usadas } = await page.locator('.paisaje img').evaluateAll(async (is) => ({
+      usadas: is.map((i) => i.src.split('/').pop()),
+      rotas: (
+        await Promise.all(
+          is.map((i) =>
+            i.decode().then(
+              () => 0,
+              () => i.src,
+            ),
           ),
-        ),
-      )
-    ).filter(Boolean),
-  );
-  expect(rotas).toEqual([]);
-  await app.abrir({ estado: ESPECIALISTA });
-  expect(await page.evaluate(() => stageOf(levelInfo(S.xp).l))).toBeGreaterThan(0);
+        )
+      ).filter(Boolean),
+    }));
+    expect(rotas).toEqual([]);
+    expect(fs.readdirSync(dir).filter((f) => !usadas.includes(f))).toEqual([]); // ni una de más
+  });
+
+test('cada etapa ve su fondo; las que faltan, el provisional', async ({ app, page }) => {
+  await app.abrir();
+  await expect(page.locator('.cuarto .paisaje.cachimbo .escena')).toHaveCount(1);
+  await app.abrir({ estado: EXTERNO });
+  expect(await page.evaluate(() => STAGES[stageOf(levelInfo(S.xp).l)].n)).toBe('Externo');
+  await expect(page.locator('.cuarto .paisaje.externo .escena')).toHaveCount(1);
+  await app.abrir({ estado: { xp: 1e6 } });
   await expect(page.locator('.cuarto .anda')).toHaveCount(1);
   await expect(page.locator('.cuarto .paisaje')).toHaveCount(0);
 });
 
 test('el fondo tapa todo el cuadro, vaya Hemi donde vaya', async ({ app, page }) => {
-  await app.abrir();
+  await app.abrir({ estado: EXTERNO }); // la lámina mide lo mismo en todas las etapas
   for (const width of [320, 390, 700, 900, 1024, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     const falta = await page.evaluate(() => {
@@ -67,7 +78,7 @@ test('las imágenes del fondo se pintan enteras y la gente pisa el suelo, en cua
   await app.abrir();
   const mira = () =>
     page.evaluate(() => {
-      const campus = document.querySelector('.campus').getBoundingClientRect(),
+      const campus = document.querySelector('.escena').getBoundingClientRect(),
         u = campus.width / 2000,
         mal = [...document.querySelectorAll('.capa-fondo img')]
           .filter((i) => getComputedStyle(i).clipPath !== 'none')
@@ -96,15 +107,17 @@ test('las imágenes del fondo se pintan enteras y la gente pisa el suelo, en cua
 
 // Chrome no rehace lo que ya está pintando si cambia el tamaño del cuarto: la gente acababa caminando por el cielo.
 test('las animaciones del fondo se miden en porcentajes, no en medidas del cuarto', async ({ app, page }) => {
-  await app.abrir();
-  const mal = await page.evaluate(() =>
-    document
-      .querySelector('.paisaje')
-      .getAnimations({ subtree: true })
-      .flatMap((a) => a.effect.getKeyframes().map((k) => k.translate))
-      .filter((t) => /cq|var|[1-9]px/.test(t)),
-  );
-  expect(mal).toEqual([]);
+  for (const [, estado] of ETAPAS) {
+    await app.abrir({ estado });
+    const mal = await page.evaluate(() =>
+      document
+        .querySelector('.paisaje')
+        .getAnimations({ subtree: true })
+        .flatMap((a) => a.effect.getKeyframes().map((k) => k.translate))
+        .filter((t) => /cq|var|[1-9]px/.test(t)),
+    );
+    expect(mal).toEqual([]);
+  }
 });
 
 test('la gente del fondo camina y siempre hay alguien a la vista', async ({ app, page }) => {
@@ -137,7 +150,7 @@ test('la gente del fondo camina y siempre hay alguien a la vista', async ({ app,
 test('avanzan lo que dan sus pasos: los pies no resbalan', async ({ app, page }) => {
   await app.abrir();
   const mal = await page.evaluate(() => {
-    const u = document.querySelector('.campus').offsetWidth / 2000,
+    const u = document.querySelector('.escena').offsetWidth / 2000,
       fuera = [];
     for (const g of document.querySelectorAll('.gente')) {
       const [a] = g.getAnimations();
@@ -164,33 +177,174 @@ test('avanzan lo que dan sus pasos: los pies no resbalan', async ({ app, page })
 });
 
 // Los dibujos miran todos a la derecha (docs/hemi/recorte/campus.py, `voltea`)
-test('nadie camina de espaldas', async ({ app, page }) => {
-  await app.abrir();
-  const mal = await page.evaluate(() =>
-    [...document.querySelectorAll('.gente')].flatMap((g) => {
-      const [a] = g.getAnimations();
-      if (!a) return [];
-      a.pause();
-      const dur = a.effect.getComputedTiming().duration,
-        fuera = [];
-      for (let i = 0.5; i < 60; i++) {
-        const [x0, x1] = [0, 40].map((d) => {
-          a.currentTime = (dur * i) / 60 + d;
-          const r = g.getBoundingClientRect();
-          return (r.left + r.right) / 2;
-        });
-        const mira = Math.sign(parseFloat(getComputedStyle(g).scale));
-        if (Math.sign(x1 - x0) !== mira) fuera.push([g.dataset.quien, i, x1 - x0, mira]);
+for (const [lugar, estado] of ETAPAS)
+  test(`${lugar}: nadie camina de espaldas`, async ({ app, page }) => {
+    await app.abrir({ estado });
+    const mal = await page.evaluate(() =>
+      [...document.querySelectorAll('.gente')].flatMap((g) => {
+        const [a] = g.getAnimations();
+        if (!a) return [];
+        a.pause();
+        const dur = a.effect.getComputedTiming().duration,
+          fuera = [];
+        for (let i = 0.5; i < 60; i++) {
+          const [x0, x1] = [0, 40].map((d) => {
+            a.currentTime = (dur * i) / 60 + d;
+            const r = g.getBoundingClientRect();
+            return (r.left + r.right) / 2;
+          });
+          const mira = Math.sign(parseFloat(getComputedStyle(g).scale));
+          if (Math.abs(x1 - x0) > 0.02 && Math.sign(x1 - x0) !== mira)
+            fuera.push([g.dataset.quien, i, x1 - x0, mira]);
+        }
+        return fuera;
+      }),
+    );
+    expect(mal).toEqual([]);
+  });
+
+test('Externo: cada quien hace lo suyo, y se nota', async ({ app, page }) => {
+  await app.abrir({ estado: EXTERNO });
+  const cuanto = await page.evaluate(() => {
+    const u = document.querySelector('.escena').offsetWidth / 2000,
+      todas = document.querySelector('.paisaje').getAnimations({ subtree: true });
+    todas.forEach((a) => a.pause());
+    // lo que se corre, en píxeles de la lámina, el punto que más se mueve de cada uno (o de su brazo)
+    const donde = (e) => {
+      const r = e.getBoundingClientRect();
+      return [r.left, r.right, r.top, r.bottom];
+    };
+    const mide = {};
+    for (const t of document.querySelectorAll('.trabaja')) {
+      const cosas = [t, ...t.querySelectorAll('.parte')],
+        vistos = cosas.map(() => []);
+      for (let ms = 0; ms < 12000; ms += 150) {
+        todas.forEach((a) => (a.currentTime = ms));
+        cosas.forEach((c, i) => vistos[i].push(donde(c)));
       }
-      return fuera;
-    }),
-  );
-  expect(mal).toEqual([]);
+      mide[t.dataset.quien] = Math.max(
+        ...vistos.flatMap((v) =>
+          [0, 1, 2, 3].map((e) => Math.max(...v.map((r) => r[e])) - Math.min(...v.map((r) => r[e]))),
+        ),
+      );
+      mide[t.dataset.quien] /= u;
+    }
+    return mide;
+  });
+  expect(Object.keys(cuanto).length).toBe(13);
+  for (const [quien, px] of Object.entries(cuanto)) {
+    expect(px, quien).toBeGreaterThan(3);
+    if (quien !== 'profe') expect(px, quien).toBeLessThan(30); // nadie se desarma ni se sale de su sitio
+  }
 });
+
+test('Externo: el profesor camina mirando a donde va y señala dentro de la pizarra', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: EXTERNO });
+  const r = await page.evaluate(() => {
+    const u = document.querySelector('.escena').offsetWidth / 2000,
+      cero = document.querySelector('.escena').getBoundingClientRect().left,
+      p = document.querySelector('[data-quien="profe"]'),
+      brazo = p.querySelector('.parte'),
+      anims = p.getAnimations({ subtree: true }),
+      dur = p.getAnimations()[0].effect.getComputedTiming().duration,
+      mal = [],
+      lados = new Set();
+    let punta = [9e9, 0];
+    anims.forEach((a) => a.pause());
+    const x = (ms) => {
+      anims.forEach((a) => (a.currentTime = ms));
+      const q = p.getBoundingClientRect();
+      return (q.left + q.right) / 2;
+    };
+    for (let i = 0.5; i < 120; i++) {
+      const ms = (dur * i) / 120,
+        dx = x(ms + 30) - x(ms),
+        s = parseFloat(getComputedStyle(p).scale); // el dibujo mira a la izquierda
+      lados.add(Math.sign(s));
+      if (Math.abs(dx) > 0.02 && Math.sign(dx) === Math.sign(s)) mal.push([i, dx, s]);
+      const b = brazo.getBoundingClientRect();
+      punta = [Math.min(punta[0], (b.left - cero) / u), Math.max(punta[1], (b.right - cero) / u)];
+    }
+    return { mal, lados: lados.size, punta };
+  });
+  expect(r.mal).toEqual([]);
+  expect(r.lados).toBe(2);
+  expect(r.punta[0]).toBeGreaterThan(1185);
+  expect(r.punta[1]).toBeLessThan(1392);
+});
+
+test('Externo: el de gafas sale a caminar sin verse dos veces ni desaparecer', async ({ app, page }) => {
+  await app.abrir({ estado: EXTERNO });
+  const r = await page.evaluate(() => {
+    const [anda, fijo] = ['gafas-anda', 'gafas'].map((q) => document.querySelector(`[data-quien="${q}"]`)),
+      a = anda.getAnimations()[0],
+      b = fijo.getAnimations().find((x) => x.effect.getKeyframes().some((k) => 'opacity' in k)),
+      dur = a.effect.getComputedTiming().duration,
+      ve = (e) => +getComputedStyle(e).opacity,
+      mal = [];
+    let camina = 0;
+    [a, b].forEach((x) => x.pause());
+    for (let i = 0; i < 200; i++) {
+      a.currentTime = b.currentTime = (dur * (i + 0.5)) / 200;
+      if (ve(anda) + ve(fijo) !== 1) mal.push([i, ve(anda), ve(fijo)]);
+      camina += ve(anda);
+    }
+    // al salir está justo encima del que trabaja (sin contar que se mece)
+    fijo.getAnimations().forEach((x) => x === b || x.cancel());
+    a.currentTime = b.currentTime = 1;
+    const [p, q] = [anda, fijo].map((e) => e.getBoundingClientRect()),
+      u = document.querySelector('.escena').offsetWidth / 2000;
+    return {
+      mal,
+      camina: camina / 200,
+      igual: b.effect.getComputedTiming().duration === dur,
+      dx: Math.abs((p.left - q.left) / u - 3), // sus cajas: 1424 y 1421
+    };
+  });
+  expect(r.mal).toEqual([]);
+  expect(r.igual).toBe(true);
+  expect(r.camina).toBeGreaterThan(0.25);
+  expect(r.camina).toBeLessThan(0.7);
+  expect(r.dx).toBeLessThan(2);
+});
+
+// Hasta dónde llegan los muebles de cada lámina, en sus píxeles: más abajo solo hay piso
+const MUEBLES = { cachimbo: 800, externo: 968 };
+for (const [lugar, estado] of ETAPAS)
+  test(`${lugar}: Hemi camina por el piso, no sobre los muebles, y nada lo tapa`, async ({ app, page }) => {
+    await app.abrir({ estado });
+    for (const width of [320, 390, 768, 1000, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const lado of [0, 0.5, 1]) {
+        const r = await page.evaluate((lado) => {
+          const cuarto = document.querySelector('.cuarto'),
+            anda = cuarto.querySelector('.anda');
+          anda.style.setProperty('--lugar', lado);
+          cuarto.style.setProperty('--camara', lado);
+          const h = anda.querySelector('svg').getBoundingClientRect(),
+            c = cuarto.getBoundingClientRect(),
+            b = cuarto.querySelector('#armario-btn').getBoundingClientRect(),
+            u = cuarto.querySelector('.escena').offsetWidth / 2000,
+            suela = h.top + (h.height * 216) / 240;
+          return {
+            suela: 1125 - (c.bottom - suela) / u,
+            aire: c.bottom - suela,
+            boton: b.bottom > h.top + h.height * 0.17 && b.left < h.right && b.right > h.left,
+          };
+        }, lado);
+        expect(r.suela, `${width} px`).toBeGreaterThan(MUEBLES[lugar] + 15);
+        expect(r.aire, `${width} px`).toBeGreaterThan(20);
+        expect(r.boton, `la percha sobre Hemi a ${width} px`).toBe(false);
+      }
+    }
+  });
 
 test('la cámara sigue a Hemi y se queda quieta cuando va al casillero', async ({ app, page }) => {
   await app.abrir();
-  const donde = () => page.locator('.campus').evaluate((c) => c.getBoundingClientRect().left);
+  const donde = () => page.locator('.escena').evaluate((c) => c.getBoundingClientRect().left);
   const antes = await donde();
   await page.evaluate(async () => {
     clearTimeout(relojPaseo);
@@ -208,32 +362,44 @@ test('la cámara sigue a Hemi y se queda quieta cuando va al casillero', async (
   expect(Math.abs((await donde()) - despues)).toBeLessThan(1);
 });
 
-test('si el Inicio se vuelve a dibujar, la gente sigue donde iba', async ({ app, page }) => {
-  await app.abrir();
-  const salto = await page.evaluate(() => {
-    const lee = () =>
-      [...document.querySelectorAll('.gente')].map((g) => {
-        const r = g.getBoundingClientRect(),
-          c = document.querySelector('.campus').getBoundingClientRect();
-        return r.left - c.left;
-      });
-    const a = lee();
-    route();
-    return Math.max(...lee().map((x, i) => Math.abs(x - a[i])));
-  });
-  expect(salto).toBeLessThan(3);
+test('si el Inicio se vuelve a dibujar, todos siguen donde iban', async ({ app, page }) => {
+  for (const [lugar, estado] of ETAPAS) {
+    await app.abrir({ estado });
+    await page.waitForTimeout(700);
+    const r = await page.evaluate(() => {
+      const vivas = () => document.querySelector('.paisaje').getAnimations({ subtree: true }),
+        lee = () => vivas().map((a) => a.currentTime),
+        gente = () =>
+          [...document.querySelectorAll('.gente')].map(
+            (g) =>
+              g.getBoundingClientRect().left - document.querySelector('.escena').getBoundingClientRect().left,
+          ),
+        maximo = (a, b) => Math.max(...b.map((x, i) => Math.abs(x - a[i])));
+      const [t, x] = [lee(), gente()];
+      route();
+      return { cuantas: t.length, igual: lee().length, reloj: maximo(t, lee()), salto: maximo(x, gente()) };
+    });
+    expect(r.cuantas, lugar).toBeGreaterThan(10);
+    expect(r.igual, lugar).toBe(r.cuantas);
+    expect(r.reloj, lugar).toBeLessThan(150);
+    expect(r.salto, lugar).toBeLessThan(3);
+  }
 });
 
 test('con reducir movimiento la gente está, pero quieta', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await app.abrir();
-  expect(await page.locator('.gente').count()).toBeGreaterThanOrEqual(8);
-  const vivas = await page.evaluate(
-    () =>
-      document
+  for (const [lugar, estado] of ETAPAS) {
+    await app.abrir({ estado });
+    const r = await page.evaluate(() => ({
+      gente: [...document.querySelectorAll(':is(.gente, .trabaja)')].filter(
+        (g) => +getComputedStyle(g).opacity,
+      ).length,
+      vivas: document
         .querySelector('.paisaje')
         .getAnimations({ subtree: true })
         .filter((a) => a.playState === 'running').length,
-  );
-  expect(vivas).toBe(0);
+    }));
+    expect(r.gente, lugar).toBeGreaterThanOrEqual(8);
+    expect(r.vivas, lugar).toBe(0);
+  }
 });

@@ -320,10 +320,21 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 ## Fondo de Cachimbo (`campus.py`)
 
 - **Entra:** `docs/hemi/referencias/fondo-cachimbo/` (cinco láminas del campus sin gente y cinco con gente).
-- **Sale:** `img/fondos/cachimbo/`: el campus sin cielo, el cielo, lo que tapa a la gente (`farol`, `jardinera`), las aves y,
-  por personaje, el cuerpo y su tira de 12 cuadros de piernas (`-pasos`).
+- **Sale:** `img/fondos/cachimbo/`: la escena sin cielo, el cielo, lo que tapa a la gente (`farol`, `jardinera`) y, por
+  personaje, el cuerpo y su tira de 12 cuadros de piernas (`-pasos`). Las aves van en `img/fondos/`: sirven a todas las etapas.
 - **Medidas:** el script imprime la `caja` de cada personaje para `FONDOS` (`js/fondos.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/campus.py [personajes | escenario | aves]`.
+- **Comprobar:** `npx playwright test tests/fondos.spec.js --project=http --project=file`.
+
+## Fondo de Externo (`laboratorio.py`)
+
+- **Entra:** `docs/hemi/referencias/fondo-externo/` (cinco láminas del laboratorio vacío y cinco con gente; se recorta de las
+  dos completas, `aula` y `gente`).
+- **Sale:** `img/fondos/externo/`: la escena con los vidrios abiertos, el cielo, los muebles que tapan a la gente (`mesa-*`,
+  `ocular-*`, `matraz-mesa`) y, por personaje, el cuerpo y lo que mueve aparte (`-brazo`, `-pies`). El de gafas lleva otra
+  versión que camina (`gafas-anda`). Usa las funciones de `campus.py`.
+- **Medidas:** el script imprime la caja de cada pieza para `FONDOS` (`js/fondos.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/laboratorio.py [personajes | escenario | cielo]`.
 - **Comprobar:** `npx playwright test tests/fondos.spec.js --project=http --project=file`.
 
 ## Zapatos de graduación (`zapatos.py`)

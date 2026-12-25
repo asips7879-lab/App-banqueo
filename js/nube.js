@@ -180,6 +180,7 @@ const Nube = (() => {
     try {
       localStorage.removeItem(KEY);
     } catch (e) {}
+    guardarEnojo(null);
     S = def();
     Q = null;
   }

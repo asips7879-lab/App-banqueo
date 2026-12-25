@@ -98,7 +98,7 @@ const caminata = (page, desde, hasta) =>
       anda.style.setProperty('--lugar', desde);
       const llega = caminar(anda, hasta),
         { anim, camara } = anda.tramo,
-        suelo = document.querySelector('.campus') || anda.parentElement; // el campus se corre con la cámara
+        suelo = document.querySelector('.escena') || anda.parentElement; // la escena se corre con la cámara
       await new Promise((r) => setTimeout(r, PASEO.giro + 60)); // ya de lado
       [anim, ...camara].forEach((a) => a.pause());
       svg.getAnimations({ subtree: true }).forEach((a) => a instanceof CSSTransition && a.finish());
@@ -206,7 +206,7 @@ for (const [nombre, ids, perfil, xp = 1e6] of [
     page,
   }) => {
     await app.abrir({ estado: { ...con(...ids), xp } });
-    expect(await page.locator('.campus').count()).toBe(xp < 1000 ? 1 : 0);
+    expect(await page.locator('.escena').count()).toBe(xp < 1e5 ? 1 : 0);
     for (const width of [320, 390, 800, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       for (const [desde, hasta, lado, ojos] of [
@@ -285,7 +285,7 @@ test('si el Inicio se vuelve a dibujar a medio camino, Hemi y el campus siguen d
     const anda = document.querySelector('.anda');
     caminar(anda, 1);
     for (const a of [anda.tramo.anim, ...anda.tramo.camara]) a.currentTime = 1500;
-    const x = () => ['.anda', '.campus'].map((s) => document.querySelector(s).getBoundingClientRect().left),
+    const x = () => ['.anda', '.escena'].map((s) => document.querySelector(s).getBoundingClientRect().left),
       antes = x();
     vInicio();
     return x().map((v, i) => Math.abs(v - antes[i]));
