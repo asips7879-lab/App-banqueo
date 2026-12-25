@@ -140,7 +140,8 @@ test('ningún gesto pisa el texto ni se sale del Inicio', async ({ app, page }) 
         fuera = [];
       for (const id of Object.keys(POSE_TIENDA)) {
         const g = gestosInicio('feliz', [id], 7)[0];
-        if (!g) continue;
+        // con patines cruza la tarjeta por detrás del texto: tests/patines.spec.js
+        if (!g || g.pose.ctx.patina) continue;
         hero.querySelector('svg.mascot').outerHTML = hemiAhora({
           cls: 'vivo mira fluido',
           equip: [id],

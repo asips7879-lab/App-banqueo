@@ -3823,6 +3823,24 @@ input[aria-invalid='true'] {
 .mascot.vivo.anim-monoculo .monoculo-lee {
   animation: monoculo-mira 5s var(--suave) infinite;
 }
+/* Patines: Hemi cruza la tarjeta por detrás del texto y los botones, y no se ve fuera de ella */
+.hero:has(> .anim-patina) {
+  overflow-x: clip;
+}
+.hero:has(> .anim-patina) > :is(div, button) {
+  z-index: 1;
+}
+.mascot.vivo .patines-soplo {
+  animation: patines-soplo 0.32s ease-in-out infinite alternate;
+}
+@keyframes patines-soplo {
+  from {
+    transform: scale(0.93, 1.05);
+  }
+  to {
+    transform: scale(1.07, 0.95);
+  }
+}
 @keyframes monoculo-brillo {
   0%,
   48% {

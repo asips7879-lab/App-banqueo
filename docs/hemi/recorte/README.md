@@ -365,3 +365,12 @@ papel de al lado; solo se ve un instante, mientras se mueve.
 - **Medidas:** el script imprime las cajas de `MONOCULO_IMG` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/monoculo.py`
 - **Comprobar:** `npx playwright test tests/monoculo.spec.js --project=http --project=file`.
+
+## Patines de emergencia (`patines.py`)
+
+- **Entra:** `docs/hemi/referencias/patines/` (`patin.webp`, `rueda.webp` y `estela.webp`, con su propia transparencia;
+  `hemi.webp` y `hemi-patina.webp` son solo referencia).
+- **Sale:** `img/accesorios/patin.webp`, `patin-rueda.webp` y `patin-estela.webp`, volteados.
+- **Medidas:** el script imprime las cajas de `PATINES_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/patines.py`
+- **Comprobar:** `npx playwright test tests/patines.spec.js --project=http --project=file`.

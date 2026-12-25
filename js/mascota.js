@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, ambo_circulacion.py y monoculo.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, ambo_circulacion.py, monoculo.py y patines.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -57,6 +57,13 @@ const MONOCULO_IMG = {
 };
 const monoculoImg = (n) => imagen(`img/accesorios/${n}.webp`, MONOCULO_IMG[n]);
 const ARGOLLA = [162.7, 105.3];
+// Patines de emergencia: el patín, en coordenadas del zapato; la rueda, desde su centro; la estela, desde el cuerpo
+const PATINES_IMG = {
+  patin: [-11.18, -19.53, 55.89, 40.3],
+  'patin-rueda': [-7.45, -7.45, 14.9, 14.92],
+  'patin-estela': [-0.12, -29.88, 108, 60.5],
+};
+const patinesImg = (n) => imagen(`img/accesorios/${n}.webp`, PATINES_IMG[n]);
 // Bigote de morsa sabia, desde su centro (MORSA_EN): la mitad izquierda, caída y levantada, y el soplido
 const MORSA_IMG = {
   morsa: [-42.09, -2.37, 42.98, 36.16],
@@ -3812,6 +3819,26 @@ const DIBUJO_ACC = {
             : ''),
       ),
   },
+  // Las ruedas giran lo que avanza (js/movimiento.js). Al abrir la app cruza la tarjeta de Inicio con la estela detrás
+  // (`patina`: POSES_FLUIDAS.patina, su `entrada`)
+  patinesEmergencia: {
+    capa: 'pies',
+    alza: 14, // lo que las ruedas levantan a Hemi
+    calzado: () =>
+      patinesImg('patin') +
+      [-2.42, 29.81]
+        .map(
+          (x) =>
+            `<g transform="translate(${x} 18.65)"><g class="patin-rueda">${patinesImg('patin-rueda')}</g></g>`,
+        )
+        .join(''),
+    perfil: {},
+    svg: (c) => enPies(c, DIBUJO_ACC.patinesEmergencia.calzado),
+    estela: (c) =>
+      c.patina
+        ? `<g class="patines-estela" opacity="0" transform="translate(170 118)"><g class="patines-soplo">${patinesImg('patin-estela')}</g></g>`
+        : '',
+  },
   // Caña alta (`cana`, ver conBotas): la pierna va entre la bota y su frente. Con `charco` (examen de 40 preguntas o más,
   // o la pose de la tienda) salta en el agua como en la secuencia de Jorge (PARTITURAS.charco).
   botasJebe: {
@@ -4109,13 +4136,14 @@ const DIBUJO_ACC = {
         rapido = c.examen || c.muestra,
         feliz = !c.examen && ['feliz', 'euforico', 'saltando', 'celebrando'].includes(c.animo);
       return (
-        `<g class="suero-inclina${DIBUJO_ACC.portaSueroCompanero.pasea(c) ? ' suero-paseo' : ''}">${pieza('soporte')}<g class="suero-bolsa">${pieza('bolsa')}` +
+        // con patines Hemi queda más arriba; el soporte sigue en el piso
+        `<g transform="translate(0 ${c.alza})"><g class="suero-inclina${DIBUJO_ACC.portaSueroCompanero.pasea(c) ? ' suero-paseo' : ''}">${pieza('soporte')}<g class="suero-bolsa">${pieza('bolsa')}` +
         (feliz ? `<g class="suero-feliz">${pieza('feliz')}</g>` : '') +
         (c.examen ? '' : `<g class="suero-lento">${gota}</g>`) +
         (rapido
           ? `<g class="suero-rapido"${c.muestra ? ' opacity="0"' : ''}>${pieza('rapido')}${gota}${gota}</g>`
           : '') +
-        `</g>${feliz ? `<g class="suero-alegria">${pieza('alegria')}</g>` : ''}</g>`
+        `</g>${feliz ? `<g class="suero-alegria">${pieza('alegria')}</g>` : ''}</g></g>`
       );
     },
   },
@@ -4407,6 +4435,7 @@ const POSE_TIENDA = {
   zuecosQuirofano: { animo: 'feliz', brazos: 'baile', piernas: 'paso', anim: 'anim-camina' },
   zapatillasRacha: { animo: 'euforico', brazos: 'correr', piernas: 'correr', anim: 'anim-corre' },
   botasJebe: { animo: 'feliz', anim: 'anim-charco', ctx: { charco: true } },
+  patinesEmergencia: { animo: 'sonriente', anim: 'anim-patina', ctx: { patina: true } },
   linternaPupilas: { animo: 'sonriente' },
   martilloReflejos: { animo: 'sonriente' },
   // Lo mira, lo gira entre los dedos, lo levanta y sonríe
@@ -4478,6 +4507,7 @@ function manosLibres(id, equip) {
   const { animo, anim, brazos, fases } = POSE_TIENDA[id],
     poses = (fases || [{ brazos }]).map((f) => f.brazos || ANIMOS[animo].brazos);
   if (anim === 'anim-hierro') return false;
+  if (anim === 'anim-patina') return !DIBUJO_ACC[otro].pasea;
   if (['anim-bisturi', 'anim-diploma'].includes(anim)) return !ocupaIzquierda(otro);
   if (ocupaIzquierda(otro))
     return !fases && anim !== 'anim-n95' && poses.every((b) => ['cintura', 'saludo'].includes(b));
@@ -4496,14 +4526,15 @@ function gestosInicio(animo, equip, racha) {
     // la tienda finge la hora, la nota y la racha: aquí valen las de verdad (el termómetro, solo si está lleno)
     const { racha: pide = 0, hora, aprobo, ...ctx } = pose.ctx || {};
     if (racha < pide || !manosLibres(id, equip)) continue;
-    const { dur } = POSES_FLUIDAS[pose.anim.slice(5)];
+    const { dur, entrada } = POSES_FLUIDAS[pose.anim.slice(5)];
     // los cortos se repiten
     gestos.unshift({
       pose: { ...pose, ctx },
-      ms: Math.round(Math.max(1, Math.round(3.5 / dur)) * dur * 1000),
+      ms: Math.round((entrada?.hasta || Math.max(1, Math.round(3.5 / dur)) * dur) * 1000),
     });
   }
-  return gestos;
+  // con patines, primero entra
+  return gestos.sort((a, b) => !!b.pose.ctx.patina - !!a.pose.ctx.patina);
 }
 
 // ---------- Efectos del ánimo ----------
@@ -4907,7 +4938,9 @@ function hemi({
   const pantalon = de('cuerpo')
     .map((id) => DIBUJO_ACC[id].pantalon)
     .find(Boolean);
+  const alza = puesto.map((id) => DIBUJO_ACC[id].alza).find(Boolean) || 0;
   const c = {
+    alza,
     animo,
     ojos: a.ojos,
     salud,
@@ -4967,6 +5000,10 @@ function hemi({
     .filter(Boolean)
     .map((svg) => `<g transform="translate(0 8)"><g class="botas-charco">${svg}</g></g>`)
     .join('');
+  if (alza)
+    s +=
+      `<g class="hemi-alza" transform="translate(0 ${-alza})">` +
+      puesto.map((id) => DIBUJO_ACC[id].estela?.(c) || '').join('');
   s += `<g class="hemi-inclina"><g class="hemi-todo">`;
   s += capa('efecto') + capa('capa');
   // Parte de atrás de un accesorio (la melena): detrás del cuerpo y de la mochila
@@ -4997,7 +5034,7 @@ function hemi({
           : pierna(ps, p, pantalon),
       )
       .join('');
-    const encima = puesto.map((id) => DIBUJO_ACC[id].pantuflas?.(c) || '').join('');
+    const encima = alza ? '' : puesto.map((id) => DIBUJO_ACC[id].pantuflas?.(c) || '').join('');
     return (
       (cana ? capa('pies') : c.piernas + (capa('pies') || enPies(c, () => zapatoHemi(p.zapato)))) + encima
     );
@@ -5134,7 +5171,7 @@ function hemi({
     s +=
       `<g class="visor-choque" transform="translate(55 108)">${visorImg('visor-choque')}</g>` +
       `<g class="visor-equis" transform="translate(24 104) rotate(14)">${visorImg('visor-equis')}</g>`;
-  return s + '</g></svg>';
+  return s + (alza ? '</g>' : '') + '</g></svg>';
 }
 
 // Mirada que sigue al cursor (Hemi con la clase "mira", en el Inicio y en la pantalla de cuenta): las

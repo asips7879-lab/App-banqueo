@@ -1002,6 +1002,30 @@ const POSES_FLUIDAS = {
   bisturi: sacarBisturi,
   diploma: abrirDiploma,
   visor: PARTITURAS.visor,
+  // Patines: en la tienda patina en su sitio; en la tarjeta de Inicio hace `entrada`: cruza (cruzar), vuelve, frena y saluda.
+  // patina y frena: cuánto llevan las piernas de cada cosa (EMPUJE)
+  patina: {
+    dur: 2.2,
+    y: [[0, 2], [0.55, -1], [1.1, 2], [1.65, -1]],
+    r: [[0, -8], [1.1, -11]],
+    i: [[0, 'afuera', 12], [1.1, 'afuera', -14]],
+    d: [[0, 'afuera', 14], [1.1, 'afuera', -12]],
+    patina: [[0, 1]],
+    estela: [[0, 1]],
+    entrada: {
+      dur: 4.6,
+      hasta: 4,
+      cruza: true,
+      y: [[0, 2], [0.27, -1], [0.55, 2], [0.82, -1], [1.1, 2], [1.37, -1], [1.65, 2], [1.92, -1], [2.3, 1], [2.7, 3], [3.1, 1], [3.45, -2], [3.8, 0], [4, 0]],
+      r: [[0, -9], [2, -10], [2.3, -4], [2.65, 10], [3, 7], [3.35, -4], [3.7, 0], [4, 0]],
+      i: [[0, 'afuera', 12], [0.55, 'afuera', -14], [1.1, 'afuera', 12], [1.65, 'afuera', -14], [2.3, 'afuera', 4], [2.65, 'afuera', -22], [3.1, 'afuera', 10], [3.7, 'R'], [4, 'R']],
+      d: [[0, 'afuera', 14], [0.55, 'afuera', -12], [1.1, 'afuera', 14], [1.65, 'afuera', -12], [2.3, 'afuera'], [2.65, 'afuera', 20], [3.1, 'afuera', -10], [3.7, 'R'], [4, 'R']],
+      cejas: [[0, 0], [2.6, -3], [3.4, 0], [4, 0]],
+      patina: [[0, 1], [2.2, 1], [2.6, 0], [4, 0]],
+      frena: [[0, 0], [2.25, 0], [2.6, 1], [3.05, 1], [3.4, 0], [4, 0]],
+      estela: [[0, 1], [2.1, 1], [2.6, 0], [4, 0]],
+    },
+  },
   // se inclina a mirar por el monóculo mientras el ojo crece (css, la misma vuelta)
   monoculo: {
     dur: 5,
@@ -1455,10 +1479,35 @@ function armarBrazo(g, izq, part, escenas) {
   };
 }
 
+// Con los patines puestos, de buen ánimo se desliza un poquito a los lados
+const DESLIZA = pista(
+  [
+    [0, 0],
+    [0.3, 0],
+    [1.3, 9],
+    [1.6, 9],
+    [2.6, 0],
+    [3.4, -9],
+    [3.7, -9],
+    [4.5, 0],
+  ],
+  4.6,
+);
+// Recorrido de la entrada, en unidades de Hemi desde su sitio: pasa de un lado al otro de la tarjeta, hasta que tampoco se ve la
+// estela, y vuelve por la derecha
+function cruzar(svg) {
+  const s = svg.getBoundingClientRect(),
+    h = svg.closest('.hero').getBoundingClientRect(),
+    e = s.width / 240,
+    de = (h.right - s.left) / e + 30,
+    a = (h.left - s.left) / e - 290;
+  return (t) => [t < 1.55 ? de + ((a - de) * t) / 1.55 : t < 3 ? de * (1 - (t - 1.55) / 1.45) ** 2.2 : 0];
+}
 // calmado: ya acabó de saltar en el charco
 function armarHemi(svg, calmado) {
   const de = (c) => svg.querySelector('.hemi-' + c);
-  const tienda = POSES_FLUIDAS[animDe(svg)];
+  const suPose = POSES_FLUIDAS[animDe(svg)],
+    tienda = (svg.closest('.hero') && suPose?.entrada) || suPose;
   const suya = Object.entries({
     charco: !calmado && '.botas-charco',
     martillo: '.martillo-golpea',
@@ -1470,6 +1519,7 @@ function armarHemi(svg, calmado) {
   if (!suya && !tienda && !part.vueltas && svg.querySelector('.morsa-soplo')) part = conSuspiro(part);
   // brazos cruzados: no cuelgan ni se separan
   if (svg.dataset.indignado) part = { ...part, i: PARTITURAS.indignado.i, d: PARTITURAS.indignado.d };
+  const conRuedas = de('alza');
   const suelta = (nombre, v = 0) => pista(part[nombre]?.length ? part[nombre] : [[0, v]], part.dur);
   const boca = de('boca');
   // «sonriente» descansa con la boca cerrada
@@ -1494,7 +1544,7 @@ function armarHemi(svg, calmado) {
     svg,
     part,
     curvas: Object.fromEntries(
-      ['y', 'x', 'r', 's', 'pies', 'aire', 'pata', 'punta', 'cejas', 'patea']
+      ['y', 'x', 'r', 's', 'pies', 'aire', 'pata', 'punta', 'cejas', 'patea', 'patina', 'frena', 'estela']
         .map((n) => [n, suelta(n)])
         .concat([
           ['boca', suelta('boca', 1)],
@@ -1506,8 +1556,19 @@ function armarHemi(svg, calmado) {
           ['cuelga', suelta('cuelga')],
           ['marca', suelta('marca')],
           ['bigote', suelta('bigote')],
+          [
+            'viaje',
+            part.cruza
+              ? cruzar(svg)
+              : conRuedas && !part.tienda && DE_BUENAS.includes(svg.dataset.mueve)
+                ? DESLIZA
+                : () => [0],
+          ],
         ]),
     ),
+    alza: conRuedas,
+    alto: conRuedas && numeros(conRuedas.getAttribute('transform'))[1],
+    estela: svg.querySelector('.patines-estela'),
     // Las poses de correr no pisan: si la partitura no salta, van siempre en el aire
     corre,
     volando: corre && !part.aire,
@@ -1612,7 +1673,15 @@ function pasos(h) {
   const u = (h.paseo.currentTime % 12000) / 12000,
     de = u < 0.5 ? 0.12 : 0.56,
     w = Math.max(0, Math.min(1, (u - de) / 0.02, (de + 0.3 - u) / 0.02));
-  return { t: (((u - de) * 12) / 0.9 + 100) % 1, w: w * w * (3 - 2 * w) };
+  // con patines, lo que ruedan a la ida y a la vuelta (el paseo mide unas 57,6 unidades: vuelta y media)
+  const ida = Math.max(0, Math.min(1, (u - 0.12) / 0.3)) * 57.6,
+    vuelta = Math.max(0, Math.min(1, (u - 0.56) / 0.3)) * 57.6;
+  return {
+    t: (((u - de) * 12) / 0.9 + 100) % 1,
+    w: w * w * (3 - 2 * w),
+    va: ida - vuelta,
+    rueda: ida + vuelta,
+  };
 }
 // Una pierna al correr hacia la izquierda, medida desde la cadera [x, y]: pisa adelante, empuja atrás y vuelve doblada
 function trote(t, cadera, sube) {
@@ -1628,8 +1697,31 @@ function trote(t, cadera, sube) {
     zapato: [x - 1, tobillo[1] + 1, giro, -1],
   };
 }
+// Una pierna al patinar hacia la izquierda: se desliza bajo el cuerpo, empuja hacia atrás, dobla y vuelve adelante.
+// Desde la cadera: corrido, alto y giro del pie
+const EMPUJE = pista(
+  [
+    [0, [-10, 0, 0]],
+    [0.45, [0, 0, 0]],
+    [0.6, [19, 3, -18]],
+    [0.76, [41, 21, -64]],
+    [0.86, [28, 22, -46]],
+  ],
+  1,
+);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const mezcla = (a, b, w) => a.map((v, i) => v + (b[i] - v) * w);
+
+// Gira las ruedas de un patín según lo que avanzó, en unidades de Hemi (radio 6,1); `dir`, hacia dónde mira
+const rodar = (pie, avance, dir) =>
+  pie
+    .querySelectorAll('.patin-rueda')
+    .forEach((e) =>
+      e.setAttribute(
+        'transform',
+        `rotate(${(((Math.sign(dir) * avance) / 6.109) * (180 / Math.PI)).toFixed(1)})`,
+      ),
+    );
 
 // Pone a Hemi como va en el segundo t de su partitura
 function moverHemi(h, t) {
@@ -1663,6 +1755,17 @@ function moverHemi(h, t) {
     h.grupoPiernas.style.transform = `matrix(${inv.map((v) => v.toFixed(4)).join(',')})`;
   }
   const andar = h.part.paso ? { t: t / h.part.paso + 0.25, w: 1 } : pasos(h);
+  const viaje = c('viaje'),
+    patina = c('patina'),
+    frena = c('frena');
+  let avance = 0;
+  if (h.alza) {
+    h.alza.style.transform = `translate(${viaje.toFixed(2)}px,${h.alto}px)`;
+    if (h.estela) h.estela.style.opacity = c('estela').toFixed(2);
+    // Cruzando, a su velocidad real los rayos se verían quietos: giran a la cuarta parte
+    avance = h.part.cruza ? viaje / 4 : patina ? -60 * t : viaje + (andar.va || 0);
+    andar.w *= h.perfil ? 0.3 : 0; // rueda, no camina
+  }
   if (h.piernas) {
     const pata = c('pata'),
       punta = c('punta');
@@ -1702,6 +1805,20 @@ function moverHemi(h, t) {
       }
       if (h.part.trote)
         ({ ps, zapato } = trote((((t / h.part.trote + n / 2) % 1) + 1) % 1, mover(h.piso[lado][0]), sube));
+      let dir = h.part.trote ? -1 : vuela > 0.5 ? h.aire.zapatos[n][3] : z[3];
+      const k = Math.max(patina, frena);
+      if (k > 0) {
+        const [dx, alto, giro] = EMPUJE(t / 1.1 + n / 2);
+        const [px, py, g] = mezcla(
+          mezcla([t0[0], 0, 0], [cadera[0] + dx, alto, giro], patina),
+          [81 + 30 * n, 0, n ? 0 : 10], // frena con los dos pies por delante
+          frena,
+        );
+        const pisa = [px, t0[1] - py];
+        ps = [cadera, mezcla(ps[1], doblar(cadera, pisa, 25, 25, 1), k), pisa];
+        zapato = [px, pisa[1] + 1, g];
+        dir += (-1 - dir) * k;
+      }
       let trazos = [trazoPierna(ps)];
       if (h.cana) {
         const [sen, cos] = [Math.sin(zapato[2] * RAD), Math.cos(zapato[2] * RAD)];
@@ -1709,9 +1826,11 @@ function moverHemi(h, t) {
         trazos = trazosExtremidad([ps[0], eje(h.cana + 9), eje(h.cana)], 7.2);
       }
       h.piernas[n].forEach((e, i) => e.setAttribute('d', trazos[i] || trazos[0]));
-      const dir = h.part.trote ? -1 : vuela > 0.5 ? h.aire.zapatos[n][3] : z[3];
       const pie = enPie(...zapato, dir);
-      for (let i = n; i < h.pies.length; i += 2) h.pies[i].setAttribute('transform', pie);
+      for (let i = n; i < h.pies.length; i += 2) {
+        h.pies[i].setAttribute('transform', pie);
+        if (h.alza) rodar(h.pies[i], avance, dir);
+      }
     });
   }
   h.zancadas.forEach((g, n) => {
@@ -1719,11 +1838,12 @@ function moverHemi(h, t) {
       d = trazoPierna(z.ps);
     g.trazos.forEach((e) => e.setAttribute('d', d));
     g.pie.setAttribute('transform', enPie(...z.zapato));
+    if (h.alza) rodar(g.pie, andar.rueda || 0, 1);
   });
   if (h.perfil)
     h.perfil.style.transform = `translateY(${(1.6 * andar.w * Math.cos(4 * Math.PI * andar.t)).toFixed(2)}px)`;
   const alto = Math.max(0, -c('pies')) / 21;
-  h.sombra.style.transform = `translate(${118 + x * 0.5}px,218px) scale(${1 - alto * 0.3 + Math.max(0, y) * 0.004}) translate(-118px,-218px)`;
+  h.sombra.style.transform = `translate(${118 + x * 0.5 + viaje}px,218px) scale(${1 - alto * 0.3 + Math.max(0, y) * 0.004}) translate(-118px,-218px)`;
   h.sombra.style.opacity = 1 - alto * 0.45;
 
   let muneca, giroIzq;
