@@ -47,7 +47,13 @@ function vArmario() {
 }
 const miniatura = (a) => {
   const pose = POSE_TIENDA[a.id] || {};
-  return hemiAhora({ animo: pose.animo || 'sonriente', salud: 'normal', equip: [a.id], pose });
+  return hemiAhora({
+    animo: pose.animo || 'sonriente',
+    salud: 'normal',
+    equip: [a.id],
+    pose,
+    leyenda: false,
+  });
 };
 const prendaHtml = (a) =>
   `<button type="button" class="prenda" data-prenda="${a.id}" aria-pressed="${S.equip.includes(a.id)}"><span aria-hidden="true">${miniatura(a)}</span>${esc(a.n)}</button>`;

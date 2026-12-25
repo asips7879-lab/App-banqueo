@@ -23,7 +23,8 @@ function ensureDaily() {
     // de 30+ preguntas / en un simulacro de 40+.
     S.daily = {
       date: t,
-      etapa: stageOf(levelInfo(S.xp).l),
+      // Jefe de servicio usa las misiones de Especialista; una pestaña con la versión de antes no conoce la 6.ª
+      etapa: Math.min(stageOf(levelInfo(S.xp).l), ETAPA_JEFE - 1),
       n: 0,
       ok: 0,
       run: 0,
@@ -157,6 +158,7 @@ function hemiAhora(cambios = {}) {
     salud: salud(),
     animo: animo(),
     equip: S.equip,
+    leyenda: modoLeyenda(),
     ctx: {
       racha: streakNow(),
       hora: new Date().getHours(),
@@ -391,38 +393,55 @@ function cumplido(l) {
   const [va, meta] = l.progreso();
   return meta > 0 && va >= meta;
 }
-// Da los logros cumplidos que faltan. Devuelve si ganó alguno.
+const secretosRevelados = () => S.marcas.includes('secretos');
+// S.leyendaActiva solo existe al usar el interruptor: la copia de seguridad no debe delatar el modo
+const modoLeyenda = () => S.leyendaActiva !== false && S.logros.includes('leyenda');
+// Da los logros cumplidos que faltan. Devuelve si cambió algo.
 function checkLog() {
   const antes = S.logros.length,
+    etapa = stageOf(levelInfo(S.xp).l),
     avisos = [];
   LOG.forEach((l) => {
-    if (S.logros.includes(l.id) || !cumplido(l)) return;
+    if (S.logros.includes(l.id) || !(cumplido(l) || S.marcas.includes(l.id))) return;
+    // Un secreto cumplido antes de revelarse queda anotado: vale aunque la racha se corte después
+    if (l.secreto && !secretosRevelados()) return marcar(l.id);
     S.logros.push(l.id);
     const premio = [];
     if (l.monedas) {
       gain(l.monedas, 0);
       S.pagos['logro:' + l.id] = { monedas: l.monedas };
-      premio.push('+' + l.monedas + ' monedas');
+      premio.push(`+${miles(l.monedas)} monedas`);
     }
     for (const id of itemsDe(l))
       if (!S.owned.includes(id)) {
         S.owned.push(id);
-        premio.push(accesorio(id).n + (DIBUJO_ACC[id] ? '' : ', en el taller'));
+        premio.push(accesorio(id).n + (DIBUJO_ACC[id] ? '' : ' aún en el taller'));
       }
-    if (l.equipa) itemsDe(l).forEach(equipar);
+    if (l.premio) premio.push(l.premio);
+    if (l.equipa)
+      itemsDe(l)
+        .filter((id) => DIBUJO_ACC[id])
+        .forEach(equipar);
     if (l.foto) celebrar(l, premio);
     else avisos.push({ l, premio });
   });
-  const entre = (premio) => (premio.length ? ' (' + premio.join(' y ') + ')' : '');
+  const entre = (premio) => (premio.length ? ` (${enLista(premio)})` : '');
   if (avisos.length > 3) {
     // una partida vieja que ya cumplía varios: un solo aviso, para no tapar la pantalla
     const monedas = avisos.reduce((t, { l }) => t + (l.monedas || 0), 0),
       cosas = avisos.flatMap(({ l, premio }) => premio.slice(l.monedas ? 1 : 0));
     toast(
       `Ganaste ${avisos.length} logros: ${avisos.map(({ l }) => l.n).join(', ')}` +
-        entre([...(monedas ? [`+${monedas} monedas`] : []), ...cosas]),
+        entre([...(monedas ? [`+${miles(monedas)} monedas`] : []), ...cosas]),
     );
   } else for (const { l, premio } of avisos) toast('Logro: ' + l.n + entre(premio));
+  if (stageOf(levelInfo(S.xp).l) > etapa) toast(`¡${S.name} evolucionó a ${STAGES[ETAPA_JEFE].n}!`);
+  if (!secretosRevelados() && LOGROS_NORMALES.every((l) => S.logros.includes(l.id))) {
+    marcar('secretos');
+    toast(`¡Se revelaron ${LOG.filter((l) => l.secreto).length} logros secretos! Míralos en Progreso.`);
+    checkLog(); // los que ya cumplía
+    return true;
+  }
   return S.logros.length > antes;
 }
 
@@ -493,6 +512,8 @@ function bloqueo(a) {
     unidad: p[2],
   };
 }
+// Los premios secretos no se ven en la tienda hasta que se revelan sus logros.
+const enTienda = (a) => a.rareza !== 'Secreto' || secretosRevelados();
 // Abierto pero su "?" aún no se despegó en la tienda (lo de Cachimbo nunca fue "?").
 const porAbrir = (a) => !bloqueo(a) && !S.abiertos.includes(a.id) && !(a.c && a.etapa === 0);
 // Compra y se pone un accesorio; se niega sin cambiar nada si está bloqueado, ya es tuyo o no alcanza.
@@ -648,7 +669,8 @@ function resultadoExamen(q) {
   else if ((q.recientes || 0) > banco.length * (1 - BONUS_NOVEDAD))
     motivo = `Ya respondiste la mayoría de estas preguntas en los últimos ${NOVEDAD_DIAS} días: esta vez no hay bonus ni monedas.`;
   const bonusXp = motivo ? 0 : Math.round(rango.xp * factor),
-    monedas = motivo ? 0 : Math.round(rango.monedas * factor);
+    monedas = motivo ? 0 : Math.round(rango.monedas * factor),
+    medulaXp = S.logros.includes('medulaOro') ? Math.floor(((xpBase + bonusXp) * MEDULA_ORO_PCT) / 100) : 0;
   return {
     aciertos,
     errores: q.res.length - aciertos,
@@ -658,7 +680,8 @@ function resultadoExamen(q) {
     notaExacta,
     xpBase,
     bonusXp,
-    xp: xpBase + bonusXp,
+    medulaXp,
+    xp: xpBase + bonusXp + medulaXp,
     monedas,
     motivo,
   };
@@ -682,6 +705,7 @@ function anotarExamen(q, nota) {
     cuentaParaMisionSim(banco.length, q.segundos)
   )
     marcar('simulacroFuego');
+  if (nota >= 19 && q.mode === 'simulacro' && banco.length >= 100) marcar('tetramero');
 }
 
 // Cierra el examen en curso: da la XP y las monedas, y actualiza los logros. Devuelve el resultado.
@@ -711,6 +735,7 @@ function cerrarExamen() {
   Q.resultado = {
     ...r,
     ...subida,
+    ...(nuevos.some((l) => l.id === 'jefeServicio') && { evoluciono: ETAPA_JEFE }),
     logros: nuevos,
     monedasLogros: nuevos.reduce((t, l) => t + (l.monedas || 0), 0),
   };
