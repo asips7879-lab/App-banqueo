@@ -1892,7 +1892,7 @@ function enlazar(h, antes, fin, t0 = h.part.inicio || 0) {
 // ---------- Reloj ----------
 // Un solo reloj para todos los Hemis a la vista; se detiene cuando no queda ninguno.
 (() => {
-  const hemis = new Map(); // svg → { h, desde, visible }
+  const hemis = new Map(); // svg → { h, desde, visible, espera }
   const calma = matchMedia('(prefers-reduced-motion: reduce)');
   const segundo = (x, ahora) => (ahora - x.desde) / 1000 + (x.h.part.inicio || 0);
   let corriendo = 0;
@@ -1902,8 +1902,16 @@ function enlazar(h, antes, fin, t0 = h.part.inicio || 0) {
       if (x) x.visible = e.isIntersecting;
     }),
   );
+  // Lo que anima el css no empieza hasta que se pinta, y en un equipo lento eso tarda: la partitura toma su hora
+  const ponerEnHora = (svg, x) => {
+    const css = svg.getAnimations({ subtree: true }).filter((a) => a.animationName);
+    x.espera = css.some((a) => a.pending);
+    if (!x.espera) x.desde = Math.max(x.desde, ...css.map((a) => a.startTime));
+  };
   const cuadro = (ahora) => {
     let quedan = false;
+    // antes de mover a ninguno, para no recalcular estilos con cada uno
+    for (const [svg, x] of hemis) if (x.espera) ponerEnHora(svg, x);
     for (const [svg, x] of hemis)
       if (!svg.isConnected) {
         hemis.delete(svg);
@@ -1918,7 +1926,7 @@ function enlazar(h, antes, fin, t0 = h.part.inicio || 0) {
           if (camina) x.quieto = antes.propio || antes;
           const h = camina ? (x.andando ||= armarHemi(svg, false, cruzado(svg, PARTITURAS.paseo))) : x.quieto;
           x.h = enlazar(h, antes, segundo(x, ahora));
-          x.desde = ahora;
+          Object.assign(x, { desde: ahora, espera: true });
           // Las secuencias propias (el martillazo, la linterna…) van a la par del css: esperan y empiezan de nuevo
           if (x.quieto.part.tienda)
             for (const a of svg.getAnimations({ subtree: true }))
@@ -1947,11 +1955,11 @@ function enlazar(h, antes, fin, t0 = h.part.inicio || 0) {
           x = hemis.get(sigue),
           suyo = armarHemi(svg),
           h = x ? enlazar(suyo, x.h, segundo(x, performance.now())) : suyo;
-        hemis.set(svg, { h, desde: performance.now() - va, visible: true });
+        hemis.set(svg, { h, desde: performance.now() - va, visible: true, espera: true });
         visibles.observe(svg);
       } else if (hemis.get(svg).pausa)
         // a la par del css, que empieza de nuevo
-        Object.assign(hemis.get(svg), { pausa: false, desde: performance.now() });
+        Object.assign(hemis.get(svg), { pausa: false, desde: performance.now(), espera: true });
       hay = true;
     }
     if (hay && !corriendo) corriendo = requestAnimationFrame(cuadro);
