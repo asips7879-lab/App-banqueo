@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, corona_hemoglobina.py, ambo_circulacion.py, monoculo.py, estetoscopio.py y patines.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, corona_hemoglobina.py, ambo_circulacion.py, monoculo.py, estetoscopio.py, patines.py y oxigeno.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -64,6 +64,9 @@ const PATINES_IMG = {
   'patin-estela': [-0.12, -29.88, 108, 60.5],
 };
 const patinesImg = (n) => imagen(`img/accesorios/${n}.webp`, PATINES_IMG[n]);
+// Burbuja de la estela de oxígeno, desde su centro y en diámetros
+const OXIGENO_IMG = [-0.669, -0.669, 1.337, 1.337];
+const oxigenoImg = (cara) => imagen(`img/accesorios/oxigeno-${cara}.webp`, OXIGENO_IMG);
 // Bigote de morsa sabia, desde su centro (MORSA_EN): la mitad izquierda, caída y levantada, y el soplido
 const MORSA_IMG = {
   morsa: [-42.09, -2.37, 42.98, 36.16],
@@ -2251,7 +2254,7 @@ const asaHemi = () =>
   '</g>';
 
 // ---------- Accesorios (catálogo de Jorge, js/catalogo.js) ----------
-// Cada dibujo se pone en una capa: 'efecto' y 'capa' (detrás del cuerpo), 'cuerpo' (sobre el cuerpo),
+// Cada dibujo se pone en una capa: 'aire' (detrás de Hemi, sin inclinarse ni saltar con él), 'efecto' y 'capa' (detrás del cuerpo), 'cuerpo' (sobre el cuerpo),
 // 'pies' (reemplaza los zapatos), 'cara', 'ojos', 'cuello', 'mano' (en la mano derecha; con `zurda`, en la izquierda si está libre; con `brazo`, en esa postura y sin saludar), 'escudo' (en el otro brazo; con `dedos`, delante del guante y rodeado por ellos), 'cabeza' y 'halo'
 // (encima de lo de la cabeza, para que el pelo o un gorro alto no lo tapen). 'muneca' va en los dos brazos, con la mano:
 // svg(c) por delante del guante y detras(c) por detrás; c.giro es el giro de esa mano.
@@ -4109,6 +4112,22 @@ const DIBUJO_ACC = {
   },
   // Las ruedas giran lo que avanza (js/movimiento.js). Al abrir la app cruza su cuarto con la estela detrás
   // (`patina`: POSES_FLUIDAS.patina, su `entrada`)
+  // Quietas; con movimiento, js/movimiento.js las hace brotar, asustarse y reventar (soplarOxigeno)
+  estelaOxigeno: {
+    capa: 'aire',
+    perfil: {},
+    svg: () =>
+      `<g class="oxigeno">${[
+        ['feliz', 26, 44, 40],
+        ['asustada', 66, 14, 30],
+        ['traviesa', 19, 104, 34],
+        ['feliz', 22, 178, 24],
+        ['feliz', 214, 20, 26],
+        ['traviesa', 222, 160, 30],
+      ]
+        .map(([cara, x, y, d]) => `<g transform="translate(${x} ${y}) scale(${d})">${oxigenoImg(cara)}</g>`)
+        .join('')}</g>`,
+  },
   patinesEmergencia: {
     capa: 'pies',
     alza: 14, // lo que las ruedas levantan a Hemi
@@ -4742,6 +4761,7 @@ const POSE_TIENDA = {
   zapatillasRacha: { animo: 'euforico', brazos: 'correr', piernas: 'correr', anim: 'anim-corre' },
   botasJebe: { animo: 'feliz', anim: 'anim-charco', ctx: { charco: true } },
   patinesEmergencia: { animo: 'sonriente', anim: 'anim-patina', ctx: { patina: true } },
+  estelaOxigeno: { animo: 'sonriente' },
   linternaPupilas: { animo: 'sonriente' },
   martilloReflejos: { animo: 'sonriente' },
   // Lo mira, lo gira entre los dedos, lo levanta y sonríe
@@ -5336,6 +5356,7 @@ function hemi({
     .filter(Boolean)
     .map((svg) => `<g transform="translate(0 8)"><g class="botas-charco">${svg}</g></g>`)
     .join('');
+  s += capa('aire');
   if (alza)
     s +=
       `<g class="hemi-alza" transform="translate(0 ${-alza})">` +
