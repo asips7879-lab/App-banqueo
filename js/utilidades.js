@@ -50,6 +50,10 @@ function toast(m) {
   setTimeout(() => d.remove(), Math.max(3200, m.length * 60)); // uno largo da tiempo de leerlo
 }
 
+// ['a', 'b', 'c'] → "a, b y c"
+const enLista = (cosas) => new Intl.ListFormat('es').format(cosas);
+// 12340 → "12 340"
+const miles = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
 // Quien pidió «reducir movimiento» en su aparato.
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 

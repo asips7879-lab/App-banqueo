@@ -28,10 +28,22 @@ function vProgreso() {
          .join('')
      : '<p class="mute">Aún no hay datos. Banquea unas preguntas y aquí verás tus fortalezas y debilidades.</p>'
  }</div>
- <div class="card"><h2>Logros</h2>${LOG.filter((l) => !l.serie || l === LOG.find((x) => x.serie === l.serie))
-   .map(tarjetaLogro)
-   .join('')}</div></div>`;
+ <div class="card"><h2>Logros</h2>${LOGROS_NORMALES.map(tarjetaLogro).join('')}${secretosHtml()}</div></div>`;
 }
+
+// Los secretos: con candado y solo su pista hasta completar los normales (checkLog los revela).
+function secretosHtml() {
+  const secretos = LOG.filter((l) => l.secreto),
+    revelados = secretosRevelados(),
+    van = LOGROS_NORMALES.filter((l) => S.logros.includes(l.id)).length;
+  return (
+    `<div id="secretos"><h3 class="sec">Logros secretos</h3>${revelados ? '' : `<p class="small mute">Se revelan juntos al completar los demás logros. Llevas ${van} de ${LOGROS_NORMALES.length}.</p>`}</div>` +
+    secretos.map(revelados ? tarjetaLogro : tarjetaSecreta).join('')
+  );
+}
+const tarjetaSecreta = (l) =>
+  `<div class="logro secreto"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+  <div class="t"><span class="solo-lector">Logro secreto</span> <b>???</b><br><span class="small mute">«${l.pista}»<br>Premio: ???</span></div></div>`;
 
 // Un logro: lo que pide, su premio y, si se cuenta, cuánto va. Los de una serie (Investigador) comparten tarjeta: el
 // rango más alto ganado y el avance hacia el siguiente.
@@ -49,13 +61,14 @@ function tarjetaLogro(l) {
         : `<br><span class="small mute">Se podrá ganar cuando el banco tenga especialidades con ${LOGRO_ESPECIALIDAD} preguntas o más.</span>`;
   return `<div class="logro ${ganado ? 'got' : ''}"><div class="ic">${ganado ? '★' : '·'}</div><div class="t"><b>${(ganado || falta).n}</b><br><span class="small mute">${(ganado || falta).d}${ganado ? '' : ' · ' + premioDeLogro(falta)}</span>${avance}</div></div>`;
 }
-// 12340 → "12 340"
-const miles = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
-
 const premioDeLogro = (l) =>
-  [
-    l.monedas ? `+${l.monedas} monedas` : '',
-    ...itemsDe(l).map((id) => `${accesorio(id).n} (exclusivo${DIBUJO_ACC[id] ? '' : ', en el taller'})`),
-  ]
-    .filter(Boolean)
-    .join(' y ');
+  enLista(
+    [
+      l.monedas && `+${miles(l.monedas)} monedas`,
+      ...itemsDe(l).map(
+        (id) =>
+          `${accesorio(id).n} (${accesorio(id).rareza.toLowerCase()}${DIBUJO_ACC[id] ? '' : ', en el taller'})`,
+      ),
+      l.premio,
+    ].filter(Boolean),
+  );

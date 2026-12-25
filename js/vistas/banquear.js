@@ -369,7 +369,7 @@ function renderResults() {
     alRepaso = Q.res.filter((x) => !x.ok && !x.q.externa).length,
     monedasLogros = r.monedasLogros || 0;
   // Celebra si subió de nivel; si no, reacciona a la nota. En la evolución a Especialista aparece el birrete.
-  const animoR = r.subio ? 'celebrando' : reaccionNota(r.notaExacta);
+  const animoR = r.subio || r.evoluciono >= 0 ? 'celebrando' : reaccionNota(r.notaExacta);
   const extra = r.evoluciono === 4 ? ['birrete'] : [];
   const charco = n >= 40 && S.equip.includes('botasJebe'); // salta con los dos pies, aunque el ánimo levante uno
   const DIPLOMA = 'diplomaEnrollado';
@@ -386,7 +386,7 @@ function renderResults() {
   const susto = S.equip.includes('bataManchadaCafe') && vaAMisBancos(Q) && examenesHoy() <= 3;
   const evo =
     r.evoluciono >= 0
-      ? `<p class="evo">¡${esc(S.name)} evolucionó a <b>${STAGES[r.evoluciono].n}</b>! Estrena: ${STAGES[r.evoluciono].prendas}.${r.evoluciono === ETAPA_SIN_MOCHILA ? ' Ya no necesita la mochila. Si la extrañas, actívala en Ajustes.' : ''}${avisoTienda(r.abrieron) && ' ' + avisoTienda(r.abrieron)}</p>`
+      ? `<p class="evo">¡${esc(S.name)} evolucionó a <b>${STAGES[r.evoluciono].n}</b>! ${r.evoluciono === ETAPA_JEFE && !DIBUJO_ACC.bataJefe ? 'Su bata y su credencial todavía están en el taller.' : `Estrena: ${STAGES[r.evoluciono].prendas}.`}${r.evoluciono === ETAPA_SIN_MOCHILA ? ' Ya no necesita la mochila. Si la extrañas, actívala en Ajustes.' : ''}${avisoTienda(r.abrieron) && ' ' + avisoTienda(r.abrieron)}</p>`
       : r.subio
         ? `<p class="evo">¡Subiste a nivel ${r.nivel}!</p>`
         : '';
@@ -395,7 +395,7 @@ function renderResults() {
  <div><h1>${r.aciertos}/${n} correctas · ${pct}%</h1>
  <p class="nota">Nota: <b>${r.nota}</b> / 20${r.sinResponder ? ` <span class="small mute">(${r.sinResponder} sin responder)</span>` : ''}</p>
  <p class="mute" id="ganado">+${r.xp} XP · +${r.monedas + monedasLogros} monedas${monedasLogros ? ` (incluye +${monedasLogros} por logros)` : ''}${alRepaso ? ' · ' + alRepaso + ' preguntas pasan a tu repaso' : ''}</p>
- <p class="small mute" id="desglose">Aciertos y errores: +${r.xpBase} XP · Bonus por nota: +${r.bonusXp} XP y ${r.monedas} monedas.${r.motivo ? ' ' + r.motivo : ''}</p>
+ <p class="small mute" id="desglose">Aciertos y errores: +${r.xpBase} XP · Bonus por nota: +${r.bonusXp} XP y ${r.monedas} monedas.${r.medulaXp ? ` Médula de oro: +${r.medulaXp} XP.` : ''}${r.motivo ? ' ' + r.motivo : ''}</p>
  ${evo}
  <div class="row"><button class="btn" id="again">Nuevo banqueo</button><a class="btn alt" href="#inicio" style="text-decoration:none">Ver misiones</a></div></div></div>
  <h2 class="sec">Revisión</h2><div id="revision">${Q.res

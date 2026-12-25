@@ -463,6 +463,18 @@ Las misiones crecen con la etapa (valores de Jorge, 9 de diciembre de 2026, en `
 | Maduración completa | Llegar a Especialista | 300 monedas |
 | Investigador I a V | 25, 55, 85, 115 y 145 preguntas externas completas en el cuaderno | 50, 75, 100, 125 y 150 monedas |
 
+**Los 5 secretos** (25 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-25-logros-secretos-design.md`):
+
+| Secreto | Condición | Premio |
+|---|---|---|
+| Tetrámero perfecto | 19 o más en un simulacro de 100+ | 2 000 monedas y Corona de hemoglobina |
+| Megacariocito | 365 días seguidos cumpliendo el mínimo | 3 000 monedas y Plaqui (acompañante) |
+| Jefe de servicio | Nivel 40 | 2 000 monedas, 6.ª etapa, bata y credencial de jefe |
+| Médula de oro | 50 000 preguntas | 2 500 monedas y +10 % de XP en cada examen (hacia abajo; no toca monedas ni misiones) |
+| Leyenda de la hemoglobina | Los otros 4 | 5 000 monedas y Modo Leyenda |
+
+En Progreso van al final, con candado, «???» y una pista, hasta completar los 32 normales (de Investigador, solo el rango I). Entonces se revelan juntos (`S.marcas` guarda `secretos`, para que no se vuelvan a esconder). Lo cumplido antes queda anotado en `S.marcas` y se gana al revelarse, aunque la racha se corte. Hasta la revelación, ni la tienda ni el Inicio los nombran; la guía «?» no los nombra nunca. La 6.ª etapa usa la meta y las misiones de Especialista y solo llega con el logro. El Modo Leyenda (contorno dorado, burbujas con brillo y el título «Leyenda» en Inicio y en la cuenta) se apaga en Ajustes (`S.leyendaActiva`, que solo se guarda al usar el interruptor) y no sale en las tarjetas de la tienda, las miniaturas del Armario ni los mini Hemis de la barra. Sus 4 accesorios (rareza Secreto) esperan la ilustración de Jorge. Hoy nadie puede revelarlos: Interconsulta y Rotación necesitan especialidades con 20 preguntas reales.
+
 **Los 17 del 24 de diciembre de 2026** (diseño en `docs/superpowers/specs/2026-12-24-logros-normales-design.md`). Un logro sin `f()` se gana cuando su `progreso()` llega a la meta (`cumplido`). «Examen de 20+» en ellos es práctica o simulacro. «Especialidad del banco» es la que tiene 20 o más preguntas reales (sin `ejemplo`); si no hay ninguna, Interconsulta y Rotación no se pueden ganar y la tarjeta lo dice. Progreso muestra una barra con lo que va en los logros que se cuentan, e Investigador en una sola tarjeta. Los tres accesorios que dan (Pulseras de hierro, Bisturí dorado y Diploma enrollado) ya tienen la ilustración de Jorge (sección 3.10). Uno que aún no la tenga sale «Todavía en el taller», quien gana el logro ya los tiene y se destapan al llegar el dibujo. Más de 3 logros de golpe salen en un solo aviso.
 
 Se revisan después de cada respuesta, examen, cierre de día y cambio de salud. Los logros de la v1 (l1…l8) se descartan al migrar. Banco de sangre, Ferritina (Hierro de reserva) y Célula madre se sumaron el 19 de diciembre de 2026 para que haya metas después de los 6 meses; una vez ganados se quedan aunque la racha se corte (diseño en `docs/superpowers/specs/2026-12-19-logros-de-largo-aliento-design.md`). También se revisan al abrir la app: una partida vieja que ya cumple un logro lo gana aunque ese día ya estuviera cerrado.
@@ -1347,7 +1359,8 @@ Acordado el 24 de noviembre de 2026. Se marca cada fase al terminarla.
 - [x] **Bigote de morsa sabia (24 de diciembre de 2026).** Vigésimo quinto accesorio que sale "del taller", con la ilustración de Jorge (secciones 3.3 y 3.10).
 - [x] **Monóculo del diagnóstico diferencial (24 de diciembre de 2026).** Otro accesorio que sale "del taller", con la ilustración de Jorge (secciones 3.3 y 3.10).
 - [x] **Patines de emergencia (25 de diciembre de 2026).** Otro accesorio que sale "del taller", con la ilustración de Jorge (secciones 3.3 y 3.10).
-- [x] **17 logros normales (24 de diciembre de 2026).** Con su avance en Progreso; Investigador en 5 rangos (sección 3.9). Faltan los 5 logros secretos y los 6 legendarios.
+- [x] **17 logros normales (24 de diciembre de 2026).** Con su avance en Progreso; Investigador en 5 rangos (sección 3.9). Faltan los 6 legendarios.
+- [x] **5 logros secretos (25 de diciembre de 2026).** Con la 6.ª etapa y el Modo Leyenda (sección 3.9). Faltan las ilustraciones de la corona de hemoglobina, Plaqui, la bata y la credencial de jefe.
 - [ ] **Fase 6: contenido real.** Preguntas de Jorge (pueden cargarse en paralelo desde ya), premios por defecto y borrar las preguntas de ejemplo.
 - [ ] **Fase 7: publicación.** Dirección pública (Cloudflare Pages o Netlify desde el repositorio privado), app instalable (ícono, pantalla completa, uso sin conexión), aviso de privacidad y términos, y dominio propio opcional.
   - **Dirección pública (22 de diciembre de 2026):** https://banqueo-withhemi.asips7879.workers.dev (Cloudflare Workers). Se actualiza sola con cada cambio en `main`. `wrangler.jsonc` limita lo publicado a la app; una carpeta nueva que la app cargue se agrega ahí (lo vigila `tests/publicacion.spec.js`).

@@ -13,6 +13,7 @@ const { URL_NUBE, CLAVE: CLAVE_NUBE } = require('./nube-falsa');
 
 const CLAVE = 'banqueo-jorg-v1';
 const HOY = '2026-11-24';
+// Los normales; los secretos van en tests/logros-secretos.spec.js
 const LOGROS = [
   'primerLatido',
   'aprobado',
@@ -83,8 +84,9 @@ function dia(n, desde = HOY) {
   return d.toISOString().slice(0, 10);
 }
 
-// Progreso con todos los logros ya obtenidos, para que sus +50 monedas no alteren las cuentas.
-const neutro = (extra = {}) => ({ logros: [...LOGROS], ...extra });
+// Progreso con los logros ya obtenidos, para que sus monedas no alteren las cuentas. Falta uno que ninguna prueba
+// cumple sin querer (25 preguntas externas): con todos se revelarían los secretos.
+const neutro = (extra = {}) => ({ logros: LOGROS.filter((l) => l !== 'investigador1'), ...extra });
 
 class App {
   constructor(page) {

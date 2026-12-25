@@ -45,6 +45,8 @@ const ASOMAN = {
 // Inicio se vuelve a dibujar entretanto (llegan los datos de la nube), sigue donde iba.
 let primerInicio = null;
 
+const tituloLeyenda = () => (modoLeyenda() ? ' <span class="titulo-leyenda">Leyenda</span>' : '');
+
 // Hemi como está hoy, para el Inicio y el Armario. gesto: la pose del que hace al abrir la app
 const hemiDeInicio = (gesto) =>
   hemiAhora({
@@ -69,7 +71,9 @@ function vInicio() {
     sal = salud(),
     an = animo(),
     enojo = indignado(),
-    r = S.rachaSem;
+    r = S.rachaSem,
+    sigue = STAGES[st + 1],
+    evoluciona = sigue && (!sigue.secreta || secretosRevelados());
   const gestos = enojo || sinMovimiento() ? [] : gestosInicio(an, S.equip, streakNow());
   // El gesto que toca a los `ms` de abrir la app y cuánto lleva
   const gestoEn = (ms) => {
@@ -106,10 +110,10 @@ function vInicio() {
   <button type="button" class="ayuda-btn" id="ayuda-btn" aria-label="¿Cómo funciona la app?" title="¿Cómo funciona la app?">?</button>
   <button type="button" class="ayuda-btn" id="tema-btn"></button>
   <div class="small etapa">${STAGES[st].n} · Nivel ${li.l}</div>
-  <h1>${esc(S.name)}</h1><p id="mensaje">${enojo ? MENSAJES_REPASO[an] || 'Tienes repasos atrasados. ¡Ponte al día!' : MENSAJES[an](m, n)}</p>
+  <h1>${esc(S.name)}${tituloLeyenda()}</h1><p id="mensaje">${enojo ? MENSAJES_REPASO[an] || 'Tienes repasos atrasados. ¡Ponte al día!' : MENSAJES[an](m, n)}</p>
   <div class="xp-zona"><div class="asoma" aria-hidden="true"></div>
    <div class="bar xp" role="progressbar" aria-label="Experiencia" aria-valuemin="0" aria-valuenow="${li.r}" aria-valuemax="${li.need}"><i style="width:${(li.r / li.need) * 100}%"></i></div></div>
-  <div class="hero-pie"><div><p class="small xp-texto">${li.r} / ${li.need} XP para el nivel ${li.l + 1}${st < 4 ? ` · evoluciona a ${STAGES[st + 1].n} en el nivel ${STAGES[st + 1].min}` : ''}</p>
+  <div class="hero-pie"><div><p class="small xp-texto">${li.r} / ${li.need} XP para el nivel ${li.l + 1}${evoluciona ? ` · evoluciona a ${sigue.n} en el nivel ${sigue.min}` : ''}</p>
    <p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p></div>
    <div class="row"><a class="btn gold" href="#banquear">Banquear ahora</a>
    <a class="btn alt" href="#repaso">Repaso (${due})</a></div></div>
@@ -193,7 +197,7 @@ function asomarHemis() {
       e.className = `asomado ${Math.random() < 0.5 ? 'arriba' : 'abajo'}`;
       e.style.left = libres[i] + 'px';
       e.style.setProperty('--tarde', (i * 0.35).toFixed(2) + 's');
-      e.innerHTML = hemiAhora({ animo: 'sonriente', equip: [], pose });
+      e.innerHTML = hemiAhora({ animo: 'sonriente', equip: [], pose, leyenda: false });
       e.onanimationend = () => e.remove();
       zona.append(e);
     });
