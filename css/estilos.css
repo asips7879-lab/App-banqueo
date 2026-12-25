@@ -3595,9 +3595,8 @@ body.sin-sesion header .pill {
   background: linear-gradient(#cdeaf1, #e6f6f4 66%, #cfe3d3 66%, #dcebdd);
 }
 /* Fondo vivo (js/fondos.js): una lámina de 2000 × 1125 que tapa el cuarto y se corre con Hemi (--camara, como su
-   --lugar). --u es un píxel de la lámina */
+   --lugar) */
 .paisaje {
-  --u: calc(max(100cqw, 100cqh * 16 / 9) / 2000);
   --campo: min(var(--u) * 2000 - 100cqw, 120cqw); /* lo que recorre la cámara; también en js/paseo.js */
   position: absolute;
   inset: 0;
@@ -4063,7 +4062,14 @@ body.sin-sesion header .pill {
 .vestidor {
   --hemi: min(300px, 58cqw);
   --saliente: 0px; /* lo que asoma a la izquierda de Hemi */
-  --piso: max(72px, 20%); /* a qué altura pisa: por encima del botón del Armario */
+  --piso: max(72px, 20%); /* a qué altura pisa */
+}
+.cuarto {
+  --u: calc(max(100cqw, 100cqh * 16 / 9) / 2000); /* un píxel de la lámina del fondo */
+}
+/* en el laboratorio las mesas llegan hasta 157 px del borde de la lámina: pisa más abajo, delante de ellas */
+.cuarto:has(.externo) {
+  --piso: calc(var(--u) * 128);
 }
 .anda {
   position: absolute;
@@ -4090,8 +4096,6 @@ body.sin-sesion header .pill {
   -webkit-user-select: none;
 }
 .cuarto .ayuda-btn {
-  top: auto;
-  bottom: 14px;
   width: 52px;
   height: 52px;
   display: grid;

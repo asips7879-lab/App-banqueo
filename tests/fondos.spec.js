@@ -311,6 +311,37 @@ test('Externo: el de gafas sale a caminar sin verse dos veces ni desaparecer', a
   expect(r.dx).toBeLessThan(2);
 });
 
+// Hasta dónde llegan los muebles de cada lámina, en sus píxeles: más abajo solo hay piso
+const MUEBLES = { cachimbo: 800, externo: 968 };
+for (const [lugar, estado] of ETAPAS)
+  test(`${lugar}: Hemi camina por el piso, no sobre los muebles, y nada lo tapa`, async ({ app, page }) => {
+    await app.abrir({ estado });
+    for (const width of [320, 390, 768, 1000, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const lado of [0, 0.5, 1]) {
+        const r = await page.evaluate((lado) => {
+          const cuarto = document.querySelector('.cuarto'),
+            anda = cuarto.querySelector('.anda');
+          anda.style.setProperty('--lugar', lado);
+          cuarto.style.setProperty('--camara', lado);
+          const h = anda.querySelector('svg').getBoundingClientRect(),
+            c = cuarto.getBoundingClientRect(),
+            b = cuarto.querySelector('#armario-btn').getBoundingClientRect(),
+            u = cuarto.querySelector('.escena').offsetWidth / 2000,
+            suela = h.top + (h.height * 216) / 240;
+          return {
+            suela: 1125 - (c.bottom - suela) / u,
+            aire: c.bottom - suela,
+            boton: b.bottom > h.top + h.height * 0.17 && b.left < h.right && b.right > h.left,
+          };
+        }, lado);
+        expect(r.suela, `${width} px`).toBeGreaterThan(MUEBLES[lugar] + 15);
+        expect(r.aire, `${width} px`).toBeGreaterThan(20);
+        expect(r.boton, `la percha sobre Hemi a ${width} px`).toBe(false);
+      }
+    }
+  });
+
 test('la cámara sigue a Hemi y se queda quieta cuando va al casillero', async ({ app, page }) => {
   await app.abrir();
   const donde = () => page.locator('.escena').evaluate((c) => c.getBoundingClientRect().left);
