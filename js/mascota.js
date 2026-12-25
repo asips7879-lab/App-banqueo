@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py y ambo_circulacion.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, ambo_circulacion.py y monoculo.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -50,6 +50,13 @@ const N95_IMG = {
   'n95-marca': [-36.74, -30.44, 73.48, 51.09],
 };
 const N95_EN = [118, 132.5];
+// Monóculo: el aro, desde el centro del cristal (el ojo derecho); la cadenita, desde la argolla
+const MONOCULO_IMG = {
+  monoculo: [-22.66, -22.66, 47.09, 45.31],
+  'monoculo-cadena': [-2.2, -1.81, 13.97, 51.04],
+};
+const monoculoImg = (n) => imagen(`img/accesorios/${n}.webp`, MONOCULO_IMG[n]);
+const ARGOLLA = [162.7, 105.3];
 // Bigote de morsa sabia, desde su centro (MORSA_EN): la mitad izquierda, caída y levantada, y el soplido
 const MORSA_IMG = {
   morsa: [-42.09, -2.37, 42.98, 36.16],
@@ -2989,6 +2996,29 @@ const DIBUJO_ACC = {
   },
   // El marco va bajo las pupilas: baja un poco si los ojos están a medio cerrar, y con sospecha resbala
   // (css, .lentes-resbala) y Hemi mira por encima
+  // js/movimiento.js mece la cadena. En una pregunta larga (`c.larga`) tapa el ojo con uno grande, que crece y recorre los
+  // renglones (css), y la ceja sube
+  monoculoDiagnosticoDiferencial: {
+    capa: 'ojos',
+    svg: ({ k, salud, larga }) => {
+      const { x, y } = OJOS[1];
+      const punto = (cx, cy, r, color) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}"/>`;
+      const ojo =
+        `<g class="monoculo-ojo"><circle cx="${x}" cy="${y}" r="18.4" fill="#FDF2D2" stroke="${LINEA}" stroke-width="2.4"/>` +
+        `<g class="monoculo-lee"><g class="monoculo-pupila">${punto(142.3, 91.3, 7.3, '#120A0A')}${punto(139.6, 88.6, 2.4, '#fff')}${punto(145.1, 93.9, 1.15, '#fff')}</g></g>` +
+        `<rect class="hemi-parpado" x="${x - 19}" y="${y - 19}" width="38" height="38" fill="${(PIEL[salud] || PIEL.normal).hondo}" stroke="${LINEA}" stroke-width="1.5" transform="scale(1 0)"/></g>`;
+      return (
+        `<clipPath id="mo${k}"><circle cx="${x}" cy="${y}" r="17.6"/></clipPath>` +
+        `<g class="monoculo-cadena" transform="translate(${ARGOLLA})">${monoculoImg('monoculo-cadena')}</g>` +
+        `<g clip-path="url(#mo${k})">${larga ? ojo : ''}` +
+        punto(x, y, 17.6, '#BFE3F5" fill-opacity=".1') +
+        '<path d="M129.4 85 A13.6 13.6 0 0 1 139 77.2" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path class="monoculo-brillo" d="M136 68 H145 L135 112 H126 Z M148 68 H151 L141 112 H138 Z" fill="#fff" opacity="0"/></g>' +
+        `<g transform="translate(${x} ${y})">${monoculoImg('monoculo')}</g>` +
+        (larga ? `<g class="monoculo-ceja">${gruesa('127 66 133 55.4 149 54.4 158 65', 4.4)}</g>` : '')
+      );
+    },
+  },
   lentesProfesorAnatomia: {
     capa: 'ojos',
     svg: ({ ojos }) => {
@@ -4260,6 +4290,7 @@ const POSE_TIENDA = {
   corona: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
   lentesRatonBiblioteca: { animo: 'sonriente', brazos: 'gafas', anim: 'anim-gafas' },
   gafasAntiKrebs: { animo: 'sonriente', ctx: { limpia: true } },
+  monoculoDiagnosticoDiferencial: { animo: 'pensando', anim: 'anim-monoculo', ctx: { larga: true } },
   lentesProfesorAnatomia: { animo: 'serio', ojos: 'sospecha' },
   lentesMeFueBien: { animo: 'sonriente', boca: 'ladeada', brazos: 'cruzados', anim: 'anim-cool' },
   lupasCirujano: { animo: 'sonriente', ojos: 'brillantes', brazos: 'cirujano', anim: 'anim-cirujano' },
@@ -4835,6 +4866,16 @@ function hemi({
     !a.asombro &&
     (!a.anim || a.anim === 'anim-suspiro');
   if (suspira) Object.assign(a, { ojosFin: 'dormidos', bocaFin: 'suspiro' });
+  // Con el monóculo, en una pregunta larga; un ojo cerrado o la cara de mewing se quedan como están
+  const lee =
+    puesto.includes('monoculoDiagnosticoDiferencial') &&
+    suCtx.larga &&
+    !mewing &&
+    !indignado &&
+    !a.fases &&
+    (!a.anim || a.anim === 'anim-monoculo') &&
+    !['cerrados', 'emocionado', 'dormidos'].includes(a.ojos);
+  if (lee) cls += ' monoculo-larga';
   if (rebota) cls += ' visor-rebota';
   if (rebota && !mewing) Object.assign(a, { ojosFin: 'sospecha', bocaFin: 'ladeada' });
   const despliega = suCtx.despliega && puesto.includes('diplomaEnrollado');
@@ -4880,6 +4921,7 @@ function hemi({
     hora: 12,
     color: 'rosado',
     ...suCtx,
+    larga: lee,
     quitaN95,
   };
   const latex = puesto.some((id) => DIBUJO_ACC[id].latex?.(c));
@@ -4917,7 +4959,7 @@ function hemi({
     enMuneca(b, guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo, latex)) +
     '</g>';
 
-  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240" role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : quitaN95 ? 'n95' : c.saca && puesto.includes('bisturiDorado') && c.zurda ? 'bisturi' : despliega && c.zurda ? 'diploma' : rebota ? 'visor' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : zapatea ? 'zapateo' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
+  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240"${lee ? ` style="--lleva:${red1(suCtx.pregunta || 0)}s"` : ''} role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : quitaN95 ? 'n95' : c.saca && puesto.includes('bisturiDorado') && c.zurda ? 'bisturi' : despliega && c.zurda ? 'diploma' : rebota ? 'visor' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : zapatea ? 'zapateo' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
   s += SOMBRA_SUELO;
   // Lo que queda en el piso cuando Hemi salta (el charco)
   s += puesto

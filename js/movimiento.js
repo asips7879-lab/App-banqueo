@@ -1002,6 +1002,15 @@ const POSES_FLUIDAS = {
   bisturi: sacarBisturi,
   diploma: abrirDiploma,
   visor: PARTITURAS.visor,
+  // se inclina a mirar por el monóculo mientras el ojo crece (css, la misma vuelta)
+  monoculo: {
+    dur: 5,
+    y: [[0, 0], [0.5, -2], [0.9, 2.4], [3.8, 2], [4.4, 0]],
+    x: [[0, 0], [0.5, -1], [0.95, 3], [3.8, 3], [4.4, 0]],
+    r: [[0, -1], [0.5, -3], [0.95, 4], [2.4, 3], [3.8, 4.4], [4.4, -1]],
+    i: [[0, 'R'], [0.95, 'R', 4], [3.8, 'R', 2], [4.4, 'R', -2]],
+    d: [[0, 'R'], [0.95, 'R', -5], [2.6, 'R', 3], [4.4, 'R']],
+  },
   suspiro: conSuspiro({ dur: 2, pausa: 0.8, inicio: 0, i: [[0, 'R']], d: [[0, 'R']] }),
   piensa: PARTITURAS.pensando,
   porra: PARTITURAS.celebrando,
@@ -1545,6 +1554,7 @@ function armarHemi(svg, calmado) {
     n95:
       svg.querySelector('.n95-cuelga') &&
       ['cara', 'frente', 'cuelga', 'marca'].map((n) => svg.querySelector('.n95-' + n)),
+    cadena: svg.querySelector('.monoculo-cadena'),
     morsa: svg.querySelector('.morsa-caido') && {
       mitades: svg.querySelectorAll('.morsa-mitad'),
       ...Object.fromEntries(['caido', 'alto', 'soplo'].map((n) => [n, svg.querySelector('.morsa-' + n)])),
@@ -1798,6 +1808,12 @@ function moverHemi(h, t) {
       `rotate(${(c('cuelga') + h.brazos[0].giro0 - giroIzq).toFixed(2)} ${px} ${py})`,
     );
     marca.style.opacity = c('marca');
+  }
+  if (h.cadena) {
+    // cuelga: se queda atrás cuando el cuerpo gira o se corre
+    const va = (n, dt) => c(n, 0.16) - c(n, 0.16 + dt),
+      g = limita(-c('r', 0.16) * 1.5 + va('x', 0.12) * 2.4 + va('y', 0.1) * 0.6, 13);
+    h.cadena.setAttribute('transform', `translate(${ARGOLLA}) rotate(${g.toFixed(2)})`);
   }
   if (h.morsa) {
     const { mitades, caido, alto, soplo, cara, fin } = h.morsa,

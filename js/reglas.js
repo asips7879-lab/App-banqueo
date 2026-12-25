@@ -88,6 +88,7 @@ const REPASO_TOPE = 30;
 const SIM_SEGUNDOS = 70;
 // Gafas anti-Krebs: segundos en una misma pregunta para que se empañen.
 const VAHO_SEGUNDOS = 60;
+const PALABRAS_LARGA = 40; // desde aquí un enunciado es largo: el monóculo le agranda el ojo a Hemi
 // Gorra «Modo Maratón»: preguntas en el día para que gire hacia atrás.
 const MARATON_PREGUNTAS = 100;
 // «Modo intenso» del repaso: segundos para responder cada pregunta (Jorge, 22 de diciembre de 2026).

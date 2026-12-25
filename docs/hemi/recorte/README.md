@@ -356,3 +356,12 @@ desplegarlo: `diploma-rollo`, `-lazo`, `-hoja`, `-rodillo` y `-sello`. Lo que ta
 papel de al lado; solo se ve un instante, mientras se mueve.
 
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/diploma.py`. Imprime `DIPLOMA_IMG` para `js/mascota.js`.
+
+## Monóculo del diagnóstico diferencial (`monoculo.py`)
+
+- **Entra:** `docs/hemi/referencias/monoculo/` (`aro.webp` y `cadena.webp`, con su propia transparencia; `hemi.webp` y
+  `hemi-larga.webp` son solo referencia).
+- **Sale:** `img/accesorios/monoculo.webp` y `monoculo-cadena.webp`.
+- **Medidas:** el script imprime las cajas de `MONOCULO_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/monoculo.py`
+- **Comprobar:** `npx playwright test tests/monoculo.spec.js --project=http --project=file`.
