@@ -139,7 +139,8 @@ test('ningún gesto se sale del cuarto', async ({ app, page }) => {
         fuera = [];
       for (const id of Object.keys(POSE_TIENDA)) {
         const g = gestosInicio('feliz', [id], 7)[0];
-        if (!g) continue;
+        // con patines entra y sale del cuarto: tests/patines.spec.js
+        if (!g || g.pose.ctx.patina) continue;
         cuarto.querySelector('svg.mascot').outerHTML = hemiAhora({
           cls: 'vivo mira fluido',
           paseante: true,
