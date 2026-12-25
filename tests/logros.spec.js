@@ -385,19 +385,28 @@ test('un premio sin dibujo está en el taller; ganado ya es tuyo y se destapa cu
   app,
   page,
 }) => {
-  const t = (id) => page.locator(`[data-item="${id}"]`);
+  // hoy todos tienen dibujo: se le quita a uno para ver cómo saldría el próximo premio
   await app.abrir({ vista: 'tienda', estado: neutro() });
-  await expect(t('diplomaEnrollado').locator('.cuando')).toHaveText('Todavía en el taller');
-  await expect(t('diplomaEnrollado').locator('.meta')).toHaveText('Premio del logro «Simulacro de fuego»');
-  await app.abrir({ vista: 'tienda', estado: neutro({ owned: ['diplomaEnrollado'], abiertos: [] }) });
-  await expect(t('diplomaEnrollado').locator('.cuando')).toHaveText('Todavía en el taller');
-  await expect(t('diplomaEnrollado').locator('.meta')).toHaveText('Ya es tuyo: llega pronto');
-  await expect(t('diplomaEnrollado').locator('button')).toHaveCount(0);
+  const t = page.locator('[data-item="diplomaEnrollado"]');
   await page.evaluate(() => {
-    DIBUJO_ACC.diplomaEnrollado = { capa: 'mano', svg: () => '' };
+    window.dibujo = DIBUJO_ACC.diplomaEnrollado;
+    delete DIBUJO_ACC.diplomaEnrollado;
     route();
   });
-  await expect(t('diplomaEnrollado')).toHaveClass(/por-abrir/);
+  await expect(t.locator('.cuando')).toHaveText('Todavía en el taller');
+  await expect(t.locator('.meta')).toHaveText('Premio del logro «Simulacro de fuego»');
+  await page.evaluate(() => {
+    S.owned.push('diplomaEnrollado');
+    route();
+  });
+  await expect(t.locator('.cuando')).toHaveText('Todavía en el taller');
+  await expect(t.locator('.meta')).toHaveText('Ya es tuyo: llega pronto');
+  await expect(t.locator('button')).toHaveCount(0);
+  await page.evaluate(() => {
+    DIBUJO_ACC.diplomaEnrollado = dibujo;
+    route();
+  });
+  await expect(t).toHaveClass(/por-abrir/);
 });
 
 // ---------- Progreso ----------

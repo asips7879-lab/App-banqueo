@@ -91,6 +91,14 @@ const ZAPATO_IMG = [-9.12, -12.46, 39.77, 21.46]; // en coordenadas del zapato
 const BOTA_IMG = [-13.27, -33.97, 32.39, 45.03]; // en coordenadas del zapato
 // El martillo y las chispas, desde donde lo agarra; la estrella del golpe, desde su centro
 const BISTURI_IMG = [-8.1, -53.9, 16.2, 89.8]; // docs/hemi/recorte/bisturi.py
+// Diploma: enrollado (rollo y lazo) y abierto (hoja, rodillo de abajo y sello), desde la palma (docs/hemi/recorte/diploma.py)
+const DIPLOMA_IMG = {
+  lazo: [-14.3, -29.6, 28.5, 24.8],
+  rollo: [-13.1, -60.6, 26.2, 78.6],
+  sello: [-15.12, 43.68, 21, 30.45],
+  hoja: [-35.49, -6.61, 62.68, 68.04],
+  rodillo: [-35.17, 59.11, 62.79, 12.18],
+};
 const MARTILLO_IMG = [-32.94, -65.64, 55.14, 94.18];
 const MARTILLO_CHISPAS = [-45.99, -69.42, 81.98, 42.7];
 const MARTILLO_ESTRELLA = [-12.6, -12.6, 25.5, 25.5];
@@ -3887,6 +3895,30 @@ const DIBUJO_ACC = {
           `</g></g>`,
       ),
   },
+  // Premio de «Simulacro de fuego». Con `c.despliega` (POSE_TIENDA y en los resultados con 14 o más) lo abre, lo muestra y
+  // lo enrolla: PARTITURAS y POSES_FLUIDAS, diploma; los destellos, en el css.
+  diplomaEnrollado: {
+    capa: 'mano',
+    zurda: true,
+    brazo: [
+      [55, 122],
+      [40, 140],
+      [22, 124],
+    ],
+    svg: (c) => {
+      const pieza = (n) => imagen(`img/accesorios/diploma-${n}.webp`, DIPLOMA_IMG[n]);
+      return enMano(
+        c,
+        `<g class="diploma-cerrado"><g transform="rotate(${c.zurda ? -5 : 5})">${pieza('rollo')}<g class="diploma-lazo">${pieza('lazo')}</g></g></g>` +
+          (c.despliega && c.zurda
+            ? `<g class="diploma-abierto" style="display:none"><clipPath id="di${c.k}"><rect x="-40" y="-10" width="72" height="75"/></clipPath>` +
+              `<g clip-path="url(#di${c.k})">${pieza('hoja')}</g>` +
+              `<g class="diploma-rodillo">${pieza('rodillo')}</g><g class="diploma-sello">${pieza('sello')}</g>` +
+              `<g class="diploma-destellos" opacity="0">${destello(-33, 2, 9, '#FFD75E', '')}${destello(-22, 47, 7, '#fff', '')}${destello(13, 44, 10, '#FFD75E', '')}${brillito(-9, 49, 5)}</g></g>`
+            : ''),
+      );
+    },
+  },
   // La nota del último examen (`nota`) y la racha. Con `escribe` (al terminar un examen, o la pose de la tienda) corre la
   // secuencia de Jorge: css, .historia-escribe. La tapa blanca se corre para que la nota parezca escribirse.
   historiaClinicaTuRacha: {
@@ -4387,6 +4419,16 @@ const POSE_TIENDA = {
     ctx: { saca: true },
     anim: 'anim-bisturi',
   },
+  // Lo mira, lo abre, lo muestra orgulloso y lo vuelve a enrollar
+  diplomaEnrollado: {
+    animo: 'sonriente',
+    ojos: 'arriba',
+    ojosFin: 'brillantes',
+    boca: 'sonrisa',
+    bocaFin: 'abierta',
+    ctx: { despliega: true },
+    anim: 'anim-diploma',
+  },
   historiaClinicaTuRacha: { animo: 'sonriente', ctx: { nota: 18, racha: 7, escribe: true } },
   cafeGuardia: {
     animo: 'sonriente',
@@ -4436,7 +4478,7 @@ function manosLibres(id, equip) {
   const { animo, anim, brazos, fases } = POSE_TIENDA[id],
     poses = (fases || [{ brazos }]).map((f) => f.brazos || ANIMOS[animo].brazos);
   if (anim === 'anim-hierro') return false;
-  if (anim === 'anim-bisturi') return !ocupaIzquierda(otro);
+  if (['anim-bisturi', 'anim-diploma'].includes(anim)) return !ocupaIzquierda(otro);
   if (ocupaIzquierda(otro))
     return !fases && anim !== 'anim-n95' && poses.every((b) => ['cintura', 'saludo'].includes(b));
   return poses.every((b) => b === 'cintura' || BRAZOS[b].dObjeto);
@@ -4836,7 +4878,8 @@ function hemi({
   if (lee) cls += ' monoculo-larga';
   if (rebota) cls += ' visor-rebota';
   if (rebota && !mewing) Object.assign(a, { ojosFin: 'sospecha', bocaFin: 'ladeada' });
-  if (quitaN95 && a.piernas === 'correr') a.piernas = 'quieto'; // se la quita de pie
+  const despliega = suCtx.despliega && puesto.includes('diplomaEnrollado');
+  if ((quitaN95 || despliega) && a.piernas === 'correr') a.piernas = 'quieto'; // de pie
   const brazos = quitaN95 ? { ...postura(a.brazos), ...N95_CUELGA } : postura(a.brazos);
   const piernas = PIERNAS[a.piernas || 'quieto'];
   const de = (capa) => puesto.filter((id) => DIBUJO_ACC[id].capa === capa);
@@ -4916,7 +4959,7 @@ function hemi({
     enMuneca(b, guante(...b.ps.at(-1), b.ang, b.tipo, b.espejo, latex)) +
     '</g>';
 
-  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240"${lee ? ` style="--lleva:${red1(suCtx.pregunta || 0)}s"` : ''} role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : quitaN95 ? 'n95' : c.saca && puesto.includes('bisturiDorado') && c.zurda ? 'bisturi' : rebota ? 'visor' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : zapatea ? 'zapateo' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
+  let s = `<svg class="mascot ${cls}" viewBox="0 0 240 240"${lee ? ` style="--lleva:${red1(suCtx.pregunta || 0)}s"` : ''} role="img" aria-label="${esc(nombre)}: ${animo.replace('_', ' ')}" data-animo="${animo}" data-salud="${salud}" data-etapa="${etapa}" data-equip="${puesto.join(' ')}" data-mueve="${latex && c.recoge && c.pregunta < 1 ? 'guantes' : quitaN95 ? 'n95' : c.saca && puesto.includes('bisturiDorado') && c.zurda ? 'bisturi' : despliega && c.zurda ? 'diploma' : rebota ? 'visor' : indignado && !CARA_PROPIA.includes(animo) ? 'indignado' : a.fases || (pose && pose.brazos) ? 'calma' : zapatea ? 'zapateo' : animo}" data-piernas="${a.piernas || 'quieto'}"${indignado ? ' data-indignado="1"' : ''}>`;
   s += SOMBRA_SUELO;
   // Lo que queda en el piso cuando Hemi salta (el charco)
   s += puesto
