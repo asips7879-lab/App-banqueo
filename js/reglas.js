@@ -554,3 +554,13 @@ const LOG = [
 const LOGROS_NORMALES = LOG.filter(
   (l) => !l.secreto && (!l.serie || l === LOG.find((x) => x.serie === l.serie)),
 );
+
+// Tocar a Hemi en Inicio (js/reacciones.js). Con más clics seguidos que su paciencia se enoja hasta que respondes
+// `perdona` preguntas. La frase de enojo es de Jorge
+const TOQUES = {
+  paciencia: 8,
+  olvida: 10, // segundos sin tocarlo para que la cuenta vuelva a cero
+  perdona: 5,
+  enojado: 'Ya basta, ponte a banquear mejor',
+  contento: '¡Eso! Así me gusta.',
+};

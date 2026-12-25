@@ -1203,6 +1203,147 @@ const pulgarPinza = (id) => {
     d = 'M5 -8 L11.5 -19';
   return `<g class="chalan-pulgar"><g transform="translate(${i.at(-1)}) rotate(${red1(datosBrazo(i, 'pinza', false, ai).ang)}) scale(${ESCALA_GUANTE})">${trazo(d, LINEA, 10.6) + trazo(d, GUANTE.blanco, 5.6)}</g></g>`;
 };
+// Reacciones al tocar a Hemi (js/reacciones.js). La mano que lleva algo se queda en su sitio (iObjeto, dObjeto)
+const deReaccion = (b) => ({ ...BRAZOS.saludo, gi: 'suelta', iObjeto: BRAZOS.saludo.i, ...b, delante: true });
+const D_CINTURA = { d: BRAZOS.cintura.d, gd: 'puno' };
+Object.assign(BRAZOS, {
+  // se quita la mano y la mira; suelta la correa y la sacude en alto
+  miraMano: deReaccion({
+    i: [
+      [55, 124],
+      [22, 150],
+      [62, 162],
+    ],
+    gi: 'puno',
+  }),
+  sacudeMano: deReaccion({
+    i: BRAZOS.caidos.i,
+    d: [
+      [181, 124],
+      [226, 118],
+      [218, 66],
+    ],
+    gd: 'abierta',
+  }),
+  // El ángulo del hombro a la mano, lejos del límite de aPolar (js/movimiento.js): si lo cruza, la mano da la vuelta
+  tapaOjoI: deReaccion({
+    i: [
+      [55, 134],
+      [-12, 176],
+      [0, 103],
+      [66, 102],
+    ],
+    ai: -18,
+  }),
+  tapaOjoD: deReaccion({
+    i: BRAZOS.caidos.i,
+    d: [
+      [184, 130],
+      [248, 174],
+      [236, 104],
+      [160, 103],
+    ],
+    gd: 'suelta',
+    ad: 14,
+  }),
+  tapaBoca: deReaccion({
+    i: [
+      [55, 127],
+      [34, 176],
+      [70, 172],
+      [97, 144],
+    ],
+    d: [
+      [181, 127],
+      [200, 176],
+      [160, 172],
+      [131, 144],
+    ],
+    gd: 'suelta',
+  }),
+  tapaCabeza: deReaccion({
+    i: [
+      [54, 116],
+      [14, 92],
+      [62, 56],
+    ],
+    d: [
+      [181, 116],
+      [224, 92],
+      [172, 56],
+    ],
+    gd: 'suelta',
+  }),
+  cuidaMochila: deReaccion({
+    i: BRAZOS.cruzados.i,
+    d: [
+      [181, 124],
+      [226, 128],
+      [214, 152],
+      [196, 150],
+    ],
+    gd: 'suelta',
+    ai: BRAZOS.cruzados.ai,
+  }),
+  // molesto: «¡shh!», manotazo, «no» con el dedo, se cubre la barriga y abraza la mochila
+  calla: deReaccion({
+    ...D_CINTURA,
+    i: [
+      [55, 126],
+      [56, 170],
+      [116.4, 153.8],
+    ],
+    gi: 'indice',
+    ai: -65,
+  }),
+  manotazo: deReaccion({
+    ...D_CINTURA,
+    i: [
+      [54, 120],
+      [30, 128],
+      [6, 112],
+    ],
+  }),
+  niega: deReaccion({
+    ...D_CINTURA,
+    i: [
+      [54, 122],
+      [22, 116],
+      [26, 78],
+    ],
+    gi: 'indice',
+  }),
+  cubreBarriga: deReaccion({
+    i: [
+      [53, 122],
+      [24, 158],
+      [62, 166],
+      [98, 154],
+    ],
+    d: [
+      [181, 122],
+      [212, 158],
+      [178, 166],
+      [140, 154],
+    ],
+    gd: 'suelta',
+  }),
+  abrazaMochila: deReaccion({
+    i: [
+      [54, 124],
+      [66, 170],
+      [130, 164],
+      [172, 142],
+    ],
+    d: [
+      [181, 124],
+      [226, 128],
+      [214, 156],
+      [194, 152],
+    ],
+    gd: 'suelta',
+  }),
+});
 // Cara de mewing (imita el video): el índice izquierdo hace «shh» en la boca de la cara y luego señala la
 // mandíbula; la mano derecha queda en la correa, como en el saludo.
 Object.assign(BRAZOS, {
@@ -1697,8 +1838,12 @@ const MIRADAS = {
     pupila: 'aros',
     cejas: 'perdidas',
   },
-  guino: { cejas: 'altas', guino: true },
+  // guino: cuál cierra, el derecho (d) o el izquierdo (i) de quien mira
+  guino: { cejas: 'altas', guino: 'd' },
 };
+// Un ojo cerrado y el otro como en cada cara (las reacciones al tocárselo, js/reacciones.js)
+for (const cara of ['normal', 'cansados', 'tristes'])
+  for (const guino of ['i', 'd']) MIRADAS[`${cara}_${guino}`] = { ...MIRADAS[cara], guino };
 // Cejas, de afuera hacia adentro (Bézier) y su grosor. tapa: la ceja es también el borde del párpado y corta el ojo;
 // gancho: el pliegue del ceño, al final de cada una.
 const CEJAS = {
@@ -1760,7 +1905,8 @@ function ojosHemi(tipo, p, k, cejas) {
     );
 
   const C = MIRADAS[tipo] || MIRADAS.normal;
-  const forma = (C.ojos || OJOS.map(({ x, y, r }) => [x, y, r, r])).slice(0, C.guino ? 1 : 2);
+  const abiertos = (xs) => (C.guino ? [xs[C.guino === 'i' ? 1 : 0]] : xs);
+  const forma = abiertos(C.ojos || OJOS.map(({ x, y, r }) => [x, y, r, r]));
   const cada = (f) => forma.map(f).join('');
   const elipse = ([x, y, rx, ry], extra) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${extra}/>`;
   const dentro = (svg) => `<g clip-path="url(#ho${k})">${svg}</g>`;
@@ -1791,8 +1937,7 @@ function ojosHemi(tipo, p, k, cejas) {
   // Lo que queda del lado de afuera del párpado se rellena con piel; `hacia`: 20 (abajo) o 120 (arriba)
   const parpado = (ds, y) =>
     dentro(
-      ds
-        .slice(0, forma.length)
+      abiertos(ds)
         .map((d) => {
           const n = d.match(/-?[\d.]+/g);
           return `<path d="${d} V${y} H${n[0]} Z" fill="${p.hondo}"/>` + trazo(d, LINEA, 2.3);
@@ -1815,7 +1960,9 @@ function ojosHemi(tipo, p, k, cejas) {
     s += dentro(
       '<ellipse cx="83.4" cy="89" rx="1.8" ry="5.4" fill="#fff" transform="rotate(14 83.4 89)"/><ellipse cx="131" cy="91.6" rx="1.6" ry="4" fill="#fff"/>',
     );
-  s += `<g class="hemi-mirar"><g class="hemi-pupilas">${(C.pupilas || PUPILAS).slice(0, forma.length).map(pupila).join('')}</g></g>`;
+  s += `<g class="hemi-mirar"><g class="hemi-pupilas">${abiertos(C.pupilas || PUPILAS)
+    .map(pupila)
+    .join('')}</g></g>`;
   if (C.arriba) s += parpado(C.arriba, 60);
   if (C.abajo) s += parpado(C.abajo, 120);
   if (C.lagrimas)
@@ -1832,7 +1979,8 @@ function ojosHemi(tipo, p, k, cejas) {
     ),
   );
   s += cada((o) => elipse(o, `fill="none" stroke="${LINEA}" stroke-width="2.5"`)) + '</g>';
-  if (C.guino) s += gruesa('130 93 135 83.6 148 83.6 154 93', 4);
+  if (C.guino)
+    s += gruesa(C.guino === 'i' ? '81 93 86 83.6 99 83.6 105 93' : '130 93 135 83.6 148 83.6 154 93', 4);
   if (C.arrugas) s += trazo(C.arrugas, p.oscuro, 1.5);
   s +=
     `<g class="hemi-cejas">` +
@@ -2091,9 +2239,11 @@ function burbujasHemi(salud) {
 // Asa por delante del cuerpo: el brazo derecho pasa por ella
 const ASA_D = 'M193 103 C178 101 168 114 166.6 130 C165.6 143 169 154 177 157';
 const asaHemi = () =>
+  '<g class="hemi-asa">' +
   trazo(ASA_D, LINEA, 9) +
   trazo(ASA_D, CUERO.base, 4.6) +
-  trazo('M189 103.4 C178 103 170 115 168.4 128', CUERO.claro, 1.4);
+  trazo('M189 103.4 C178 103 170 115 168.4 128', CUERO.claro, 1.4) +
+  '</g>';
 
 // ---------- Accesorios (catálogo de Jorge, js/catalogo.js) ----------
 // Cada dibujo se pone en una capa: 'aire' (detrás de Hemi, sin inclinarse ni saltar con él), 'efecto' y 'capa' (detrás del cuerpo), 'cuerpo' (sobre el cuerpo),
@@ -5059,7 +5209,9 @@ function hemi({
     .map((id) => DIBUJO_ACC[id])
     .find((d) => d.brazo);
   const izquierdo = (b) =>
-    propio ? datosBrazo(propio.brazo, 'puno', false) : datosBrazo(b.i, 'puno', false, b.ai);
+    propio || b.iObjeto
+      ? datosBrazo(propio ? propio.brazo : b.iObjeto, 'puno', false)
+      : datosBrazo(b.i, 'puno', false, b.ai);
   const [zx, zy] = izquierdo(brazos).palma;
   const zurda =
     de('mano').some((id) => DIBUJO_ACC[id].zurda) &&
