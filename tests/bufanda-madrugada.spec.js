@@ -7,7 +7,7 @@ const { test, expect } = require('./ayudantes');
 const { enPixeles, fotos } = require('./pixeles');
 
 const PUESTO = { owned: ['bufandaMadrugada'], equip: ['bufandaMadrugada'] };
-const bufanda = (page) => page.locator('.hero [data-accesorio="bufandaMadrugada"]');
+const bufanda = (page) => page.locator('.cuarto [data-accesorio="bufandaMadrugada"]');
 const animadas = (g) => g.evaluate((e) => e.getAnimations({ subtree: true }).map((a) => a.animationName));
 
 test('las imágenes de la bufanda existen y pesan poco', () => {
@@ -39,7 +39,7 @@ test('con reducir movimiento todo queda quieto, y de madrugada la luna sigue enc
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await app.abrir({ estado: PUESTO });
   await page.evaluate((equip) => {
-    document.querySelector('.hero .mascot').outerHTML = hemi({
+    document.querySelector('.cuarto .mascot').outerHTML = hemi({
       animo: 'dormido',
       equip,
       ctx: { hora: 2 },

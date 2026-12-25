@@ -647,9 +647,9 @@ test('se combinan: lo comprado en espacios distintos se lleva todo junto', async
   for (const id of juntos) await page.locator(`[data-eq="${id}"]`).click();
   await page.locator('[data-eq="lupasCirujano"]').click(); // otro de ojos: cambia solo los lentes
   await app.ir('inicio');
-  const puesto = (await page.locator('.hero svg.mascot').getAttribute('data-equip')).split(' ').sort();
+  const puesto = (await page.locator('.cuarto svg.mascot').getAttribute('data-equip')).split(' ').sort();
   expect(puesto).toEqual([...juntos.filter((id) => id !== 'lentesRatonBiblioteca'), 'lupasCirujano'].sort());
-  await expect(page.locator('.hero svg.mascot .hemi-boca')).toHaveCount(0); // la mascarilla tapa la boca
+  await expect(page.locator('.cuarto svg.mascot .hemi-boca')).toHaveCount(0); // la mascarilla tapa la boca
 });
 
 // Como uno real colgado del cuello: de borde a borde del cuerpo, y encima de la mascarilla.

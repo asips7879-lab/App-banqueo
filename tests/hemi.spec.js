@@ -211,41 +211,52 @@ test('con «reducir movimiento» Hemi se queda quieto; sin él, el reloj lo muev
   expect(await cambia()).toBe(false);
 });
 
-test('en la tienda, al volver a la vista el movimiento empieza a la par de lo que anima el css', async ({
-  app,
-  page,
-}) => {
-  await app.abrir();
-  // el guiño de la melena (css) debe coincidir con la mano abajo (js)
-  const mano = () =>
-    page.evaluate(async () => {
+// `traba`: lo que un equipo lento tarda en pintar; el css no empieza hasta entonces
+for (const [equipo, traba] of [
+  ['', 0],
+  [' (equipo lento)', 300],
+])
+  test(`en la tienda, al volver a la vista el movimiento empieza a la par de lo que anima el css${equipo}`, async ({
+    app,
+    page,
+  }) => {
+    await app.abrir();
+    // el guiño de la melena (css) debe coincidir con la mano abajo (js)
+    const mano = () =>
+      page.evaluate(async () => {
+        const svg = document.querySelector('#view svg');
+        const guino = svg.querySelector('.hemi-ojos-fin');
+        const lejos = [];
+        const fin = performance.now() + 2700;
+        while (performance.now() < fin) {
+          await new Promise(requestAnimationFrame);
+          if (getComputedStyle(guino).opacity === '1')
+            lejos.push(svg.querySelector('.hemi-brazo-i .hemi-mano').getBoundingClientRect().left);
+        }
+        return Math.max(...lejos) - Math.min(...lejos);
+      });
+    await page.evaluate(async (traba) => {
+      window.trabar = async () => {
+        await null;
+        for (const fin = performance.now() + traba; performance.now() < fin; );
+      };
+      const pose = POSE_TIENDA.melenaAlViento;
+      document.querySelector('#view').innerHTML = hemi({
+        animo: 'sonriente',
+        equip: ['melenaAlViento'],
+        pose,
+        cls: `vivo tienda ${pose.anim}`,
+      });
+      await trabar();
+    }, traba);
+    expect(await mano()).toBeLessThan(6);
+    // sale de la vista y vuelve a media vuelta
+    await page.evaluate(async () => {
       const svg = document.querySelector('#view svg');
-      const guino = svg.querySelector('.hemi-ojos-fin');
-      const lejos = [];
-      const fin = performance.now() + 2700;
-      while (performance.now() < fin) {
-        await new Promise(requestAnimationFrame);
-        if (getComputedStyle(guino).opacity === '1')
-          lejos.push(svg.querySelector('.hemi-brazo-i .hemi-mano').getBoundingClientRect().left);
-      }
-      return Math.max(...lejos) - Math.min(...lejos);
+      svg.classList.remove('vivo');
+      await new Promise((r) => setTimeout(r, 1300));
+      svg.classList.add('vivo');
+      await trabar();
     });
-  await page.evaluate(() => {
-    const pose = POSE_TIENDA.melenaAlViento;
-    document.querySelector('#view').innerHTML = hemi({
-      animo: 'sonriente',
-      equip: ['melenaAlViento'],
-      pose,
-      cls: `vivo tienda ${pose.anim}`,
-    });
+    expect(await mano()).toBeLessThan(6);
   });
-  expect(await mano()).toBeLessThan(6);
-  // sale de la vista y vuelve a media vuelta
-  await page.evaluate(async () => {
-    const svg = document.querySelector('#view svg');
-    svg.classList.remove('vivo');
-    await new Promise((r) => setTimeout(r, 1300));
-    svg.classList.add('vivo');
-  });
-  expect(await mano()).toBeLessThan(6);
-});

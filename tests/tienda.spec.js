@@ -122,7 +122,7 @@ test('los accesorios puestos se ven en la mascota del inicio', async ({ app, pag
     'cafeGuardia',
   ];
   await app.abrir({ estado: { owned: puestos, equip: puestos } });
-  await expect(page.locator('.hero svg.mascot')).toHaveAttribute('data-equip', puestos.join(' '));
+  await expect(page.locator('.cuarto svg.mascot')).toHaveAttribute('data-equip', puestos.join(' '));
 });
 
 test('un accesorio por espacio: ponerse otro de la cabeza quita el anterior', async ({ app, page }) => {
@@ -159,7 +159,7 @@ test('estetoscopio arcoíris: se elige el color', async ({ app, page }) => {
   await page.getByRole('button', { name: 'Color: rosado' }).click();
   await expect(page.getByRole('button', { name: 'Color: morado' })).toBeVisible();
   await app.ir('inicio');
-  await expect(page.locator('.hero [data-accesorio="estetoscopioArcoiris"]')).toHaveAttribute(
+  await expect(page.locator('.cuarto [data-accesorio="estetoscopioArcoiris"]')).toHaveAttribute(
     'data-variante',
     'morado',
   );
@@ -178,11 +178,11 @@ test('los accesorios reaccionan al estado de Hemi', async ({ app, page }) => {
     },
   });
   // 3+ días sin llegar al mínimo → blanco: el pelito se marchita; 5 días de racha → zapatillas en el color 5
-  await expect(page.locator('.hero [data-accesorio="pelitoSuerte"]')).toHaveAttribute(
+  await expect(page.locator('.cuarto [data-accesorio="pelitoSuerte"]')).toHaveAttribute(
     'data-variante',
     'marchito',
   );
-  await expect(page.locator('.hero [data-accesorio="zapatillasRacha"]')).toHaveAttribute(
+  await expect(page.locator('.cuarto [data-accesorio="zapatillasRacha"]')).toHaveAttribute(
     'data-variante',
     'r5',
   );

@@ -54,6 +54,8 @@ function toast(m) {
 const enLista = (cosas) => new Intl.ListFormat('es').format(cosas);
 // 12340 → "12 340"
 const miles = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+// Quien pidió «reducir movimiento» en su aparato.
+const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Identificador único corto: prefijo + tiempo + azar (p. ej. "clz3k9a4f2q").
 const nuevoId = (prefijo) => prefijo + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

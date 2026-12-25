@@ -146,14 +146,14 @@ test.describe('Hemi indignado', () => {
     await app.abrir({
       estado: { ...atrasado(dia(-1)), owned: ['melenaAlViento'], equip: ['melenaAlViento'] },
     });
-    const hemi = page.locator('.hero svg.mascot');
+    const hemi = page.locator('.cuarto svg.mascot');
     await expect(hemi).toHaveAttribute('data-indignado', '1');
     await expect(hemi).not.toHaveClass(/\banim-melena\b/);
   });
   for (const [caso, ultima, salud, animo, mensaje] of CASOS)
     test(`${caso}: ${salud}, ${animo} e indignado`, async ({ app, page }) => {
       await app.abrir({ estado: atrasado(ultima) });
-      const hemi = page.locator('.hero svg.mascot');
+      const hemi = page.locator('.cuarto svg.mascot');
       await expect(hemi).toHaveAttribute('data-salud', salud);
       await expect(hemi).toHaveAttribute('data-animo', animo);
       await expect(hemi).toHaveAttribute('data-indignado', '1');
@@ -161,7 +161,7 @@ test.describe('Hemi indignado', () => {
       await expect(page.locator('#mensaje')).toHaveText(mensaje);
       await expect(page.locator('.nube-hemi')).toHaveText('Ey ¿Por qué no estás repasando???');
       // El aire de arriba es para cuando salta: el indignado no salta y su nube va pegada a él.
-      await expect(page.locator('.hero .hemi-zona .mascot')).toHaveCSS('margin-top', '0px');
+      await expect(page.locator('.cuarto .mascot')).toHaveCSS('margin-top', '0px');
     });
 
   test('la cara: los ánimos alegres pasan a enojo; los de cansancio, tristeza y enojo se quedan', async ({
@@ -210,7 +210,7 @@ test.describe('Hemi indignado', () => {
     }) => {
       await app.abrir({ estado: atrasado(ultima) });
       // su partitura (js/movimiento.js): la del indignado levanta la punta del pie; las demás conservan la suya
-      const mueve = await page.locator('.hero svg.mascot').getAttribute('data-mueve');
+      const mueve = await page.locator('.cuarto svg.mascot').getAttribute('data-mueve');
       expect(mueve).toBe(zapatea ? 'indignado' : animo);
       expect(await page.evaluate((m) => !!PARTITURAS[m].punta, mueve)).toBe(zapatea);
     });
@@ -226,7 +226,7 @@ test.describe('Hemi indignado', () => {
   test('día de gracia: sin lista de ayer no se indigna, y el cartel sale directo', async ({ app, page }) => {
     await app.abrir({ estado: neutro({ srs: { f01: { box: 0, due: dia(-3), danger: false } } }) });
     await expect(cartel(page)).toBeVisible();
-    await expect(page.locator('.hero svg.mascot')).not.toHaveAttribute('data-indignado', '1');
+    await expect(page.locator('.cuarto svg.mascot')).not.toHaveAttribute('data-indignado', '1');
     await expect(page.locator('.nube-hemi')).toHaveCount(0);
   });
 
@@ -237,7 +237,7 @@ test.describe('Hemi indignado', () => {
     await app.responder();
     await app.siguiente();
     await app.ir('inicio');
-    await expect(page.locator('.hero svg.mascot')).not.toHaveAttribute('data-indignado', '1');
+    await expect(page.locator('.cuarto svg.mascot')).not.toHaveAttribute('data-indignado', '1');
     await expect(cartel(page)).toBeHidden();
   });
 
@@ -245,7 +245,9 @@ test.describe('Hemi indignado', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await app.abrir({ estado: atrasado(dia(-1)) });
     expect(
-      await page.locator('.hero svg.mascot .hemi-piernas').evaluate((g) => getComputedStyle(g).animationName),
+      await page
+        .locator('.cuarto svg.mascot .hemi-piernas')
+        .evaluate((g) => getComputedStyle(g).animationName),
     ).toBe('none');
     await expect(cartel(page)).toBeVisible();
     expect(await page.locator('#alarma').evaluate((d) => getComputedStyle(d).animationName)).toBe('none');

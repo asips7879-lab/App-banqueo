@@ -106,10 +106,8 @@ const caminata = (page, donde) =>
     });
     const x = [],
       cuerpo = [],
-      mira = [],
-      pies = [];
+      mira = [];
     const visto = (e) => e && getComputedStyle(e).opacity === '1';
-    const h = armarHemi(svg);
     for (let ms = 0; ms < 12000; ms += 75) {
       l.forEach((a) => (a.currentTime = ms));
       for (const e of svg.querySelectorAll('.suero-inclina image, .hemi-burbuja')) {
@@ -127,39 +125,9 @@ const caminata = (page, donde) =>
       if (perfil && visto(perfil) === visto(svg.querySelector('.suero-frente'))) mira.push('ERROR');
       if (mira.at(-1)?.lado !== lado) mira.push({ lado, de: cuerpo.at(-1) });
       mira.at(-1).a = cuerpo.at(-1);
-      // de frente, qué pie levanta (los pasos los da js/movimiento.js)
-      moverHemi(h, 0);
-      const alto = [...svg.querySelectorAll('.hemi-pie')]
-        .slice(0, 2)
-        .map((e) => SUELO - e.getAttribute('transform').match(/-?[\d.]+/g)[1] > 5);
-      const v = alto[0] ? 'i' : alto[1] ? 'd' : 'o';
-      if (v !== 'o' && pies.at(-1) !== v) pies.push(v);
     }
-    return { izq: Math.min(...x), der: Math.max(...x), cuerpo, mira, pies: pies.join(' ') };
+    return { izq: Math.min(...x), der: Math.max(...x), mira };
   });
-
-test('en Inicio camina mirando hacia donde va, a la derecha y de vuelta, sin salirse ni pisar el texto', async ({
-  app,
-  page,
-}) => {
-  await app.abrir({ estado: PUESTO });
-  for (const width of [320, 360, 390, 430, 640, 641, 700, 800, 1023, 1024, 1280, 1600]) {
-    await page.setViewportSize({ width, height: 700 });
-    const r = await caminata(page, '.hero svg.mascot');
-    // en el celular Hemi va arriba del texto; en pantallas anchas, a su derecha
-    const [min, max] = await page.evaluate(() => {
-      const c = document.querySelector('.hero').getBoundingClientRect(),
-        texto = document.querySelector('.hero h2, .hero h1').parentElement.getBoundingClientRect();
-      return innerWidth > 640 ? [texto.right, c.right] : [Math.min(c.left, 0), innerWidth];
-    });
-    expect.soft(r.izq, `${width} px`).toBeGreaterThanOrEqual(min);
-    expect.soft(r.der, `${width} px`).toBeLessThanOrEqual(max);
-    expect.soft(Math.max(...r.cuerpo) - Math.min(...r.cuerpo), `${width} px`).toBeGreaterThanOrEqual(38);
-    expect.soft(r.mira.map((m) => m.lado).join(' ')).toBe('frente derecha frente izquierda frente');
-    expect.soft(r.mira[1].a).toBeGreaterThan(r.mira[1].de + 30);
-    expect.soft(r.mira[3].a).toBeLessThan(r.mira[3].de - 30);
-  }
-});
 
 test('de perfil lleva lo que se gana en cada etapa, y da pasos', async ({ app, page }) => {
   await app.abrir();
@@ -169,7 +137,7 @@ test('de perfil lleva lo que se gana en cada etapa, y da pasos', async ({ app, p
   ]) {
     const r = await page.evaluate(
       ([etapa, equip, mochila, id]) => {
-        document.body.innerHTML = `<div class="hero">${hemi({ animo: 'sonriente', etapa, mochila, equip: [id, ...equip], cls: 'vivo' })}</div>`;
+        document.body.innerHTML = `<div class="vitrina">${hemi({ animo: 'sonriente', etapa, mochila, equip: [id, ...equip], cls: 'vivo tienda' })}</div>`;
         const svg = document.querySelector('svg.mascot'),
           h = armarHemi(svg),
           paseo = svg.querySelector('.hemi-inclina').getAnimations()[0];
@@ -204,22 +172,9 @@ test('de perfil lleva lo que se gana en cada etapa, y da pasos', async ({ app, p
   }
 });
 
-test('con un accesorio sin dibujo de perfil camina de frente, paso a paso', async ({ app, page }) => {
-  await app.abrir({ estado: { owned: [ID, 'botasJebe'], equip: [ID, 'botasJebe'] } });
-  const r = await caminata(page, '.hero svg.mascot');
-  expect(r.mira.map((m) => m.lado)).toEqual(['frente']);
-  expect(r.pies).toMatch(/^(i d|d i)( i d| d i){6,}( i| d)?$/); // un pie y luego el otro, a la ida y a la vuelta
-  // pero los ojos van hacia donde camina
-  const ojos = await page.locator('.hero .hemi-mirar').evaluate((e) => {
-    const [a] = e.getAnimations().filter((a) => a.animationName === 'suero-mira');
-    return [3000, 8500].map((ms) => ((a.currentTime = ms), parseFloat(getComputedStyle(e).translate)));
-  });
-  expect(ojos).toEqual([5, -5]);
-});
-
 test('las ruedas no se despegan del piso al caminar', async ({ app, page }) => {
   await app.abrir({ estado: PUESTO });
-  const sube = await page.locator('.hero svg.mascot').evaluate((svg) => {
+  const sube = await page.locator('.cuarto svg.mascot').evaluate((svg) => {
     const l = svg.getAnimations({ subtree: true }),
       y = [];
     l.forEach((a) => a.pause());
@@ -248,10 +203,10 @@ test('dormido o agotado no camina', async ({ app, page }) => {
 test('con reducir movimiento Hemi queda de pie, quieto', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await app.abrir({ estado: PUESTO });
-  expect(await animaciones(page, '.hero')).toEqual([]);
-  await expect(page.locator('.hero .suero-gota').first()).toHaveCSS('opacity', '1');
-  await expect(page.locator('.hero .suero-frente').first()).toHaveCSS('opacity', '1');
-  await expect(page.locator('.hero .suero-perfil').first()).toHaveCSS('opacity', '0');
+  expect(await animaciones(page, '.cuarto')).toEqual([]);
+  await expect(page.locator('.cuarto .suero-gota').first()).toHaveCSS('opacity', '1');
+  await expect(page.locator('.cuarto .suero-frente').first()).toHaveCSS('opacity', '1');
+  await expect(page.locator('.cuarto .suero-perfil').first()).toHaveCSS('opacity', '0');
 });
 
 test('en las preguntas Hemi no pasea y gotea rápido', async ({ app, page }) => {
@@ -290,13 +245,18 @@ test('en la tienda se compra desde el nivel 28 y muestra el goteo rápido y la c
   await expect.poll(() => visibles(500)).toEqual([]);
   expect(await visibles(4000)).toEqual(['rapido']);
   expect(await visibles(7000)).toEqual(['feliz']);
-  // camina dentro de su tarjeta
+  // camina dentro de su tarjeta, mirando hacia donde va, a la derecha y de vuelta
   for (const width of [320, 390, 700, 1280, 1600]) {
     await page.setViewportSize({ width, height: 700 });
+    await t.scrollIntoViewIfNeeded();
+    await expect(t.locator('svg.mascot')).toHaveClass(/\bvivo\b/);
     const r = await caminata(page, `[data-item="${ID}"] svg.mascot`),
       caja = await t.evaluate((e) => e.getBoundingClientRect().toJSON());
     expect.soft(r.izq, `${width} px`).toBeGreaterThanOrEqual(caja.left);
     expect.soft(r.der, `${width} px`).toBeLessThanOrEqual(caja.right);
+    expect.soft(r.mira.map((m) => m.lado).join(' ')).toBe('frente derecha frente izquierda frente');
+    expect.soft(r.mira[1].a).toBeGreaterThan(r.mira[1].de + 30);
+    expect.soft(r.mira[3].a).toBeLessThan(r.mira[3].de - 30);
   }
   await t.locator('[data-acc]').click();
   const s = await app.estado();

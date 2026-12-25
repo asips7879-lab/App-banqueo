@@ -6,9 +6,9 @@ const path = require('path');
 const { test, expect, hemiEn } = require('./ayudantes');
 
 const PUESTO = { owned: ['linternaPupilas'], equip: ['linternaPupilas'] };
-const heroe = (page) => page.locator('.hero .mascot');
+const heroe = (page) => page.locator('.cuarto .mascot');
 // Deja la linterna quieta en un momento de su vuelta de 9 s
-const alSegundo = (page, s) => hemiEn(page, '.hero .mascot', s, 'linterna-');
+const alSegundo = (page, s) => hemiEn(page, '.cuarto .mascot', s, 'linterna-');
 const anchoPupila = (page) =>
   heroe(page)
     .locator('.hemi-pupila')

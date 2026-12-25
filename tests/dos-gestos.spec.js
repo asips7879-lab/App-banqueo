@@ -3,7 +3,7 @@
 
 const { test, expect } = require('./ayudantes');
 
-const HERO = '.hero svg.mascot';
+const HEMI = '.cuarto svg.mascot';
 const con = (...ids) => ({ owned: ids, equip: ids });
 const anims = (page, animo, equip, racha = 0) =>
   page.evaluate(([a, e, r]) => gestosInicio(a, e, r).map((g) => g.pose.anim), [animo, equip, racha]);
@@ -75,7 +75,7 @@ test('todos los gestos duran entre 2,4 y 8 segundos', async ({ app, page }) => {
 
 test('hace uno, después el otro y vuelve a su pose de siempre, sin mezclarlos', async ({ app, page }) => {
   await app.abrir({ estado: con('sombreroChalan', 'pulserasHierro'), reloj: true });
-  const hero = page.locator(HERO);
+  const hero = page.locator(HEMI);
   await expect(hero).toHaveClass(/anim-chalan/);
   await expect(hero).not.toHaveClass(/anim-hierro/);
   await page.clock.runFor(5100);
@@ -83,7 +83,7 @@ test('hace uno, después el otro y vuelve a su pose de siempre, sin mezclarlos',
   await expect(hero).not.toHaveClass(/anim-chalan/);
   await page.clock.runFor(5000);
   await expect(hero).not.toHaveClass(/anim-/);
-  await expect(page.locator(`${HERO} .pulsera-fe`)).toHaveCount(2);
+  await expect(page.locator(`${HEMI} .suero-frente .pulsera-fe`)).toHaveCount(2);
   // al volver a Inicio no los repite
   await page.evaluate(() => route());
   await expect(hero).not.toHaveClass(/anim-/);
@@ -95,7 +95,7 @@ test('si el Inicio se vuelve a dibujar a medio gesto, sigue donde iba', async ({
     primerInicio = performance.now() - 7000;
     route();
     const a = document
-      .querySelector('.hero .pulsera-brillo')
+      .querySelector('.cuarto .pulsera-brillo')
       .getAnimations()
       .find((a) => a.animationName === 'hierro-brillo');
     return a.currentTime;
@@ -116,7 +116,7 @@ test('entre un gesto y otro los brazos no saltan', async ({ app, page }) => {
     const palma = (h) => h.brazos.map((b) => b.curva(0));
     const antes = armarHemi(uno[0]);
     const fin = antes.brazos.map((b) => b.curva(uno[1]));
-    const h = enlazar(armarHemi(dos[0]), antes, uno[1], 0);
+    const h = enlazar(armarHemi(dos[0]), antes, uno[1]);
     return Math.max(...palma(h).flatMap((v, i) => v.map((x, j) => Math.abs(x - fin[i][j]))));
   });
   expect(r).toBeLessThan(0.001);
@@ -125,43 +125,41 @@ test('entre un gesto y otro los brazos no saltan', async ({ app, page }) => {
 test('con reducir movimiento no hace gestos', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await app.abrir({ estado: con('sombreroChalan', 'pulserasHierro') });
-  await expect(page.locator(HERO)).toHaveCount(1);
-  await expect(page.locator(HERO)).not.toHaveClass(/anim-/);
+  await expect(page.locator(HEMI)).toHaveCount(1);
+  await expect(page.locator(HEMI)).not.toHaveClass(/anim-/);
 });
 
-test('ningún gesto pisa el texto ni se sale del Inicio', async ({ app, page }) => {
+test('ningún gesto se sale del cuarto', async ({ app, page }) => {
   await app.abrir();
   const mal = [];
   for (const width of [320, 390, 641, 920, 921, 1280]) {
     await page.setViewportSize({ width, height: 760 });
     const r = await page.evaluate(() => {
-      const hero = document.querySelector('.hero'),
-        texto = hero.querySelector('h1').parentElement,
+      const cuarto = document.querySelector('.cuarto'),
         fuera = [];
       for (const id of Object.keys(POSE_TIENDA)) {
         const g = gestosInicio('feliz', [id], 7)[0];
         if (!g) continue;
-        hero.querySelector('svg.mascot').outerHTML = hemiAhora({
+        cuarto.querySelector('svg.mascot').outerHTML = hemiAhora({
           cls: 'vivo mira fluido',
+          paseante: true,
           equip: [id],
           pose: g.pose,
           animo: g.pose.animo,
         });
-        const svg = hero.querySelector('svg.mascot'),
+        const svg = cuarto.querySelector('svg.mascot'),
           h = armarHemi(svg),
-          c = hero.getBoundingClientRect(),
-          t = texto.getBoundingClientRect(),
-          aLado = innerWidth > 640;
+          c = cuarto.getBoundingClientRect();
         for (let i = 0; i < 12; i++) {
           moverHemi(h, (h.part.dur * i) / 12);
           const rs = [...svg.querySelectorAll('.hemi-mano > :not(.hemi-pulsera), .hemi-pie')]
             .map((e) => e.getBoundingClientRect())
             .filter((r) => r.width);
-          const izq = Math.min(...rs.map((r) => r.left)) - (aLado ? t.right : 0),
-            der = Math.min(c.right, innerWidth) - Math.max(...rs.map((r) => r.right)),
-            abajo = aLado ? 0 : t.top - Math.max(...rs.map((r) => r.bottom));
-          if (Math.min(izq, der, abajo) < -3) {
-            fuera.push(`${innerWidth} ${id} ${[izq, der, abajo].map(Math.round)}`);
+          const izq = Math.min(...rs.map((r) => r.left)) - c.left,
+            der = c.right - Math.max(...rs.map((r) => r.right)),
+            arriba = Math.min(...rs.map((r) => r.top)) - c.top;
+          if (Math.min(izq, der, arriba) < 0) {
+            fuera.push(`${innerWidth} ${id} ${[izq, der, arriba].map(Math.round)}`);
             break;
           }
         }
@@ -171,4 +169,14 @@ test('ningún gesto pisa el texto ni se sale del Inicio', async ({ app, page }) 
     mal.push(...r);
   }
   expect(mal).toEqual([]);
+});
+
+test('camina recién cuando termina los dos gestos', async ({ app, page }) => {
+  await app.abrir({ estado: con('sombreroChalan', 'pulserasHierro'), reloj: true });
+  const hero = page.locator(HEMI);
+  await page.clock.runFor(9500);
+  await expect(hero).toHaveClass(/anim-hierro/);
+  await expect(hero).not.toHaveClass(/\bgira\b/);
+  await page.clock.runFor(1000 + 9000);
+  await expect(hero).toHaveClass(/\bgira\b/);
 });
