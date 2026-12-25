@@ -1377,6 +1377,167 @@ const POSES_FLUIDAS = {
     boca: [[0, 0.9], [0.5, 1.1], [1.4, 1], [1.86, 1.15], [3, 1], [3.36, 1.15], [4.8, 1.2], [5.6, 1]],
   },
 };
+// ---------- Reacciones al tocarlo (js/reacciones.js) ----------
+// Una por gesto; van de principio a fin una sola vez. `aRitmo` las hace más lentas y débiles según su salud.
+// prettier-ignore
+const frota = (d = 1) => [[0, 'R'], [0.45, 'R', 0, 3 * d, 2], [0.62, 'R', 0, -3 * d, -2], [0.79, 'R', 0, 3 * d, 2], [0.96, 'R', 0, -3 * d, 0], [1.2, 'R']];
+// prettier-ignore
+const TOQUES_FLUIDOS = {
+  mira: {
+    dur: 1.4,
+    y: [[0, 0], [0.14, -6], [0.4, 1], [1.1, 0]],
+    x: [[0, 0], [0.16, 4], [0.7, 2], [1.2, 0]],
+    r: [[0, 0], [0.16, 5], [0.6, 2], [1.2, 0]],
+    i: [[0, 'R'], [0.45, 'R', 0, 0, -5], [0.67, 'R', 0, 0, 4], [0.9, 'R', 0, 0, -4], [1.2, 'R']],
+    cejas: [[0, -1], [0.2, -4], [1, -2]],
+  },
+  sacude: {
+    dur: 1.4,
+    y: [[0, 0], [0.16, -4], [0.5, 0], [0.85, -2], [1.2, 0]],
+    r: [[0, 0], [0.2, -5], [0.95, -3], [1.3, 0]],
+    d: [[0, 'R', 0], [0.25, 'R', 7], [0.43, 'R', -8], [0.61, 'R', 8], [0.79, 'R', -8], [0.97, 'R', 7], [1.2, 'R', 0]],
+    cejas: [[0, -1], [0.2, -4], [1, -2]],
+  },
+  ojoI: {
+    dur: 1.4,
+    y: [[0, 0], [0.16, 4], [0.5, 1], [1.2, 0]],
+    r: [[0, 0], [0.16, 7], [0.7, 4], [1.2, 0]],
+    i: frota(),
+  },
+  ojoD: {
+    dur: 1.4,
+    y: [[0, 0], [0.16, 4], [0.5, 1], [1.2, 0]],
+    r: [[0, 0], [0.16, -7], [0.7, -4], [1.2, 0]],
+    d: frota(-1),
+  },
+  mejillaI: {
+    dur: 1.4,
+    x: [[0, 0], [0.2, 9], [0.9, 7], [1.3, 0]],
+    r: [[0, 0], [0.2, 8], [0.5, 5], [0.8, 8], [1.3, 0]],
+    i: [[0, 'R'], [0.4, 'R', 6], [0.8, 'R', -4], [1.2, 'R']],
+  },
+  boca: {
+    dur: 1.3,
+    y: [[0, 0], [0.16, -7], [0.45, 2], [0.8, 0]],
+    s: [[0, 0], [0.16, -0.03], [0.45, 0.025], [0.8, 0]],
+    cejas: [[0, 0], [0.2, -5], [1, -3]],
+  },
+  // carcajada: rebota y se sacude agarrándose la barriga
+  risa: {
+    dur: 1.5,
+    y: [[0, 0], ...Array.from({ length: 9 }, (_, n) => [red2(0.13 + n * 0.14), n % 2 ? 3 : -4]), [1.42, 0]],
+    r: [[0, 0], [0.25, 6], [0.6, -5], [0.95, 6], [1.3, 0]],
+    s: [[0, 0], ...Array.from({ length: 9 }, (_, n) => [red2(0.13 + n * 0.14), n % 2 ? 0.02 : -0.015]), [1.42, 0]],
+    d: [[0, 'R'], [0.27, 'R', 0, 2, 2], [0.55, 'R', 0, -2, -1], [0.83, 'R', 0, 2, 2], [1.11, 'R', 0, -2, -1], [1.4, 'R']],
+    boca: [[0, 1], ...Array.from({ length: 9 }, (_, n) => [red2(0.13 + n * 0.14), n % 2 ? 0.86 : 1.14]), [1.42, 1]],
+  },
+  agacha: {
+    dur: 1.4,
+    y: [[0, 0], [0.18, 9], [0.7, 7], [1.3, 0]],
+    s: [[0, 0], [0.18, 0.04], [0.7, 0.03], [1.3, 0]],
+    r: [[0, 0], [0.4, 2], [0.8, -2], [1.3, 0]],
+    cejas: [[0, 0], [0.2, -4], [1, -3]],
+  },
+  brinca: {
+    dur: 1.6,
+    ...brincos([[0.42, 9], [0.95, 8]]),
+    r: [[0, 0], [0.42, 5], [0.68, 2], [0.95, 5], [1.45, 0]],
+    i: [[0, 'R'], [0.42, 'R', 10], [0.68, 'R', -8], [0.95, 'R', 10], [1.4, 'R']],
+    d: [[0, 'R'], [0.42, 'R', -10], [0.68, 'R', 8], [0.95, 'R', -10], [1.4, 'R']],
+  },
+  // sin fuerzas para saltar: le tiemblan las rodillas
+  tiembla: {
+    dur: 1.4,
+    y: [[0, 0], [0.3, 12], [0.55, 8], [0.75, 12], [1.3, 0]],
+    x: [[0, 0], ...Array.from({ length: 7 }, (_, n) => [red2(0.25 + n * 0.12), n % 2 ? 4 : -4]), [1.2, 0]],
+  },
+  cuida: {
+    dur: 1.4,
+    x: [[0, 0], [0.22, -5], [0.9, -4], [1.3, 0]],
+    r: [[0, 0], [0.22, -6], [0.6, -4], [0.9, -5], [1.3, 0]],
+    d: [[0, 'R'], [0.5, 'R', 0, 0, 3], [0.75, 'R', 0, 0, -1], [1, 'R', 0, 0, 3], [1.3, 'R']],
+  },
+  // boquita abierta: toma aire, se estira y lo suelta
+  bosteza: {
+    dur: 1.5,
+    y: [[0, 0], [0.6, -6], [0.95, -5], [1.4, 3]],
+    s: [[0, 0], [0.6, -0.05], [0.95, -0.04], [1.4, 0.03]],
+    boca: [[0, 0.4], [0.5, 1.15], [1, 1.1], [1.4, 0.5]],
+    cejas: [[0, 0], [0.6, -6], [1.4, 0]],
+  },
+  // dormido: pega un salto
+  susto: {
+    dur: 1.3,
+    ...brincos([[0.3, 14]]),
+    i: [[0, 'R'], [0.35, 'R', 6], [0.55, 'R', -6], [0.75, 'R', 6], [1.1, 'R']],
+    d: [[0, 'R'], [0.35, 'R', -6], [0.55, 'R', 6], [0.75, 'R', -6], [1.1, 'R']],
+    cejas: [[0, 0], [0.3, -5], [1, -3]],
+  },
+  // Molesto
+  manotazo: {
+    dur: 1.3,
+    x: [[0, 0], [0.18, 3], [0.36, -4], [0.8, -1], [1.2, 0]],
+    r: [[0, 0], [0.18, 4], [0.36, -6], [0.8, -2], [1.2, 0]],
+    i: [[0, 'R', 24], [0.2, 'R', 30], [0.42, 'R', -14], [0.62, 'R', 22], [0.84, 'R', -10], [1.2, 'R']],
+  },
+  niega: {
+    dur: 1.5,
+    y: [[0, 0], [0.3, -2], [1.3, 0]],
+    r: [[0, 0], [0.3, 3], [0.7, -2], [1.1, 2], [1.4, 0]],
+    i: [[0, 'R'], [0.3, 'R', -8], [0.52, 'R', 8], [0.74, 'R', -8], [0.96, 'R', 8], [1.3, 'R']],
+  },
+  fijo: { dur: 1.4, y: [[0, 0], [0.4, 4], [1, 4], [1.35, 0]], s: [[0, 0], [0.4, -0.03], [1, -0.03], [1.35, 0]], cejas: [[0, 0], [0.4, 2], [1.3, 0]] },
+  voltea: {
+    dur: 1.5,
+    x: [[0, 0], [0.25, 6], [1.1, 6], [1.45, 0]],
+    r: [[0, 0], [0.25, 9], [1.1, 8], [1.45, 0]],
+    y: [[0, 0], [0.25, -4], [1.1, -3], [1.45, 0]],
+  },
+  cubre: {
+    dur: 1.4,
+    y: [[0, 0], [0.2, 6], [1, 5], [1.35, 0]],
+    r: [[0, 0], [0.2, 4], [0.9, 5], [1.35, 0]],
+    s: [[0, 0], [0.2, 0.03], [1, 0.02], [1.35, 0]],
+  },
+  hierve: {
+    dur: 1.5,
+    x: [[0, 0], ...Array.from({ length: 11 }, (_, n) => [red2(0.15 + n * 0.1), n % 2 ? 1.6 : -1.6]), [1.4, 0]],
+    y: [[0, 0], [0.9, -5], [1.15, 5], [1.45, 0]],
+    s: [[0, 0], [0.9, -0.03], [1.15, 0.03], [1.45, 0]],
+  },
+  zapatea: {
+    dur: 1.5,
+    r: [[0, 0], [0.4, 3], [1.1, 3], [1.45, 0]],
+    punta: [0, 0.32, 0.64, 0.96].flatMap((t) => [[red2(0.12 + t), 0], [red2(0.24 + t), 18], [red2(0.36 + t), 0]]),
+  },
+  acomoda: {
+    dur: 1.4,
+    y: [[0, 0], [0.4, 2], [0.8, -2], [1.3, 0]],
+    r: [[0, 0], [0.4, 4], [0.8, -2], [1.3, 0]],
+    d: [[0, 'R'], [0.4, 'R', 3], [0.65, 'R', -3], [0.9, 'R', 3], [1.3, 'R']],
+  },
+};
+const enEspejo = ({ x, r, i, ...part }) => ({
+  ...part,
+  x: x.map(([t, v]) => [t, -v]),
+  r: r.map(([t, v]) => [t, -v]),
+  d: i.map(([t, id, giro = 0]) => [t, id, -giro]),
+});
+TOQUES_FLUIDOS.mejillaD = enEspejo(TOQUES_FLUIDOS.mejillaI);
+// La misma partitura `lento` veces más larga y con `fuerza` veces el movimiento
+const aRitmo = ({ dur, ...pistas }, lento, fuerza) => ({
+  dur: red2(dur * lento),
+  ...Object.fromEntries(
+    Object.entries(pistas).map(([n, claves]) => [
+      n,
+      claves.map(([t, v, ...mas]) => [
+        red2(t * lento),
+        typeof v === 'string' ? v : n === 'boca' ? 1 + (v - 1) * fuerza : v * fuerza,
+        ...mas.map((m) => m * fuerza),
+      ]),
+    ]),
+  ),
+});
 const animDe = (svg) => [...svg.classList].find((c) => c.startsWith('anim-'))?.slice(5);
 
 // ---------- Curvas ----------
@@ -1525,6 +1686,7 @@ function cruzar(svg) {
 }
 // Con qué partitura se mueve. calmado: ya acabó de saltar en el charco
 function partituraDe(svg, calmado) {
+  if (svg.partitura) return svg.partitura; // una reacción
   const suPose = POSES_FLUIDAS[animDe(svg)],
     tienda = (svg.closest('.cuarto') && suPose?.entrada) || suPose;
   const suya = Object.entries({
@@ -2065,12 +2227,12 @@ function calmar(antes, svg) {
   const h = armarHemi(svg, true);
   return enlazar(h, antes, antes.part.dur - 0.001, h.part.inicio || 0); // donde se quedó
 }
-// `h` empieza como estaba `antes` en su segundo `fin` y en medio segundo toma su propio movimiento
+// `h` empieza como estaba `antes` en su segundo `fin` y en medio segundo (o lo que diga su `enlace`) toma su propio movimiento
 function enlazar(h, antes, fin, t0 = h.part.inicio || 0) {
   const pasa = (vieja, nueva) => {
     const de = vieja(fin);
     return (t) => {
-      const u = Math.max(0, Math.min(1, (t - t0) / 0.5)),
+      const u = Math.max(0, Math.min(1, (t - t0) / (h.part.enlace || 0.5))),
         a = nueva(t);
       // el sombrero que lleva en la mano, por ejemplo, no tiene de dónde venir
       return de.length === a.length ? mezcla(de, a, u * u * (3 - 2 * u)) : a;

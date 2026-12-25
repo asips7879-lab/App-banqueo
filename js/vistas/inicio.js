@@ -45,17 +45,20 @@ const ASOMAN = {
 // Inicio se vuelve a dibujar entretanto (llegan los datos de la nube), sigue donde iba.
 let primerInicio = null;
 
-// Hemi como está hoy, para el Inicio y el Armario. gesto: la pose del que hace al abrir la app
+// Hemi como está hoy, para el Inicio y el Armario. gesto: la pose del que hace al abrir la app o al tocarlo
 const hemiDeInicio = (gesto) =>
   hemiAhora({
     cls: 'vivo mira',
     paseante: true,
     ...(gesto
       ? { pose: gesto, animo: gesto.animo || animo() }
-      : indignado()
+      : indignado() || enojoHemi() === 'cruzado'
         ? { indignado: true }
-        : { pose: poseInicio(animo(), S.equip) }),
+        : { pose: enojoHemi() === 'serio' ? poseSerio() : poseInicio(animo(), S.equip) }),
   });
+
+// Hasta cuándo se le ve la frase de contento, cuando se le pasa el enojo (js/reacciones.js)
+let contentoHasta = 0;
 
 function vInicio() {
   primerInicio ??= performance.now();
@@ -70,7 +73,13 @@ function vInicio() {
     an = animo(),
     enojo = indignado(),
     r = S.rachaSem;
-  const gestos = enojo || sinMovimiento() ? [] : gestosInicio(an, S.equip, streakNow());
+  if (enojoHemi() === 'perdona') {
+    guardarEnojo(null);
+    contentoHasta = performance.now() + 8000;
+  }
+  const molesto = enojoHemi(),
+    contento = !enojo && !molesto && contentoHasta - performance.now();
+  const gestos = enojo || molesto || sinMovimiento() ? [] : gestosInicio(an, S.equip, streakNow());
   // El gesto que toca a los `ms` de abrir la app y cuánto lleva
   const gestoEn = (ms) => {
     for (const g of gestos) {
@@ -88,9 +97,7 @@ function vInicio() {
     setTimeout(() => {
       if (!svg.isConnected) return;
       const fin = ms + g.ms - g.va;
-      svg.insertAdjacentHTML('afterend', hemiDeInicio(gestoEn(fin)?.pose));
-      svg.nextElementSibling.sigue = svg;
-      svg.remove();
+      cambiarHemi(svg, gestoEn(fin)?.pose);
       seguirGesto(anda, fin);
     }, g.ms - g.va);
   };
@@ -140,7 +147,7 @@ function vInicio() {
    <button class="btn gold" data-claim="all" ${!allDone || d.claimed.includes('all') ? 'disabled' : ''}>${d.claimed.includes('all') ? 'Abierto' : 'Abrir'}</button></div>
   </div>
   <section class="card cuarto" aria-label="El cuarto de ${esc(S.name)}" style="--camara:${lugar}">${fondoHtml(st)}
-   <div class="anda" style="--lugar:${lugar}">${enojo ? '<p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>' : ''}${hemiDeInicio(gestoEn(saludo)?.pose)}</div>
+   <div class="anda" style="--lugar:${lugar}"><div class="voz" role="status"></div>${hemiDeInicio(gestoEn(saludo)?.pose)}<button type="button" class="tocar" aria-label="Hacerle cosquillas a ${esc(S.name)}"></button></div>
    <button type="button" class="ayuda-btn" id="armario-btn" aria-label="Ir al Armario" title="Ir al Armario"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 6.4a2.4 2.4 0 113.6 2.1c-.8.5-1.2 1-1.2 1.9M12 10.4l9 5.6c1 .7.6 2.2-.7 2.2H3.7C2.4 18.2 2 16.7 3 16z"/></svg></button>
   </section>
  </div>`;
@@ -164,8 +171,21 @@ function vInicio() {
   enlazarBotiquin();
   const anda = $('.cuarto .anda');
   animarFondo(anda.parentElement, st);
+  ponerNube(
+    anda,
+    enojo
+      ? 'Ey ¿Por qué no estás repasando???'
+      : molesto === 'cruzado'
+        ? TOQUES.enojado
+        : contento > 0
+          ? TOQUES.contento
+          : '',
+  );
+  if (contento > 0)
+    setTimeout(() => anda.textContent.includes(TOQUES.contento) && ponerNube(anda, ''), contento);
   seguirGesto(anda, saludo);
   enlazarArmario(anda.parentElement);
+  enlazarToques(anda);
   if (viaje) viaje(); // se volvió a dibujar a medio viaje: que llegue ya
   clearInterval(relojAsoma);
   if (!sinMovimiento())

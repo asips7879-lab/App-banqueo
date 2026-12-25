@@ -52,6 +52,7 @@ function vAjustes() {
       S = def();
       S.cuaderno = cuaderno;
       S.regaloBienvenida = true; // el regalo es uno por usuario
+      guardarEnojo(null);
       save();
       toast('Progreso reiniciado');
       location.hash = '#inicio';

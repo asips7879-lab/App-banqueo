@@ -483,3 +483,13 @@ const LOG = [
     monedas,
   })),
 ];
+
+// Tocar a Hemi en Inicio (js/reacciones.js). Con más clics seguidos que su paciencia se enoja hasta que respondes
+// `perdona` preguntas. Las frases son de Jorge
+const TOQUES = {
+  paciencia: 8,
+  olvida: 10, // segundos sin tocarlo para que la cuenta vuelva a cero
+  perdona: 5,
+  enojado: 'Ya basta, ponte a banquear mejor',
+  contento: '¡Eso! Así me gusta.',
+};

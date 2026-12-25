@@ -4088,8 +4088,29 @@ body.sin-sesion header .pill {
   --hemi: min(280px, 50cqw);
   --saliente: calc(var(--hemi) * 0.2);
 }
+/* Al tocarlo reacciona (js/reacciones.js). Con el teclado, el botón que lo cubre; el puntero pasa de largo */
+.cuarto .hemi-inclina {
+  cursor: pointer;
+}
+.anda .tocar {
+  position: absolute;
+  inset: 12% 8% 8%;
+  border: 0;
+  border-radius: 28px;
+  background: none;
+  pointer-events: none;
+}
+/* el dibujo que no se ve, de frente o de perfil, no recibe el clic */
+.anda .suero-perfil,
+.anda .camina:has(.suero-perfil) .suero-frente {
+  pointer-events: none;
+}
+.anda .camina .suero-perfil {
+  pointer-events: auto;
+}
 /* mantener presionado a Hemi lleva al Armario: que no salga la lupa ni el menú del celular */
 .cuarto .mascot {
+  -webkit-tap-highlight-color: transparent;
   touch-action: pan-y;
   -webkit-touch-callout: none;
   user-select: none;
@@ -6125,14 +6146,20 @@ input[aria-invalid='true'] {
   font-weight: 800;
   text-align: center;
 }
+/* pegada al lado que toque para no salirse del cuarto (--lugar) ni quedar detrás de la percha, a la derecha */
 .anda .nube-hemi {
+  --corre: calc(max(0, var(--lugar) - 0.5) * 144px - (1 - var(--lugar)) * 8px);
   position: absolute;
   bottom: 88%;
-  left: 50%;
-  translate: -50%;
+  left: calc(var(--hemi) * var(--lugar) - var(--corre));
+  translate: calc(var(--lugar) * -100%);
   width: max-content;
-  max-width: min(280px, 90cqw);
+  max-width: min(280px, 72cqw);
   margin: 0;
+  text-wrap: balance;
+}
+.anda .nube-hemi::after {
+  left: calc(var(--hemi) * (0.5 - var(--lugar)) + var(--corre) + var(--lugar) * 100%);
 }
 /* colita hacia Hemi */
 .nube-hemi::after {
