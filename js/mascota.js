@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, ambo_circulacion.py, monoculo.py, estetoscopio.py y patines.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, ambo_circulacion.py, monoculo.py, estetoscopio.py, patines.py y aura2020.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -95,6 +95,7 @@ const HAZ_IMG = [-12.92, -17.29, 25.84, 19];
 const DESTELLO_IMG = [-4.94, -3.33, 9.88, 9.88];
 const FOCO = 32.5;
 const ZAPATO_IMG = [-9.12, -12.46, 39.77, 21.46]; // en coordenadas del zapato
+const AURA20_IMG = [13.0, -6.0, 218.96, 219.52];
 const ESTETO_TUBO = [48.86, 75.64, 132.29, 76.05];
 const ESTETO_CAMPANA = [-12.57, -16.16, 25.13, 28.8]; // desde su centro, que está en (115, 161)
 const BOTA_IMG = [-13.27, -33.97, 32.39, 45.03]; // en coordenadas del zapato
@@ -878,6 +879,26 @@ const BRAZOS = {
     ],
     gi: 'aro',
     gd: 'suelta',
+  },
+  // Aprieta los puños a los lados para encender el aura
+  carga: {
+    i: [
+      [55, 122],
+      [14, 128],
+      [28, 164],
+    ],
+    d: [
+      [181, 123],
+      [224, 130],
+      [212, 166],
+    ],
+    dObjeto: [
+      [181, 126],
+      [214, 132],
+      [208, 104],
+    ],
+    gi: 'puno',
+    gd: 'puno',
   },
   desmayo: {
     i: [
@@ -4267,6 +4288,38 @@ const DIBUJO_ACC = {
       );
     },
   },
+  // Respira detrás de Hemi. c.brilla: hoy sacó 17 o más y va encendida, con otra llama volteada por detrás (css, .aura20-*)
+  aura2020: {
+    capa: 'efecto',
+    perfil: {},
+    variante: (c) => (c.brilla ? 'encendida' : ''),
+    svg: (c, v) => {
+      const llama = imagen('img/accesorios/aura2020.webp', AURA20_IMG);
+      return (
+        '<g class="aura20">' +
+        `<radialGradient id="au${c.k}"><stop offset=".55" stop-color="#FFD54A" stop-opacity=".6"/><stop offset="1" stop-color="#FFB020" stop-opacity="0"/></radialGradient>` +
+        `<ellipse cx="121" cy="104" rx="${v ? 140 : 124}" ry="${v ? 136 : 122}" fill="url(#au${c.k})"/>` +
+        `<g class="aura20-doble" opacity="${v ? 1 : 0}"><g transform="translate(238.9 -26.4) scale(-.95 1.1)">${llama}</g></g>` +
+        `<g class="aura20-llama">${llama}</g>` +
+        [
+          [84, 12, 7],
+          [214, 44, 8, '#CFEBFF'],
+          [23, 50, 6.4],
+          [15, 116, 7, '#CFEBFF'],
+          [224, 110, 6],
+          [22, 184, 7.4],
+          [216, 184, 6.4, '#CFEBFF'],
+          [156, 9, 5.4],
+        ]
+          .map(
+            ([x, y, w, color = '#FFD93B'], i) =>
+              `<g class="aura20-chispa" style="--n:${i}">${destello(x, y, w, color, '')}</g>`,
+          )
+          .join('') +
+        '</g>'
+      );
+    },
+  },
   aura: {
     capa: 'efecto',
     svg: () =>
@@ -4575,6 +4628,14 @@ const POSE_TIENDA = {
     anim: 'anim-muestra',
   },
   libreta: { animo: 'pensando', boca: 'sonrisa', brazos: 'anota', anim: 'anim-anota' },
+  aura2020: {
+    animo: 'sonriente',
+    ojos: 'entrecerrados',
+    boca: 'sonrisa',
+    brazos: 'carga',
+    extra: 'veinte',
+    anim: 'anim-veinte',
+  },
   aura: { animo: 'euforico', brazos: 'rock', piernas: 'abiertas', extra: '', anim: 'anim-poder' },
 };
 
@@ -4633,6 +4694,19 @@ const nube = (x, y, s) =>
   `<path d="M${x - 10 * s} ${y + 4 * s} C${x - 16 * s} ${y + 4 * s} ${x - 16 * s} ${y - 6 * s} ${x - 9 * s} ${y - 6 * s} C${x - 8 * s} ${y - 13 * s} ${x + 2 * s} ${y - 14 * s} ${x + 4 * s} ${y - 8 * s} C${x + 11 * s} ${y - 10 * s} ${x + 15 * s} ${y - 2 * s} ${x + 10 * s} ${y + 3 * s} C${x + 8 * s} ${y + 8 * s} ${x - 6 * s} ${y + 9 * s} ${x - 10 * s} ${y + 4 * s} Z" fill="#fff" stroke="${LINEA}" stroke-width="2.2" stroke-linejoin="round"/>`;
 const EFECTOS = {
   // Cara de mewing: brillo dorado que recorre la mandíbula (css: anim-mewing) y globo «¡Bye bye!» sobre la cabeza
+  // El «20» que salta al encender el Aura de 20/20 (css: aura20-nota)
+  veinte: () =>
+    '<g class="aura20-nota" opacity="0">' +
+    textoSvg(
+      36,
+      34,
+      '20',
+      40,
+      '#FFD21F',
+      `stroke="${LINEA}" stroke-width="7" stroke-linejoin="round" paint-order="stroke" transform="rotate(-10 36 22)"`,
+    ) +
+    cordel('M16 45 Q36 37 58 38', '#FFD21F', 2.4) +
+    '</g>',
   brilloMandibula: () => {
     const d = 'M86 108 C90 140 100 158 118 160 C136 160 150 145 155 124';
     return (

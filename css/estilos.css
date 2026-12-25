@@ -3007,6 +3007,144 @@ svg.mascot {
     transform: none;
   }
 }
+/* Aura de 20/20: la llama respira desde los pies y los destellos parpadean; encendida (17 o más hoy), más grande y con
+   otra llama por detrás. Al encenderla en el gesto, a la par de POSES_FLUIDAS.veinte (js/movimiento.js) */
+.aura20-llama,
+.aura20-doble {
+  transform-origin: 121px 213px;
+}
+.aura20 {
+  transform-origin: 121px 106px;
+}
+[data-variante='encendida'] > .aura20 {
+  transform: scale(1.06);
+}
+/* en la tarjeta de la tienda, al crecer no se sale por arriba */
+.vitrina .aura20 {
+  transform: translateY(15px) scale(0.86);
+}
+.anda .aura20 {
+  transition:
+    translate 0.22s ease-in-out,
+    scale 0.22s ease-in-out;
+}
+.anda .gira .aura20 {
+  translate: -14px;
+  scale: 0.62 1;
+}
+.mascot.vivo .aura20-llama {
+  animation: aura20-respira 2.8s ease-in-out infinite;
+}
+.mascot.vivo .aura20-doble {
+  animation: aura20-respira 2.1s ease-in-out -0.9s infinite;
+}
+.aura20-chispa {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot.vivo .aura20-chispa {
+  animation: aura20-chispa 3.2s ease-in-out calc(var(--n) * -1.3s) infinite;
+}
+.mascot.vivo [data-variante='encendida'] .aura20-chispa {
+  animation-duration: 1.7s;
+}
+.mascot.vivo.anim-veinte .aura20-llama {
+  animation: aura20-crece 5s ease-in-out infinite;
+}
+.mascot.vivo.anim-veinte .aura20-doble {
+  animation: aura20-dobla 5s ease-in-out infinite;
+}
+.aura20-nota {
+  transform-origin: 36px 24px;
+}
+.mascot.vivo .aura20-nota {
+  animation: aura20-nota 5s ease-out infinite;
+}
+@keyframes aura20-respira {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.02, 1.05);
+  }
+}
+@keyframes aura20-chispa {
+  0%,
+  100% {
+    transform: scale(0.25);
+  }
+  50% {
+    transform: scale(1.1) rotate(12deg);
+  }
+}
+@keyframes aura20-crece {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: scale(0.9, 0.84);
+  }
+  37% {
+    transform: scale(1.09, 1.12);
+  }
+  46% {
+    transform: scale(1.03, 1.04);
+  }
+  58% {
+    transform: scale(1.05, 1.08);
+  }
+  72% {
+    transform: scale(1.05, 1.08);
+  }
+}
+@keyframes aura20-dobla {
+  0%,
+  31%,
+  88%,
+  100% {
+    opacity: 0;
+    transform: scale(0.9, 0.84);
+  }
+  37% {
+    opacity: 1;
+    transform: scale(1.09, 1.1);
+  }
+  48% {
+    transform: scale(1.03, 1.02);
+  }
+  60% {
+    transform: scale(1.05, 1.06);
+  }
+  76% {
+    opacity: 1;
+    transform: scale(1.03, 1.02);
+  }
+}
+@keyframes aura20-nota {
+  0%,
+  33% {
+    opacity: 0;
+    transform: translate(30px, 40px) scale(0.2);
+  }
+  36% {
+    opacity: 1;
+  }
+  41% {
+    transform: scale(1.18);
+  }
+  46%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
 /* Estetoscopio dorado: la campana da un doble latido («lub-dub») y una estela corre por el tubo hasta las olivas. En calma,
    cada 6 s; cuando Hemi se escucha, tres veces en 5 s, a la par de POSES_FLUIDAS.ausculta (js/movimiento.js) */
 .esteto-campana {

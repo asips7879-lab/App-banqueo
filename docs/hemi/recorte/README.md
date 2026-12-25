@@ -392,3 +392,11 @@ papel de al lado; solo se ve un instante, mientras se mueve.
 - **Medidas:** el script imprime `ESTETO_TUBO` y `ESTETO_CAMPANA` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/estetoscopio.py`
 - **Comprobar:** `npx playwright test tests/estetoscopio-dorado.spec.js --project=http --project=file`.
+
+## Aura de 20/20 (`aura2020.py`)
+
+- **Entra:** `docs/hemi/referencias/aura-2020/aura.webp`, con su propia transparencia (`hemi.webp` es solo referencia).
+- **Sale:** `img/accesorios/aura2020.webp`: la llama, sin el resplandor ni los destellos.
+- **Medidas:** el script imprime `AURA20_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/aura2020.py`
+- **Comprobar:** `npx playwright test tests/aura-2020.spec.js --project=http --project=file`.
