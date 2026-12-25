@@ -56,7 +56,7 @@ for (const [xp, nivel, etapa, i] of [
   test(`${xp} XP → nivel ${nivel}, etapa ${etapa}`, async ({ app, page }) => {
     await app.abrir({ estado: { xp } });
     await expect(page.locator('.hero .small').first()).toHaveText(`${etapa} · Nivel ${nivel}`);
-    const hemi = page.locator('.hero svg.mascot');
+    const hemi = page.locator('.cuarto svg.mascot');
     await expect(hemi).toHaveAttribute('data-etapa', String(i));
     // Las prendas de la etapa se ganan y se ponen solas (Cachimbo: solo la mochila)
     await expect(hemi).toHaveAttribute('data-equip', PRENDAS[i]);
@@ -65,7 +65,7 @@ for (const [xp, nivel, etapa, i] of [
 
 test('las etapas cambian la ropa, nunca el color: el color es la salud', async ({ app, page }) => {
   await app.abrir({ estado: { xp: 525600 } });
-  await expect(page.locator('.hero svg.mascot')).toHaveAttribute('data-salud', 'normal');
+  await expect(page.locator('.cuarto svg.mascot')).toHaveAttribute('data-salud', 'normal');
 });
 
 test('en móvil la navegación va abajo y ninguna vista se desborda a lo ancho', async ({ app, page }) => {
@@ -120,7 +120,7 @@ test('Hemi se mueve en Inicio; en la tienda, cada uno se mueve solo mientras se 
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await app.abrir({ estado: { owned: ['aura'] } }); // el aura es de logro: si no es tuya, no tiene dibujo
-  const hero = page.locator('.hero svg.mascot');
+  const hero = page.locator('.cuarto svg.mascot');
   await expect(hero).toHaveClass(/\bvivo\b/);
   const enMovimiento = await hero.evaluate((svg) => svg.getAnimations({ subtree: true }).length);
   expect(enMovimiento).toBeGreaterThan(0);
@@ -183,7 +183,7 @@ test('la guía (botón ?) explica la app y se cierra', async ({ app, page }) => 
 test('con "reducir movimiento" Hemi no se anima', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await app.abrir();
-  const hero = page.locator('.hero svg.mascot');
+  const hero = page.locator('.cuarto svg.mascot');
   await expect(hero).toHaveClass(/\bvivo\b/);
   expect(await hero.evaluate((svg) => svg.getAnimations({ subtree: true }).length)).toBe(0);
 });
@@ -191,7 +191,8 @@ test('con "reducir movimiento" Hemi no se anima', async ({ app, page }) => {
 test('en el Inicio, Hemi sigue el cursor con la mirada y se inclina hacia él', async ({ app, page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await app.abrir();
-  const hero = page.locator('.hero svg.mascot');
+  const hero = page.locator('.cuarto svg.mascot');
+  await hero.scrollIntoViewIfNeeded();
   const caja = await hero.boundingBox();
   await page.mouse.move(caja.x - 300, caja.y + caja.height / 2); // a la izquierda de Hemi
   await expect(hero).toHaveClass(/\bsiguiendo\b/);
@@ -234,13 +235,13 @@ for (const ancho of [390, 800, 1280])
     await page.addStyleTag({ content: '*{animation-play-state:paused!important}' });
     // Inicio: eufórico (salta)
     await page.evaluate(() => {
-      document.querySelector('.hero .mascot').outerHTML = hemi({
+      document.querySelector('.cuarto .mascot').outerHTML = hemi({
         animo: 'euforico',
         equip: ['sombreroMagoNota'],
         cls: 'vivo',
       });
     });
-    expect(await holguraArriba(page, '.hero .mascot', '.hero'), 'Inicio').toBeGreaterThanOrEqual(4);
+    expect(await holguraArriba(page, '.cuarto .mascot', '.cuarto'), 'Inicio').toBeGreaterThanOrEqual(4);
     // Al responder bien: Hemi chico con hop
     await app.empezar({ cantidad: 1 });
     await app.responder();
@@ -276,12 +277,12 @@ test('el halo de célula madre no sube más que el sombrero de mago', async ({ a
   // instante del salto
   const topes = (id) =>
     page.evaluate((id) => {
-      document.querySelector('.hero .mascot').outerHTML = hemi({
+      document.querySelector('.cuarto .mascot').outerHTML = hemi({
         animo: 'euforico',
         equip: [id],
         cls: 'vivo',
       });
-      const svg = document.querySelector('.hero .mascot');
+      const svg = document.querySelector('.cuarto .mascot');
       const anims = svg.getAnimations({ subtree: true });
       anims.forEach((a) => a.pause());
       const tops = [];
@@ -318,9 +319,10 @@ test('en el Inicio, con la melena puesta Hemi se arregla el pelo con la mano en 
   page,
 }) => {
   await app.abrir({ estado: MELENA });
-  const hero = page.locator('.hero svg.mascot');
+  const hero = page.locator('.cuarto svg.mascot');
   await expect(hero).toHaveAttribute('data-animo', 'sonriente');
   await expect(hero).toHaveClass(/\banim-melena\b/);
+  await hero.scrollIntoViewIfNeeded();
   // la mano izquierda baja por el pelo; la derecha sigue en la cadera (js/movimiento.js)
   const [izq, der] = await hero.evaluate(async (svg) => {
     const manos = ['i', 'd'].map((l) => svg.querySelector(`.hemi-brazo-${l} .hemi-mano`)),
@@ -344,7 +346,7 @@ test('en el Inicio, con la melena las piernas y la sombra no hacen el saltito qu
   page,
 }) => {
   await app.abrir({ estado: MELENA });
-  const hero = page.locator('.hero svg.mascot');
+  const hero = page.locator('.cuarto svg.mascot');
   await expect(hero).toHaveClass(/\banim-melena\b/);
   for (const parte of ['.hemi-piernas', '.hemi-sombra'])
     expect(
@@ -358,13 +360,14 @@ test('en el Inicio, con la melena las piernas y la sombra no hacen el saltito qu
 
 test('en el Inicio, sin la melena Hemi saluda como siempre', async ({ app, page }) => {
   await app.abrir();
-  await expect(page.locator('.hero svg.mascot')).not.toHaveClass(/\banim-melena\b/);
+  await expect(page.locator('.cuarto svg.mascot')).not.toHaveClass(/\banim-melena\b/);
 });
 
 test('con la melena, las pupilas de las dos caras siguen al cursor', async ({ app, page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await app.abrir({ estado: MELENA });
-  const hero = page.locator('.hero svg.mascot');
+  const hero = page.locator('.cuarto svg.mascot');
+  await hero.scrollIntoViewIfNeeded();
   const caja = await hero.boundingBox();
   await page.mouse.move(caja.x - 300, caja.y + caja.height / 2);
   await expect(hero).toHaveClass(/\bsiguiendo\b/);
@@ -403,7 +406,7 @@ for (const ancho of [320, 390, 768, 1280])
     await page.setViewportSize({ width: ancho, height: 844 });
     await app.abrir();
     await page.evaluate(() => {
-      document.querySelector('.hero > .mascot').outerHTML =
+      document.querySelector('.cuarto .mascot').outerHTML =
         `<div class="hemi-zona"><p class="nube-hemi">Ey ¿Por qué no estás repasando???</p>${hemi({ indignado: true })}</div>`;
     });
     const caja = (s) => page.locator(s).boundingBox();

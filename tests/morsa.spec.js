@@ -195,7 +195,7 @@ test('con movimiento reducido queda quieto y caído', async ({ app, page }) => {
   await app.abrir({ estado: { owned: [ID], equip: [ID] } });
   const r = await page.evaluate(() =>
     ['.morsa-caido', '.morsa-alto', '.morsa-soplo', '.hemi-ojos', '.hemi-ojos-fin'].map((c) => {
-      const s = getComputedStyle(document.querySelector('.hero svg.mascot ' + c));
+      const s = getComputedStyle(document.querySelector('.cuarto svg.mascot ' + c));
       return s.display !== 'none' && s.opacity !== '0';
     }),
   );

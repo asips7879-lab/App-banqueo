@@ -26,7 +26,7 @@ test('sin aprobar, el gorro va solo con su borla quieta, en cualquier ánimo', a
   );
   for (const [animo, n] of r) expect(n, animo).toBe(2);
   const anims = await page
-    .locator('.hero [data-accesorio="gorroAprobe"]')
+    .locator('.cuarto [data-accesorio="gorroAprobe"]')
     .evaluate((g) => g.getAnimations({ subtree: true }).length);
   expect(anims).toBe(0);
 });

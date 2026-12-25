@@ -130,9 +130,7 @@ function vTienda() {
   document.querySelectorAll('[data-color]').forEach(
     (b) =>
       (b.onclick = () => {
-        const colores = Object.keys(ESTETO_COLORES);
-        S.colorEsteto = colores[(colores.indexOf(S.colorEsteto) + 1) % colores.length];
-        save();
+        cambiarColorEsteto();
         route();
       }),
   );

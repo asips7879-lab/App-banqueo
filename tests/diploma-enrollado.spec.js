@@ -8,7 +8,7 @@ const { tapadosPx } = require('./pixeles');
 
 const ID = 'diplomaEnrollado';
 const PUESTO = { owned: [ID], equip: [ID] };
-const HERO = '.hero svg.mascot';
+const HERO = '.cuarto svg.mascot';
 // Qué se ve: enrollado o abierto, cuánto mide el papel (en unidades de Hemi) y si lleva el sello y los destellos
 const comoVa = (page, donde) =>
   page.locator(donde).evaluate((svg) => {

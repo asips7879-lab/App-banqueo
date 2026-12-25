@@ -25,9 +25,9 @@ const luce = (page, bien, equip = [ID]) =>
 
 test('se dibuja con saco, manga larga con puño y pantalón', async ({ app, page }) => {
   await app.abrir({ estado: { owned: [ID], equip: [ID] } });
-  const svg = page.locator('.hero svg.mascot').first();
+  const svg = page.locator('.cuarto svg.mascot').first();
   await expect(svg.locator(`[data-accesorio="${ID}"]`)).toHaveCount(1);
-  await expect(svg.locator('.hemi-manga[data-puno]')).toHaveCount(2);
+  await expect(svg.locator('.suero-frente .hemi-manga[data-puno]')).toHaveCount(2);
   expect(
     await page.evaluate(
       (id) => [hemi({ equip: [id] }), hemi()].map((s) => s.includes(DIBUJO_ACC[id].pantalon.color)),

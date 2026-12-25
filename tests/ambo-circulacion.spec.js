@@ -7,7 +7,7 @@ const { test, expect } = require('./ayudantes');
 
 const ID = 'amboCirculacion';
 const PUESTO = { owned: [ID], equip: [ID] };
-const HERO = '.hero svg.mascot';
+const HERO = '.cuarto svg.mascot';
 // Sitio de cada glóbulo en unidades de Hemi
 const sitios = (svg) =>
   svg.evaluate((s) => {
