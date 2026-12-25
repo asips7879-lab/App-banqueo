@@ -356,8 +356,16 @@ test('el desglose dice la XP de Médula de oro', async ({ app, page }) => {
 
 test('Modo Leyenda: contorno y título; se apaga en Ajustes y no sale en la tienda', async ({ app, page }) => {
   await app.abrir({ estado: LEYENDA });
-  await expect(page.locator('.hero svg.mascot')).toHaveClass(/\bleyenda\b/);
+  await expect(page.locator('.cuarto .anda svg.mascot')).toHaveClass(/\bleyenda\b/);
   await expect(page.locator('.hero h1')).toHaveText('Hemi Leyenda');
+  await page.evaluate(() => {
+    S.owned.push('monoculoDiagnosticoDiferencial');
+    save();
+    location.hash = 'armario';
+  });
+  await expect(page.locator('.vestidor svg.mascot')).toHaveClass(/\bleyenda\b/);
+  await expect(page.locator('.prenda svg.mascot').first()).toBeVisible();
+  await expect(page.locator('.prenda svg.mascot.leyenda')).toHaveCount(0);
   await app.ir('tienda');
   await expect(page.locator('.item svg.mascot.leyenda')).toHaveCount(0);
   await app.ir('ajustes');
@@ -367,12 +375,12 @@ test('Modo Leyenda: contorno y título; se apaga en Ajustes y no sale en la tien
   expect((await app.estado()).leyendaActiva).toBe(false);
   await app.ir('inicio');
   await expect(page.locator('.hero h1')).toHaveText('Hemi');
-  await expect(page.locator('.hero svg.mascot')).not.toHaveClass(/\bleyenda\b/);
+  await expect(page.locator('.cuarto .anda svg.mascot')).not.toHaveClass(/\bleyenda\b/);
 });
 
 test('sin el logro no hay interruptor ni contorno', async ({ app, page }) => {
   await app.abrir({ estado: REVELADO });
-  await expect(page.locator('.hero svg.mascot')).not.toHaveClass(/\bleyenda\b/);
+  await expect(page.locator('.cuarto .anda svg.mascot')).not.toHaveClass(/\bleyenda\b/);
   await app.ir('ajustes');
   await expect(page.getByRole('switch', { name: 'Modo Leyenda' })).toHaveCount(0);
 });
