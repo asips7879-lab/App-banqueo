@@ -163,6 +163,31 @@ test('avanzan lo que dan sus pasos: los pies no resbalan', async ({ app, page })
   expect(mal).toEqual([]);
 });
 
+// Los dibujos miran todos a la derecha (docs/hemi/recorte/campus.py, `voltea`)
+test('nadie camina de espaldas', async ({ app, page }) => {
+  await app.abrir();
+  const mal = await page.evaluate(() =>
+    [...document.querySelectorAll('.gente')].flatMap((g) => {
+      const [a] = g.getAnimations();
+      if (!a) return [];
+      a.pause();
+      const dur = a.effect.getComputedTiming().duration,
+        fuera = [];
+      for (let i = 0.5; i < 60; i++) {
+        const [x0, x1] = [0, 40].map((d) => {
+          a.currentTime = (dur * i) / 60 + d;
+          const r = g.getBoundingClientRect();
+          return (r.left + r.right) / 2;
+        });
+        const mira = Math.sign(parseFloat(getComputedStyle(g).scale));
+        if (Math.sign(x1 - x0) !== mira) fuera.push([g.dataset.quien, i, x1 - x0, mira]);
+      }
+      return fuera;
+    }),
+  );
+  expect(mal).toEqual([]);
+});
+
 test('la cámara sigue a Hemi y se queda quieta cuando va al casillero', async ({ app, page }) => {
   await app.abrir();
   const donde = () => page.locator('.campus').evaluate((c) => c.getBoundingClientRect().left);

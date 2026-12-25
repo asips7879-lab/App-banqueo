@@ -3,7 +3,7 @@
 // Todo va en píxeles de la lámina (2000 × 1125); en pantalla, cada uno mide --u (css).
 
 // Cada personaje: caja, de campus.py [ancho, alto, dónde empiezan las piernas, cuánto avanza por ciclo]; mide, su tamaño
-// en k = 1; va, su sendero; carril, cuánto más abajo camina; desde, por dónde empieza (0 a 1).
+// en k = 1 (el dibujo siempre mira a la derecha); va, su sendero; carril, cuánto más abajo camina; desde, por dónde empieza (0 a 1).
 // Cada punto de un sendero: x, y de los pies, y k, el tamaño según lo lejos que está.
 const FONDOS = [
   {
@@ -50,9 +50,9 @@ const FONDOS = [
       { quien: 'linfocito', caja: [75, 85, 51, 35], mide: 1, va: 'arcos', vuelve: true, desde: 0.2 },
     ],
     cerca: [
-      { quien: 'amarillos', caja: [225, 145, 85, 56], mide: 0.55, va: 'avenida', vuelve: true, desde: 0.42 },
+      { quien: 'amarillos', caja: [225, 145, 85, 52], mide: 0.55, va: 'avenida', vuelve: true, desde: 0.42 },
       { quien: 'sol', caja: [70, 76, 43, 34], mide: 0.95, va: 'sendero', desde: 0.05 },
-      { quien: 'espinosa', caja: [245, 207, 142, 70], mide: 0.563, va: 'sendero', desde: 0.5 },
+      { quien: 'espinosa', caja: [245, 207, 142, 69], mide: 0.563, va: 'sendero', desde: 0.5 },
     ],
     // por delante de la jardinera
     delante: [
