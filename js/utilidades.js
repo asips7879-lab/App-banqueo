@@ -50,5 +50,10 @@ function toast(m) {
   setTimeout(() => d.remove(), Math.max(3200, m.length * 60)); // uno largo da tiempo de leerlo
 }
 
+// ['a', 'b', 'c'] → "a, b y c"
+const enLista = (cosas) => new Intl.ListFormat('es').format(cosas);
+// 12340 → "12 340"
+const miles = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+
 // Identificador único corto: prefijo + tiempo + azar (p. ej. "clz3k9a4f2q").
 const nuevoId = (prefijo) => prefijo + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

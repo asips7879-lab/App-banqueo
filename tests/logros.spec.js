@@ -79,7 +79,13 @@ test('los premios son los del encargo', async ({ app, page }) => {
     ['investigador4', 'Investigador IV', 125],
     ['investigador5', 'Investigador V', 150],
   ]);
-  expect(await page.evaluate(() => LOG.map((l) => l.id).sort())).toEqual([...LOGROS].sort());
+  expect(
+    await page.evaluate(() =>
+      LOG.filter((l) => !l.secreto)
+        .map((l) => l.id)
+        .sort(),
+    ),
+  ).toEqual([...LOGROS].sort());
 });
 
 test('los que se leen del progreso: uno antes no, justo sí', async ({ app, page }) => {
@@ -416,7 +422,7 @@ test('Progreso muestra cuánto falta; Investigador va en una sola tarjeta', asyn
     estado: { total: 12340, dias: { [dia(-3)]: 62 }, inicio: dia(-3), logros: LOGROS.slice(0, 15) },
   });
   const t = (n) => page.locator('.logro', { hasText: n });
-  await expect(page.locator('.logro')).toHaveCount(32);
+  await expect(page.locator('.logro:not(.secreto)')).toHaveCount(32);
   await expect(t('Primera guardia')).toContainText('62 / 100 preguntas');
   await expect(t('Primera guardia').locator('.bar i')).toHaveAttribute('style', 'width:62%');
   await expect(t('Policitemia vera')).toContainText('12 340 / 25 000 preguntas');

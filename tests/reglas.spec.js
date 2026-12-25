@@ -669,7 +669,7 @@ test.describe('logros', () => {
     const barras = page.locator('.hbar');
     await expect(barras.locator('b')).toHaveText(['Pediatría', 'Salud Pública', 'Cardiología']);
     await expect(page.locator('.logro.got')).toHaveCount(2);
-    await expect(page.locator('.logro')).toHaveCount(32);
+    await expect(page.locator('.logro:not(.secreto)')).toHaveCount(32);
     await expect(page.locator('.logro', { hasText: 'SatO₂ 100 %' })).toContainText(
       'Corona SatO₂ 100 % (exclusivo)',
     );

@@ -36,7 +36,7 @@ function vTienda() {
  <h2 class="sec">Accesorios para ${esc(S.name)}</h2>
  <p class="small mute">Cada etapa de Hemi abre accesorios nuevos. Hemi lleva uno por espacio; los días son lo que tarda un estudiante regular (60 preguntas al día) en juntar las monedas.</p>
  <div class="chips" role="group" aria-label="Espacio">${['', ...Object.keys(ESPACIOS)]
-   .filter((e) => !e || CATALOGO.some((a) => a.espacio === e))
+   .filter((e) => !e || CATALOGO.some((a) => a.espacio === e && enTienda(a)))
    .map(
      (e) =>
        `<button class="chip" data-espacio="${e}" aria-pressed="${tiendaEspacio === e}">${e ? ESPACIOS[e] : 'Todos'}</button>`,
@@ -53,7 +53,7 @@ function vTienda() {
    .join('')}
  <h2 class="sec">Exclusivos</h2>
  <p class="small mute">No se venden: se ganan con logros o al llegar a una etapa.</p>
- <div class="shop">${EXCLUSIVOS.filter((a) => !tiendaEspacio || a.espacio === tiendaEspacio)
+ <div class="shop">${EXCLUSIVOS.filter((a) => enTienda(a) && (!tiendaEspacio || a.espacio === tiendaEspacio))
    .sort(ordenTienda)
    .map(tarjetaAccesorio)
    .join('')}</div>
@@ -243,6 +243,7 @@ const CLASE_RAREZA = {
   Raro: 'raro',
   Épico: 'epico',
   Exclusivo: 'exclusivo',
+  Secreto: 'secreto',
 };
 
 // En cada sección: por la etapa que lo abre y luego por precio; los premios de logro (sin etapa), al final.
@@ -266,7 +267,7 @@ function tarjetaAccesorio(a) {
       ? `<p class="small mute" style="margin:0">${esc(a.obtiene)}</p>`
       : `<button class="btn gold" data-acc="${a.id}" ${S.coins < a.c ? 'disabled' : ''}><i class="coin"></i> ${a.c}</button>`;
   const pose = POSE_TIENDA[a.id] || {};
-  return `<div class="card item${abrir ? ' por-abrir' : ''}" data-item="${a.id}"><div class="vitrina vitrina-${CLASE_RAREZA[a.rareza]}">${hemiAhora({ animo: pose.animo || 'sonriente', salud: 'normal', equip: [a.id], pose, cls: 'tienda' })}${abrir ? despegueHtml(a) : ''}</div>
+  return `<div class="card item${abrir ? ' por-abrir' : ''}" data-item="${a.id}"><div class="vitrina vitrina-${CLASE_RAREZA[a.rareza]}">${hemiAhora({ animo: pose.animo || 'sonriente', salud: 'normal', equip: [a.id], pose, cls: 'tienda', leyenda: false })}${abrir ? despegueHtml(a) : ''}</div>
   <h3>${esc(a.n)}</h3><span class="rareza rareza-${CLASE_RAREZA[a.rareza]}">${a.rareza}</span>
   <p class="small item-texto">${esc(a.texto)}</p>${boton}
   ${a.dias && !own ? `<p class="small mute" style="margin:6px 0 0">≈ ${a.dias.regular} días de banqueo</p>` : ''}

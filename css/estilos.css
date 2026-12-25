@@ -435,6 +435,10 @@ textarea {
   flex: none;
   font-weight: 900;
 }
+.logro.secreto .ic {
+  background: light-dark(#e4dbf5, #33264d);
+  color: light-dark(#4c2a85, #cdb8f5);
+}
 .logro .t {
   flex: 1;
   min-width: 0;
@@ -478,6 +482,21 @@ svg.mascot {
   height: auto;
   display: block;
   overflow: visible; /* al saltar, los guantes pueden salirse un poco del recuadro */
+}
+/* Modo Leyenda: contorno dorado alrededor de Hemi, lo que lleva y sus burbujas. Va en el svg entero (Safari no
+   aplica filtros dentro de un svg) y así sigue cualquier pose */
+svg.mascot.leyenda {
+  filter: drop-shadow(0 0 1.5px #f2b200) drop-shadow(0 0 4px #ffc83c);
+}
+.titulo-leyenda {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: linear-gradient(100deg, #f2c14e 35%, #ffe9a8 50%, #f2c14e 65%);
+  color: #2b1d00;
+  font-size: 14px;
+  font-weight: 900;
 }
 .hop {
   animation: hop 0.6s;
@@ -854,6 +873,10 @@ svg.mascot {
 .rareza-exclusivo {
   background: #fef3c7;
   color: #92400e;
+}
+.rareza-secreto {
+  background: linear-gradient(100deg, #2e1a52 35%, #5b3a96 50%, #2e1a52 65%);
+  color: #f1e8ff;
 }
 .item-texto {
   min-height: 3.2em;
@@ -3585,6 +3608,9 @@ input[aria-invalid='true'] {
 }
 .vitrina-exclusivo {
   --vitrina: light-dark(#fff0c7, #3a2e12);
+}
+.vitrina-secreto {
+  --vitrina: light-dark(#cdbcec, #2b1b4a);
 }
 /* Accesorio que aún no se abre (tarjetaBloqueada en js/vistas/tienda.js): disco de tejido de img/grietas/ */
 .item.bloqueado .vitrina {

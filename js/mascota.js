@@ -4812,6 +4812,7 @@ function hemi({
   nombre = S.name,
   pose = null, // { brazos, piernas, ojos, boca, extra, anim, ctx }: cambia la postura (tarjetas de la tienda) y ctx
   mochila = etapa < ETAPA_SIN_MOCHILA, // sin ella quedan sus burbujas, que indican la salud
+  leyenda = false, // Modo Leyenda: contorno dorado (css, .leyenda)
   indignado = false, // capa "indignado" sobre el ánimo (ver caraIndignada)
 } = {}) {
   const k = ++hemiSerie;
@@ -4831,6 +4832,7 @@ function hemi({
     if (a.piernas === 'correr') a.piernas = 'quieto';
     if (!pose?.brazos) a.brazos = 'arriba';
   }
+  if (leyenda) cls += ' leyenda';
   if (indignado) cls += ' indignado';
   if (pose && pose.anim) cls += ' ' + pose.anim;
   // Al saludar, la mano derecha sujeta la correa; sin mochila, el brazo cae suelto

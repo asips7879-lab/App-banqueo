@@ -31,6 +31,8 @@ const MENSAJES_REPASO = {
 // Inicio se vuelve a dibujar entretanto (llegan los datos de la nube), sigue donde iba.
 let primerInicio = null;
 
+const tituloLeyenda = () => (modoLeyenda() ? ' <span class="titulo-leyenda">Leyenda</span>' : '');
+
 function vInicio() {
   primerInicio ??= performance.now();
   const saludo = Math.round(performance.now() - primerInicio);
@@ -43,7 +45,9 @@ function vInicio() {
     sal = salud(),
     an = animo(),
     enojo = indignado(),
-    r = S.rachaSem;
+    r = S.rachaSem,
+    sigue = STAGES[st + 1],
+    evoluciona = sigue && (!sigue.secreta || secretosRevelados());
   const gestos =
     enojo || matchMedia('(prefers-reduced-motion: reduce)').matches
       ? []
@@ -86,9 +90,9 @@ function vInicio() {
   <button type="button" class="ayuda-btn" id="ayuda-btn" aria-label="¿Cómo funciona la app?" title="¿Cómo funciona la app?">?</button>
   <button type="button" class="ayuda-btn" id="tema-btn"></button>
   <div><div class="small" style="opacity:.85;font-weight:800">${STAGES[st].n} · Nivel ${li.l}</div>
-   <h1>${esc(S.name)}</h1><p id="mensaje">${enojo ? MENSAJES_REPASO[an] || 'Tienes repasos atrasados. ¡Ponte al día!' : MENSAJES[an](m, n)}</p>
+   <h1>${esc(S.name)}${tituloLeyenda()}</h1><p id="mensaje">${enojo ? MENSAJES_REPASO[an] || 'Tienes repasos atrasados. ¡Ponte al día!' : MENSAJES[an](m, n)}</p>
    <div class="bar" aria-label="Experiencia"><i style="width:${(li.r / li.need) * 100}%"></i></div>
-   <p class="small">${li.r} / ${li.need} XP para el nivel ${li.l + 1}${st < 4 ? ` · evoluciona a ${STAGES[st + 1].n} en el nivel ${STAGES[st + 1].min}` : ''}</p>
+   <p class="small">${li.r} / ${li.need} XP para el nivel ${li.l + 1}${evoluciona ? ` · evoluciona a ${sigue.n} en el nivel ${sigue.min}` : ''}</p>
    <p class="salud salud-${sal}">Salud: <b>${NOMBRE_SALUD[sal]}</b></p>
    <div class="row"><a class="btn gold" href="#banquear" style="text-decoration:none">Banquear ahora</a>
    <a class="btn alt" href="#repaso" style="text-decoration:none">Repaso (${due})</a></div></div>

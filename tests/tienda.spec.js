@@ -243,5 +243,6 @@ test('todo premio (logro o etapa) se dibuja en Hemi al ponérselo', async ({ app
       (a) => a.id,
     ),
   );
-  expect(sinDibujo).toEqual([]);
+  // los premios secretos esperan la ilustración de Jorge
+  expect(sinDibujo).toEqual(['coronaHemoglobina', 'bataJefe', 'credencialJefe', 'plaqui']);
 });

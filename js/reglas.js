@@ -28,14 +28,17 @@ const STAGES = [
   { min: 20, n: 'Interno', prendas: 'bata blanca corta' },
   { min: 28, n: 'Residente', prendas: 'estetoscopio de residente' },
   { min: 36, n: 'Especialista', prendas: 'bata larga "Dr. Hemi" y birrete' },
+  // Secreta: solo con el logro «Jefe de servicio» (js/logica.js: checkLog). Meta y misiones de Especialista
+  { min: 40, n: 'Jefe de servicio', prendas: 'bata y credencial de jefe', secreta: true },
 ];
+const ETAPA_JEFE = 5;
 const ETAPAS_CON_OJERAS = [2, 3]; // Interno y Residente
 // La mochila es de estudiante: desde Interno solo la lleva quien la activa en Ajustes (S.mochila)
 const ETAPA_SIN_MOCHILA = 2;
 const stageOf = (l) => {
   let i = 0;
   STAGES.forEach((s, k) => {
-    if (l >= s.min) i = k;
+    if (l >= s.min && (!s.secreta || S.logros.includes('jefeServicio'))) i = k;
   });
   return i;
 };
@@ -50,6 +53,7 @@ const META = [
   { min: 80, max: 120 }, // Residente
   { min: 100, max: 150 }, // Especialista
 ];
+META.push(META[4]); // Jefe de servicio
 const metaActual = () => META[stageOf(levelInfo(S.xp).l)];
 
 // ---------- Exámenes ----------
@@ -72,6 +76,7 @@ const BONUS_NOTA = [
   { desde: 5, xp: 30, monedas: 3 },
   { desde: 0, xp: 0, monedas: 0 },
 ];
+const MEDULA_ORO_PCT = 10; // logro secreto «Médula de oro»: % extra de XP en cada examen
 const BONUS_MIN_PREGUNTAS = 20; // exámenes más cortos no dan bonus ni monedas
 const BONUS_NOVEDAD = 0.5; // al menos la mitad de las preguntas no respondidas en los últimos NOVEDAD_DIAS
 const NOVEDAD_DIAS = 5;
@@ -112,10 +117,11 @@ const ESPACIOS = {
   mano: 'Mano',
   muneca: 'Muñecas',
   efecto: 'Efecto',
+  acompanante: 'Acompañante',
 };
-const RAREZAS = ['Básico', 'Común', 'Raro', 'Épico', 'Exclusivo'];
-// Exclusivos: no se venden; se ganan con logros o al llegar a una etapa.
-const EXCLUSIVOS = CATALOGO.filter((a) => a.rareza === 'Exclusivo');
+const RAREZAS = ['Básico', 'Común', 'Raro', 'Épico', 'Exclusivo', 'Secreto'];
+// No se venden: se ganan con logros o al llegar a una etapa. Los secretos no se ven hasta revelarse (enTienda).
+const EXCLUSIVOS = CATALOGO.filter((a) => ['Exclusivo', 'Secreto'].includes(a.rareza));
 const accesorio = (id) => CATALOGO.find((a) => a.id === id);
 // Prendas que se ganan al llegar a cada etapa (se ponen solas; el birrete, solo si la cabeza está libre).
 const PRENDAS_ETAPA = {
@@ -199,6 +205,7 @@ const MISIONES = [
     cofre: 100,
   },
 ];
+MISIONES.push(MISIONES[4]); // Jefe de servicio
 
 // ---------- Logros ----------
 const LOGRO_ESPECIALIDAD = 20; // preguntas reales para que una especialidad del banco cuente en los logros
@@ -455,7 +462,7 @@ const LOG = [
     d: 'Lleva puesto a la vez algo en cabeza, ojos, cara, cuello, cuerpo, pies y mano',
     progreso: () => {
       const puestos = new Set(S.equip.map((id) => accesorio(id)?.espacio));
-      const ropa = Object.keys(ESPACIOS).filter((e) => e !== 'efecto' && e !== 'muneca');
+      const ropa = Object.keys(ESPACIOS).filter((e) => !['efecto', 'muneca', 'acompanante'].includes(e));
       return [ropa.filter((e) => puestos.has(e)).length, ropa.length, 'espacios'];
     },
     monedas: 80,
@@ -482,4 +489,67 @@ const LOG = [
     serie: 'investigador',
     monedas,
   })),
+  // Secretos (25 de diciembre de 2026): ocultos, con su `pista`, hasta completar los normales. `premio` es lo que dan
+  // además de monedas y accesorios.
+  {
+    id: 'tetramero',
+    n: 'Tetrámero perfecto',
+    d: 'Saca 19 o más en un simulacro de 100+ preguntas',
+    secreto: true,
+    pista: 'Cuatro cadenas, cuatro hierros, casi ningún error.',
+    f: marcado('tetramero'),
+    item: 'coronaHemoglobina',
+    equipa: true,
+    monedas: 2000,
+  },
+  {
+    id: 'megacariocito',
+    n: 'Megacariocito',
+    d: '365 días seguidos cumpliendo tu mínimo',
+    secreto: true,
+    pista: 'Lo que vive un glóbulo rojo, por tres.',
+    progreso: () => [S.streak, 365, 'días'],
+    item: 'plaqui',
+    equipa: true,
+    monedas: 3000,
+  },
+  {
+    id: 'jefeServicio',
+    n: 'Jefe de servicio',
+    d: `Llega al nivel ${STAGES[ETAPA_JEFE].min}`,
+    secreto: true,
+    pista: 'Después del especialista, todavía hay alguien que manda.',
+    progreso: () => [levelInfo(S.xp).l, STAGES[ETAPA_JEFE].min, 'niveles'],
+    item: ['bataJefe', 'credencialJefe'],
+    equipa: true,
+    premio: `la etapa ${STAGES[ETAPA_JEFE].n}`,
+    monedas: 2000,
+  },
+  {
+    id: 'medulaOro',
+    n: 'Médula de oro',
+    d: '50 000 preguntas respondidas',
+    secreto: true,
+    pista: 'La médula nunca deja de producir.',
+    progreso: () => [S.total, 50000, 'preguntas'],
+    premio: `+${MEDULA_ORO_PCT} % de XP en cada examen`,
+    monedas: 2500,
+  },
+  {
+    id: 'leyenda',
+    n: 'Leyenda de la hemoglobina',
+    d: 'Gana los otros 4 logros secretos',
+    secreto: true,
+    pista: 'Solo para quien lo tiene todo.',
+    progreso: () => {
+      const otros = LOG.filter((l) => l.secreto && l.id !== 'leyenda');
+      return [otros.filter((l) => S.logros.includes(l.id)).length, otros.length, 'logros secretos'];
+    },
+    premio: 'el Modo Leyenda',
+    monedas: 5000,
+  },
 ];
+// Los que hay que completar para revelar los secretos; de una serie (Investigador) cuenta solo el primer rango.
+const LOGROS_NORMALES = LOG.filter(
+  (l) => !l.secreto && (!l.serie || l === LOG.find((x) => x.serie === l.serie)),
+);

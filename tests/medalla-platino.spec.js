@@ -286,7 +286,7 @@ test('Progreso nombra los dos premios', async ({ app, page }) => {
   await app.abrir({ estado: { logros: LOGROS.filter((l) => l !== 'bancoSangre') } });
   await app.ir('progreso');
   await expect(page.locator('.logro', { hasText: 'Banco de sangre' })).toContainText(
-    '+300 monedas y Medalla de platino (exclusivo) y Cara de mewing (exclusivo)',
+    '+300 monedas, Medalla de platino (exclusivo) y Cara de mewing (exclusivo)',
   );
 });
 
