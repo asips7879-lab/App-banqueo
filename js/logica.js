@@ -456,6 +456,12 @@ function alternarAccesorio(id) {
   else equipar(id);
   save();
 }
+// El siguiente color del estetoscopio arcoíris (Tienda y Armario)
+function cambiarColorEsteto() {
+  const colores = Object.keys(ESTETO_COLORES);
+  S.colorEsteto = colores[(colores.indexOf(S.colorEsteto) + 1) % colores.length];
+  save();
+}
 // Por qué un accesorio aún no se puede comprar (null si se puede o ya es tuyo) y en qué fase de grieta va su "?".
 function bloqueo(a) {
   const tuyo = S.owned.includes(a.id),

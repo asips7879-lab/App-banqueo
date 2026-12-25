@@ -1,4 +1,4 @@
-// Patines de emergencia: ilustración de Jorge; al abrir la app, Hemi cruza la tarjeta patinando y deja su estela.
+// Patines de emergencia: ilustración de Jorge; al abrir la app, Hemi cruza su cuarto patinando y deja su estela.
 'use strict';
 
 const fs = require('fs');
@@ -7,14 +7,14 @@ const { test, expect } = require('./ayudantes');
 
 const ID = 'patinesEmergencia';
 const con = (...ids) => ({ owned: ids, equip: ids });
-// Lo que se ve de Hemi en la tarjeta de Inicio en cada segundo de la entrada
+// Lo que se ve de Hemi en su cuarto en cada segundo de la entrada
 const entrada = (page, ts) =>
   page.evaluate((ts) => {
     primerInicio = null;
     route();
-    const svg = document.querySelector('.hero svg.mascot'),
+    const svg = document.querySelector('.cuarto svg.mascot'),
       h = armarHemi(svg),
-      H = svg.closest('.hero').getBoundingClientRect(),
+      H = svg.closest('.cuarto').getBoundingClientRect(),
       e = svg.getBoundingClientRect().width / 240;
     return ts.map((t) => {
       moverHemi(h, t);
@@ -66,7 +66,7 @@ for (const [nombre, width] of [
   ['celular', 390],
   ['computadora', 1280],
 ])
-  test(`en ${nombre} entra por la derecha, cruza la tarjeta, sale por la izquierda y vuelve a su sitio`, async ({
+  test(`en ${nombre} entra por la derecha, cruza el cuarto, sale por la izquierda y vuelve a su sitio`, async ({
     app,
     page,
   }) => {
@@ -101,40 +101,83 @@ for (const [nombre, width] of [
     );
   });
 
-test('al pasar por la tarjeta no tapa los botones ni el texto', async ({ app, page }) => {
-  await page.setViewportSize({ width: 1280, height: 844 });
+test('si lo mandan al Armario a media entrada, va al casillero y no vuelve a cruzar', async ({
+  app,
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 }); // en una pantalla baja el cuarto no se ve al abrir
   await app.abrir({ estado: con(ID) });
-  const r = await page.evaluate(() => {
-    primerInicio = null;
-    route();
-    const svg = document.querySelector('.hero svg.mascot'),
-      h = armarHemi(svg),
-      boton = document.querySelector('.hero .btn.gold').getBoundingClientRect(),
-      [x, y] = [boton.left + boton.width / 2, boton.top + boton.height / 2];
-    let encima = 0,
-      tapa = 0;
-    for (let t = 0; t < 1.6; t += 0.02) {
-      moverHemi(h, t);
-      const cuerpo = svg.querySelector('.hemi-todo').getBoundingClientRect();
-      if (cuerpo.left < x && cuerpo.right > x) encima++;
-      if (!document.elementFromPoint(x, y).closest('.btn')) tapa++;
-    }
-    return [encima > 0, tapa];
+  await page.waitForFunction(() => {
+    const g = document.querySelector('.cuarto .hemi-alza');
+    return g && new DOMMatrix(g.style.transform).e < 0;
   });
-  expect(r).toEqual([true, 0]);
+  await page.locator('#armario-btn').click();
+  await expect(page.locator('.cuarto svg.mascot')).toHaveClass(/camina/);
+  const lejos = await page.evaluate(async () => {
+    const xs = [],
+      fin = performance.now() + 8000;
+    await new Promise((r) => setTimeout(r, 600)); // lo que tarda en enlazar los dos movimientos
+    while (performance.now() < fin && document.querySelector('.cuarto')) {
+      const g = document.querySelector('.cuarto .hemi-alza');
+      if (g) xs.push(Math.abs(new DOMMatrix(g.style.transform).e));
+      await new Promise(requestAnimationFrame);
+    }
+    return Math.max(...xs);
+  });
+  expect(lejos).toBeLessThan(12);
+  await expect(page.locator('.vestidor svg.mascot')).toHaveCount(1);
+});
+
+test('por su cuarto va rodando, de perfil: apenas mueve los pies y las ruedas giran lo que avanza', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: con(ID) });
+  const c = await page.evaluate(() => {
+    primerInicio = -1e6;
+    route();
+    const anda = document.querySelector('.cuarto .anda');
+    clearTimeout(relojPaseo);
+    caminar(anda, 1);
+    const svg = anda.querySelector('svg.mascot');
+    svg.classList.add('camina');
+    const h = armarHemi(svg, false, PARTITURAS.paseo),
+      { anim, largo } = anda.tramo,
+      { delay, duration } = anim.effect.getTiming();
+    anim.pause();
+    return Array.from({ length: 41 }, (_, i) => {
+      anim.currentTime = delay + (duration * i * 0.99) / 40;
+      moverHemi(h, i / 20);
+      const pie = svg.querySelector('.suero-zancada .hemi-pie');
+      return {
+        alto: +pie.getAttribute('transform').match(/translate\(\S+ (\S+)\)/)[1],
+        giro: +pie
+          .querySelector('.patin-rueda')
+          .getAttribute('transform')
+          .match(/rotate\(([-\d.]+)/)[1],
+        va: anim.effect.getComputedTiming().progress * largo,
+      };
+    });
+  });
+  for (const q of c) {
+    expect(Math.abs(q.giro - (q.va / 6.109) * (180 / Math.PI))).toBeLessThan(0.5);
+    expect(q.alto).toBeGreaterThan(200); // caminando sube a 194
+  }
+  expect(c.at(-1).giro).toBeGreaterThan(700);
 });
 
 test('entra de verdad: el reloj lo trae hasta su sitio aunque empiece fuera de la pantalla', async ({
   app,
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); // en una pantalla baja el cuarto no se ve al abrir
   await app.abrir({ estado: con(ID) });
   await page.waitForFunction(() => {
-    const g = document.querySelector('.hero .hemi-alza');
+    const g = document.querySelector('.cuarto .hemi-alza');
     return g && Math.abs(new DOMMatrix(g.style.transform).e) > 200;
   });
   await page.waitForFunction(() => {
-    const svg = document.querySelector('.hero svg.mascot');
+    const svg = document.querySelector('.cuarto svg.mascot');
     return (
       !svg.matches('.anim-patina') &&
       Math.abs(new DOMMatrix(svg.querySelector('.hemi-alza').style.transform).e) < 12
@@ -228,9 +271,9 @@ test('las pantuflas del enterizo no se ponen sobre los patines', async ({ app, p
 test('con movimiento reducido no cruza ni deja estela', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await app.abrir({ estado: con(ID) });
-  const hero = page.locator('.hero svg.mascot');
+  const hero = page.locator('.cuarto svg.mascot');
   await expect(hero).not.toHaveClass(/anim-/);
-  await expect(page.locator('.hero [data-accesorio="' + ID + '"]')).toHaveCount(1);
+  await expect(page.locator('.cuarto [data-accesorio="' + ID + '"]')).toHaveCount(1);
   const r = await page.evaluate((id) => {
     const estela = (pose) => {
       document.querySelector('#view').innerHTML = hemi({ equip: [id], pose, cls: 'vivo tienda' });

@@ -161,33 +161,46 @@ main {
 }
 .hero {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: 20px;
-  align-items: center;
   background: var(--hero);
   color: var(--sobre-hero);
   border-radius: 24px;
   padding: clamp(18px, 3vw, 32px);
   margin-bottom: 18px;
 }
-.hero .mascot {
-  aspect-ratio: 1;
-  max-width: 340px;
-  width: 100%;
-  justify-self: center;
+/* a la derecha van los botones de ayuda y de tema */
+.hero .etapa {
+  padding-right: 112px;
+  opacity: 0.85;
+  font-weight: 800;
 }
-/* aire arriba para que lo que lleva en la cabeza (hasta el sombrero de mago) no se salga al saltar;
-   el indignado (.hemi-zona) no salta y no lo lleva */
-.hero > .mascot {
-  margin-top: 30px;
+.hero h1 {
+  padding-right: 112px;
+  overflow-wrap: anywhere;
 }
 .hero :focus-visible {
   outline-color: var(--sobre-hero); /* el dorado no se distingue sobre este fondo */
 }
 .hero p {
-  margin: 0.2em 0 0.8em;
+  margin: 0;
   opacity: 0.92;
+}
+.hero-pie,
+.hero .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hero-pie {
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 14px;
+}
+.hero .salud {
+  margin-top: 8px;
+}
+.hero .btn {
+  text-decoration: none;
+  text-align: center;
 }
 .bar {
   height: 12px;
@@ -201,6 +214,84 @@ main {
   background: var(--gold);
   border-radius: 99px;
   transition: width 0.5s;
+}
+/* La de XP: el dorado de Jorge, con la punta más clara y encendida. Arriba y abajo queda sitio para los mini Hemis */
+.xp,
+.hero .btn.gold {
+  --dorado: linear-gradient(90deg, #e4a303, #ffd41f);
+}
+.xp-zona {
+  position: relative;
+  margin: calc(var(--mini-alto) + 6px) 0 calc(var(--mini-alto) + 2px);
+  --mini-alto: clamp(31px, 3.9vw, 46px);
+}
+.xp {
+  height: clamp(26px, 3vw, 36px);
+  overflow: visible;
+}
+.xp i {
+  position: relative;
+  min-width: clamp(26px, 3vw, 36px);
+  background: var(--dorado);
+}
+.xp i::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf0 18%, #fff0a0 45%, #ffe04d 70%, transparent 72%);
+  box-shadow:
+    0 0 10px 3px #fff3b0,
+    0 0 24px 8px rgb(255 214 60 / 0.65);
+}
+.asoma {
+  position: absolute;
+  inset: 0;
+  font-size: calc(var(--mini-alto) * 1.8); /* 1em: el ancho de un mini Hemi */
+  pointer-events: none;
+}
+.asomado {
+  position: absolute;
+  bottom: 100%;
+  width: 1em;
+  height: var(--mini-alto);
+  overflow: hidden;
+}
+.asomado.abajo {
+  bottom: auto;
+  top: 100%;
+  rotate: 180deg;
+}
+.asomado .mascot {
+  display: block;
+  width: 100%;
+  margin-top: -0.1em;
+  transform-origin: 50% 80%;
+  animation: asoma 3.4s cubic-bezier(0.3, 1.3, 0.5, 1) var(--tarde) both;
+}
+@keyframes asoma {
+  0%,
+  100% {
+    transform: translateY(0.62em);
+  }
+  14% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(-7deg);
+  }
+  46% {
+    transform: rotate(7deg);
+  }
+  62% {
+    transform: rotate(-7deg);
+  }
+  76%,
+  86% {
+    transform: none;
+  }
 }
 .card .bar {
   background: var(--line);
@@ -225,6 +316,9 @@ main {
 .btn.gold {
   background: var(--gold);
   color: #2b1d00;
+}
+.hero .btn.gold {
+  background: var(--dorado);
 }
 .btn.red {
   background: var(--red);
@@ -545,16 +639,9 @@ svg.mascot {
   }
 }
 @media (max-width: 640px) {
-  .hero {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-  .hero .row {
-    justify-content: center;
-  }
-  .hero .mascot {
-    max-width: 230px;
-    order: -1;
+  .hero .row,
+  .hero .row .btn {
+    flex-grow: 1;
   }
   .hide-s {
     display: none;
@@ -959,6 +1046,7 @@ svg.mascot {
 }
 /* Hemi fluido: js/movimiento.js mueve cuerpo, brazos, piernas y cara cuadro a cuadro, y aquí no se animan */
 .mascot.fluido:not(:has(.suero-paseo)) .hemi-sombra,
+.anda .mascot.fluido .hemi-sombra,
 .mascot.fluido
   :is(
     .hemi-todo,
@@ -1080,40 +1168,11 @@ svg.mascot {
 .mascot.tienda:has(.krebs-fiesta) {
   --veces: infinite;
 }
-/* Porta-suero compañero: en Inicio y en la tienda Hemi camina con él de lado a lado, de --paso-de a --paso-a (unidades de Hemi,
-   lo que deja libre cada pantalla). El soporte se inclina desde la mano, que está en (8, 118), y la bolsa se mece
-   desde el gancho */
-.mascot {
-  --paso-de: 4px;
-  --paso-a: 42px;
-}
-@media (min-width: 360px) {
-  .mascot {
-    --paso-de: -6px;
-    --paso-a: 54px;
-  }
-}
-@media (min-width: 390px) and (max-width: 640px) {
-  .mascot {
-    --paso-de: -24px;
-    --paso-a: 70px;
-  }
-}
-@media (min-width: 641px) and (max-width: 1023px) {
-  .hero .mascot:has(.suero-inclina) {
-    --paso-de: 1px;
-    --paso-a: 43px;
-    max-width: 230px; /* más chico: junto al texto no hay sitio para caminar */
-  }
-}
-@media (min-width: 1024px) {
-  .mascot {
-    --paso-de: -8px;
-    --paso-a: 58px;
-  }
-}
+/* Porta-suero compañero: en la tienda Hemi camina con él de lado a lado, de --paso-de a --paso-a (unidades de Hemi); en el
+   Inicio lo lleva por su cuarto (js/paseo.js). El soporte se inclina desde la mano, que está en (8, 118), y la bolsa se
+   mece desde el gancho */
 .vitrina .mascot:has(.suero-paseo) {
-  --paso-de: -8px;
+  --paso-de: -5px;
   --paso-a: 66px;
   width: 80%;
   margin-inline: auto;
@@ -1136,13 +1195,13 @@ svg.mascot {
 .mascot.vivo .suero-rapido .suero-gota + .suero-gota {
   animation-delay: -0.3s;
 }
-:is(.hero, .vitrina) .mascot.vivo:has(.suero-paseo) :is(.hemi-inclina, .hemi-sombra) {
+.vitrina .mascot.vivo:has(.suero-paseo) :is(.hemi-inclina, .hemi-sombra) {
   animation: suero-pasea 12s linear infinite;
 }
-:is(.hero, .vitrina) .mascot.vivo .suero-paseo {
+.vitrina .mascot.vivo .suero-paseo {
   animation: suero-inclina 12s ease-in-out infinite;
 }
-:is(.hero, .vitrina) .mascot.vivo .suero-paseo .suero-bolsa {
+.vitrina .mascot.vivo .suero-paseo .suero-bolsa {
   animation: suero-mece 12s ease-in-out infinite;
 }
 /* De perfil: mira hacia allá, gira (el cuerpo de frente se angosta) y camina con el dibujo de perfil, volteado a la vuelta */
@@ -1152,31 +1211,31 @@ svg.mascot {
 .mascot .suero-gira {
   transform-origin: 75px 0;
 }
-:is(.hero, .vitrina) .mascot.vivo:has(.suero-paseo) .hemi-mirar {
+.vitrina .mascot.vivo:has(.suero-paseo) .hemi-mirar {
   animation: suero-mira 12s ease-in-out infinite;
 }
-:is(.hero, .vitrina) .mascot.vivo .suero-cara {
+.vitrina .mascot.vivo .suero-cara {
   animation: suero-cara 12s linear infinite;
 }
-:is(.hero, .vitrina) .mascot.vivo .suero-gira {
+.vitrina .mascot.vivo .suero-gira {
   animation: suero-gira 12s linear infinite;
 }
-:is(.hero, .vitrina) .mascot.vivo .suero-frente {
+.vitrina .mascot.vivo .suero-frente {
   animation: suero-frente 12s step-end infinite;
 }
-:is(.hero, .vitrina) .mascot.vivo .suero-perfil {
+.vitrina .mascot.vivo .suero-perfil {
   animation: suero-perfil 12s step-end infinite;
 }
-:is(.hero, .vitrina) .mascot.vivo .suero-voltea {
+.vitrina .mascot.vivo .suero-voltea {
   animation: suero-voltea 12s step-end infinite;
 }
-:is(.hero, .vitrina) .mascot.vivo .suero-ida {
+.vitrina .mascot.vivo .suero-ida {
   animation: suero-ida 12s step-end infinite;
 }
-:is(.hero, .vitrina) .mascot.vivo .suero-vuelta {
+.vitrina .mascot.vivo .suero-vuelta {
   animation: suero-vuelta 12s step-end infinite;
 }
-:is(.hero, .vitrina) .mascot.vivo .suero-burbujas {
+.vitrina .mascot.vivo .suero-burbujas {
   animation: suero-burbujas 12s ease-in-out infinite;
 }
 .mascot.tienda.vivo .suero-lento {
@@ -3367,8 +3426,708 @@ body.sin-sesion header .pill {
   display: grid;
   place-items: center;
 }
-.espacio-libre {
-  min-height: 120px;
+/* ---------- Inicio: el cuarto de Hemi ---------- */
+.cuarto {
+  position: relative;
+  min-height: 420px;
+  padding: 0;
+  overflow: hidden;
+  container-type: size;
+  /* fondo provisional: faltan los de las otras etapas */
+  background: linear-gradient(#cdeaf1, #e6f6f4 66%, #cfe3d3 66%, #dcebdd);
+}
+/* Fondo vivo (js/fondos.js): una lámina de 2000 × 1125 que tapa el cuarto y se corre con Hemi (--camara, como su
+   --lugar). --u es un píxel de la lámina */
+.paisaje {
+  --u: calc(max(100cqw, 100cqh * 16 / 9) / 2000);
+  --campo: min(var(--u) * 2000 - 100cqw, 120cqw); /* lo que recorre la cámara; también en js/paseo.js */
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(#a78bb5, #f5a35c 40%, #a1583f 60%, #a59584 75%);
+  pointer-events: none;
+}
+.capa-fondo {
+  --sigue: 1;
+  position: absolute;
+  bottom: 0;
+  left: calc(50cqw - var(--u) * 1000);
+  width: calc(var(--u) * 2000);
+  height: calc(var(--u) * 1125);
+  translate: calc(var(--campo) * var(--sigue) * (0.5 - var(--camara)));
+}
+.capa-fondo img {
+  position: absolute;
+  display: block;
+}
+.campus > img:first-child {
+  width: 100%;
+}
+.cielo {
+  --sigue: 0.8; /* más lejos: se corre menos */
+}
+.cielo > img:first-child {
+  left: -10%;
+  width: 120%;
+  animation: nubes 80s ease-in-out infinite alternate;
+}
+@keyframes nubes {
+  from {
+    translate: -3.75%;
+  }
+  to {
+    translate: 3.75%;
+  }
+}
+.capa-fondo .tapa {
+  left: calc(var(--u) * var(--x));
+  top: calc(var(--u) * var(--y));
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+}
+.gente {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  transform-origin: 50% 96%;
+}
+.gente:not([data-quien='banca'])::before {
+  content: '';
+  position: absolute;
+  inset: 92% 10% -1%;
+  border-radius: 50%;
+  background: rgba(45, 20, 12, 0.34);
+}
+.gente > span {
+  position: absolute;
+  inset: calc(var(--piernas) * 100%) 0 0;
+  overflow: hidden;
+}
+.gente > span img {
+  height: 100%;
+  width: 1200%;
+  animation: gente-pasos 0.9s steps(12) infinite;
+}
+.gente > img {
+  width: 100%;
+  animation: gente-rebota 0.225s ease-in-out infinite alternate;
+}
+.gente.quieta > span img {
+  animation-duration: 3s;
+}
+[data-quien='rojos'] > span img {
+  animation: none; /* de pie */
+}
+.gente.quieta > img {
+  transform-origin: 50% 70%;
+  animation: gente-conversa 1.5s ease-in-out infinite alternate;
+}
+@keyframes gente-pasos {
+  to {
+    translate: -100%;
+  }
+}
+@keyframes gente-rebota {
+  to {
+    translate: 0 -1.4%;
+  }
+}
+@keyframes gente-conversa {
+  from {
+    rotate: -1.2deg;
+  }
+  to {
+    rotate: 1.2deg;
+  }
+}
+.ave {
+  left: calc(var(--u) * 200);
+  top: calc(var(--u) * 210);
+  width: calc(var(--u) * 34);
+  animation:
+    ave-cruza 34s linear infinite,
+    ave-aletea 0.32s ease-in-out infinite alternate;
+}
+.ave:nth-of-type(3) {
+  top: calc(var(--u) * 245);
+  width: calc(var(--u) * 28);
+  animation-delay:
+    1s,
+    -0.2s;
+}
+.ave:nth-of-type(4) {
+  top: calc(var(--u) * 90);
+  width: calc(var(--u) * 54);
+  animation-delay:
+    -12s,
+    -0.1s;
+  animation-direction: reverse, alternate;
+  animation-duration: 46s, 0.7s;
+}
+@keyframes ave-cruza {
+  to {
+    translate: 4700% -200%;
+  }
+}
+@keyframes ave-aletea {
+  to {
+    transform: scaleY(0.62);
+  }
+}
+.hoja {
+  position: absolute;
+  left: calc(var(--u) * 420);
+  top: calc(var(--u) * 230);
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 9);
+  border: max(0.5px, var(--u) * 1.4) solid #4a3416;
+  border-radius: 0 100%;
+  background: #d9a23a;
+  opacity: 0;
+  animation: hoja-cae 11s linear infinite;
+}
+.hoja:nth-of-type(2) {
+  left: calc(var(--u) * 330);
+  animation-delay: -4s;
+  animation-duration: 13s;
+}
+.hoja:nth-of-type(3) {
+  left: calc(var(--u) * 1560);
+  animation-delay: -2s;
+}
+.hoja:nth-of-type(4) {
+  left: calc(var(--u) * 1650);
+  animation-delay: -8s;
+  animation-duration: 14s;
+}
+.hoja:nth-of-type(5) {
+  left: calc(var(--u) * 470);
+  top: calc(var(--u) * 90);
+  animation-delay: -6.5s;
+  animation-duration: 12s;
+}
+@keyframes hoja-cae {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  90% {
+    opacity: 1;
+  }
+  25% {
+    translate: 300% 1450%;
+    rotate: 100deg;
+  }
+  50% {
+    translate: 50% 3200%;
+    rotate: 40deg;
+  }
+  75% {
+    translate: 400% 4900%;
+    rotate: 190deg;
+  }
+  100% {
+    translate: 130% 6550%;
+    rotate: 130deg;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paisaje :is(img, i) {
+    animation: none !important;
+  }
+}
+.cuarto,
+.vestidor {
+  --hemi: min(300px, 58cqw);
+  --saliente: 0px; /* lo que asoma a la izquierda de Hemi */
+  --piso: max(72px, 20%); /* a qué altura pisa: por encima del botón del Armario */
+}
+.anda {
+  position: absolute;
+  left: var(--saliente);
+  bottom: calc(var(--piso) - var(--hemi) * 0.09);
+  width: var(--hemi);
+  translate: calc((100cqw - var(--hemi) - var(--saliente)) * var(--lugar));
+}
+.anda .mascot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+/* el porta-suero sale por la izquierda */
+.cuarto:has(.suero-inclina) {
+  --hemi: min(280px, 50cqw);
+  --saliente: calc(var(--hemi) * 0.2);
+}
+/* mantener presionado a Hemi lleva al Armario: que no salga la lupa ni el menú del celular */
+.cuarto .mascot {
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cuarto .ayuda-btn {
+  top: auto;
+  bottom: 14px;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+}
+/* Al caminar (js/paseo.js): voltea la cara y se angosta (gira), y ya de lado sale el dibujo de perfil (camina). Con algo
+   puesto que no tiene perfil, camina de frente y solo van los ojos */
+.anda :is(.suero-gira, .suero-cara, .suero-burbujas, .hemi-mirar) {
+  transition:
+    translate 0.22s ease-in-out,
+    scale 0.22s ease-in-out;
+}
+.anda .gira .hemi-mirar {
+  translate: 5px;
+}
+.anda .gira.izq .hemi-mirar {
+  translate: -5px;
+}
+.anda .gira .suero-cara {
+  translate: 14px;
+}
+.anda .gira.izq .suero-cara {
+  translate: -14px;
+}
+.anda .gira .suero-gira {
+  scale: 0.7 1;
+}
+.anda .gira .suero-burbujas {
+  translate: -146px -2px;
+}
+.anda .gira.izq .suero-burbujas {
+  translate: -44px -2px;
+}
+.anda .camina:has(.suero-perfil) :is(.suero-frente, .hemi-efecto),
+.anda > :not(.izq) .suero-vuelta,
+.anda .izq .suero-ida {
+  opacity: 0;
+}
+.anda .camina .suero-perfil {
+  opacity: 1;
+}
+.anda .izq :is(.suero-voltea, .suero-voltea .pulsera-fe) {
+  scale: -1 1;
+}
+.anda .suero-paseo {
+  transition: transform 0.5s ease-in-out;
+}
+.anda .camina .suero-paseo {
+  transform: rotate(4deg);
+}
+.anda .camina.izq .suero-paseo {
+  transform: rotate(-3deg);
+}
+.anda .camina .suero-bolsa {
+  animation: suero-vaiven 0.8s ease-in-out infinite alternate;
+}
+@keyframes suero-vaiven {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+/* ---------- Armario ---------- */
+.armario-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+.armario-cabeza h1 {
+  margin: 0;
+  outline: 0;
+}
+.armario {
+  position: relative;
+}
+:is(.armario, .armario-cabeza) .btn {
+  display: inline-block;
+  text-decoration: none;
+}
+.ropero .btn.mini {
+  min-height: 44px;
+  margin-top: 10px;
+}
+.vestidor {
+  position: sticky;
+  top: 62px;
+  z-index: 1;
+  height: clamp(270px, 40dvh, 420px);
+  border-radius: 18px;
+  overflow: hidden;
+  container-type: inline-size;
+  background: url(../img/armario/vestidor-celular.webp) bottom / cover;
+  --hemi: min(58cqw, 230px);
+  --piso: 16cqw;
+  --alfombra: 0.5;
+  --entra: -0.12; /* donde aparece el casillero */
+}
+.vestidor .anda {
+  --lugar: var(--alfombra);
+}
+.ropero {
+  margin-top: 14px;
+}
+.ropero h2 {
+  margin: 14px 0 8px;
+  font-size: 1.05rem;
+}
+.ropero > :first-child {
+  margin-top: 0;
+}
+.perchero {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+/* con el teclado, que no los tapen el vestidor (pegado arriba) ni la barra de abajo */
+.ropero :is(.prenda, .btn) {
+  scroll-margin: calc(40dvh + 90px) 0 90px;
+}
+.prenda {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.prenda span {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: light-dark(#eef3f4, #3a4d52); /* que se vean los sombreros negros */
+}
+.prenda .mascot {
+  display: block;
+  width: 76px;
+  height: 76px;
+}
+.prenda:hover {
+  border-color: var(--teal);
+}
+.prenda[aria-pressed='true'] {
+  border-color: var(--teal);
+  background: light-dark(#e1f3f4, #12363a);
+}
+.prenda[aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--teal);
+  color: var(--sobre);
+  font-weight: 900;
+}
+/* en pantallas anchas o echadas, el vestidor entero, con la lista sobre la pared libre de la derecha */
+@media (min-width: 900px), (min-width: 600px) and (orientation: landscape) {
+  .armario {
+    width: min(100%, max(640px, (100dvh - 170px) * 16 / 9));
+    margin: 0 auto;
+  }
+  .vestidor {
+    position: relative;
+    top: 0;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background-image: url(../img/armario/vestidor.webp);
+    --hemi: 34cqw;
+    --piso: 7.2cqw;
+    --alfombra: 0.255;
+    --entra: -0.06;
+  }
+  .ropero :is(.prenda, .btn) {
+    scroll-margin: 0;
+  }
+  .ropero {
+    position: absolute;
+    z-index: 2;
+    top: 4%;
+    right: 2%;
+    width: 35%;
+    max-height: 92%;
+    margin: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+.brillos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.brillos i {
+  position: absolute;
+  left: 49%;
+  top: 45%;
+  color: #ffd41f;
+  font-style: normal;
+  font-size: calc(var(--hemi) * 0.11);
+  line-height: 1;
+  text-shadow: 0 0 6px #fff3b0;
+  rotate: calc(var(--n) * 45deg);
+  animation: brillo 0.7s ease-out both;
+}
+@keyframes brillo {
+  from {
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, calc(var(--hemi) * -0.5)) scale(1);
+    opacity: 0;
+  }
+}
+/* El viaje: el casillero va en el cuarto, el fondo detrás de Hemi y la puerta delante; el hueco queda en --en (js/paseo.js:
+   0 a 1). Medidas, de la imagen de 1400 × 1700 */
+.casillero {
+  --ancho-c: calc(var(--hemi) * 1.22);
+  --hueco: 0.373;
+  position: absolute;
+  width: var(--ancho-c);
+  aspect-ratio: 1400 / 1700;
+  left: calc(
+    var(--saliente) + (100cqw - var(--hemi) - var(--saliente)) * var(--en) + var(--hemi) * 0.49 -
+      var(--ancho-c) * var(--hueco)
+  );
+  bottom: calc(var(--piso) + var(--hemi) * 0.03 - var(--ancho-c) * 0.079);
+  transform-origin: calc(var(--hueco) * 100%) 90%;
+  pointer-events: none;
+}
+.casillero.al-reves {
+  --hueco: 0.627;
+}
+.casillero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.casillero.al-reves img {
+  scale: -1 1;
+}
+/* abierta del todo, la puerta ya viene en la imagen del fondo; antes no debe verse */
+.fondo:not([data-estado='abierto']) img {
+  clip-path: inset(0 32.8% 0 0);
+}
+.puerta[data-estado='abierto'] > *,
+.puerta[data-estado='cerrado'] [data-estado='puerta'],
+.puerta[data-estado='puerta'] > :not([data-estado='puerta']) {
+  visibility: hidden;
+}
+.placa {
+  position: absolute;
+  left: calc(var(--hueco) * 100%);
+  top: 34.2%;
+  translate: -50% -50%;
+  color: #10232a;
+  font-weight: 900;
+  font-size: min(var(--hemi) * 0.06, var(--ancho-c) * 0.3 / var(--letras));
+  line-height: 1;
+  white-space: nowrap;
+}
+.viaje {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+  cursor: pointer;
+  font: inherit;
+  touch-action: none;
+}
+.viaje:focus-visible {
+  outline: 0; /* ocupa toda la pantalla: el foco lo marca la pista */
+}
+.pista {
+  position: absolute;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  translate: -50%;
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: #10232ad9;
+  color: #fff;
+  font-weight: 700;
+}
+.viaje:focus-visible .pista {
+  outline: 3px solid var(--gold);
+}
+.energia {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+.energia::before {
+  content: '';
+  position: absolute;
+  width: 420px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(190 250 255 / 0.85), rgb(120 235 245 / 0.45) 40%, transparent 68%);
+  animation: energia 0.8s ease-in both;
+}
+.energia i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #1c6d8c;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #a5dcf5 55%, #7cc4e6);
+  color: #14506a;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+  animation: burbuja-viaje 0.8s ease-out both;
+}
+.energia i:nth-child(1) {
+  --bx: -130px;
+}
+.energia i:nth-child(2) {
+  --bx: 96px;
+  scale: 0.8;
+}
+.energia i:nth-child(3) {
+  --bx: -70px;
+  scale: 0.6;
+}
+.energia i:nth-child(4) {
+  --bx: 50px;
+  scale: 1.1;
+}
+.energia i:nth-child(5) {
+  --bx: -100px;
+  scale: 1.2;
+}
+.energia i:nth-child(6) {
+  --bx: 130px;
+  scale: 0.7;
+}
+@keyframes energia {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+@keyframes burbuja-viaje {
+  from {
+    transform: translate(calc(var(--bx) * 0.4), 60px) scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: translate(var(--bx), -130px);
+  }
+}
+.fogonazo {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 260vmax;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 45%, #d9fbff 58%, transparent 70%);
+  animation: fogonazo 0.75s ease-in both;
+}
+@keyframes fogonazo {
+  from {
+    transform: scale(0);
+  }
+  45%,
+  60% {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.vaso {
+  position: absolute;
+  inset: 0;
+  background: #7d0f1f;
+}
+.tunel {
+  position: absolute;
+  inset: 0;
+  background: url(../img/armario/vaso.webp) center / cover;
+  animation: tunel 1.7s ease-in both;
+}
+@keyframes tunel {
+  to {
+    transform: scale(2.6) rotate(8deg);
+  }
+}
+.vuela {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(46vw, 46vh);
+  translate: -50% -50%;
+  animation: vuela 1.7s ease-in-out both;
+}
+.vuela .mascot {
+  display: block;
+  width: 100%;
+}
+@keyframes vuela {
+  from {
+    transform: scale(1.5) rotate(-14deg);
+  }
+  35% {
+    transform: translate(9%, -6%) scale(1) rotate(8deg);
+  }
+  70% {
+    transform: translate(-7%, 5%) scale(0.72) rotate(-8deg);
+  }
+  to {
+    transform: scale(0.04) rotate(20deg);
+  }
+}
+/* en celular y tableta, el cuarto va justo debajo de la portada */
+@media (max-width: 1023px) {
+  .cuarto {
+    order: -1;
+    grid-column: 1 / -1;
+    height: 420px; /* solo con min-height, 100cqh vale 0 y el fondo sale chico */
+  }
 }
 /* Pruébate: casillas del tiempo del simulacro, sin el marco del navegador */
 .f-reloj {
@@ -3823,13 +4582,6 @@ input[aria-invalid='true'] {
 .mascot.vivo.anim-monoculo .monoculo-lee {
   animation: monoculo-mira 5s var(--suave) infinite;
 }
-/* Patines: Hemi cruza la tarjeta por detrás del texto y los botones, y no se ve fuera de ella */
-.hero:has(> .anim-patina) {
-  overflow-x: clip;
-}
-.hero:has(> .anim-patina) > :is(div, button) {
-  z-index: 1;
-}
 .mascot.vivo .patines-soplo {
   animation: patines-soplo 0.32s ease-in-out infinite alternate;
 }
@@ -4229,19 +4981,8 @@ input[aria-invalid='true'] {
     stroke-dashoffset: -100;
   }
 }
-/* En una tablet angosta los gestos abren mucho los brazos: que no pisen el texto ni se salgan */
-@media (min-width: 641px) and (max-width: 920px) {
-  .hero .mascot {
-    scale: 0.86;
-  }
-}
 /* Sombrero de chalán (5 s): saluda, agarra el ala, levanta el sombrero y hace la venia. Aquí solo cambian los
    dibujos: el brazo, el cuerpo y el sombrero los mueve js/movimiento.js */
-@media (min-width: 641px) and (max-width: 1023px) {
-  .hero .mascot:has([data-accesorio='sombreroChalan']) {
-    translate: 22px; /* para que el sombrero en alto no pise el texto */
-  }
-}
 .mascot.vivo.anim-chalan .hemi-fase-0 {
   animation: chalan-reposo 5s step-end infinite;
 }
@@ -4336,7 +5077,7 @@ input[aria-invalid='true'] {
   transform-box: fill-box;
   transform-origin: center; /* de perfil hacia el otro lado se vuelve a voltear: la «Fe» se lee */
 }
-:is(.hero, .vitrina) .mascot.vivo .suero-voltea .pulsera-fe {
+.vitrina .mascot.vivo .suero-voltea .pulsera-fe {
   animation: suero-voltea 12s step-end infinite;
 }
 .mascot.vivo.anim-hierro .pulsera-brillo {
@@ -4949,12 +5690,6 @@ input[aria-invalid='true'] {
 }
 
 /* ---------- Hemi indignado (repaso atrasado, en Inicio) ---------- */
-.hero .hemi-zona {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-}
 .nube-hemi {
   position: relative;
   max-width: 280px;
@@ -4967,9 +5702,14 @@ input[aria-invalid='true'] {
   font-weight: 800;
   text-align: center;
 }
-.hero .nube-hemi {
-  margin: 0 0 6px;
-  opacity: 1;
+.anda .nube-hemi {
+  position: absolute;
+  bottom: 88%;
+  left: 50%;
+  translate: -50%;
+  width: max-content;
+  max-width: min(280px, 90cqw);
+  margin: 0;
 }
 /* colita hacia Hemi */
 .nube-hemi::after {
@@ -4983,19 +5723,4 @@ input[aria-invalid='true'] {
   border-right: 2px solid var(--ink);
   border-bottom: 2px solid var(--ink);
   transform: translateX(-50%) rotate(45deg);
-}
-@media (max-width: 640px) {
-  .hero .hemi-zona {
-    order: -1;
-  }
-  .hero .hemi-zona .mascot {
-    order: 0; /* la nube va arriba, Hemi debajo */
-  }
-}
-/* en celular y tableta, Hemi (o su nube) va debajo de los botones de la esquina */
-@media (max-width: 1023px) {
-  .hero > .mascot,
-  .hero .hemi-zona {
-    margin-top: 50px;
-  }
 }

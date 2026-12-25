@@ -18,7 +18,7 @@ const examen = (id, ts, nota) => ({
   total: 20,
 });
 // Lo que se lee en el tablero del Hemi que esté dentro de `donde`
-const tablero = (page, donde = '.hero') =>
+const tablero = (page, donde = '.cuarto') =>
   page.locator(`${donde} [data-accesorio="${ID}"]`).evaluate((g) => ({
     textos: [...g.querySelectorAll('text')].map((t) => t.textContent),
     sello: !!g.querySelector('.historia-sello'),

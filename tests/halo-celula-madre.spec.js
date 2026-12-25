@@ -45,7 +45,7 @@ test('en toda la vuelta las células no tapan nada, no se salen y no se enciman'
   await app.abrir({ estado: { owned: ['haloCelulaMadre'], equip: ['haloCelulaMadre'] } });
   const fallas = await page.evaluate(
     (puntos) => {
-      const svg = document.querySelector('.hero .mascot');
+      const svg = document.querySelector('.cuarto .mascot');
       // Solo gira el halo: el salto y el balanceo mueven a Hemi entero
       svg.getAnimations({ subtree: true }).forEach((a) => {
         if (a.animationName !== 'halo-orbita') a.cancel();
@@ -81,7 +81,7 @@ test('con reducir movimiento las células se quedan quietas y separadas', async 
   await app.abrir({ estado: { owned: ['haloCelulaMadre'], equip: ['haloCelulaMadre'] } });
   const xs = () =>
     page
-      .locator('.hero .halo-celula')
+      .locator('.cuarto .halo-celula')
       .evaluateAll((l) => l.map((g) => Math.round(g.getBoundingClientRect().x)));
   const antes = await xs();
   expect(new Set(antes).size).toBe(3);

@@ -8,7 +8,7 @@ const { tapadosPx } = require('./pixeles');
 
 const ID = 'sombreroChalan';
 const con = (...mas) => ({ owned: [ID, ...mas], equip: [ID, ...mas] });
-const HERO = '.hero svg.mascot';
+const HERO = '.cuarto svg.mascot';
 // Qué se ve en cada momento del saludo y hasta dónde llega el sombrero en la pantalla
 const saludo = (page, donde, tiempos) =>
   page.locator(donde).evaluate((svg, tiempos) => {
@@ -168,7 +168,7 @@ test('si el Inicio se vuelve a dibujar a medio saludo, sigue donde iba', async (
     primerInicio = performance.now() - 2000;
     route();
     const a = document
-      .querySelector('.hero .chalan-puesto')
+      .querySelector('.cuarto .chalan-puesto')
       .getAnimations()
       .find((a) => a.animationName === 'chalan-puesto');
     return a.currentTime;
@@ -177,23 +177,18 @@ test('si el Inicio se vuelve a dibujar a medio saludo, sigue donde iba', async (
   expect(ms).toBeLessThan(3000);
 });
 
-test('el sombrero en alto no pisa el texto ni se sale de la pantalla', async ({ app, page }) => {
+test('el sombrero en alto no se sale del cuarto', async ({ app, page }) => {
   await app.abrir({ estado: con() });
   const tiempos = Array.from({ length: 50 }, (_, i) => i * 100);
   for (const width of [320, 390, 640, 641, 800, 1024, 1280, 1600]) {
     await page.setViewportSize({ width, height: 700 });
     const r = await saludo(page, HERO, tiempos);
     const [min, techo, sobra] = await page.evaluate(() => {
-      const c = document.querySelector('.hero').getBoundingClientRect(),
-        texto = document.querySelector('.hero h1').parentElement.getBoundingClientRect();
-      const burbujas = [...document.querySelectorAll('.hero .hemi-burbuja')].map(
+      const c = document.querySelector('.cuarto').getBoundingClientRect();
+      const burbujas = [...document.querySelectorAll('.cuarto .hemi-burbuja')].map(
         (e) => e.getBoundingClientRect().right,
       );
-      return [
-        innerWidth > 640 ? texto.right : 0,
-        c.top,
-        Math.min(c.right, innerWidth) - Math.max(...burbujas),
-      ];
+      return [c.left, c.top, c.right - Math.max(...burbujas)];
     });
     expect.soft(Math.min(...r.map((x) => x.izq)), `${width} px, izquierda`).toBeGreaterThanOrEqual(min);
     expect.soft(sobra, `${width} px, derecha`).toBeGreaterThanOrEqual(0);
@@ -224,7 +219,7 @@ test('saluda solo de buen ánimo y con la mano izquierda libre', async ({ app, p
 
 test('con el porta-suero se ve también de perfil', async ({ app, page }) => {
   await app.abrir({ estado: con('portaSueroCompanero') });
-  await expect(page.locator('.hero .suero-voltea image[href*="chalan-perfil"]')).toHaveCount(1);
+  await expect(page.locator('.cuarto .suero-voltea image[href*="chalan-perfil"]')).toHaveCount(1);
 });
 
 test('con reducir movimiento lo lleva puesto y quieto', async ({ app, page }) => {

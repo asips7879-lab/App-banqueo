@@ -8,7 +8,7 @@ const { tapadosPx } = require('./pixeles');
 
 const ID = 'bisturiDorado';
 const PUESTO = { owned: [ID], equip: [ID] };
-const HERO = '.hero svg.mascot';
+const HERO = '.cuarto svg.mascot';
 // Hacia dónde apunta la hoja (0: arriba), a qué altura va la mano y si se ven los destellos
 const comoVa = (page, donde) =>
   page.locator(donde).evaluate((svg) => {

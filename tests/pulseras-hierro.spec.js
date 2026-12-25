@@ -8,7 +8,7 @@ const { tapadosPx } = require('./pixeles');
 
 const ID = 'pulserasHierro';
 const con = (...mas) => ({ owned: [ID, ...mas], equip: [ID, ...mas] });
-const HERO = '.hero svg.mascot';
+const HEMI = '.cuarto svg.mascot';
 
 test('las imágenes existen y pesan poco', () => {
   for (const n of ['pulsera', 'pulsera-fe', 'molecula-hierro'])
@@ -98,15 +98,15 @@ test('al abrir la app Hemi siente el poder una sola vez y sigue con su movimient
   page,
 }) => {
   await app.abrir({ estado: con(), reloj: true });
-  await expect(page.locator(HERO)).toHaveClass(/anim-hierro/);
+  await expect(page.locator(HEMI)).toHaveClass(/anim-hierro/);
   await page.clock.runFor(5100);
-  await expect(page.locator(HERO)).not.toHaveClass(/anim-hierro/);
-  await expect(page.locator(`${HERO} .pulsera-fe`)).toHaveCount(2);
+  await expect(page.locator(HEMI)).not.toHaveClass(/anim-hierro/);
+  await expect(page.locator(`${HEMI} .suero-frente .pulsera-fe`)).toHaveCount(2);
   await page.evaluate(() => {
     primerInicio -= 6000;
     route();
   });
-  await expect(page.locator(HERO)).not.toHaveClass(/anim-hierro/);
+  await expect(page.locator(HEMI)).not.toHaveClass(/anim-hierro/);
 });
 
 test('el gesto sale solo de buen ánimo y con las manos libres', async ({ app, page }) => {
@@ -126,37 +126,60 @@ test('el gesto sale solo de buen ánimo y con las manos libres', async ({ app, p
 test('con reducir movimiento las lleva puestas, quieto y sin onda', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await app.abrir({ estado: con() });
-  await expect(page.locator(`${HERO} .pulsera-fe`)).toHaveCount(2);
-  const r = await page.locator(HERO).evaluate((svg) => ({
+  await expect(page.locator(`${HEMI} .suero-frente .pulsera-fe`)).toHaveCount(2);
+  const r = await page.locator(HEMI).evaluate((svg) => ({
     mueve: svg.getAnimations({ subtree: true }).length,
     onda: svg.querySelectorAll('.hierro-onda').length,
   }));
   expect(r).toEqual({ mueve: 0, onda: 0 });
 });
 
-test('con el porta-suero camina de perfil con ellas, y la «Fe» se lee a la ida y a la vuelta', async ({
-  app,
-  page,
-}) => {
-  await app.abrir({ estado: con('portaSueroCompanero') });
-  const r = await page.locator(HERO).evaluate((svg) => {
-    const l = svg.getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().duration === 12000);
-    l.forEach((a) => a.pause());
-    return [3000, 9000].map((ms) => {
-      l.forEach((a) => (a.currentTime = ms));
-      const vistas = [...svg.querySelectorAll('.pulsera-fe')].filter((e) => {
-        for (; e !== svg; e = e.parentElement) if (getComputedStyle(e).opacity === '0') return false;
-        return true;
-      });
-      return { cuantas: vistas.length, alReves: vistas.filter((e) => e.getScreenCTM().a <= 0).length };
-    });
+for (const [nombre, mas, ida, vuelta] of [
+  ['con el porta-suero', ['portaSueroCompanero'], 1, 2], // a la ida el cuerpo tapa el brazo libre
+  ['sola', [], 2, 2],
+])
+  test(`camina de perfil con ellas, y la «Fe» se lee a la ida y a la vuelta: ${nombre}`, async ({
+    app,
+    page,
+  }) => {
+    await app.abrir({ estado: con(...mas) });
+    // fuera de la vista, Hemi no se mueve
+    await page.locator('.cuarto').evaluate((e) => e.scrollIntoView());
+    for (const [hasta, cuantas] of [
+      [1, ida],
+      [0, vuelta],
+    ]) {
+      const r = await page.evaluate(async (hasta) => {
+        detener(document.querySelector('.anda'));
+        const anda = document.querySelector('.anda'),
+          svg = anda.querySelector('svg'),
+          peor = { giro: 0, cuantas: [] };
+        anda.style.setProperty('--lugar', 1 - hasta);
+        caminar(anda, hasta);
+        while (!svg.classList.contains('camina')) await new Promise(requestAnimationFrame);
+        for (let i = 0; i < 40; i++) {
+          await new Promise(requestAnimationFrame);
+          const vistas = [...svg.querySelectorAll('.pulsera-fe')].filter((e) => {
+            for (; e !== svg; e = e.parentElement) if (getComputedStyle(e).opacity === '0') return false;
+            return true;
+          });
+          peor.cuantas.push(vistas.length);
+          for (const e of vistas) {
+            const m = e.getScreenCTM();
+            // al derecho (sin espejo) y derecha
+            peor.giro = Math.max(
+              peor.giro,
+              m.a * m.d - m.b * m.c > 0 ? Math.abs((Math.atan2(m.b, m.a) * 180) / Math.PI) : 180,
+            );
+          }
+        }
+        detener(anda);
+        return { giro: peor.giro, cuantas: [...new Set(peor.cuantas)] };
+      }, hasta);
+      expect(r.cuantas, `hacia ${hasta}`).toEqual([cuantas]);
+      expect(r.giro, `hacia ${hasta}`).toBeLessThan(12);
+    }
   });
-  // a la ida el cuerpo tapa el brazo libre
-  expect(r).toEqual([
-    { cuantas: 1, alReves: 0 },
-    { cuantas: 2, alReves: 0 },
-  ]);
-});
 
 test('se ganan con Policitemia vera, ya no están en el taller y van junto con lo de la mano', async ({
   app,

@@ -6,9 +6,9 @@ const path = require('path');
 const { test, expect, hemiEn } = require('./ayudantes');
 
 const PUESTO = { owned: ['martilloReflejos'], equip: ['martilloReflejos'] };
-const heroe = (page) => page.locator('.hero .mascot');
+const heroe = (page) => page.locator('.cuarto .mascot');
 // Deja el martillo quieto en un momento de su vuelta de 8 s
-const alSegundo = (page, s) => hemiEn(page, '.hero .mascot', s, 'martillo-');
+const alSegundo = (page, s) => hemiEn(page, '.cuarto .mascot', s, 'martillo-');
 // Qué se ve y dónde: el puño que lo lleva, la estrella, las chispas y cuánto sube el pie izquierdo
 const comoVa = (page) =>
   heroe(page).evaluate((svg) => {

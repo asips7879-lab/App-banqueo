@@ -6,7 +6,7 @@ const path = require('path');
 const { test, expect } = require('./ayudantes');
 
 const PUESTO = { owned: ['poloYoHemoglobina'], equip: ['poloYoHemoglobina'] };
-const polo = (page) => page.locator('.hero [data-accesorio="poloYoHemoglobina"]');
+const polo = (page) => page.locator('.cuarto [data-accesorio="poloYoHemoglobina"]');
 const animadas = (g) =>
   g.evaluate((e) =>
     e

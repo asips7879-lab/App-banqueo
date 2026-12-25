@@ -81,6 +81,7 @@ function guiaHtml() {
     6,
     'Monedas, tienda y botiquín',
     `<p>Con tus monedas compras <b>accesorios</b> para mí (gorros, lentes, batas…) y también <b>premios para ti</b>, que tú mismo eliges en la Tienda.</p>
+     <p>Me los pruebas en mi <b>Armario</b>: toca la percha de mi cuarto, en Inicio, o hazme clic derecho (en el celular, mantenme presionado).</p>
      <p>Cada vez que evoluciono se abren accesorios nuevos. Los que aún no te tocan salen como un <b>“?”</b> que se agrieta mientras subes de nivel; cuando llegas, se abre y ya lo puedes comprar.</p>
      <p>En el <b>botiquín</b> guardas:</p>
      <ul class="gu-lista">

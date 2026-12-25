@@ -317,6 +317,15 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/visor.py`
 - **Comprobar:** `npx playwright test tests/visor.spec.js --project=http --project=file`.
 
+## Fondo de Cachimbo (`campus.py`)
+
+- **Entra:** `docs/hemi/referencias/fondo-cachimbo/` (cinco láminas del campus sin gente y cinco con gente).
+- **Sale:** `img/fondos/cachimbo/`: el campus sin cielo, el cielo, lo que tapa a la gente (`farol`, `jardinera`), las aves y,
+  por personaje, el cuerpo y su tira de 12 cuadros de piernas (`-pasos`).
+- **Medidas:** el script imprime la `caja` de cada personaje para `FONDOS` (`js/fondos.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/campus.py [personajes | escenario | aves]`.
+- **Comprobar:** `npx playwright test tests/fondos.spec.js --project=http --project=file`.
+
 ## Zapatos de graduación (`zapatos.py`)
 
 - **Entra:** `docs/hemi/referencias/zapatos-graduacion/` (`zapato.webp`, con su propia transparencia; `hemi.webp` y

@@ -5,8 +5,8 @@
 
 ## Qué se ve
 
-- **Al abrir la app:** Hemi entra patinando por la derecha, cruza la tarjeta de Inicio con la estela detrás, sale por la
-  izquierda, vuelve a entrar, frena en su sitio y saluda (4 s). Pasa por detrás del texto y los botones.
+- **Al abrir la app:** Hemi entra patinando por la derecha, cruza su cuarto con la estela detrás, sale por la
+  izquierda, vuelve a entrar, frena en su sitio y saluda (4 s). Después pasea rodando, de perfil.
 - **Todos los días:** de buen ánimo se desliza un poquito a los lados y las ruedas giran lo que avanza.
 - **Tienda:** desde Especialista por 1020 monedas (precio y textos de siempre); patina en su sitio con la estela.
 - **Movimiento reducido:** los patines puestos y nada más.
@@ -23,4 +23,4 @@
 ## Plan (prueba primero, `tests/patines.spec.js`)
 
 - [x] Recorte (`docs/hemi/recorte/patines.py`), dibujo y pose (`js/mascota.js`), patinada, entrada y ruedas
-  (`js/movimiento.js`), estela y capas de la tarjeta (`css/estilos.css`), SPEC, README y todas las pruebas.
+  (`js/movimiento.js`), estela (`css/estilos.css`), SPEC, README y todas las pruebas.
