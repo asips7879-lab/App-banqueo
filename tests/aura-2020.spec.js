@@ -9,10 +9,11 @@ const ID = 'aura2020';
 const PUESTO = { owned: [ID], equip: [ID] };
 const HEMI = '.cuarto svg.mascot';
 
-test('la imagen del aura existe y pesa poco', () => {
-  expect(fs.statSync(path.join(__dirname, '..', 'img/accesorios/aura2020.webp')).size).toBeLessThan(
-    60 * 1024,
-  );
+test('las imágenes del aura existen y pesan poco', () => {
+  for (const n of ['aura2020', 'poder-pelo', 'poder-seria', 'poder-grito'])
+    expect(fs.statSync(path.join(__dirname, '..', `img/accesorios/${n}.webp`)).size, n).toBeLessThan(
+      60 * 1024,
+    );
 });
 
 test('se enciende solo el día en que saca 17 o más', async ({ app, page }) => {
@@ -50,27 +51,54 @@ test('va detrás de Hemi, y en calma respira', async ({ app, page }) => {
   expect(r).toEqual({ detras: true, anim: 'aura20-respira' });
 });
 
-test('el gesto: aprieta los puños, el aura crece y salta el «20», al compás', async ({ app, page }) => {
+test('se transforma al compás: serio con el pelo dorado, grito con el aura en alto y el «20»', async ({
+  app,
+  page,
+}) => {
   await app.abrir();
-  const [anims, dur, cabe] = await page.evaluate((id) => {
-    const pose = POSE_TIENDA[id];
-    document.querySelector('#view').innerHTML =
-      `<div style="width:240px;margin:60px">${hemi({ equip: [id], animo: pose.animo, pose, cls: 'vivo' })}</div>`;
-    const de = (c) => document.querySelector(`#view ${c}`);
-    const anims = ['aura20-llama', 'aura20-doble', 'aura20-nota'].map((c) => {
-      const s = getComputedStyle(de(`.${c}`));
-      return [s.animationName, parseFloat(s.animationDuration)];
-    });
-    // el «20» queda por encima de los ojos
-    const n = de('.aura20-nota').getBBox();
-    return [anims, POSES_FLUIDAS.veinte.dur, n.y + n.height < OJOS[0].y - OJOS[0].r];
+  const [duran, fotos, dur] = await page.evaluate((id) => {
+    const pose = POSE_TIENDA[id],
+      { dur } = POSES_FLUIDAS.veinte;
+    document.querySelector('#view').innerHTML = hemi({ equip: [id], animo: pose.animo, pose, cls: 'vivo' });
+    const svg = document.querySelector('#view svg'),
+      partes = ['poder-antes', 'poder-seria', 'poder-grito', 'poder-pelo', 'aura20-doble', 'aura20-nota'],
+      de = (c) => getComputedStyle(svg.querySelector(`.${c}`));
+    const duran = [...partes, 'aura20-llama'].map((c) => parseFloat(de(c).animationDuration));
+    const anims = svg.getAnimations({ subtree: true });
+    return [
+      duran,
+      [0.2, 1.5, 3, 4.6, 6.2].map((t) => {
+        anims.forEach((a) => {
+          a.pause();
+          a.currentTime = t * 1000;
+        });
+        return partes.filter((c) => +de(c).opacity > 0.9).join(' ');
+      }),
+      dur,
+    ];
   }, ID);
-  expect(anims).toEqual([
-    ['aura20-crece', dur],
-    ['aura20-dobla', dur],
-    ['aura20-nota', dur],
+  expect(new Set(duran)).toEqual(new Set([dur]));
+  expect(fotos).toEqual([
+    'poder-antes',
+    'poder-seria poder-pelo',
+    'poder-grito poder-pelo aura20-doble',
+    'poder-grito poder-pelo aura20-doble aura20-nota',
+    'poder-antes',
   ]);
-  expect(cabe).toBe(true);
+});
+
+test('con algo en la cabeza se transforma sin el pelo', async ({ app, page }) => {
+  await app.abrir();
+  const partes = (...equip) =>
+    page.evaluate(
+      ([id, equip]) => {
+        document.body.innerHTML = hemi({ equip: [id, ...equip], pose: POSE_TIENDA[id] });
+        return ['pelo', 'grito'].map((c) => !!document.querySelector(`.poder-${c}`));
+      },
+      [ID, equip],
+    );
+  expect(await partes()).toEqual([true, true]);
+  expect(await partes('birrete')).toEqual([false, true]);
 });
 
 test('al abrir la app la enciende, también con algo en la mano derecha', async ({ app, page }) => {
@@ -99,13 +127,20 @@ test('camina de perfil con ella, ajustada a su silueta', async ({ app, page }) =
   expect(r[1]).toBeLessThan(0.75);
 });
 
-test('con movimiento reducido se queda quieta y sin «20»', async ({ app, page }) => {
+test('con movimiento reducido se queda quieta y no se transforma', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await app.abrir({ estado: PUESTO });
   const llama = page.locator(`${HEMI} .aura20-llama`);
   await expect(llama).toHaveCSS('animation-name', 'none');
   await expect(llama).toBeVisible();
-  await expect(page.locator(`${HEMI} .aura20-nota`)).toHaveCount(0);
+  // tampoco se transforma: en la pose del gesto se ve su cara de siempre
+  const r = await page.evaluate((id) => {
+    document.body.innerHTML = hemi({ equip: [id], pose: POSE_TIENDA[id], cls: 'vivo' });
+    return ['antes', 'seria', 'grito', 'pelo'].map(
+      (c) => getComputedStyle(document.querySelector(`.poder-${c}`)).opacity,
+    );
+  }, ID);
+  expect(r).toEqual(['1', '0', '0', '0']);
 });
 
 test('está a la venta en la tienda', async ({ app, page }) => {

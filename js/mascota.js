@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, ambo_circulacion.py, monoculo.py, estetoscopio.py, patines.py y aura2020.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, ambo_circulacion.py, monoculo.py, estetoscopio.py, patines.py, aura2020.py y aura2020_transforma.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -96,6 +96,13 @@ const DESTELLO_IMG = [-4.94, -3.33, 9.88, 9.88];
 const FOCO = 32.5;
 const ZAPATO_IMG = [-9.12, -12.46, 39.77, 21.46]; // en coordenadas del zapato
 const AURA20_IMG = [13.0, -6.0, 218.96, 219.52];
+// Transformación con el Aura de 20/20: el pelo dorado y las dos caras de la secuencia de Jorge
+const PODER_IMG = {
+  pelo: [35.77, -61.06, 171.94, 129.58],
+  seria: [72.85, 41.2, 85.18, 102.8],
+  grito: [48.0, 41.2, 134.87, 116.8],
+};
+const poderImg = (n) => imagen(`img/accesorios/poder-${n}.webp`, PODER_IMG[n]);
 const ESTETO_TUBO = [48.86, 75.64, 132.29, 76.05];
 const ESTETO_CAMPANA = [-12.57, -16.16, 25.13, 28.8]; // desde su centro, que está en (115, 161)
 const BOTA_IMG = [-13.27, -33.97, 32.39, 45.03]; // en coordenadas del zapato
@@ -880,17 +887,17 @@ const BRAZOS = {
     gi: 'aro',
     gd: 'suelta',
   },
-  // Aprieta los puños a los lados para encender el aura
-  carga: {
+  // Los dos puños en alto, a los lados: la transformación con el Aura de 20/20
+  poder: {
     i: [
-      [55, 122],
-      [14, 128],
+      [55, 124],
       [28, 164],
+      [10, 128],
     ],
     d: [
       [181, 123],
-      [224, 130],
-      [212, 166],
+      [210, 163],
+      [226, 127],
     ],
     dObjeto: [
       [181, 126],
@@ -4630,9 +4637,7 @@ const POSE_TIENDA = {
   libreta: { animo: 'pensando', boca: 'sonrisa', brazos: 'anota', anim: 'anim-anota' },
   aura2020: {
     animo: 'sonriente',
-    ojos: 'entrecerrados',
-    boca: 'sonrisa',
-    brazos: 'carga',
+    brazos: 'poder',
     extra: 'veinte',
     anim: 'anim-veinte',
   },
@@ -4698,14 +4703,14 @@ const EFECTOS = {
   veinte: () =>
     '<g class="aura20-nota" opacity="0">' +
     textoSvg(
-      36,
-      34,
+      4,
+      0,
       '20',
       40,
       '#FFD21F',
-      `stroke="${LINEA}" stroke-width="7" stroke-linejoin="round" paint-order="stroke" transform="rotate(-10 36 22)"`,
+      `stroke="${LINEA}" stroke-width="7" stroke-linejoin="round" paint-order="stroke" transform="rotate(-10 4 -12)"`,
     ) +
-    cordel('M16 45 Q36 37 58 38', '#FFD21F', 2.4) +
+    cordel('M-16 11 Q4 3 26 4', '#FFD21F', 2.4) +
     '</g>',
   brilloMandibula: () => {
     const d = 'M86 108 C90 140 100 158 118 160 C136 160 150 145 155 124';
@@ -5237,9 +5242,14 @@ function hemi({
   s += cuerpoHemi(p, k, mewing) + (salud === 'hierro' ? granulosHierro() : '');
   if (quitaN95)
     s += `<g class="n95-marca" transform="translate(${N95_EN[0] + GIRO} ${N95_EN[1]})">${n95('n95-marca')}</g>`; // en la piel, bajo la ropa
+  // Con el Aura de 20/20 se transforma: su cara se cambia por la seria y luego por la del grito (css, .poder-*)
+  const poder = a.anim === 'anim-veinte' && !indignado;
+  if (poder)
+    s += ['seria', 'grito'].map((n) => `<g class="poder-${n}" opacity="0">${poderImg(n)}</g>`).join(''); // bajo la ropa
   s += capa('cuerpo');
   if (dePerfil) s += '<g class="suero-cara">';
   s += `<g transform="translate(${GIRO} 0)">`; // la cara, en 3/4
+  if (poder) s += '<g class="poder-antes">';
   if (!mewing)
     s += ojeras(
       etapa,
@@ -5290,6 +5300,7 @@ function hemi({
         ? `<g class="hemi-boca-fin" opacity="0">${bocaHemi(a.bocaFin, k + 'f')}</g>`
         : '') +
       (conMorsa ? '</g>' : '');
+  if (poder) s += '</g>';
   // La cinta del fotocheck y la corbata pasan por debajo de la N95; con el bigote de morsa, todo lo del cuello
   const bajoCara =
     conMorsa ||
@@ -5355,6 +5366,8 @@ function hemi({
   s +=
     `<g transform="translate(${GIRO} 0)">${conVisor ? '' : capa('ojos')}</g>` +
     `<g class="hemi-cabeza${pelo ? ' hemi-pelo' : ''}">${frente(capa('cabeza'))}</g>` +
+    // con algo en la cabeza no le sale el pelo
+    (poder && !de('cabeza').length ? `<g class="poder-pelo" opacity="0">${poderImg('pelo')}</g>` : '') +
     capa('halo');
   if (pelo) s += burbujas;
   if (delante) s += brazosSvg;
