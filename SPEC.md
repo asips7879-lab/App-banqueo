@@ -51,7 +51,7 @@ Especificación técnica de la aplicación de banqueo de preguntas médicas. Re�
 | Tipografía | Google Fonts **Nunito** (400, 600, 800, 900) | Fallback `system-ui, sans-serif`. Es lo único que se carga desde fuera. |
 | Gráficos | SVG en línea generado por JS | Hemi por capas (`js/mascota.js`), íconos de navegación y logo. Sin imágenes externas. Las referencias de diseño de Jorge están en `docs/hemi/` (no las carga la app). |
 | Estilos | CSS propio con variables y `light-dark()` | Tema claro u oscuro según `data-theme` en `<html>`: empieza en claro, sin mirar el del equipo, y se cambia con el botón junto al "?" de Inicio. Se guarda por dispositivo en `localStorage['banqueo-jorg-tema']`, fuera de la partida. |
-| Navegación | Rutas por hash | `#inicio`, `#banquear`, `#repaso`, `#tienda`, `#progreso`, `#ajustes`. |
+| Navegación | Rutas por hash | `#inicio`, `#armario` (desde Inicio), `#banquear`, `#repaso`, `#tienda`, `#progreso`, `#ajustes`. |
 | Hosting en línea | Artifact de claude.ai | Publicado desde los dos archivos (`index.html` + `preguntas.js`). Corre en un iframe con CSP: no permite `alert/confirm/prompt`, descargas, ni `fetch` a otros dominios. Por eso los diálogos están construidos dentro de la página y el respaldo es por texto copiable. |
 | Pruebas | Playwright (`@playwright/test` 1.63.0, solo para desarrollo) | Suite en `tests/` (`npm test`): 255 pruebas (28 de noviembre de 2026) por `http://` y por `file://`, con banco de prueba propio, fecha simulada y 0 errores de consola exigidos. Más capturas para revisión visual (`npm run capturas`). Ver sección 7. |
 | Validador del banco | `scripts/validar.js` (Node, sin dependencias) | `npm run validar`: resumen por curso y dificultad, errores (formato, tildes, clave, ids) y avisos (sin explicación, cursos escritos de dos formas). |
@@ -67,7 +67,7 @@ Especificación técnica de la aplicación de banqueo de preguntas médicas. Re�
 | `--line` | `#dbe6e7` | `#24393a` | Bordes |
 | `--teal` | `#0b6f78` | `#2bb0ba` | Color principal (verde quirófano) |
 | `--teal2` | `#0e8a95` | `#1d8790` | Botones y acentos |
-| `--hero` | `#9CC6E0` (azul glaciar) | `#C9B6FF` (Soft Lilac) | Fondo del recuadro de Hemi en Inicio y de la cabecera de la guía |
+| `--hero` | `#9CC6E0` (azul glaciar) | `#C9B6FF` (Soft Lilac) | Fondo del recuadro de la barra de XP en Inicio y de la cabecera de la guía |
 | `--sobre-hero` | `#10232a` | `#0a0910` | Texto sobre `--hero`, que es claro en los dos temas |
 | `--red` | `#e11d48` | `#e11d48` | Rojo hemoglobina (mascota, botón peligroso) |
 | `--gold` | `#e9a400` | `#e9a400` | Monedas, botones de recompensa |
@@ -81,7 +81,8 @@ Todo texto sobre un relleno de color llega a 4,5:1 en los dos temas (lo comprueb
 - En móvil la barra de navegación está fija abajo, con íconos.
 - Desde 1024 px pasa a la parte superior derecha del encabezado, solo texto, y el encabezado reserva espacio a la derecha. (Hasta la fase 2 era desde 900 px; entre 900 y 1023 px los enlaces chocaban con el nivel y las monedas.)
 - El contenido ocupa hasta 1680 px de ancho (`--ancho`), para que los textos de las tarjetas de Inicio no queden apretados en pantallas grandes.
-- Bajo 640 px el hero se apila en una columna, con la mascota primero.
+- **Inicio** (24 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-24-inicio-armario-design.md`): arriba, el nombre, la barra de XP y los botones; debajo, Meta de hoy, Misiones y el cuarto de Hemi (tercera tarjeta; en celular y tableta va antes que las otras dos).
+- **Barra de XP de Inicio:** gruesa, con degradado `#E4A303` → `#FFD41F` y la punta más clara, que brilla; "Banquear ahora" lleva el mismo degradado. Cada 5 s se asoman 2 o 3 mini Hemis con caras distintas (`ASOMAN` en `js/vistas/inicio.js`), por arriba o, boca abajo, por debajo.
 - Las animaciones se desactivan con `prefers-reduced-motion`.
 
 ---
@@ -163,9 +164,13 @@ Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno
 
 **Hemi fluido y expresiones** (23 de diciembre de 2026). Las caras calcan las 9 láminas de emociones de Jorge y los movimientos siguen sus videos (saludo, salto y celebración). `js/movimiento.js` mueve cuerpo, brazos, piernas y cara cuadro a cuadro: `PARTITURAS` tiene los tiempos de cada ánimo. Los brazos se doblan y la mano llega con retraso, las rodillas ceden y los pies quedan en el piso. `POSES_FLUIDAS` hace lo mismo con las poses de la tienda (corre, baila, toma café, anota…). En las poses por escenas (medalla de platino, cara de mewing, escudo y halo) el brazo cruza de una escena a otra y el CSS cambia guante, ojos y efecto. El martillo, la linterna de pupilas y el charco de las botas tienen su partitura. Es la regla para todos los accesorios, también los que vengan: `tests/hemi.spec.js` falla si uno no se mueve así. El CSS conserva parpadeo, mirada, burbujas y efectos. Con `prefers-reduced-motion` queda el dibujo quieto.
 
-**Aire arriba al saltar** (15 de diciembre de 2026): el Hemi de Inicio (30 px de margen arriba; 20 px en celular), el de la explicación (`.fb-hemi`) y el de Resultados (`.res-hemi`) tienen aire encima, para que lo que lleva en la cabeza (hasta el sombrero de mago) no se corte al saltar. El indignado no salta y no lo lleva.
+**Hemi en su cuarto** (24 de diciembre de 2026). En Inicio, Hemi vive en la tercera tarjeta y la recorre de lado a lado, lleve lo que lleve (`js/paseo.js`): se detiene, saluda, mira al cursor y vuelve a caminar, de perfil y con los brazos al compás (partitura `paseo` de `js/movimiento.js`); con un accesorio sin dibujo de lado, de frente con los ojos hacia donde va. No camina dormido, agotado ni indignado, ni con movimiento reducido.
 
-**Dos gestos seguidos al abrir la app** (24 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-24-dos-gestos-design.md`). En Inicio, una vez por apertura, sonriente o feliz, Hemi hace los gestos de la tienda (`POSE_TIENDA`) de los dos últimos accesorios que se puso, uno después del otro (unos 10 s), y vuelve a su pose de siempre. Los elige `gestosInicio()` (`js/mascota.js`): los gestos iguales van una vez; se salta el que necesita una mano ocupada; el del termómetro sale solo con 7 días de racha; la cara de mewing o la melena, que siguen en reposo, cuentan como el segundo. Los brazos pasan de un gesto a otro en medio segundo. Con movimiento reducido no hay gestos.
+**Fondo vivo por etapa** (24 de diciembre de 2026; `js/fondos.js`, diseño en `docs/superpowers/specs/2026-12-24-fondo-cachimbo-design.md`). Cachimbo tiene el campus al atardecer: la cámara sigue a Hemi, siete grupos caminan por los senderos y otros conversan, y se mueven el cielo, las aves y las hojas. Quieto con movimiento reducido. Externo, Interno, Residente y Especialista llevan uno provisional hasta que lleguen sus láminas.
+
+**Aire arriba al saltar** (15 de diciembre de 2026): el de la explicación (`.fb-hemi`) y el de Resultados (`.res-hemi`) tienen aire encima, para que lo que lleva en la cabeza (hasta el sombrero de mago) no se corte al saltar. El indignado no salta y no lo lleva.
+
+**Dos gestos seguidos al abrir la app** (24 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-24-dos-gestos-design.md`). En Inicio, una vez por apertura, sonriente o feliz, Hemi hace los gestos de la tienda (`POSE_TIENDA`) de los dos últimos accesorios que se puso, uno después del otro (unos 10 s), y vuelve a su pose de siempre; recién entonces empieza a caminar por su cuarto. Si lo mandan al Armario a medio gesto, lo deja y va. Los elige `gestosInicio()` (`js/mascota.js`): los gestos iguales van una vez; se salta el que necesita una mano ocupada; el del termómetro sale solo con 7 días de racha; la cara de mewing o la melena, que siguen en reposo, cuentan como el segundo. Los brazos pasan de un gesto a otro en medio segundo. Con movimiento reducido no hay gestos.
 
 **Reposo con la melena** (15 de diciembre de 2026): en Inicio, con la melena al viento puesta y ánimo sonriente o feliz, Hemi usa la pose de la melena de la tienda (`poseInicio()` en `js/mascota.js`): se pasa la mano por el pelo, entrecierra los ojos y guiña al final de cada pasada (cada 2,6 s). El guiño es un segundo juego de ojos (`ojosFin`) que el CSS alterna de golpe, para que nunca se vean dos caras a la vez. Mientras tanto, piernas y sombra quedan quietas. Con `prefers-reduced-motion` queda quieto, entrecerrado y sin guiño.
 
@@ -207,7 +212,7 @@ Referencias de Jorge en `docs/hemi/`. Hemi es un **eritrocito bicóncavo** lleno
 
 **Lentes de profesor de anatomía** (23 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-23-lentes-profesor-design.md`). La ilustración de Jorge (`img/accesorios/lentes-profesor.webp`) va a media altura, con el marco bajo las pupilas (baja un poco más si Hemi tiene los ojos a medio cerrar). Al fallar una pregunta «Fácil», en la explicación los lentes resbalan una vez, sube una ceja y Hemi mira por encima del marco (ojos `sospecha`); con las demás dificultades pone su cara de siempre. En la tienda la mirada se repite sin parar. Con movimiento reducido aparece ya mirando por encima.
 
-**Porta-suero compañero** (23 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-23-porta-suero-design.md`). La ilustración de Jorge (`img/accesorios/suero-*.webp`): Hemi rodea el tubo con la mano izquierda. En Inicio camina con él de izquierda a derecha y de vuelta, de perfil y mirando hacia donde va (dibujo en código a partir de sus hojas `perfil-*`; los pasos los da `js/movimiento.js`), con la bolsa meciéndose y goteo lento. El perfil incluye lo que se gana por etapa (batas, estetoscopio, libreta, birrete) y la mochila; con otro accesorio, que no tiene dibujo de lado, camina de frente con los ojos hacia donde va. Dormido o agotado no camina; en tableta Hemi sale más chico para tener sitio. En las preguntas se queda quieto y gotea rápido. Con Hemi feliz (meta cumplida, buena nota) la bolsa sonríe, con corazones. En la tienda se turnan el goteo lento, el rápido y la carita. Con movimiento reducido queda quieto, con una gota a la vista.
+**Porta-suero compañero** (23 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-23-porta-suero-design.md`). La ilustración de Jorge (`img/accesorios/suero-*.webp`): Hemi rodea el tubo con la mano izquierda. En Inicio camina con él por su cuarto, de perfil y mirando hacia donde va (dibujo en código a partir de sus hojas `perfil-*`), con la bolsa meciéndose y goteo lento. El perfil incluye lo que se gana por etapa (batas, estetoscopio, libreta, birrete) y la mochila; con otro accesorio, que no tiene dibujo de lado, camina de frente con los ojos hacia donde va. En las preguntas se queda quieto y gotea rápido. Con Hemi feliz (meta cumplida, buena nota) la bolsa sonríe, con corazones. En la tienda se turnan el goteo lento, el rápido y la carita. Con movimiento reducido queda quieto, con una gota a la vista.
 
 **Bata manchada de café** (23 de diciembre de 2026; diseño en `docs/superpowers/specs/2026-12-23-bata-cafe-design.md`). La ilustración de Jorge (`img/accesorios/bata-cafe*.webp` y `cafe-mancha-*.webp`): bata blanca de manga corta con 5 lapiceros en el bolsillo. La mancha depende de los exámenes terminados hoy, contados en «Mis bancos» (práctica y simulacro; el repaso no cuenta): gotita con 0, pequeña con 1, mediana con 2 y enorme con 3 o más; al día siguiente vuelve a la gotita. En Resultados crece con un rebote y Hemi se sorprende unos 3 segundos, más cuanto mayor es la mancha (ojos y boca `asombro0` a `asombro3`); luego vuelve a la cara de su nota. En la tienda pasan las cuatro manchas, cada una con su cara. Con la cara de mewing no hay sorpresa. Con movimiento reducido la mancha cambia de tamaño sin rebote y Hemi conserva la cara de su nota.
 
@@ -503,6 +508,10 @@ Se revisan después de cada respuesta, examen, cierre de día y cambio de salud.
 - **Regalo de bienvenida:** cada usuario empieza con **5 pastillas de sulfato ferroso** en el botiquín (aviso al abrir la app por primera vez). Se entrega una sola vez por usuario: también a quien ya usaba la app antes de este cambio, pero no se repite al reiniciar el progreso. Las siguientes se compran en la Tienda (`REGALO_BIENVENIDA` en `js/reglas.js`).
 - Los consumibles que tienes se usan desde Inicio (tarjeta "Meta de hoy") o desde la Tienda.
 
+**Armario** (vista `#armario`, `js/vistas/armario.js`; 24 de diciembre de 2026). Hemi en su vestidor y, por zona, los accesorios que ya son suyos: un toque se lo pone y otro se lo quita (`alternarAccesorio`, uno por zona, como en la Tienda), con un giro y brillos. Sin accesorios, manda a la Tienda. Las imágenes son de Jorge (`img/armario/`).
+- **Se llega** con la percha del cuarto, con clic derecho sobre Hemi o manteniéndolo presionado medio segundo.
+- **El viaje** (unos 9 s): aparece el casillero con su nombre, Hemi camina hasta él, entra y se despide; el casillero brilla y desaparece, Hemi vuela por un vaso sanguíneo y sale por el casillero del vestidor. Un toque, Escape o cambiar de pantalla lo salta; con movimiento reducido va directo. El cartel "Hora de repasar" espera a que llegue.
+
 ### 3.11 Progreso (vista `#progreso`)
 
 - Ocho tarjetas: respondidas, % de aciertos totales, mejor racha de aciertos, días de racha, exámenes terminados, mejor nota (20+ preguntas), preguntas distintas en la memoria y premios canjeados.
@@ -599,6 +608,9 @@ app-banqueo/
 │   ├── logica.js         ← ensureDaily, cerrarDias, salud, animo, hemiAhora, gain, checkLog, bloqueo y comprarAccesorio (tienda por etapas), consumibles, record, resultadoExamen, cerrarExamen
 │   ├── nube.js           ← Nube: cuentas (registro, entrar, recuperar, salir, borrar) y sincronización con Supabase
 │   ├── mascota.js        ← hemi({ etapa, salud, animo, equip, extra, ctx, cls }): Hemi en SVG por capas
+│   ├── movimiento.js     ← partituras: el movimiento fluido de Hemi
+│   ├── fondos.js         ← FONDOS: el fondo vivo del cuarto, por etapa
+│   ├── paseo.js          ← la caminata de Hemi por su cuarto, y la cámara del fondo
 │   ├── cuaderno.js       ← datos del Cuaderno de errores: agregar, nota personal, archivar, quitar, lista de repaso
 │   ├── vistas/
 │   │   ├── inicio.js     ← vInicio
@@ -606,6 +618,7 @@ app-banqueo/
 │   │   ├── banquear.js   ← vBanquear, startQuiz, renderQuiz, pick, setConf, doConfirm, fbHtml, next, finishQuiz, renderResults
 │   │   ├── repaso.js     ← vRepaso (incluye la tarjeta del cuaderno)
 │   │   ├── tienda.js     ← vTienda
+│   │   ├── armario.js    ← vArmario y el viaje por el casillero
 │   │   ├── progreso.js   ← vProgreso
 │   │   ├── ajustes.js    ← vAjustes
 │   │   ├── cuaderno.js   ← vCuaderno (#cuaderno): lista, filtros, edición y preguntas externas
@@ -740,6 +753,10 @@ Las condiciones y los premios de los 12 logros, tal como están en la sección 3
 ### Pedido por Jorge (22 de diciembre de 2026)
 
 Colores nuevos de Inicio y botón de tema: claro (el original) con azul glaciar y blanco polar; oscuro con Soft Lilac e Ink Black (paleta, sección 2).
+
+### Pedido por Jorge (24 de diciembre de 2026)
+
+Inicio nuevo (barra grande, Hemi en su cuarto) y Armario. **Falta**, con las imágenes que enviará Jorge: el fondo del cuarto por etapa, las reacciones de Hemi según la parte que le toquen y su enojo al pasar de 8 clics ("Ya basta, ponte a banquear mejor"), que se le quita banqueando.
 
 ### Decisiones abiertas
 

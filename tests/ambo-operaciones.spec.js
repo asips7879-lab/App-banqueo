@@ -53,7 +53,7 @@ test('fuera del examen, guantes blancos; durante el examen y su explicación, de
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // el dibujo quieto
   await app.abrir({ estado: PUESTO });
-  expect(await manos(page, '.hero')).toEqual(['blanco', 'blanco']);
+  expect(await manos(page, '.cuarto')).toEqual(['blanco', 'blanco']);
   await empezar(page);
   expect(await manos(page, '.mini-hemi')).toEqual(['latex', 'latex']);
   await page.locator('.opt').first().click();

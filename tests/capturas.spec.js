@@ -8,7 +8,7 @@ const { test, expect, HOY, dia, neutro, entradaBanco, entradaExterna } = require
 const { NubeFalsa } = require('./nube-falsa');
 
 const DIR = path.join(__dirname, 'capturas');
-const VISTAS = ['inicio', 'banquear', 'repaso', 'tienda', 'progreso', 'ajustes'];
+const VISTAS = ['inicio', 'armario', 'banquear', 'repaso', 'tienda', 'progreso', 'ajustes'];
 
 // Un progreso "de uso real" para que las vistas no salgan vacías.
 const ESTADO = {
