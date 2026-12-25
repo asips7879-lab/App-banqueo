@@ -3869,9 +3869,8 @@ body.sin-sesion header .pill {
   background: linear-gradient(#cdeaf1, #e6f6f4 66%, #cfe3d3 66%, #dcebdd);
 }
 /* Fondo vivo (js/fondos.js): una lámina de 2000 × 1125 que tapa el cuarto y se corre con Hemi (--camara, como su
-   --lugar). --u es un píxel de la lámina */
+   --lugar) */
 .paisaje {
-  --u: calc(max(100cqw, 100cqh * 16 / 9) / 2000);
   --campo: min(var(--u) * 2000 - 100cqw, 120cqw); /* lo que recorre la cámara; también en js/paseo.js */
   position: absolute;
   inset: 0;
@@ -3893,7 +3892,7 @@ body.sin-sesion header .pill {
   position: absolute;
   display: block;
 }
-.campus > img:first-child {
+.escena > img:first-child {
   width: 100%;
 }
 .cielo {
@@ -3912,7 +3911,8 @@ body.sin-sesion header .pill {
     translate: 3.75%;
   }
 }
-.capa-fondo .tapa {
+.capa-fondo :is(.tapa, .trabaja, .parte) {
+  position: absolute;
   left: calc(var(--u) * var(--x));
   top: calc(var(--u) * var(--y));
   width: calc(var(--u) * var(--w));
@@ -4067,8 +4067,268 @@ body.sin-sesion header .pill {
     opacity: 0;
   }
 }
+/* Externo: por las ventanas pasan nubes; cada quien trabaja en su sitio */
+.externo {
+  background: linear-gradient(#c9c4bb, #e9dcc0 40%, #b98a55 66%, #d8cfbe 72%);
+}
+.externo .cielo > img:first-child {
+  top: calc(var(--u) * 100);
+  left: -7.5%;
+  width: 125%;
+  animation: nubes-pasan 150s linear infinite;
+}
+@keyframes nubes-pasan {
+  to {
+    translate: -50%;
+  }
+}
+.trabaja > img:first-child {
+  width: 100%;
+}
+.mece,
+.parte {
+  animation: mece var(--dura) ease-in-out infinite alternate;
+}
+@keyframes mece {
+  from {
+    rotate: calc(var(--giro) * -0.5);
+  }
+  to {
+    rotate: calc(var(--giro) * 0.5);
+  }
+}
+/* al microscopio: mira, se aparta un momento y vuelve */
+.mira {
+  animation: mira var(--dura) ease-in-out infinite;
+}
+@keyframes mira {
+  0%,
+  55%,
+  100% {
+    rotate: 0deg;
+  }
+  15%,
+  35% {
+    rotate: calc(var(--giro) * 0.15);
+  }
+  68%,
+  88% {
+    rotate: var(--giro);
+  }
+}
+/* el profesor señala, va al otro lado de la pizarra, se voltea y señala desde ahí */
+.pasea {
+  animation: pasea var(--dura) linear infinite;
+}
+@keyframes pasea {
+  0%,
+  34% {
+    translate: -18%;
+    scale: 1;
+  }
+  37% {
+    translate: -27% -1.4%;
+  }
+  40% {
+    translate: -36%;
+  }
+  43% {
+    translate: -45%;
+    scale: 1;
+  }
+  50% {
+    translate: -45%;
+    scale: 1;
+    animation-timing-function: step-start;
+  }
+  50.1%,
+  84% {
+    translate: -45%;
+    scale: -1 1;
+  }
+  87% {
+    translate: -36% -1.4%;
+  }
+  90% {
+    translate: -27%;
+  }
+  93%,
+  99.9% {
+    translate: -18%;
+    scale: -1 1;
+  }
+}
+.baila {
+  animation: baila var(--dura) ease-in-out infinite;
+}
+@keyframes baila {
+  0%,
+  100% {
+    rotate: -5deg;
+  }
+  25%,
+  75% {
+    translate: 0 -5%;
+  }
+  50% {
+    rotate: 5deg;
+  }
+}
+.brinca {
+  animation: brinca var(--dura) ease-in-out infinite;
+}
+@keyframes brinca {
+  0%,
+  50%,
+  70%,
+  90%,
+  100% {
+    translate: 0;
+    scale: 1;
+  }
+  20% {
+    rotate: 3deg;
+  }
+  40% {
+    rotate: -2deg;
+  }
+  54%,
+  74% {
+    scale: 1.04 0.94;
+  }
+  62%,
+  81% {
+    translate: 0 -8%;
+    scale: 0.98 1.03;
+  }
+}
+/* de puntitas hacia las batas */
+.estira {
+  animation: estira var(--dura) ease-in-out infinite alternate;
+}
+@keyframes estira {
+  0%,
+  25% {
+    scale: 1;
+  }
+  75%,
+  100% {
+    scale: 0.985 1.045;
+  }
+}
+.burbuja {
+  position: absolute;
+  left: calc(var(--u) * 1622);
+  top: calc(var(--u) * 548);
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  border: max(0.5px, var(--u) * 1.2) solid #8f3f7c;
+  border-radius: 50%;
+  background: #e07fc6;
+  opacity: 0;
+  animation: burbuja-sube 2.4s ease-out infinite;
+}
+.burbuja:nth-of-type(2) {
+  left: calc(var(--u) * 1629);
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  border-color: #8a5a1f;
+  background: #f0ad5a;
+  animation-delay: -0.6s;
+}
+.burbuja:nth-of-type(3) {
+  left: calc(var(--u) * 1625);
+  border-color: #5c7a1a;
+  background: #b5d94a;
+  animation-delay: -1.2s;
+}
+.burbuja:nth-of-type(4) {
+  left: calc(var(--u) * 1631);
+  animation-delay: -1.8s;
+}
+@keyframes burbuja-sube {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+  50% {
+    translate: -60% -320%;
+  }
+  100% {
+    opacity: 0;
+    translate: 40% -640%;
+    scale: 1.15;
+  }
+}
+.gota {
+  position: absolute;
+  left: calc(var(--u) * 834);
+  top: calc(var(--u) * 564);
+  width: calc(var(--u) * 5);
+  height: calc(var(--u) * 7);
+  border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  background: #3f8fc4;
+  animation: gota-cae 2.2s ease-in infinite;
+}
+@keyframes gota-cae {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  40%,
+  50% {
+    opacity: 1;
+    translate: 0;
+    scale: 1;
+  }
+  75% {
+    opacity: 1;
+    translate: 0 260%;
+  }
+  76%,
+  100% {
+    opacity: 0;
+    translate: 0 260%;
+  }
+}
+/* la página que pasa el morado: gira sobre el lomo del libro */
+.pagina {
+  position: absolute;
+  left: calc(var(--u) * 1580);
+  top: calc(var(--u) * 682);
+  width: calc(var(--u) * 27);
+  height: calc(var(--u) * 9);
+  border: max(0.5px, var(--u) * 1.2) solid #33302c;
+  border-radius: 0 40% 0 0;
+  background: #fbf7ea;
+  transform-origin: 0 100%;
+  animation: pagina-pasa 5.5s ease-in-out infinite;
+}
+@keyframes pagina-pasa {
+  0%,
+  70% {
+    rotate: -30deg;
+    opacity: 0;
+  }
+  72% {
+    opacity: 1;
+  }
+  90% {
+    rotate: -158deg;
+    opacity: 1;
+  }
+  92%,
+  100% {
+    rotate: -158deg;
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .paisaje :is(img, i) {
+  .paisaje * {
     animation: none !important;
   }
 }
@@ -4076,7 +4336,14 @@ body.sin-sesion header .pill {
 .vestidor {
   --hemi: min(300px, 58cqw);
   --saliente: 0px; /* lo que asoma a la izquierda de Hemi */
-  --piso: max(72px, 20%); /* a qué altura pisa: por encima del botón del Armario */
+  --piso: max(72px, 20%); /* a qué altura pisa */
+}
+.cuarto {
+  --u: calc(max(100cqw, 100cqh * 16 / 9) / 2000); /* un píxel de la lámina del fondo */
+}
+/* en el laboratorio las mesas llegan hasta 157 px del borde de la lámina: pisa más abajo, delante de ellas */
+.cuarto:has(.externo) {
+  --piso: calc(var(--u) * 128);
 }
 .anda {
   position: absolute;
@@ -4095,16 +4362,35 @@ body.sin-sesion header .pill {
   --hemi: min(280px, 50cqw);
   --saliente: calc(var(--hemi) * 0.2);
 }
+/* Al tocarlo reacciona (js/reacciones.js). Con el teclado, el botón que lo cubre; el puntero pasa de largo */
+.cuarto .hemi-inclina {
+  cursor: pointer;
+}
+.anda .tocar {
+  position: absolute;
+  inset: 12% 8% 8%;
+  border: 0;
+  border-radius: 28px;
+  background: none;
+  pointer-events: none;
+}
+/* el dibujo que no se ve, de frente o de perfil, no recibe el clic */
+.anda .suero-perfil,
+.anda .camina:has(.suero-perfil) .suero-frente {
+  pointer-events: none;
+}
+.anda .camina .suero-perfil {
+  pointer-events: auto;
+}
 /* mantener presionado a Hemi lleva al Armario: que no salga la lupa ni el menú del celular */
 .cuarto .mascot {
+  -webkit-tap-highlight-color: transparent;
   touch-action: pan-y;
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
 }
 .cuarto .ayuda-btn {
-  top: auto;
-  bottom: 14px;
   width: 52px;
   height: 52px;
   display: grid;
@@ -6137,14 +6423,20 @@ input[aria-invalid='true'] {
   font-weight: 800;
   text-align: center;
 }
+/* pegada al lado que toque para no salirse del cuarto (--lugar) ni quedar detrás de la percha, a la derecha */
 .anda .nube-hemi {
+  --corre: calc(max(0, var(--lugar) - 0.5) * 144px - (1 - var(--lugar)) * 8px);
   position: absolute;
   bottom: 88%;
-  left: 50%;
-  translate: -50%;
+  left: calc(var(--hemi) * var(--lugar) - var(--corre));
+  translate: calc(var(--lugar) * -100%);
   width: max-content;
-  max-width: min(280px, 90cqw);
+  max-width: min(280px, 72cqw);
   margin: 0;
+  text-wrap: balance;
+}
+.anda .nube-hemi::after {
+  left: calc(var(--hemi) * (0.5 - var(--lugar)) + var(--corre) + var(--lugar) * 100%);
 }
 /* colita hacia Hemi */
 .nube-hemi::after {
