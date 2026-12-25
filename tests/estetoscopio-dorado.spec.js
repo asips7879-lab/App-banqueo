@@ -78,7 +78,7 @@ test('al abrir la app se escucha, salvo con la izquierda ocupada', async ({ app,
 test('con movimiento reducido cuelga quieto, sin estela ni ondas', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await app.abrir({ estado: PUESTO });
-  const svg = page.locator('.hero svg.mascot');
+  const svg = page.locator('.cuarto svg.mascot');
   await expect(svg.locator('.esteto-campana')).toHaveCSS('animation-name', 'none');
   for (const e of await svg.locator('.esteto-estela, .esteto-ondas, .esteto-chispa').all())
     await expect(e).toHaveCSS('opacity', '0');
