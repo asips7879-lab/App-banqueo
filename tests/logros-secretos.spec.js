@@ -216,7 +216,8 @@ test('6.ª etapa: solo con el logro, y con la meta y las misiones de Especialist
   await app.cambiarFecha(dia(1));
   await page.reload();
   expect((await como())[0]).toBe(5);
-  expect((await app.estado()).daily.etapa).toBe(5);
+  // se guarda como Especialista: una pestaña con la versión de antes no conoce la 6.ª y no podría dibujar el Inicio
+  expect((await app.estado()).daily.etapa).toBe(4);
 });
 
 test('con dibujo, las prendas de jefe se ponen solas', async ({ app, page }) => {

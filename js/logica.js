@@ -23,7 +23,8 @@ function ensureDaily() {
     // de 30+ preguntas / en un simulacro de 40+.
     S.daily = {
       date: t,
-      etapa: stageOf(levelInfo(S.xp).l),
+      // Jefe de servicio usa las misiones de Especialista; una pestaña con la versión de antes no conoce la 6.ª
+      etapa: Math.min(stageOf(levelInfo(S.xp).l), ETAPA_JEFE - 1),
       n: 0,
       ok: 0,
       run: 0,
