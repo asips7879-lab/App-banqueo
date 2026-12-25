@@ -58,7 +58,7 @@ const GESTOS_TOQUE = {
     jugueton: 'brillantes asombro1',
     hierro: 'brillantes grande',
     palido: 'cansados asombro0',
-    blanco: 'cansados triste',
+    blanco: 'tristes triste',
     triste: 'tristes asombro0',
     molesto: { brazos: 'manotazo', mueve: 'manotazo', cara: 'enojados recta' },
   },

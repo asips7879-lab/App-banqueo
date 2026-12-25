@@ -52,7 +52,7 @@ const def = () => ({
   colorEsteto: 'rosado', // color del estetoscopio arcoíris
   bancos: [], // "Mis bancos": exámenes resueltos { id, ts, fecha, ids, modo, nota, total, cursos, veces }
   // Contadores de los logros del 24 de diciembre de 2026
-  marcas: [], // logros de un solo momento ya cumplidos (rce, manoCirujano, simulacroFuego, hemostasia)
+  marcas: [], // logros de un solo momento ya cumplidos (rce, manoCirujano…), secretos cumplidos antes de tiempo y 'secretos' (ya revelados)
   cofreRacha: { ultimo: '', dias: 0 }, // días seguidos abriendo el cofre de misiones
   ultimaNota20: null, // nota del último examen de 20+ (práctica o simulacro)
   examenes17: 0, // exámenes de 20+ con 17 o más

@@ -85,20 +85,30 @@ test('reacciona en todos los colores, cada uno a su ritmo, y vuelve a su ánimo'
   for (const [nombre, estado] of Object.entries(ESTADOS)) {
     await app.abrir({ estado: neutro(estado) });
     const r = await page.evaluate((partes) => {
-      const cara = (svg) => svg.querySelector('.suero-cara').innerHTML.replace(/(id|url\()[^ )]*/g, ''),
-        anda = document.querySelector('.cuarto .anda'),
-        svg = () => anda.querySelector('svg.mascot');
+      // la cara recién dibujada, sin lo que ya movió el motor
+      const cara = (pose) => {
+        const caja = document.createElement('div');
+        caja.innerHTML = hemiDeInicio(pose);
+        return caja.querySelector('.suero-cara').innerHTML.replace(/(id|url\()[^ )]*/g, '');
+      };
       vInicio();
-      const antes = cara(svg()),
+      const antes = cara(),
         guardado = JSON.stringify(S);
       const caras = partes.map((p) => {
         const a = document.querySelector('.cuarto .anda');
         toquesHemi.n = 0;
         tocarHemi(a, p);
         const s = a.querySelector('svg.mascot');
-        return [s.dataset.toca === p, cara(s) !== antes, s.dataset.salud, s.dataset.animo, s.partitura.dur];
+        const { pose } = reaccionHemi(p, { animo: animo(), salud: salud(), equip: S.equip });
+        return [
+          s.dataset.toca === p,
+          cara(pose) !== antes,
+          s.dataset.salud,
+          s.dataset.animo,
+          s.partitura.dur,
+        ];
       });
-      return { caras, igual: JSON.stringify(S) === guardado };
+      return { caras, estable: cara() === antes, igual: JSON.stringify(S) === guardado };
     }, PARTES);
     const salud = nombre === 'rojo' ? 'normal' : nombre;
     for (const [i, [toca, cambia, color]] of r.caras.entries()) {
@@ -106,6 +116,7 @@ test('reacciona en todos los colores, cada uno a su ritmo, y vuelve a su ánimo'
       expect(cambia, `${nombre}: cara de ${PARTES[i]}`).toBe(true);
       expect(color).toBe(salud);
     }
+    expect(r.estable, 'la comparación de caras sirve').toBe(true);
     expect(r.igual, 'no toca la partida').toBe(true);
     ritmo[nombre] = r.caras[PARTES.indexOf('barriga')][4];
     await expect(hemi(page)).not.toHaveAttribute('data-toca', { timeout: 5000 });

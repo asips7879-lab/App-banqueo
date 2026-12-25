@@ -75,7 +75,11 @@ function guiaHtml() {
     5,
     'Crezco contigo',
     `<p>Con la XP subes de nivel, y en algunos niveles evoluciono y estreno ropa:</p>
-     <div class="gu-etapas">${STAGES.map((s, i) => dibujo({ etapa: i, equip: prendasDeEtapa(i), animo: 'feliz' }, `<b>${s.n}</b><br>nivel ${s.min}`)).join('')}</div>`,
+     <div class="gu-etapas">${STAGES.filter((s) => !s.secreta)
+       .map((s, i) =>
+         dibujo({ etapa: i, equip: prendasDeEtapa(i), animo: 'feliz' }, `<b>${s.n}</b><br>nivel ${s.min}`),
+       )
+       .join('')}</div>`,
   )}
   ${seccion(
     6,
