@@ -403,3 +403,11 @@ papel de al lado; solo se ve un instante, mientras se mueve.
 - **Medidas:** el script imprime `ESTETO_TUBO` y `ESTETO_CAMPANA` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/estetoscopio.py`
 - **Comprobar:** `npx playwright test tests/estetoscopio-dorado.spec.js --project=http --project=file`.
+
+## Estela de oxígeno (`oxigeno.py`)
+
+- **Entra:** `docs/hemi/referencias/estela-oxigeno/` (`feliz.webp`, `traviesa.webp`, `asustada.webp` y `pop.webp`, con su
+  propia transparencia; `hemi.webp` y `hemi-camina.webp` son solo referencia).
+- **Sale:** `img/accesorios/oxigeno-*.webp`, con el mismo lienzo, para cambiar de cara sin moverse.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/oxigeno.py`
+- **Comprobar:** `npx playwright test tests/estela-oxigeno.spec.js --project=http --project=file`.
