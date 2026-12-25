@@ -10,7 +10,7 @@ const PUESTO = { owned: [ID], equip: [ID] };
 const HEMI = '.cuarto svg.mascot';
 
 test('las imágenes del aura existen y pesan poco', () => {
-  for (const n of ['aura2020', 'poder-pelo', 'poder-seria', 'poder-grito'])
+  for (const n of ['aura2020', 'poder-pelo', 'poder-seria', 'poder-grito', 'poder-furia'])
     expect(fs.statSync(path.join(__dirname, '..', `img/accesorios/${n}.webp`)).size, n).toBeLessThan(
       60 * 1024,
     );
@@ -61,7 +61,15 @@ test('se transforma al compás: serio con el pelo dorado, grito con el aura en a
       { dur } = POSES_FLUIDAS.veinte;
     document.querySelector('#view').innerHTML = hemi({ equip: [id], animo: pose.animo, pose, cls: 'vivo' });
     const svg = document.querySelector('#view svg'),
-      partes = ['poder-antes', 'poder-seria', 'poder-grito', 'poder-pelo', 'aura20-doble', 'aura20-nota'],
+      partes = [
+        'poder-antes',
+        'poder-seria',
+        'poder-grito',
+        'poder-furia',
+        'poder-pelo',
+        'aura20-doble',
+        'aura20-nota',
+      ],
       de = (c) => getComputedStyle(svg.querySelector(`.${c}`));
     const duran = [...partes, 'aura20-llama'].map((c) => parseFloat(de(c).animationDuration));
     const anims = svg.getAnimations({ subtree: true });
@@ -82,7 +90,7 @@ test('se transforma al compás: serio con el pelo dorado, grito con el aura en a
     'poder-antes',
     'poder-seria poder-pelo',
     'poder-grito poder-pelo aura20-doble',
-    'poder-grito poder-pelo aura20-doble aura20-nota',
+    'poder-furia poder-pelo aura20-doble aura20-nota',
     'poder-antes',
   ]);
 });
@@ -136,11 +144,11 @@ test('con movimiento reducido se queda quieta y no se transforma', async ({ app,
   // tampoco se transforma: en la pose del gesto se ve su cara de siempre
   const r = await page.evaluate((id) => {
     document.body.innerHTML = hemi({ equip: [id], pose: POSE_TIENDA[id], cls: 'vivo' });
-    return ['antes', 'seria', 'grito', 'pelo'].map(
+    return ['antes', 'seria', 'grito', 'furia', 'pelo'].map(
       (c) => getComputedStyle(document.querySelector(`.poder-${c}`)).opacity,
     );
   }, ID);
-  expect(r).toEqual(['1', '0', '0', '0']);
+  expect(r).toEqual(['1', '0', '0', '0', '0']);
 });
 
 test('está a la venta en la tienda', async ({ app, page }) => {

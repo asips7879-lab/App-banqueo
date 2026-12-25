@@ -1146,7 +1146,7 @@ const POSES_FLUIDAS = {
     boca: [[0, 0.9], [2, 0.85], [2.5, 1.12], [3.4, 1.12], [4.4, 0.9]],
   },
   // Aura de 20/20: se transforma (secuencia de Jorge; css, .poder-*). Le sale el pelo dorado y se pone serio, con los
-  // puños abajo; a los 2,2 s grita y tiembla, y a los 3,6 s alza los dos puños
+  // puños abajo; a los 2,2 s grita y tiembla, y a los 3,7 s, con los ojos en blanco, alza los dos puños
   veinte: {
     dur: 6.4,
     x: [[0, 0], [2.2, 0], ...Array.from({ length: 36 }, (_, n) => [red2(2.3 + n * 0.08), n % 2 ? 1 : -1]), [5.3, 0]],
@@ -1767,6 +1767,7 @@ function armarHemi(svg, calmado, part = partituraDe(svg, calmado)) {
     alza: conRuedas,
     alto: conRuedas && numeros(conRuedas.getAttribute('transform'))[1],
     estela: svg.querySelector('.patines-estela'),
+    oxigeno: svg.querySelector('.oxigeno'),
     // Las poses de correr no pisan: si la partitura no salta, van siempre en el aire
     corre,
     volando: corre && !part.aire,
@@ -1956,6 +1957,98 @@ function ponerBrazo(b, ps, giro) {
   const lleva = `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(giro - b.giro0).toFixed(2)}) translate(${-mx} ${-my})`;
   b.mano.setAttribute('transform', lleva);
   return lleva;
+}
+
+// ---------- Estela de oxígeno ----------
+// Las burbujas brotan donde está Hemi y se quedan en ese lugar del cuarto: suben, se asustan y revientan
+const OXIGENO = {
+  cada: 1.5, // parado, segundos entre una y otra
+  trecho: 33, // andando, unidades de Hemi entre una y otra…
+  seguidas: 0.3, // …y segundos, como mínimo
+  susto: 0.95,
+  pop: 0.45,
+  // x, y, diámetro, segundos de vida, lo que sube por segundo y cara, por turnos
+  parado: [
+    [24, 160, 38, 5.4, 20, 'feliz'],
+    [220, 192, 28, 3.2, 12, 'traviesa'],
+    [22, 164, 32, 5.4, 20, 'traviesa'],
+    [221, 190, 26, 3.2, 12, 'feliz'],
+  ],
+  andando: [
+    [62, 124, 40, 3.1, 8, 'feliz'], // x, hacia atrás desde el centro
+    [62, 162, 32, 3.1, 8, 'traviesa'],
+    [62, 88, 28, 3.1, 8, 'traviesa'],
+    [62, 143, 35, 3.1, 8, 'feliz'],
+  ],
+};
+function brotar(o, capa, s, [x, y, d, vida, sube, cara]) {
+  capa.insertAdjacentHTML(
+    'beforeend',
+    `<g class="oxigeno-burbuja" data-n="${o.n}"><g>${[cara, 'asustada', 'pop'].map(oxigenoImg).join('')}</g>` +
+      '<text text-anchor="middle" font-size="15" font-weight="900" font-style="italic" fill="#0B5F58" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">¡pop!</text></g>',
+  );
+  o.burbujas.push({ g: capa.lastElementChild, n: o.n++, nace: s, x: x + o.piso, y, d, vida, sube });
+  o.ultima = s;
+}
+// s: segundos del reloj; viaje: lo que se corre Hemi dentro de su dibujo (los patines)
+function soplarOxigeno({ svg, oxigeno: capa }, s, viaje) {
+  const { tramo } = svg.parentElement || {};
+  if (!capa.estado) {
+    const previa = svg.sigue?.querySelector('.oxigeno'); // el Hemi del gesto anterior le deja las suyas
+    capa.replaceChildren(...(previa?.estado ? previa.children : []));
+    capa.estado = previa?.estado;
+  }
+  const o = (capa.estado ||= { burbujas: [], n: 0, piso: 0, va: 0, lugar: viaje, brote: viaje, antes: s });
+  // Empieza como si ya llevara un rato
+  if (!o.n) for (let i = 3; i > 0; i--) brotar(o, capa, s - i * OXIGENO.cada, OXIGENO.parado[o.n % 4]);
+  // Estuvo detenido: siguen donde iban
+  const pasa = s - o.antes;
+  if (pasa > 1) {
+    o.ultima += pasa;
+    for (const b of o.burbujas) b.nace += pasa;
+  }
+  o.antes = s;
+  // Lo que Hemi lleva caminado por su cuarto (js/paseo.js)
+  if (tramo !== o.tramo) Object.assign(o, { tramo, va: 0 });
+  const va = tramo
+    ? tramo.anim.effect.getComputedTiming().progress * tramo.largo * Math.sign(tramo.hasta - tramo.desde)
+    : 0;
+  o.piso += va - o.va;
+  o.va = va;
+  const lugar = o.piso + viaje,
+    corrio = lugar - o.lugar,
+    anda = Math.abs(corrio) > 25 * pasa; // los patines, parado, lo mecen más despacio
+  o.lugar = lugar;
+  if (anda && Math.abs(lugar - o.brote) > OXIGENO.trecho && s - o.ultima > OXIGENO.seguidas) {
+    const [atras, ...otros] = OXIGENO.andando[o.n % 4];
+    brotar(o, capa, s, [118 - Math.sign(corrio) * atras + viaje, ...otros]);
+    o.brote = lugar;
+  } else if (!anda && s - o.ultima > OXIGENO.cada) {
+    const [x, ...otros] = OXIGENO.parado[o.n % 4];
+    brotar(o, capa, s, [x + viaje, ...otros]);
+    o.brote = lugar;
+  }
+  o.burbujas = o.burbujas.filter((b) => {
+    const edad = s - b.nace,
+      p = (edad - b.vida) / OXIGENO.pop, // reventando, de 0 a 1
+      q = 1 + (edad - b.vida) / OXIGENO.susto, // asustada, de 0 a 1
+      k = Math.min(1, edad / 0.4);
+    if (p >= 1) return b.g.remove(); // undefined: sale de la lista
+    const e = Math.min(edad, b.vida),
+      x = b.x - o.piso + 3 * Math.sin(e * 1.9 + b.n) + (q > 0 && p <= 0 ? 1.1 * Math.sin(edad * 55) : 0),
+      y = b.y - b.sube * e,
+      infla = p > 0 ? 1.55 - 0.55 * (1 - p) ** 2 : 1 + 0.16 * Math.max(0, q),
+      d = b.d * infla * (1 - (1 - k) ** 3 + 0.18 * Math.sin(k * Math.PI)),
+      [burbuja, letras] = b.g.children,
+      cara = p > 0 ? 2 : q > 0 ? 1 : 0;
+    burbuja.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${d.toFixed(2)})`);
+    [...burbuja.children].forEach((im, i) =>
+      im.setAttribute('opacity', i === cara ? Math.min(1, 2.2 * (1 - Math.max(0, p))).toFixed(2) : 0),
+    );
+    letras.setAttribute('transform', `translate(${x.toFixed(2)} ${(y + 5 - 6 * Math.max(0, p)).toFixed(2)})`);
+    letras.setAttribute('opacity', p > 0 ? Math.min(1, 2.5 * (1 - p)).toFixed(2) : 0);
+    return true;
+  });
 }
 
 // Pone a Hemi como va en el segundo t de su partitura
@@ -2317,7 +2410,11 @@ function enlazar(h, antes, fin, t0 = h.part.inicio || 0) {
         const { vueltas, dur } = x.h.part;
         if (vueltas && ahora - x.desde >= vueltas * dur * 1000 && !svg.classList.contains('tienda'))
           Object.assign(x, { h: calmar(x.h, svg), desde: ahora });
-        if (x.visible) moverHemi(x.h, segundo(x, ahora));
+        if (x.visible) {
+          const t = segundo(x, ahora);
+          moverHemi(x.h, t);
+          if (x.h.oxigeno) soplarOxigeno(x.h, ahora / 1000, x.h.curvas.viaje(t)[0]);
+        }
       }
     corriendo = quedan && !calma.matches ? requestAnimationFrame(cuadro) : 0;
   };

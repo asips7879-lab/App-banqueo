@@ -408,8 +408,16 @@ papel de al lado; solo se ve un instante, mientras se mueve.
 
 - **Entra:** `docs/hemi/referencias/aura-2020/aura.webp`, con su propia transparencia (`hemi.webp` es solo referencia).
 - **Sale:** `img/accesorios/aura2020.webp`: la llama, sin el resplandor ni los destellos.
-- **La transformación** (`aura2020_transforma.py`): de `transforma-1.webp` y `transforma-3.webp`, sobre fondo claro, salen
-  `poder-pelo.webp`, `poder-seria.webp` y `poder-grito.webp`. `transforma-2.webp` es solo referencia.
+- **La transformación** (`aura2020_transforma.py`): de `transforma-1.webp` a `-3.webp`, sobre fondo claro, salen
+  `poder-pelo.webp` y las caras `poder-seria.webp`, `poder-grito.webp` y `poder-furia.webp`.
 - **Medidas:** los scripts imprimen `AURA20_IMG` y `PODER_IMG` (`js/mascota.js`).
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/aura2020.py` (y lo mismo con `aura2020_transforma.py`)
 - **Comprobar:** `npx playwright test tests/aura-2020.spec.js --project=http --project=file`.
+
+## Estela de oxígeno (`oxigeno.py`)
+
+- **Entra:** `docs/hemi/referencias/estela-oxigeno/` (`feliz.webp`, `traviesa.webp`, `asustada.webp` y `pop.webp`, con su
+  propia transparencia; `hemi.webp` y `hemi-camina.webp` son solo referencia).
+- **Sale:** `img/accesorios/oxigeno-*.webp`, con el mismo lienzo, para cambiar de cara sin moverse.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/oxigeno.py`
+- **Comprobar:** `npx playwright test tests/estela-oxigeno.spec.js --project=http --project=file`.

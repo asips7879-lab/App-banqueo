@@ -3096,6 +3096,9 @@ svg.mascot.leyenda {
 .mascot.vivo .poder-grito {
   animation: poder-grito 6.4s step-end infinite;
 }
+.mascot.vivo .poder-furia {
+  animation: poder-furia 6.4s step-end infinite;
+}
 .mascot.vivo .aura20-nota {
   animation: aura20-nota 6.4s ease-out infinite;
 }
@@ -3274,10 +3277,19 @@ svg.mascot.leyenda {
 }
 @keyframes poder-grito {
   0%,
-  87.5% {
+  58.5% {
     opacity: 0;
   }
   35.5% {
+    opacity: 1;
+  }
+}
+@keyframes poder-furia {
+  0%,
+  87.5% {
+    opacity: 0;
+  }
+  58.5% {
     opacity: 1;
   }
 }
