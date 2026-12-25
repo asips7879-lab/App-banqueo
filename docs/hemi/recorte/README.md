@@ -348,3 +348,12 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 `img/accesorios/bisturi.webp` desde `docs/hemi/referencias/bisturi-dorado/bisturi.webp` (fondo verde).
 
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/bisturi.py`. Imprime `BISTURI_IMG` para `js/mascota.js`.
+
+## Monóculo del diagnóstico diferencial (`monoculo.py`)
+
+- **Entra:** `docs/hemi/referencias/monoculo/` (`aro.webp` y `cadena.webp`, con su propia transparencia; `hemi.webp` y
+  `hemi-larga.webp` son solo referencia).
+- **Sale:** `img/accesorios/monoculo.webp` y `monoculo-cadena.webp`.
+- **Medidas:** el script imprime las cajas de `MONOCULO_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/monoculo.py`
+- **Comprobar:** `npx playwright test tests/monoculo.spec.js --project=http --project=file`.
