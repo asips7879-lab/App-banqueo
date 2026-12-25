@@ -1,16 +1,26 @@
 // Fondo vivo del cuarto de Hemi (la tarjeta .cuarto del Inicio), uno por etapa, con las láminas de Jorge. Es más ancho que
-// la tarjeta y sigue a Hemi cuando camina (js/paseo.js). Las piezas las fabrican docs/hemi/recorte/campus.py (Cachimbo) y
-// laboratorio.py (Externo). Todo va en píxeles de la lámina (2000 × 1125); en pantalla, cada uno mide --u (css).
+// la tarjeta y sigue a Hemi cuando camina (js/paseo.js). Las piezas las fabrican docs/hemi/recorte/campus.py (Cachimbo),
+// laboratorio.py (Externo) y hospital.py (Interno). Todo va en píxeles de la lámina (2000 × 1125); en pantalla, cada uno mide
+// --u (css).
 
-// `escena`, de atrás hacia delante. Hay tres clases:
+// `escena`, de atrás hacia delante. Hay cuatro clases:
 // - Quien camina: caja, que imprime el recortador [ancho, alto, dónde empiezan las piernas, cuánto avanza por ciclo]; mide, su
 //   tamaño en k = 1 (el dibujo siempre mira a la derecha); va, su sendero; carril, cuánto más abajo camina; desde, por dónde
 //   empieza (0 a 1). Con `en` en vez de `va`, conversa en su sitio: x, y y k. Con `deja`, sale del puesto de ese otro, vuelve
-//   y se queda `queda` milisegundos.
+//   y se queda `queda` milisegundos. Con `cada`, sale una vez en ese tiempo. ciclo, si da los pasos más lento que CICLO.
+// - Lo que rueda: rueda, su vuelta, con el segundo delante de cada punto; va en dos copias, y `cerca` es la que pasa por delante.
 // - Quien trabaja en su sitio: hace, su animación (css); giro, sus grados, y dura, sus segundos; sitio, su caja en la lámina;
 //   eje, alrededor de qué punto; y partes, lo que mueve aparte: [nombre, caja dentro de la suya, eje, grados, segundos].
 // - Lo que tapa a la gente: archivo y caja en la lámina.
 // Cada punto de un sendero: x, y de los pies, y k, el tamaño según lo lejos que está.
+const AMBULANCIA = {
+  quien: 'ambulancia',
+  caja: [330, 182, 0, 0],
+  mide: 0.66,
+  rueda: 'glorieta',
+  cada: 48000,
+  desde: 40 / 48,
+};
 const FONDOS = [
   {
     // Cachimbo: el campus al atardecer
@@ -169,6 +179,127 @@ const FONDOS = [
       },
     ],
   },
+  {
+    // Interno: la entrada del hospital, de día
+    lugar: 'interno',
+    sueltos: '<i class="hoja"></i>'.repeat(5),
+    senderos: {
+      // de la puerta, por la vereda y detrás del letrero, al parque de la izquierda
+      parque: [
+        [985, 664, 0.36],
+        [930, 683, 0.43],
+        [800, 712, 0.62],
+        [590, 722, 0.68],
+        [400, 713, 0.62],
+        [250, 700, 0.55],
+        [165, 680, 0.44],
+        [215, 656, 0.36],
+        [340, 640, 0.3],
+        [420, 632, 0.27],
+      ],
+      // del borde izquierdo, por la plaza, y de rampa a rampa hasta la puerta
+      plaza: [
+        [-250, 1014, 1.5],
+        [0, 985, 1.42],
+        [440, 930, 1.3],
+        [860, 895, 1.2],
+        [1285, 830, 1.03],
+        [1065, 682, 0.42],
+        [1000, 664, 0.36],
+      ],
+      // de la derecha, por la calle, a la puerta
+      calle: [
+        [2220, 733, 0.76],
+        [1900, 748, 0.8],
+        [1700, 783, 0.9],
+        [1500, 802, 0.95],
+        [1290, 796, 0.94],
+        [1065, 682, 0.42],
+        [1000, 664, 0.36],
+      ],
+      paradero: [
+        [1690, 660, 0.36],
+        [1790, 688, 0.45],
+        [1960, 712, 0.55],
+        [2070, 720, 0.58],
+      ],
+      // segundo, x, y y k
+      glorieta: [
+        [0, 1307, 679, 0.85],
+        [2, 1180, 688, 0.9],
+        [3.2, 1045, 702, 1],
+        [4, 978, 719, 1.1],
+        [4.5, 965, 735, 1.2],
+        [5.3, 1030, 760, 1.33],
+        [6.3, 1190, 782, 1.47],
+        [7.3, 1390, 792, 1.53],
+        [8.3, 1590, 784, 1.5],
+        [9.2, 1750, 764, 1.4],
+        [9.9, 1850, 742, 1.28],
+        [10.4, 1872, 726, 1.17],
+        [11, 1820, 706, 1.05],
+        [12, 1670, 687, 0.92],
+        [13, 1500, 676, 0.87],
+        [14, 1380, 676, 0.85],
+        [15.2, 1307, 679, 0.85],
+      ],
+    },
+    // Cada 48 s: la ambulancia da la vuelta (del 0 al 15), entra la camilla (11), llega la familia (22), sale quien va con
+    // muletas (26) y sale la silla (29). La app se abre en el 40. Así nadie está en la calle cuando pasa la ambulancia y
+    // siempre hay alguien a la izquierda.
+    escena: [
+      { quien: 'bata', hace: 'mece', giro: 2, dura: 2.6, sitio: [1100, 609, 30, 62] },
+      { quien: 'bata-ella', hace: 'mece', giro: 3, dura: 1.9, sitio: [1164, 609, 23, 56] },
+      { quien: 'bata-el', hace: 'mece', giro: -2, dura: 2.3, sitio: [1184, 607, 25, 58] },
+      { quien: 'celeste', hace: 'baila', dura: 2.4, sitio: [1520, 614, 24, 36] },
+      {
+        quien: 'paramedico',
+        caja: [80, 111, 74, 44],
+        mide: 1.5,
+        va: 'paradero',
+        vuelve: true,
+        desde: 0.3,
+      },
+      {
+        quien: 'doctor',
+        caja: [144, 230, 164, 116],
+        mide: 0.92,
+        va: 'parque',
+        vuelve: true,
+        cada: 24000,
+        desde: 21 / 24,
+      },
+      {
+        quien: 'muletas',
+        caja: [224, 283, 138, 80],
+        mide: 0.93,
+        ciclo: 1500,
+        va: 'parque',
+        carril: 10,
+        cada: 48000,
+        desde: 14 / 48,
+      },
+      ['letrero', 364, 630, 294, 120],
+      ['farol', 653, 538, 37, 207],
+      ['banca', 689, 696, 127, 54],
+      AMBULANCIA,
+      ['isla', 1177, 558, 431, 158],
+      { ...AMBULANCIA, cerca: true },
+      { quien: 'camilla', caja: [616, 442, 246, 176], mide: 0.5, va: 'calle', cada: 48000, desde: 29 / 48 },
+      ['muro', 1600, 728, 400, 144],
+      {
+        quien: 'silla',
+        caja: [304, 362, 202, 144],
+        mide: 0.59,
+        va: 'plaza',
+        vuelve: true,
+        carril: -12,
+        cada: 48000,
+        desde: 11 / 48,
+      },
+      { quien: 'familia', caja: [244, 189, 118, 88], mide: 0.86, va: 'plaza', cada: 48000, desde: 18 / 48 },
+    ],
+  },
 ];
 const CICLO = 900; // milisegundos de dos pasos; el mismo del css (gente-pasos)
 const K_MAX = 1.55; // se dibujan a este tamaño y de ahí se achican, para que no se vean borrosos
@@ -179,11 +310,11 @@ const enLamina = ({ caja: [w, h], mide }, x, y) =>
 
 // El recorrido de un personaje: de lejos avanza menos, para que los pies no resbalen
 function recorrido(g, senderos) {
-  const { caja, mide, va, vuelve, carril = 0, queda = 0 } = g,
+  const { caja, mide, va, vuelve, deja, cada, ciclo = CICLO, carril = 0 } = g,
     puntos = vuelve ? [...senderos[va]].reverse() : senderos[va],
-    paso = (caja[3] * mide) / CICLO, // por milisegundo, en k = 1
+    paso = (caja[3] * mide) / ciclo, // por milisegundo, en k = 1
     cuadros = [];
-  const orilla = queda ? 1 : 0; // el que sale de su puesto no aparece de a pocos
+  const orilla = deja ? 1 : 0; // el que sale de su puesto no aparece de a pocos
   let ms = 0,
     lado = 1;
   const pon = ([x, y, k], opacity) =>
@@ -209,6 +340,7 @@ function recorrido(g, senderos) {
       pon(p, i === puntos.length - 2 && j === n ? orilla : 1);
     }
   });
+  const queda = cada ? cada - ms : (g.queda ?? 0);
   const fuera = ms / (ms + queda); // la parte del ciclo en que no está en su puesto
   if (queda) {
     pon(puntos.at(-1), 0);
@@ -218,14 +350,60 @@ function recorrido(g, senderos) {
   return { ms, fuera, cuadros: cuadros.map(({ ms: t, ...c }) => ({ offset: t / ms, ...c })) };
 }
 
+// La vuelta de lo que rueda: une los puntos con curvas, mira a donde va y se angosta al doblar
+function vuelta({ rueda, cada, cerca = false, ...g }, senderos) {
+  const ruta = senderos[rueda],
+    n = 6,
+    cuadros = [];
+  const rapidez = (i, e) =>
+    ruta[i - 1] && ruta[i + 1] ? (ruta[i + 1][e] - ruta[i - 1][e]) / (ruta[i + 1][0] - ruta[i - 1][0]) : 0;
+  const puntos = ruta.slice(1).flatMap((b, i) => {
+    const a = ruta[i],
+      s = b[0] - a[0];
+    return Array.from({ length: n }, (_, j) => {
+      const f = j / n;
+      return a.map((v, e) =>
+        e
+          ? v * (2 * f ** 3 - 3 * f ** 2 + 1) +
+            rapidez(i, e) * s * (f ** 3 - 2 * f ** 2 + f) +
+            b[e] * (3 * f ** 2 - 2 * f ** 3) +
+            rapidez(i + 1, e) * s * (f ** 3 - f ** 2)
+          : v + s * f,
+      );
+    });
+  });
+  puntos.push(ruta.at(-1), [cada / 1000, ...ruta.at(-1).slice(1)]);
+  let lado = 0;
+  puntos.forEach(([t, x, y, k], i) => {
+    const antes = puntos[i - 1] ?? [t, x, y],
+      luego = puntos[i + 1] ?? [t, x, y],
+      dx = luego[1] - antes[1];
+    const ancho = Math.max(0.5, Math.abs(dx) / Math.hypot(dx, (luego[2] - antes[2]) * 2.5) || 1);
+    const pon = () =>
+      cuadros.push({
+        offset: (t * 1000) / cada,
+        translate: enLamina(g, x, y),
+        scale: `${(lado * ancho * k) / K_MAX} ${k / K_MAX}`,
+        opacity: +(lado > 0 === cerca),
+      });
+    const va = Math.sign(luego[1] - x) || lado;
+    if (lado && va !== lado) pon(); // al doblar se voltea de golpe y pasa a la otra copia
+    lado = va;
+    pon();
+  });
+  return { ms: cada, cuadros };
+}
+
 const personaje = (dir, g) => {
   const {
     quien,
     caja: [w, h, piernas, avance],
     mide,
+    ciclo = CICLO,
     en,
+    rueda,
   } = g;
-  return `<div class="gente${en ? ' quieta' : ''}" data-quien="${quien}" data-avance="${avance * mide * K_MAX}" style="--w:${w * mide * K_MAX};--h:${h * mide * K_MAX};--piernas:${piernas / h}${en ? `;translate:${enLamina(g, en[0], en[1])};scale:${en[2] / K_MAX}` : ''}"><span><img src="${dir}${quien}-pasos.webp" alt=""></span><img src="${dir}${quien}.webp" alt=""></div>`;
+  return `<div class="gente${en ? ' quieta' : ''}" data-quien="${quien}" data-avance="${avance * mide * K_MAX}" style="--w:${w * mide * K_MAX};--h:${h * mide * K_MAX};--piernas:${piernas / h};--ciclo:${ciclo}ms${en ? `;translate:${enLamina(g, en[0], en[1])};scale:${en[2] / K_MAX}` : ''}">${rueda ? '' : `<span><img src="${dir}${quien}-pasos.webp" alt=""></span>`}<img src="${dir}${quien}.webp" alt="">${rueda ? '<i class="sirena"></i><i class="sirena azul"></i>' : ''}</div>`;
 };
 
 const caja = (x, y, w, h) => `--x:${x};--y:${y};--w:${w};--h:${h}`;
@@ -259,10 +437,8 @@ function fondoHtml(etapa) {
 function animarFondo(cuarto, etapa) {
   const f = FONDOS[etapa];
   if (!f) return;
-  const anima = (quien, cuadros, ms, desde) => {
-    const a = cuarto
-      .querySelector(`[data-quien="${quien}"]`)
-      .animate(cuadros, { duration: ms, iterations: Infinity });
+  const anima = (pieza, cuadros, ms, desde) => {
+    const a = pieza.animate(cuadros, { duration: ms, iterations: Infinity });
     if (sinMovimiento()) {
       a.pause();
       a.currentTime = ms * desde;
@@ -270,15 +446,17 @@ function animarFondo(cuarto, etapa) {
   };
   const delCss = cuarto.querySelector('.paisaje').getAnimations({ subtree: true });
   for (const a of delCss) a.startTime = 0;
-  for (const g of f.escena.filter((p) => p.va)) {
-    const { ms, fuera, cuadros } = recorrido(g, f.senderos);
-    anima(g.quien, cuadros, ms, g.desde);
+  const piezas = [...cuarto.querySelector('.escena').children].slice(1); // sin la lámina, en el orden de `escena`
+  f.escena.forEach((g, i) => {
+    if (!g.va && !g.rueda) return;
+    const { ms, fuera, cuadros } = (g.rueda ? vuelta : recorrido)(g, f.senderos);
+    anima(piezas[i], cuadros, ms, g.desde);
     if (g.deja)
       anima(
-        g.deja,
+        cuarto.querySelector(`[data-quien="${g.deja}"]`),
         [{ opacity: 0 }, { opacity: 0, offset: fuera }, { opacity: 1, offset: fuera }, { opacity: 1 }],
         ms,
         g.desde,
       );
-  }
+  });
 }
