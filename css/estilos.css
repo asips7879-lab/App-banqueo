@@ -3619,7 +3619,7 @@ body.sin-sesion header .pill {
   position: absolute;
   display: block;
 }
-.campus > img:first-child {
+.escena > img:first-child {
   width: 100%;
 }
 .cielo {
@@ -3638,7 +3638,8 @@ body.sin-sesion header .pill {
     translate: 3.75%;
   }
 }
-.capa-fondo .tapa {
+.capa-fondo :is(.tapa, .trabaja, .parte) {
+  position: absolute;
   left: calc(var(--u) * var(--x));
   top: calc(var(--u) * var(--y));
   width: calc(var(--u) * var(--w));
@@ -3793,8 +3794,268 @@ body.sin-sesion header .pill {
     opacity: 0;
   }
 }
+/* Externo: por las ventanas pasan nubes; cada quien trabaja en su sitio */
+.externo {
+  background: linear-gradient(#c9c4bb, #e9dcc0 40%, #b98a55 66%, #d8cfbe 72%);
+}
+.externo .cielo > img:first-child {
+  top: calc(var(--u) * 100);
+  left: -7.5%;
+  width: 125%;
+  animation: nubes-pasan 150s linear infinite;
+}
+@keyframes nubes-pasan {
+  to {
+    translate: -50%;
+  }
+}
+.trabaja > img:first-child {
+  width: 100%;
+}
+.mece,
+.parte {
+  animation: mece var(--dura) ease-in-out infinite alternate;
+}
+@keyframes mece {
+  from {
+    rotate: calc(var(--giro) * -0.5);
+  }
+  to {
+    rotate: calc(var(--giro) * 0.5);
+  }
+}
+/* al microscopio: mira, se aparta un momento y vuelve */
+.mira {
+  animation: mira var(--dura) ease-in-out infinite;
+}
+@keyframes mira {
+  0%,
+  55%,
+  100% {
+    rotate: 0deg;
+  }
+  15%,
+  35% {
+    rotate: calc(var(--giro) * 0.15);
+  }
+  68%,
+  88% {
+    rotate: var(--giro);
+  }
+}
+/* el profesor señala, va al otro lado de la pizarra, se voltea y señala desde ahí */
+.pasea {
+  animation: pasea var(--dura) linear infinite;
+}
+@keyframes pasea {
+  0%,
+  34% {
+    translate: -18%;
+    scale: 1;
+  }
+  37% {
+    translate: -27% -1.4%;
+  }
+  40% {
+    translate: -36%;
+  }
+  43% {
+    translate: -45%;
+    scale: 1;
+  }
+  50% {
+    translate: -45%;
+    scale: 1;
+    animation-timing-function: step-start;
+  }
+  50.1%,
+  84% {
+    translate: -45%;
+    scale: -1 1;
+  }
+  87% {
+    translate: -36% -1.4%;
+  }
+  90% {
+    translate: -27%;
+  }
+  93%,
+  99.9% {
+    translate: -18%;
+    scale: -1 1;
+  }
+}
+.baila {
+  animation: baila var(--dura) ease-in-out infinite;
+}
+@keyframes baila {
+  0%,
+  100% {
+    rotate: -5deg;
+  }
+  25%,
+  75% {
+    translate: 0 -5%;
+  }
+  50% {
+    rotate: 5deg;
+  }
+}
+.brinca {
+  animation: brinca var(--dura) ease-in-out infinite;
+}
+@keyframes brinca {
+  0%,
+  50%,
+  70%,
+  90%,
+  100% {
+    translate: 0;
+    scale: 1;
+  }
+  20% {
+    rotate: 3deg;
+  }
+  40% {
+    rotate: -2deg;
+  }
+  54%,
+  74% {
+    scale: 1.04 0.94;
+  }
+  62%,
+  81% {
+    translate: 0 -8%;
+    scale: 0.98 1.03;
+  }
+}
+/* de puntitas hacia las batas */
+.estira {
+  animation: estira var(--dura) ease-in-out infinite alternate;
+}
+@keyframes estira {
+  0%,
+  25% {
+    scale: 1;
+  }
+  75%,
+  100% {
+    scale: 0.985 1.045;
+  }
+}
+.burbuja {
+  position: absolute;
+  left: calc(var(--u) * 1622);
+  top: calc(var(--u) * 548);
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  border: max(0.5px, var(--u) * 1.2) solid #8f3f7c;
+  border-radius: 50%;
+  background: #e07fc6;
+  opacity: 0;
+  animation: burbuja-sube 2.4s ease-out infinite;
+}
+.burbuja:nth-of-type(2) {
+  left: calc(var(--u) * 1629);
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  border-color: #8a5a1f;
+  background: #f0ad5a;
+  animation-delay: -0.6s;
+}
+.burbuja:nth-of-type(3) {
+  left: calc(var(--u) * 1625);
+  border-color: #5c7a1a;
+  background: #b5d94a;
+  animation-delay: -1.2s;
+}
+.burbuja:nth-of-type(4) {
+  left: calc(var(--u) * 1631);
+  animation-delay: -1.8s;
+}
+@keyframes burbuja-sube {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+  50% {
+    translate: -60% -320%;
+  }
+  100% {
+    opacity: 0;
+    translate: 40% -640%;
+    scale: 1.15;
+  }
+}
+.gota {
+  position: absolute;
+  left: calc(var(--u) * 834);
+  top: calc(var(--u) * 564);
+  width: calc(var(--u) * 5);
+  height: calc(var(--u) * 7);
+  border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  background: #3f8fc4;
+  animation: gota-cae 2.2s ease-in infinite;
+}
+@keyframes gota-cae {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  40%,
+  50% {
+    opacity: 1;
+    translate: 0;
+    scale: 1;
+  }
+  75% {
+    opacity: 1;
+    translate: 0 260%;
+  }
+  76%,
+  100% {
+    opacity: 0;
+    translate: 0 260%;
+  }
+}
+/* la página que pasa el morado: gira sobre el lomo del libro */
+.pagina {
+  position: absolute;
+  left: calc(var(--u) * 1580);
+  top: calc(var(--u) * 682);
+  width: calc(var(--u) * 27);
+  height: calc(var(--u) * 9);
+  border: max(0.5px, var(--u) * 1.2) solid #33302c;
+  border-radius: 0 40% 0 0;
+  background: #fbf7ea;
+  transform-origin: 0 100%;
+  animation: pagina-pasa 5.5s ease-in-out infinite;
+}
+@keyframes pagina-pasa {
+  0%,
+  70% {
+    rotate: -30deg;
+    opacity: 0;
+  }
+  72% {
+    opacity: 1;
+  }
+  90% {
+    rotate: -158deg;
+    opacity: 1;
+  }
+  92%,
+  100% {
+    rotate: -158deg;
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .paisaje :is(img, i) {
+  .paisaje * {
     animation: none !important;
   }
 }

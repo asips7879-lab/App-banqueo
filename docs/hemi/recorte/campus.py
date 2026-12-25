@@ -60,7 +60,7 @@ GRUPOS = {
         ([(32,9),(45,13),(54,25),(60,35),(62,46),(56,57),(47,60),(35,62),(22,60),(13,55),(9,45),(12,28),(20,14)], [])],
         piernas=[((24,57),(39,57),78,(200,222,228),5)]),
 }
-# en píxeles de campus.webp: (archivo, caja, contornos)
+# en píxeles de la lámina: (archivo, caja, contornos)
 DELANTE = [
     ('farol', (258, 405, 690, 730), [
         [(540,407),(550,418),(559,434),(552,465),(547,480),(546,690),(555,722),(540,727),(523,723),(531,690),(533,480),(525,462),(520,434),(530,418)],
@@ -112,7 +112,7 @@ def guarda(nombre, im, calidad=86):
     return round(os.path.getsize(f) / 1024, 1)
 
 
-def pierna(capa, cadera, tobillo, giro, color, ancho, rodilla):
+def pierna(capa, cadera, tobillo, giro, color, ancho, rodilla, zapato=None):
     """Un fideo con pie, como las del dibujo: cadera, rodilla que dobla hacia delante, tobillo y pie."""
     (x0, y0), (x1, y1) = cadera, tobillo
     medio = ((x0 + x1) / 2 + rodilla, (y0 + y1) / 2)
@@ -124,7 +124,7 @@ def pierna(capa, cadera, tobillo, giro, color, ancho, rodilla):
     linea = np.int32(np.round(c * Z * 16))
     for tinta, g in ((TINTA, 0), (color, -3.4)):
         cv2.polylines(capa, [linea], False, (*tinta, 255), int((ancho + g) * Z), cv2.LINE_AA, 4)
-        cv2.line(capa, pt((x1, y1)), pt(punta), (*tinta, 255), int((ancho * 1.12 + g) * Z), cv2.LINE_AA, 4)
+        cv2.line(capa, pt((x1, y1)), pt(punta), (*(zapato or color if g else tinta), 255), int((ancho * 1.12 + g) * Z), cv2.LINE_AA, 4)
 
 
 def pasos(g, w, tope, alto):
@@ -132,7 +132,7 @@ def pasos(g, w, tope, alto):
     tira = []
     for k in range(CUADROS):
         capa = np.zeros((alto * Z, w * Z, 4), np.uint8)
-        for n, (a, b, suelo, color, ancho) in enumerate(g['piernas']):
+        for n, (a, b, suelo, color, ancho, *zapato) in enumerate(g['piernas']):
             largo = suelo - a[1]
             for lado, cad in enumerate((b, a)):  # primero la de atrás
                 f = (k / CUADROS + lado * 0.5 + n * 0.12) % 1
@@ -151,12 +151,12 @@ def pasos(g, w, tope, alto):
                     giro = 25 * (1 - u) ** 2 - 22 * u ** 2 * (1 if u < 0.95 else 0.4)
                 mitad = (a[0] + b[0]) / 2  # los pies se cruzan bajo el cuerpo
                 tob = (cad[0] * 0.6 + mitad * 0.4 + x, suelo - ancho * 0.55 - alza - tope)
-                pierna(capa, (cad[0], cad[1] - tope), tob, giro, oscuro, ancho, largo * 0.16)
+                pierna(capa, (cad[0], cad[1] - tope), tob, giro, oscuro, ancho, largo * 0.16, *zapato)
         img = capa[..., :3].astype(np.float32)
         alfa = capa[..., 3].astype(np.float32) / 255
         sombra = np.zeros(alfa.shape, np.float32)
         if not g.get('sentados'):
-            for a, b, suelo, _, _ in g['piernas']:
+            for a, b, suelo, *_ in g['piernas']:
                 cv2.ellipse(sombra, (int((a[0] + b[0]) / 2 * Z), int((suelo - tope) * Z)),
                             (int((b[0] - a[0]) * 1.15 * Z), int(4.5 * Z)), 0, 0, 360, 0.34, -1)
             sombra = suave(sombra, 2 * Z)
@@ -234,7 +234,7 @@ def escenario():
     m = cielo(im)
     ancha = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
     alfa = 1 - np.clip(suave(ancha, 0.8), 0, 1)
-    print('campus', guarda('campus', np.dstack([im, (alfa * 255).astype(np.uint8)]), 84), 'KB')
+    print('escena', guarda('escena', np.dstack([im, (alfa * 255).astype(np.uint8)]), 84), 'KB')
     alto = 470
     adentro = cv2.erode(m, np.ones((7, 7), np.uint8))[:alto]
     lados = 200  # de más a cada lado, para que se corra
@@ -261,9 +261,10 @@ def aves():
         gris = ((g[..., 2] - g[..., 0] < 62) | (g.max(2) < 120)).astype(np.uint8)
         nn, z, d, _ = cv2.connectedComponentsWithStats(gris)
         m = (z == 1 + int(np.argmax(d[1:, 4]))).astype(np.uint8)
-        print(f'ave-{n + 1}', t.shape[1::-1], guarda(f'ave-{n + 1}', baja(g, np.clip((suave(m, 2) - 0.5) * 2 + 0.5, 0, 1))), 'KB')
+        print(f'ave-{n + 1}', t.shape[1::-1], guarda(f'../ave-{n + 1}', baja(g, np.clip((suave(m, 2) - 0.5) * 2 + 0.5, 0, 1))), 'KB')
 
 
-os.makedirs(SAL, exist_ok=True)
-for parte in sys.argv[1:] or ['personajes', 'escenario', 'aves']:
-    globals()[parte]()
+if __name__ == '__main__':
+    os.makedirs(SAL, exist_ok=True)
+    for parte in sys.argv[1:] or ['personajes', 'escenario', 'aves']:
+        globals()[parte]()
