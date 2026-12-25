@@ -4740,6 +4740,17 @@ input[aria-invalid='true'] {
 .mascot.vivo.anim-monoculo .monoculo-lee {
   animation: monoculo-mira 5s var(--suave) infinite;
 }
+.mascot.vivo .patines-soplo {
+  animation: patines-soplo 0.32s ease-in-out infinite alternate;
+}
+@keyframes patines-soplo {
+  from {
+    transform: scale(0.93, 1.05);
+  }
+  to {
+    transform: scale(1.07, 0.95);
+  }
+}
 @keyframes monoculo-brillo {
   0%,
   48% {

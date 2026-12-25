@@ -50,6 +50,7 @@ test('en toda la vuelta las células no tapan nada, no se salen y no se enciman'
       svg.getAnimations({ subtree: true }).forEach((a) => {
         if (a.animationName !== 'halo-orbita') a.cancel();
       });
+      moverHemi(armarHemi(svg), 0); // de pie: inclinado, las cajas de las células se acercan
       const giro = svg.getAnimations({ subtree: true });
       const aHemi = svg.getScreenCTM().inverse();
       const malas = giro.length === 3 ? [] : [`giran ${giro.length}`];

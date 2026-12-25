@@ -73,7 +73,10 @@ for (const [ancho, alto] of [
     await app.abrir({ estado: ESTADO });
     await page.evaluate(() => document.fonts.ready);
     for (const v of VISTAS) {
-      await app.ir(v);
+      if (v === 'armario') {
+        await page.evaluate(() => (location.hash = 'armario')); // no está en el menú
+        await expect(page.locator('.armario-cabeza')).toBeVisible();
+      } else await app.ir(v);
       await foto(page, `${ancho}-${v}`);
     }
     await app.empezar({ curso: 'Cardiología', dificultad: 'Fácil' }); // f07: con perla y fuente
