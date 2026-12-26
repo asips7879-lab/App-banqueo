@@ -153,7 +153,7 @@ function plaquiDePie(c) {
       ? 'fiesta'
       : palidece(c)
         ? 'sigue'
-        : c.saluda
+        : c.plaqui
           ? 'saluda'
           : 'calma';
   const ofrece = estado === 'curita',
@@ -161,7 +161,7 @@ function plaquiDePie(c) {
     k = c.k + 'p';
   const alegre = ['fiesta', 'saluda'].includes(estado);
   return (
-    `<g class="plaqui plaqui-${estado}${c.curita === 'pone' ? ' plaqui-pone' : ''}${c.entra ? ' plaqui-entra' : ''}"><g class="plaqui-lado">` +
+    `<g class="plaqui plaqui-${estado}${c.curita === 'pone' ? ' plaqui-pone' : ''}${c.plaqui === 'entra' ? ' plaqui-entra' : ''}"><g class="plaqui-lado">` +
     enPlaqui(
       PLAQUI_X,
       (alegre

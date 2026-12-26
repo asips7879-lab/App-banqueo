@@ -449,3 +449,11 @@ papel de al lado; solo se ve un instante, mientras se mueve.
 - **Sale:** imprime `PLAQUI_PUNTOS`, el contorno de su cuerpo.
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/plaqui.py`
 - **Comprobar:** `npx playwright test tests/plaqui.spec.js --project=http --project=file`.
+
+## Aureola de santo de guardia (`aureola.py`)
+
+- **Entra:** `docs/hemi/referencias/aureola-santo/` (`aro.webp`, `resplandor.webp`, `destello.webp` y `nota.webp`, con su
+  propia transparencia; `hemi.webp` es solo referencia).
+- **Sale:** `img/accesorios/aureola-*.webp`, con el mismo lienzo cuadrado: el aro y el resplandor encajan uno sobre otro.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/aureola.py`
+- **Comprobar:** `npx playwright test tests/aureola-santo.spec.js --project=http --project=file`.

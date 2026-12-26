@@ -56,6 +56,22 @@ const POSES_BRAZO = {
     [32, 162],
   ]),
   cirujano: { i: BRAZOS.cirujano.i, d: BRAZOS.cirujano.d },
+  // aureola: las manos abiertas frente al pecho, a punto de juntarse
+  casiJuntas: {
+    i: [
+      [55, 122],
+      [30, 148],
+      [56, 166],
+      [86, 158],
+    ],
+    d: [
+      [181, 122],
+      [206, 148],
+      [170, 166],
+      [140, 158],
+    ],
+    giro: -60,
+  },
   // N95: la agarra por el borde y la jala hacia afuera
   n95Agarra: {
     i: [
@@ -1386,6 +1402,19 @@ const POSES_FLUIDAS = {
     d: [[0, 'R', 0, 0, 2], [0.8, 'R', 0, 0, 1], [2.55, 'R', 0, 0, 2.4], [2.95, 'R', 0, 2, -2], [4.1, 'R', 0, 1, -1], [4.8, 'R', 0, 0, 2]],
     cejas: [[0, 0], [0.7, -3], [1.6, -3.4], [2.3, -4.4], [2.6, -1], [3, -3.6], [4.2, -3], [4.8, 0]],
     boca: [[0, 0.9], [0.9, 1], [2.3, 1.1], [2.59, 1.1], [2.6, 1], [3, 1.36], [4.2, 1.28], [5.19, 1.1]],
+  },
+  // Aureola: junta las palmas y mira al cielo mientras se enciende (css, aureola-enciende: el mismo reloj)
+  aureola: {
+    dur: 5,
+    y: [[0, 0], [0.7, 1.6], [1.3, -1.6], [2.4, 0.4], [3.5, -1.4], [4.4, 0.6]],
+    r: [[0, 0], [1.1, -2.4], [2.1, 2.2], [3.1, -2.4], [4, 1.6], [4.7, 0]],
+    s: [[0, 0], [0.7, 0.01], [1.3, -0.012], [2.4, 0.004], [3.5, -0.01], [4.4, 0]],
+    i: [[0, 'abajo'], [0.3, 'abajo'], [0.85, 'casiJuntas'], [1.12, 'R'], [2.1, 'R', 0, 0, -1], [3.1, 'R', 0, 0, 0.6], [4, 'R'], [4.22, 'casiJuntas'], [4.8, 'abajo']],
+    d: [[0, 'abajo'], [0.3, 'abajo'], [0.85, 'casiJuntas'], [1.12, 'R'], [2.1, 'R', 0, 0, -1], [3.1, 'R', 0, 0, 0.6], [4, 'R'], [4.22, 'casiJuntas'], [4.8, 'abajo']],
+    gi: [[0, 'suelta'], [1.06, 'R'], [4.06, 'suelta']],
+    gd: [[0, 'suelta'], [1.06, 'R'], [4.06, 'suelta']],
+    cejas: [[0, 0], [1.1, -3], [3.6, -2.4], [4.6, 0]],
+    boca: [[0, 1], [1.2, 0.92], [4, 1]],
   },
   // Pulseras de hierro: las mira, junta fuerza agachándose, la suelta con los puños en alto y queda sereno
   hierro: {

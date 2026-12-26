@@ -90,7 +90,10 @@ test('su gesto va primero al abrir la app y se combina con cualquier cosa en las
 }) => {
   await app.abrir();
   const de = (...equip) =>
-    page.evaluate((e) => gestosInicio('feliz', e, 0).map((g) => [g.pose.anim, !!g.pose.ctx.entra]), equip);
+    page.evaluate(
+      (e) => gestosInicio('feliz', e, 0).map((g) => [g.pose.anim, g.pose.ctx.plaqui === 'entra']),
+      equip,
+    );
   expect(await de('plaqui')).toEqual([['anim-plaqui', true]]);
   expect((await de('plaqui', 'coronaHemoglobina'))[0]).toEqual(['anim-plaqui', true]);
   for (const otro of ['cafeGuardia', 'bisturiDorado', 'escudoFerritina', 'linternaPupilas'])
@@ -100,6 +103,19 @@ test('su gesto va primero al abrir la app y se combina con cualquier cosa en las
     ).toContain('anim-plaqui');
   // con patines entra primero Hemi, y ella ya está ahí
   expect((await de('plaqui', 'patinesEmergencia'))[1]).toEqual(['anim-plaqui', false]);
+});
+
+test('con el sombrero de chalán, cada quien saluda en su propio gesto', async ({ app, page }) => {
+  await app.abrir();
+  const de = (id) =>
+    page.evaluate((id) => {
+      const pose = POSE_TIENDA[id];
+      const d = document.createElement('div');
+      d.innerHTML = hemi({ equip: ['plaqui', 'sombreroChalan'], animo: pose.animo, pose });
+      return [!!d.querySelector('.plaqui-saluda'), pose.ctx.saluda || false];
+    }, id);
+  expect(await de('plaqui')).toEqual([true, false]);
+  expect((await de('sombreroChalan'))[0]).toBe(false);
 });
 
 test('sus movimientos van a la par del saludo de Hemi', async ({ app, page }) => {

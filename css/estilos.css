@@ -1115,6 +1115,116 @@ svg.mascot.leyenda {
 .mascot.vivo .halo-celula {
   animation: halo-orbita 9s linear infinite;
 }
+/* Aureola de santo de guardia: flota sobre Hemi y su luz late (--luz, según la racha). En el gesto (aureola-canta) se
+   enciende y suben las notas, en los mismos 5 s de su partitura (js/movimiento.js) */
+.aureola-luz {
+  opacity: var(--luz);
+}
+.aureola-canta .aureola-luz {
+  opacity: 1;
+}
+.mascot.vivo .aureola-flota {
+  animation: aureola-flota 3.4s ease-in-out infinite;
+}
+.mascot.vivo .aureola-luz {
+  animation: aureola-late 2.6s ease-in-out infinite;
+}
+.mascot.vivo .aureola-canta .aureola-luz {
+  animation: aureola-enciende 5s ease-in-out infinite;
+}
+.mascot.vivo .aureola-destello {
+  animation: aureola-brilla 2.4s ease-in-out infinite;
+}
+.mascot.vivo .aureola-nota {
+  animation: aureola-sube 5s ease-out calc(var(--n) * 0.62s) infinite backwards;
+}
+/* de perfil, el centro del cuerpo queda más atrás */
+.anda .aureola {
+  transition: translate 0.22s ease-in-out;
+}
+.anda .gira .aureola {
+  translate: -10px;
+}
+/* en la tienda y el Armario, un poco más chico y más abajo: así el resplandor no se sale */
+.vitrina .mascot:has(.aureola) {
+  width: 84%;
+  margin: 0 auto 3%;
+  align-self: end;
+}
+.prenda .mascot:has(.aureola) {
+  width: 62px;
+  height: 62px;
+  margin-top: 14px;
+}
+@keyframes aureola-flota {
+  0%,
+  100% {
+    transform: translateY(1.4px) rotate(-1.6deg);
+  }
+  50% {
+    transform: translateY(-2.2px) rotate(1.8deg);
+  }
+}
+@keyframes aureola-late {
+  0%,
+  100% {
+    opacity: calc(var(--luz) * 0.72);
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: var(--luz);
+    transform: scale(1.03);
+  }
+}
+@keyframes aureola-enciende {
+  0%,
+  14%,
+  100% {
+    opacity: calc(var(--luz) * 0.72);
+    transform: scale(0.97);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  40%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes aureola-brilla {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-20deg);
+  }
+  45%,
+  60% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes aureola-sube {
+  0%,
+  20% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.5);
+  }
+  28% {
+    opacity: 1;
+    transform: translateY(8px);
+  }
+  46% {
+    opacity: 1;
+    transform: translate(var(--va), -10px);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
 /* Polo «Yo ♥ la hemoglobina»: el corazón late y en dos latidos de cada tres le pasa un destello */
 .mascot .polo-corazon {
   transform-box: view-box;
