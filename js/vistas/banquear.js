@@ -314,6 +314,8 @@ function mostrarRespuesta(recien) {
       gira: Q.giro === Q.i,
       examen: true,
       rebota: recien && !ok,
+      curita: !ok && (recien ? 'pone' : 'puesta'), // Plaqui
+      fiesta: recien && ok && !q.externa && S.run % 5 === 0,
     },
   });
   $('#ok').disabled = false;

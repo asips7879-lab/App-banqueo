@@ -1748,6 +1748,14 @@ const MIRADAS = {
       [154.6, 105],
     ],
   },
+  // hacia abajo a su derecha, donde está Plaqui
+  alLado: {
+    pupilas: [
+      [87.6, 96, 4],
+      [135.4, 96, 4],
+    ],
+    cejas: 'altas',
+  },
   arriba: {
     pupilas: [
       [86, 88.6, 4],
@@ -4142,6 +4150,14 @@ const DIBUJO_ACC = {
   // Las ruedas giran lo que avanza (js/movimiento.js). Al abrir la app cruza su cuarto con la estela detrás
   // (`patina`: POSES_FLUIDAS.patina, su `entrada`)
   // Quietas; con movimiento, js/movimiento.js las hace brotar, asustarse y reventar (soplarOxigeno)
+  // Plaqui (js/plaqui.js): va detrás de Hemi, a su lado. Pálido, le abraza la pierna; la curita se le queda pegada
+  plaqui: {
+    capa: 'aire',
+    perfil: {},
+    svg: (c) => plaquiDePie(c),
+    enPierna: (c, parte) => abrazoPlaqui(c, parte),
+    pegado: (c) => curitaPuesta(c),
+  },
   estelaOxigeno: {
     capa: 'aire',
     perfil: {},
@@ -4823,6 +4839,17 @@ const POSE_TIENDA = {
   botasJebe: { animo: 'feliz', anim: 'anim-charco', ctx: { charco: true } },
   patinesEmergencia: { animo: 'sonriente', anim: 'anim-patina', ctx: { patina: true } },
   estelaOxigeno: { animo: 'sonriente' },
+  // La mira llegar, y cuando salta se saludan
+  plaqui: {
+    animo: 'sonriente',
+    ojos: 'alLado',
+    ojosFin: 'sonrientes',
+    boca: 'cerrada',
+    bocaFin: 'abierta',
+    brazos: 'saludo',
+    ctx: { saluda: true, entra: true },
+    anim: 'anim-plaqui',
+  },
   linternaPupilas: { animo: 'sonriente' },
   martilloReflejos: { animo: 'sonriente' },
   // Lo mira, lo gira entre los dedos, lo levanta y sonríe
@@ -4926,8 +4953,11 @@ function gestosInicio(animo, equip, racha) {
       ms: Math.round((entrada?.hasta || Math.max(1, Math.round(3.5 / dur)) * dur) * 1000),
     });
   }
-  // con patines, primero entra
-  return gestos.sort((a, b) => !!b.pose.ctx.patina - !!a.pose.ctx.patina);
+  // con patines, primero entra; después va Plaqui. Si no abre ella, ya está ahí
+  const turno = ({ pose: { ctx } }) => (ctx.patina ? 0 : ctx.saluda ? 1 : 2);
+  gestos.sort((a, b) => turno(a) - turno(b));
+  gestos.slice(1).forEach(({ pose }) => delete pose.ctx.entra);
+  return gestos;
 }
 
 // ---------- Efectos del ánimo ----------
@@ -5459,7 +5489,8 @@ function hemi({
   s += `<g class="hemi-mochila">${mochila ? frente(mochilaHemi(salud, k)) : ''}${pelo ? '' : dePerfil ? `<g class="suero-burbujas">${burbujas}</g>` : burbujas}</g>`;
   if (dePerfil) s += '<g class="suero-frente"><g class="suero-gira">';
   // Piernas y calzado (el de la tienda reemplaza a los zapatos)
-  s += '<g class="hemi-piernas">';
+  const enPierna = (parte) => puesto.map((id) => DIBUJO_ACC[id].enPierna?.(c, parte) || '').join('');
+  s += '<g class="hemi-piernas">' + enPierna('atras');
   const { cana } = DIBUJO_ACC[de('pies')[0]] || {};
   const dePie = (postura) => {
     const { i, d, zapatos } = cana ? conBotas(postura, cana) : postura;
@@ -5476,7 +5507,7 @@ function hemi({
       (cana ? capa('pies') : c.piernas + (capa('pies') || enPies(c, () => zapatoHemi(p.zapato)))) + encima
     );
   };
-  s += dePie(piernas);
+  s += dePie(piernas) + enPierna('delante');
   s += '</g>';
   // Cuerpo bicóncavo, ropa y ojeras
   s += cuerpoHemi(p, k, mewing) + (salud === 'hierro' ? granulosHierro() : '');
@@ -5601,6 +5632,7 @@ function hemi({
       )
       .join('');
   }
+  s += puesto.map((id) => DIBUJO_ACC[id].pegado?.(c) || '').join('');
   const delante = brazos.delante || pelo || !!a.fases;
   // Lentes y gorros (en algunas posturas la mano va por encima: se toca la gorra, se sube los lentes)
   if (!delante) s += brazosSvg;
