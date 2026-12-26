@@ -109,6 +109,27 @@ test('con algo en la cabeza o con el escudo antitrampa va sin capucha; con lente
   expect(r[4].encima).toBe(0);
 });
 
+test('la mandíbula del mewing no sale por debajo de la capucha ni el estetoscopio por el visor', async ({
+  app,
+  page,
+}) => {
+  await app.abrir();
+  const r = await page.evaluate((id) => {
+    const recorte = (otro) => {
+      document.body.innerHTML = hemi({ animo: 'sonriente', equip: [id, otro] });
+      const clip =
+        document.querySelector(`[data-accesorio="${otro}"]`).closest('[clip-path]') ||
+        document.querySelector(`[data-accesorio="${otro}"] [clip-path]`);
+      return document.querySelector(clip.getAttribute('clip-path').slice(4, -1)).firstChild.getBBox();
+    };
+    const cara = recorte('caraMewing'),
+      cuello = recorte('estetoscopioDorado');
+    return [cara.y + cara.height, cuello.y, EPP_IMG[1] + EPP_IMG[3]];
+  }, ID);
+  expect(r[0]).toBeLessThan(r[2]); // acaba antes que el borde de la capucha
+  expect(r[1]).toBeGreaterThan(136.5); // empieza donde termina el visor
+});
+
 test('se empaña y la palma lo limpia: el vaho se va por donde ya pasó la mano', async ({ app, page }) => {
   await app.abrir();
   const r = await page.evaluate(async (id) => {

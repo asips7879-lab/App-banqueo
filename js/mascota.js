@@ -5819,10 +5819,14 @@ function hemi({
       ).join(' '),
       p,
     );
+  // Bajo la capucha del traje EPP no asoman la mandíbula del mewing, las correas ni las tiras
+  if (capucha)
+    s += `<clipPath id="ec${k}"><ellipse cx="120.5" cy="87" rx="72" ry="66"/></clipPath><clipPath id="eb${k}"><rect y="137" width="240" height="103"/></clipPath>`;
+  const bajoCapucha = (svg) => (capucha ? `<g clip-path="url(#ec${k})">${svg}</g>` : svg);
   // Cara
   const cejas = indignado && CARA_PROPIA.includes(animo) ? 'indignada' : undefined;
   // ojosFin: un segundo juego de ojos (con sus propios ids) que el CSS alterna con el primero (el guiño de la melena)
-  const cara = (c) => imagen(`img/caras/mewing-${c}-${salud}.webp`, CARA_IMG);
+  const cara = (c) => bajoCapucha(imagen(`img/caras/mewing-${c}-${salud}.webp`, CARA_IMG));
   const tapaBoca = !quitaN95 && puesto.some((id) => DIBUJO_ACC[id].tapaBoca);
   const boca = (tipo, k) => (tapaBoca ? '' : `<g class="hemi-boca">${bocaHemi(tipo, k)}</g>`);
   if (mewing)
@@ -5867,14 +5871,9 @@ function hemi({
     (puesto.includes('n95Batalla') && ['fotocheck', 'corbataCasoClinico'].includes(de('cuello')[0]));
   if (bajoCara) s += `<g transform="translate(${-GIRO} 0)">${capa('cuello')}</g>`;
   if (conVisor || capucha) s += capa('ojos'); // los lentes, detrás del visor
-  // bajo la capucha no asoman las correas ni las tiras
-  s +=
-    (capucha
-      ? `<clipPath id="ec${k}"><ellipse cx="120.5" cy="87" rx="72" ry="66"/></clipPath><g clip-path="url(#ec${k})">${capa('cara')}</g>`
-      : capa('cara')) +
-    '</g>' +
-    (dePerfil ? '</g>' : '') +
-    (bajoCara ? '' : capa('cuello'));
+  s += bajoCapucha(capa('cara')) + '</g>' + (dePerfil ? '</g>' : '');
+  // lo del cuello, solo debajo del visor
+  if (!bajoCara) s += capucha ? `<g clip-path="url(#eb${k})">${capa('cuello')}</g>` : capa('cuello');
   if (capucha) s += capuchaSVG(c);
   // Asa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   if (mochila) s += asaHemi();
