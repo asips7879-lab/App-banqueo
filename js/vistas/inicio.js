@@ -111,7 +111,7 @@ function vInicio() {
   const pct = (v) => Math.min(100, (v / m.max) * 100);
   const deAntes = $('.cuarto .anda');
   if (deAntes) lugarHemi = dondeEsta(deAntes); // si se vuelve a dibujar a medio paseo, sigue donde estaba
-  const lugar = enojo ? 0.5 : lugarHemi;
+  const lugar = enojo && !deAntes ? 0.5 : lugarHemi;
   $('#view').innerHTML = `
  <section class="hero">
   <button type="button" class="ayuda-btn" id="ayuda-btn" aria-label="¿Cómo funciona la app?" title="¿Cómo funciona la app?">?</button>
@@ -150,7 +150,7 @@ function vInicio() {
    <div class="mission"><div class="t"><b>Cofre del día</b><br><span class="small mute">Completa todas las misiones · +${cofre} XP</span></div>
    <button class="btn gold" data-claim="all" ${!allDone || d.claimed.includes('all') ? 'disabled' : ''}>${d.claimed.includes('all') ? 'Abierto' : 'Abrir'}</button></div>
   </div>
-  <section class="card cuarto" aria-label="El cuarto de ${esc(S.name)}" style="--camara:${lugar}">${fondoHtml(st)}
+  <section class="card cuarto" aria-label="El cuarto de ${esc(S.name)}" style="--camara:${lugar}">${fondoHtml(st)}${puedeCaminar(an) ? ladosHtml() : ''}
    <div class="anda" style="--lugar:${lugar}"><div class="voz" role="status"></div>${hemiDeInicio(gestoEn(saludo)?.pose)}<button type="button" class="tocar" aria-label="Hacerle cosquillas a ${esc(S.name)}"></button></div>
    <button type="button" class="ayuda-btn" id="armario-btn" aria-label="Ir al Armario" title="Ir al Armario"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 6.4a2.4 2.4 0 113.6 2.1c-.8.5-1.2 1-1.2 1.9M12 10.4l9 5.6c1 .7.6 2.2-.7 2.2H3.7C2.4 18.2 2 16.7 3 16z"/></svg></button>
   </section>
@@ -190,6 +190,7 @@ function vInicio() {
   seguirGesto(anda, saludo);
   enlazarArmario(anda.parentElement);
   enlazarToques(anda);
+  enlazarLados(anda);
   if (viaje) viaje(); // se volvió a dibujar a medio viaje: que llegue ya
   clearInterval(relojAsoma);
   if (!sinMovimiento())

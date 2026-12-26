@@ -221,6 +221,13 @@ function cambiarHemi(svg, gesto) {
 const ponerNube = (anda, texto) =>
   (anda.querySelector('.voz').innerHTML = texto ? `<p class="nube-hemi">${esc(texto)}</p>` : '');
 
+// Deja a medias el gesto (al abrir la app o al tocarlo), o lo termina, y vuelve a su pose
+function dejarGesto(anda) {
+  if (enojoHemi() === 'serio') ponerNube(anda, '');
+  cambiarHemi(anda.querySelector('svg.mascot'));
+  anda.ocupado = false;
+}
+
 let relojToque = 0;
 function tocarHemi(anda, parte) {
   if (viaje) return; // va al Armario
@@ -247,9 +254,7 @@ function tocarHemi(anda, parte) {
   svg.dataset.toca = parte;
   relojToque = setTimeout(() => {
     if (!svg.isConnected) return; // el Inicio se volvió a dibujar o va al Armario
-    if (enojoHemi() === 'serio') ponerNube(anda, '');
-    cambiarHemi(svg);
-    anda.ocupado = false;
+    dejarGesto(anda);
     pasear(anda);
   }, partitura.dur * 1000);
 }

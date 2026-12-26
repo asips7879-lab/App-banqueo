@@ -1918,8 +1918,8 @@ function pasos(h) {
   if (tramo) {
     const { progress, activeDuration, delay } = tramo.anim.effect.getComputedTiming(),
       va = tramo.anim.currentTime - delay,
-      w = Math.max(0, Math.min(1, va / 250, (activeDuration - va) / 250));
-    const rueda = progress * tramo.largo;
+      w = Math.max(0, Math.min(1, tramo.frena ? 1 : va / 250, (activeDuration - va) / 250));
+    const rueda = tramo.andado + progress * tramo.largo;
     return {
       t: (rueda / 96) % 1,
       w: w * w * (3 - 2 * w),

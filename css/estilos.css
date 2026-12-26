@@ -4508,12 +4508,19 @@ body.sin-sesion header .pill {
 .cuarto:has(.interno) {
   --piso: calc(var(--u) * 75);
 }
+/* registrada, para poder animarla en el globo de lo que dice (js/paseo.js) */
+@property --lugar {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.5;
+}
 .anda {
   position: absolute;
   left: var(--saliente);
   bottom: calc(var(--piso) - var(--hemi) * 0.09);
   width: var(--hemi);
   translate: calc((100cqw - var(--hemi) - var(--saliente)) * var(--lugar));
+  pointer-events: none; /* solo recibe el clic su dibujo; el hueco es del extremo que tiene detrás */
 }
 .anda .mascot {
   display: block;
@@ -4528,6 +4535,29 @@ body.sin-sesion header .pill {
 /* Al tocarlo reacciona (js/reacciones.js). Con el teclado, el botón que lo cubre; el puntero pasa de largo */
 .cuarto .hemi-inclina {
   cursor: pointer;
+  pointer-events: auto;
+}
+/* Los extremos del cuarto: mantenerlos presionados lo hace caminar hacia allá (js/paseo.js) */
+.lado {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 20%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lado.der {
+  inset: 0 0 0 auto;
+}
+.lado:focus-visible {
+  outline-offset: -5px;
 }
 .anda .tocar {
   position: absolute;
