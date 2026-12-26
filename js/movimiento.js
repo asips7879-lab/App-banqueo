@@ -1440,6 +1440,17 @@ const POSES_FLUIDAS = {
     cejas: [[0, 0], [0.7, 1], [1.3, -4], [2.3, -3.4], [3, 0.6], [3.55, 0.6], [4.2, -2.4], [4.8, 0]],
     boca: [[0, 1], [2.5, 1], [3, 0.8], [3.6, 0.9], [4.2, 1.1], [4.8, 1]],
   },
+  // Plaqui: la ve llegar, da un respingo cuando ella salta (css, plaqui-*) y se saludan
+  plaqui: {
+    dur: 5.2,
+    y: [[0, 1], [0.9, 1.4], [1.35, 0.6], [1.75, -5], [2.15, 2.6], [2.5, -1], [3.4, 0.6], [4.4, -0.6], [5, 1]],
+    x: [[0, -1], [1, -2], [2.2, -1], [3.4, -1.6], [4.6, -1]],
+    r: [[0, -3], [0.9, -5], [1.7, -2], [2.4, -4], [3.4, -2], [4.3, -4], [5, -3]],
+    s: [[0, 0], [1.35, 0.02], [1.75, -0.03], [2.15, 0.03], [2.6, 0], [5, 0]],
+    i: [[0, 'abajo'], [0.9, 'abajo', -3], [1.75, 'abajo', 6], [2.1, 'abajo', -2], [2.55, 'saludoDentro'], [2.9, 'saludoFuera'], [3.25, 'saludoDentro'], [3.6, 'saludoFuera'], [3.95, 'saludoDentro'], [4.3, 'saludoFuera'], [4.75, 'abajo'], [5.1, 'abajo']],
+    cejas: [[0, 0], [1, -2], [1.7, -4], [2.4, -2], [4.4, -2], [5, 0]],
+    boca: [[0, 1], [2.55, 1], [2.6, 1], [3.1, 1.15], [4.4, 1.05], [5.1, 1]],
+  },
   // Corona de hemoglobina: mira hacia arriba, da un respingo con cada gema (css, corona-hb-*) y saca pecho con las 4
   corona: {
     dur: 5.2,

@@ -6211,6 +6211,399 @@ input[aria-invalid='true'] {
     transform: scale(1.1);
   }
 }
+/* Plaqui (js/plaqui.js), en los píxeles de su lámina. En calma respira y parpadea; `sigue` y `abraza` son la misma: la
+   primera corre detrás de Hemi pálido y la segunda le abraza la pierna cuando se para */
+.plaqui-lado {
+  transform-origin: 118px 0;
+  transition: scale 0.5s ease-in-out;
+}
+.anda .gira .plaqui-lado {
+  transition-delay: var(--vuelta); /* js/paseo.js */
+}
+.anda .izq .plaqui-lado {
+  scale: -1 1; /* pasa por detrás de Hemi al otro lado */
+}
+.anda .adentro .plaqui-lado {
+  scale: 0 1; /* se esconde detrás de él en el casillero */
+}
+:is(.plaqui-salto, .plaqui-corre, .plaqui-cuerpo) {
+  transform-origin: 512px 893px;
+}
+.plaqui-ojos {
+  transform-origin: 512px 472px;
+}
+.plaqui-brazo-i {
+  transform-origin: 400px 500px;
+}
+.plaqui-brazo-d {
+  transform-origin: 640px 500px;
+}
+.plaqui-pierna-i {
+  transform-origin: 456px 650px;
+}
+.plaqui-pierna-d {
+  transform-origin: 574px 690px;
+}
+.plaqui-sombra {
+  transform-origin: 512px 890px;
+}
+.plaqui-estrella {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.plaqui-fiesta .plaqui-brazo-i {
+  transform: rotate(105deg);
+}
+:is(.plaqui-fiesta, .plaqui-saluda) .plaqui-brazo-d {
+  transform: rotate(-105deg);
+}
+.plaqui-fiesta .plaqui-estrella {
+  opacity: 1;
+}
+.plaqui-curita .curita-mano,
+.plaqui-sigue,
+.anda .gira .plaqui-abraza {
+  opacity: 0;
+}
+.anda .gira .plaqui-sigue {
+  opacity: 1;
+}
+/* al lado de Hemi hace falta sitio */
+:is(.vitrina, .prenda) .mascot:has(.plaqui) {
+  scale: 0.84;
+  translate: 8%;
+  transform-origin: 50% 100%;
+}
+.fb-hemi:has(.plaqui) {
+  width: 104px;
+  margin-left: 26px;
+}
+/* el porta-suero va a ese lado: ella, un paso más allá */
+.mascot:has(.suero-inclina) .plaqui-lado {
+  translate: -38px;
+}
+.anda .izq:has(.suero-inclina) .plaqui-lado {
+  translate: 0;
+}
+.cuarto:has(.suero-inclina):has(.plaqui) {
+  --hemi: min(260px, 48cqw);
+  --saliente: calc(var(--hemi) * 0.32);
+}
+.fb-hemi:has(.plaqui):has(.suero-inclina) {
+  margin-left: 44px;
+}
+.mascot.vivo :is(.plaqui, .plaqui-abraza) .plaqui-cuerpo {
+  animation: plaqui-respira 1.7s ease-in-out infinite alternate;
+}
+.mascot.vivo .plaqui-ojos {
+  animation: plaqui-parpadea 4.3s linear infinite;
+}
+.mascot.vivo.anim-plaqui .plaqui-saluda .plaqui-salto {
+  animation: plaqui-salta 5.2s infinite;
+}
+.mascot.vivo.anim-plaqui .plaqui-saluda .plaqui-sombra {
+  animation: plaqui-sombra 5.2s infinite;
+}
+.mascot.vivo.anim-plaqui .plaqui-saluda .plaqui-brazo-i {
+  animation: plaqui-alza 5.2s ease-in-out infinite;
+}
+.mascot.vivo.anim-plaqui .plaqui-saluda .plaqui-brazo-d {
+  animation: plaqui-saluda 5.2s ease-in-out infinite;
+}
+.mascot.vivo.anim-plaqui .plaqui-saluda .plaqui-estrella {
+  animation: plaqui-estrella 5.2s ease-out infinite;
+}
+.mascot.vivo.anim-plaqui .hemi-ojos {
+  animation: la-mitad 5.2s steps(1) infinite;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mascot.vivo.anim-plaqui .hemi-boca {
+    animation: la-mitad 5.2s steps(1) infinite !important;
+  }
+}
+.mascot.vivo.anim-plaqui :is(.hemi-ojos-fin, .hemi-boca-fin) {
+  animation: la-mitad 5.2s steps(1) -2.6s infinite;
+}
+.mascot.vivo:not(.tienda) .plaqui-entra .plaqui-corre {
+  animation: plaqui-llega 1.1s cubic-bezier(0.3, 0.6, 0.6, 1) backwards;
+}
+.mascot.vivo:not(.tienda) .plaqui-entra :is(.plaqui-pierna-i, .plaqui-pierna-d) {
+  animation: plaqui-zancada 0.18s ease-in-out 6 alternate;
+}
+.mascot.vivo .plaqui-fiesta .plaqui-salto {
+  animation: plaqui-brinca 0.72s 0.15s 3;
+}
+.mascot.vivo .plaqui-pone .plaqui-corre {
+  animation: plaqui-cura 2.6s ease-in-out;
+}
+.mascot.vivo .plaqui-pone .plaqui-salto {
+  animation: plaqui-alcanza 2.6s;
+}
+.mascot.vivo .plaqui-pone .curita-mano {
+  animation: curita-mano 2.6s;
+}
+.mascot.vivo .curita-puesta.plaqui-pone {
+  animation: curita-pega 2.6s;
+  transform-origin: 90px 157px;
+}
+.mascot.vivo .plaqui-pone :is(.plaqui-pierna-i, .plaqui-pierna-d) {
+  animation: plaqui-corretea 2.6s linear;
+}
+.mascot.vivo .plaqui-gota {
+  animation: plaqui-gota 1.3s ease-in infinite;
+}
+:is(.anda .camina, .vuela .mascot) .plaqui .plaqui-corre {
+  animation: plaqui-trota 0.4s ease-in-out infinite alternate;
+}
+:is(.anda .camina, .vuela .mascot)
+  .plaqui
+  :is(.plaqui-pierna-i, .plaqui-pierna-d, .plaqui-brazo-i, .plaqui-brazo-d) {
+  animation: plaqui-zancada 0.4s ease-in-out infinite alternate;
+}
+.mascot.vivo .plaqui .plaqui-pierna-d,
+.anda .camina .plaqui :is(.plaqui-pierna-d, .plaqui-brazo-i) {
+  animation-direction: alternate-reverse;
+}
+@keyframes plaqui-respira {
+  from {
+    transform: rotate(-1.4deg);
+  }
+  to {
+    transform: rotate(1.4deg) scale(0.99, 1.025);
+  }
+}
+@keyframes plaqui-parpadea {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+  97.5% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes plaqui-salta {
+  0%,
+  22% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+  26% {
+    transform: scale(1.09, 0.86);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  33% {
+    transform: translateY(-210px) scale(0.96, 1.05);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  41% {
+    transform: scale(1.1, 0.85);
+    animation-timing-function: ease-out;
+  }
+  44% {
+    transform: scale(0.97, 1.04);
+  }
+  47%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes plaqui-sombra {
+  0%,
+  26%,
+  41%,
+  100% {
+    transform: none;
+  }
+  33% {
+    transform: scale(0.6);
+  }
+}
+@keyframes plaqui-alza {
+  0%,
+  25%,
+  47%,
+  100% {
+    transform: none;
+  }
+  32%,
+  39% {
+    transform: rotate(105deg);
+  }
+}
+@keyframes plaqui-saluda {
+  0%,
+  25%,
+  94%,
+  100% {
+    transform: none;
+  }
+  32%,
+  39% {
+    transform: rotate(-105deg);
+  }
+  49%,
+  62%,
+  75% {
+    transform: rotate(-88deg);
+  }
+  55.5%,
+  68.5%,
+  82% {
+    transform: rotate(-122deg);
+  }
+}
+@keyframes plaqui-estrella {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+  36%,
+  42% {
+    opacity: 1;
+    transform: none;
+  }
+  50%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(30deg);
+  }
+}
+@keyframes plaqui-llega {
+  0% {
+    opacity: 0;
+    transform: translateX(-620px);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-480px, -60px);
+  }
+  40% {
+    transform: translate(-330px, 0);
+  }
+  60% {
+    transform: translate(-180px, -60px);
+  }
+  80% {
+    transform: translate(-60px, 0);
+  }
+}
+@keyframes plaqui-brinca {
+  0%,
+  100% {
+    transform: scale(1.08, 0.88);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  45% {
+    transform: translateY(-190px) scale(0.96, 1.05);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+}
+@keyframes plaqui-cura {
+  0% {
+    transform: translateX(-260px);
+  }
+  26%,
+  62% {
+    transform: translateX(380px);
+  }
+}
+@keyframes plaqui-alcanza {
+  0%,
+  28%,
+  56%,
+  100% {
+    transform: none;
+  }
+  32% {
+    transform: scale(1.09, 0.86);
+  }
+  42%,
+  46% {
+    transform: translateY(-290px) scale(0.97, 1.04);
+  }
+  54% {
+    transform: scale(1.08, 0.88);
+  }
+}
+@keyframes curita-mano {
+  0%,
+  44% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes curita-pega {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+  52% {
+    transform: scale(0.9);
+  }
+  58% {
+    transform: none;
+  }
+}
+@keyframes plaqui-corretea {
+  0%,
+  12%,
+  24%,
+  66%,
+  78%,
+  90% {
+    transform: rotate(24deg);
+  }
+  6%,
+  18%,
+  72%,
+  84% {
+    transform: rotate(-24deg);
+  }
+  28%,
+  60%,
+  96% {
+    transform: none;
+  }
+}
+@keyframes plaqui-gota {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+}
+@keyframes plaqui-trota {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-60px);
+  }
+}
+@keyframes plaqui-zancada {
+  from {
+    transform: rotate(26deg);
+  }
+  to {
+    transform: rotate(-26deg);
+  }
+}
 /* Corona de hemoglobina: en calma, el brillo de las gemas respira de una en una. Su gesto (5,2 s, a la par de
    POSES_FLUIDAS.corona, js/movimiento.js): se encienden cada vez más rápido, un brillo la recorre y salen destellos */
 .corona-hb-luz,

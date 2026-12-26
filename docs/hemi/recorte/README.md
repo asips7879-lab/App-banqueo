@@ -442,6 +442,14 @@ papel de al lado; solo se ve un instante, mientras se mueve.
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/oxigeno.py`
 - **Comprobar:** `npx playwright test tests/estela-oxigeno.spec.js --project=http --project=file`.
 
+## Plaqui (`plaqui.py`)
+
+- **Entra:** `docs/hemi/referencias/plaqui/contenta.webp`. Las otras 4 láminas (`salta`, `curita`, `abraza`, `con-hemi`)
+  son referencia: Plaqui va dibujada en vectores en `js/plaqui.js`, no hay imágenes que descargar.
+- **Sale:** imprime `PLAQUI_PUNTOS`, el contorno de su cuerpo.
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/plaqui.py`
+- **Comprobar:** `npx playwright test tests/plaqui.spec.js --project=http --project=file`.
+
 ## Aureola de santo de guardia (`aureola.py`)
 
 - **Entra:** `docs/hemi/referencias/aureola-santo/` (`aro.webp`, `resplandor.webp`, `destello.webp` y `nota.webp`, con su

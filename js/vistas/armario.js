@@ -131,6 +131,7 @@ function pasaHemi(anda, a, duration = 380) {
     de = svg.style.transform || 'none';
   svg.style.transformOrigin = '50% 91%'; // los pies
   svg.style.transform = a;
+  svg.classList.toggle('adentro', !!a);
   return svg.animate(
     [{ transform: de }, { transform: 'translateY(-20%) scale(0.9)' }, { transform: a || 'none' }],
     { duration, easing: 'ease-in-out' },

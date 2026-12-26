@@ -294,7 +294,7 @@ test('al revelarse: condición, premio y cuánto falta', async ({ app, page }) =
   );
   await expect(medula).toContainText('26\u00a0000 / 50\u00a0000 preguntas');
   await expect(page.locator('.logro', { hasText: 'Megacariocito' })).toContainText(
-    '+3\u00a0000 monedas y Plaqui (secreto, en el taller)',
+    '+3\u00a0000 monedas y Plaqui (secreto)',
   );
   await expect(page.locator('.logro', { hasText: 'Jefe de servicio' })).toContainText(
     'Bata de jefe de servicio (secreto, en el taller)',
@@ -320,7 +320,7 @@ test('la tienda, el Inicio y la guía no cuentan nada antes de la revelación', 
   await expect(page.locator('.hero')).toContainText('evoluciona a Jefe de servicio en el nivel 40');
   await app.ir('tienda');
   await expect(page.locator('[data-espacio="acompanante"]')).toHaveText('Acompañante');
-  await expect(page.locator('[data-item="plaqui"]')).toContainText('Premio del logro «Megacariocito»');
+  await expect(page.locator('[data-item="plaqui"]')).toContainText('«Megacariocito»');
 });
 
 test('evolucionar a Jefe de servicio al cerrar un examen: lo dicen los resultados', async ({ app, page }) => {

@@ -35,6 +35,12 @@ async function caminar(anda, hasta, velocidad = PASEO.velocidad) {
     easing: 'cubic-bezier(0.35, 0, 0.65, 1)',
     fill: 'both',
   };
+  // Plaqui cambia de lado cuando Hemi ya le hizo sitio en el borde (40 unidades). La curva arranca como 2,7·t²
+  const sitio = (sitioLibre(anda) * Math.abs(hasta - desde) * 240) / anda.offsetWidth;
+  anda.style.setProperty(
+    '--vuelta',
+    `${Math.round(tiempo.delay + tiempo.duration * Math.min(0.5, Math.sqrt(40 / sitio / 2.7)))}ms`,
+  );
   const anim = anda.animate([en(desde), en(hasta)], tiempo),
     camara = capas.map((c) =>
       c.animate(
