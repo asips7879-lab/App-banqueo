@@ -1,16 +1,18 @@
 // Fondo vivo del cuarto de Hemi (la tarjeta .cuarto del Inicio), uno por etapa, con las láminas de Jorge. Es más ancho que
 // la tarjeta y sigue a Hemi cuando camina (js/paseo.js). Las piezas las fabrican docs/hemi/recorte/campus.py (Cachimbo),
-// laboratorio.py (Externo) y hospital.py (Interno). Todo va en píxeles de la lámina (2000 × 1125); en pantalla, cada uno mide
-// --u (css).
+// laboratorio.py (Externo), hospital.py (Interno) y piso.py (Residente). Todo va en píxeles de la lámina (2000 × 1125); en
+// pantalla, cada uno mide --u (css).
 
-// `escena`, de atrás hacia delante. Hay cuatro clases:
+// `escena`, de atrás hacia delante. Hay cinco clases:
 // - Quien camina: caja, que imprime el recortador [ancho, alto, dónde empiezan las piernas, cuánto avanza por ciclo]; mide, su
 //   tamaño en k = 1 (el dibujo siempre mira a la derecha); va, su sendero; carril, cuánto más abajo camina; desde, por dónde
 //   empieza (0 a 1). Con `en` en vez de `va`, conversa en su sitio: x, y y k. Con `deja`, sale del puesto de ese otro, vuelve
-//   y se queda `queda` milisegundos. Con `cada`, sale una vez en ese tiempo. ciclo, si da los pasos más lento que CICLO.
+//   y se queda `queda` milisegundos. Con `cada`, sale una vez en ese tiempo. ciclo, si da los pasos más lento que CICLO. Si no
+//   tiene `cada` y su sendero termina donde empieza, da vueltas sin parar.
 // - Lo que rueda: rueda, su vuelta, con el segundo delante de cada punto; va en dos copias, y `cerca` es la que pasa por delante.
 // - Quien trabaja en su sitio: hace, su animación (css); giro, sus grados, y dura, sus segundos; sitio, su caja en la lámina;
 //   eje, alrededor de qué punto; y partes, lo que mueve aparte: [nombre, caja dentro de la suya, eje, grados, segundos].
+// - Una hoja de puerta: abre, de qué segundo a qué segundo de `cada`, y hacia qué lado se recoge.
 // - Lo que tapa a la gente: archivo y caja en la lámina.
 // Cada punto de un sendero: x, y de los pies, y k, el tamaño según lo lejos que está.
 const AMBULANCIA = {
@@ -20,6 +22,15 @@ const AMBULANCIA = {
   rueda: 'glorieta',
   cada: 48000,
   desde: 40 / 48,
+};
+// cuándo se abre el ascensor de Residente
+const ASCENSOR = {
+  abre: [
+    [0.5, 9],
+    [45, 50.6],
+  ],
+  cada: 60000,
+  desde: 28.5 / 60,
 };
 const FONDOS = [
   {
@@ -300,6 +311,145 @@ const FONDOS = [
       { quien: 'familia', caja: [244, 189, 118, 88], mide: 0.86, va: 'plaza', cada: 48000, desde: 18 / 48 },
     ],
   },
+  {
+    // Residente: el piso de hospitalización, con su central de enfermería
+    lugar: 'residente',
+    sueltos:
+      '<i class="burbuja"></i>'.repeat(3) +
+      '<i class="gota"></i>'.repeat(2) +
+      '<i class="latido"></i>' +
+      '<i class="zeta">z</i>'.repeat(3),
+    senderos: {
+      // del ascensor, por delante del mostrador, a la puerta del fondo del pasillo
+      ronda: [
+        [1811, 684, 0.72],
+        [1870, 770, 0.95],
+        [1880, 868, 1.07],
+        [1690, 908, 1.11],
+        [1240, 912, 1.12],
+        [1100, 880, 1.08],
+        [1075, 780, 0.98],
+        [1078, 700, 0.8],
+        [1100, 645, 0.6],
+        [1156, 590, 0.38],
+      ],
+      // del ascensor a la cama de la sala, y de vuelta
+      visita: [
+        [1811, 684, 0.72],
+        [1870, 770, 0.95],
+        [1880, 872, 1.07],
+        [1690, 918, 1.12],
+        [700, 924, 1.13],
+        [480, 896, 1.09],
+        [425, 868, 1.06],
+        [480, 896, 1.09],
+        [700, 924, 1.13],
+        [1690, 918, 1.12],
+        [1880, 872, 1.07],
+        [1870, 770, 0.95],
+        [1811, 684, 0.72],
+      ],
+      // entre la sala de espera y el pasillo
+      sala: [
+        [330, 800, 1],
+        [450, 848, 1.05],
+        [700, 870, 1.07],
+        [940, 850, 1.05],
+        [700, 870, 1.07],
+        [450, 848, 1.05],
+        [330, 800, 1],
+      ],
+      // del fondo del pasillo a la salida, a la izquierda
+      alta: [
+        [1156, 590, 0.34],
+        [1082, 640, 0.52],
+        [1062, 700, 0.74],
+        [1015, 790, 0.95],
+        [930, 890, 1.1],
+        [740, 940, 1.17],
+        [300, 965, 1.21],
+        [-260, 1000, 1.27],
+      ],
+      // de lado a lado, por delante de todos
+      frente: [
+        [-260, 1004, 1.28],
+        [300, 968, 1.22],
+        [900, 946, 1.18],
+        [1700, 950, 1.18],
+        [2260, 985, 1.25],
+      ],
+    },
+    // turno de 60 s; el fondo abre en el segundo 28,5: la silla sale del pasillo y la enfermera vuelve de la cama
+    escena: [
+      {
+        quien: 'taza',
+        hace: 'mece',
+        giro: 5,
+        dura: 2.4,
+        sitio: [66.4, 626.1, 83.2, 89.4],
+        eje: '60% 88%',
+        partes: [
+          ['pie1', 46.7, 79.9, 18.6, 28.7, 6.2, 3.9, 26, 0.7],
+          ['pie2', 68.6, 78.8, 19.7, 21.4, 6.8, 3.9, -26, 0.9],
+        ],
+      },
+      { quien: 'lee', hace: 'mece', giro: 3, dura: 3.2, sitio: [145.1, 570.4, 111.9, 173.2], eje: '42% 70%' },
+      { quien: 'dormido', hace: 'estira', dura: 2.2, sitio: [375.2, 534.4, 76.5, 82.1], eje: '45% 88%' },
+      { quien: 'azul', hace: 'mece', giro: 2, dura: 2.8, sitio: [785.7, 539.2, 109.1, 248.1] },
+      {
+        quien: 'telefono',
+        hace: 'mece',
+        giro: 4,
+        dura: 1.6,
+        sitio: [1315, 533.2, 95.1, 119.2],
+        eje: '45% 98%',
+      },
+      ['monitor', 1376, 585, 100, 67],
+      {
+        quien: 'computa',
+        hace: 'mece',
+        giro: 3,
+        dura: 2.6,
+        sitio: [1502.9, 511.9, 82.7, 147.9],
+        partes: [['brazo', 34.9, 107.4, 47.8, 18.6, 6.8, 7.9, 6, 0.2]],
+      },
+      { quien: 'lejano', hace: 'mece', giro: 6, dura: 1.9, sitio: [1659.2, 534.4, 54.6, 65.2] },
+      {
+        quien: 'vendado',
+        hace: 'mece',
+        giro: 4,
+        dura: 2.9,
+        sitio: [1887.5, 594.6, 75.9, 95.6],
+        eje: '50% 88%',
+        partes: [
+          ['pie1', -1.7, 83.2, 19.1, 26.4, 12.4, 3.9, 28, 0.8],
+          ['pie2', 15.8, 86.1, 19.7, 30.9, 12.4, 3.9, -28, 1],
+        ],
+      },
+      { ...ASCENSOR, hoja: 'puerta-izq', sitio: [1775, 445, 34, 225], eje: 'left' },
+      { ...ASCENSOR, hoja: 'puerta-der', sitio: [1806, 440, 32, 239], eje: 'right' },
+      { quien: 'doc', caja: [204, 388, 266, 120], mide: 0.594, va: 'sala', desde: 0.62 },
+      { quien: 'lentes', caja: [136, 311, 210, 96], mide: 0.736, va: 'ronda', cada: 60000, desde: 27 / 60 },
+      {
+        quien: 'tabla',
+        caja: [232, 444, 292, 136],
+        mide: 0.515,
+        va: 'visita',
+        cada: 60000,
+        desde: 23.5 / 60,
+      },
+      ['esquina', 1767, 603, 22, 66],
+      { quien: 'silla', caja: [326, 375, 212, 120], mide: 0.66, va: 'alta', cada: 60000, desde: 5 / 60 },
+      {
+        quien: 'familia',
+        caja: [476, 421, 242, 112],
+        mide: 0.54,
+        va: 'frente',
+        cada: 60000,
+        desde: 47.5 / 60,
+      },
+    ],
+  },
 ];
 const CICLO = 900; // milisegundos de dos pasos; el mismo del css (gente-pasos)
 const K_MAX = 1.55; // se dibujan a este tamaño y de ahí se achican, para que no se vean borrosos
@@ -310,11 +460,12 @@ const enLamina = ({ caja: [w, h], mide }, x, y) =>
 
 // El recorrido de un personaje: de lejos avanza menos, para que los pies no resbalen
 function recorrido(g, senderos) {
-  const { caja, mide, va, vuelve, deja, cada, ciclo = CICLO, carril = 0 } = g,
+  const { caja, mide, va, vuelve, cada, ciclo = CICLO, carril = 0 } = g,
     puntos = vuelve ? [...senderos[va]].reverse() : senderos[va],
     paso = (caja[3] * mide) / ciclo, // por milisegundo, en k = 1
     cuadros = [];
-  const orilla = deja ? 1 : 0; // el que sale de su puesto no aparece de a pocos
+  // el que da vueltas o sale de su puesto termina donde empieza: no aparece de a pocos
+  const orilla = !cada && `${puntos[0]}` === `${puntos.at(-1)}` ? 1 : 0;
   let ms = 0,
     lado = 1;
   const pon = ([x, y, k], opacity) =>
@@ -394,6 +545,13 @@ function vuelta({ rueda, cada, cerca = false, ...g }, senderos) {
   return { ms: cada, cuadros };
 }
 
+// Una hoja que se recoge hacia su lado y vuelve
+function puerta({ abre, cada }) {
+  const pon = (s, x) => ({ offset: (s * 1000) / cada, scale: `${x} 1` });
+  const cuadros = abre.flatMap(([a, b]) => [pon(a, 1), pon(a + 0.7, 0.12), pon(b - 0.7, 0.12), pon(b, 1)]);
+  return { ms: cada, cuadros: [pon(0, 1), ...cuadros, pon(cada / 1000, 1)] };
+}
+
 const personaje = (dir, g) => {
   const {
     quien,
@@ -426,7 +584,9 @@ function fondoHtml(etapa) {
       ? trabaja(dir, p)
       : p.quien
         ? personaje(dir, p)
-        : `<img class="tapa" src="${dir}${p[0]}.webp" alt="" style="${caja(...p.slice(1))}">`;
+        : p.hoja
+          ? `<img class="tapa puerta" src="${dir}${p.hoja}.webp" alt="" style="${caja(...p.sitio)};transform-origin:${p.eje}">`
+          : `<img class="tapa" src="${dir}${p[0]}.webp" alt="" style="${caja(...p.slice(1))}">`;
   return `<div class="paisaje ${f.lugar}" aria-hidden="true">
    <div class="capa-fondo cielo"><img src="${dir}cielo.webp" alt="">${[1, 2, 3].map((n) => `<img class="ave" src="img/fondos/ave-${n}.webp" alt="">`).join('')}</div>
    <div class="capa-fondo escena"><img src="${dir}escena.webp" alt="">${f.escena.map(pieza).join('')}${f.sueltos}</div>
@@ -448,8 +608,8 @@ function animarFondo(cuarto, etapa) {
   for (const a of delCss) a.startTime = 0;
   const piezas = [...cuarto.querySelector('.escena').children].slice(1); // sin la lámina, en el orden de `escena`
   f.escena.forEach((g, i) => {
-    if (!g.va && !g.rueda) return;
-    const { ms, fuera, cuadros } = (g.rueda ? vuelta : recorrido)(g, f.senderos);
+    if (!g.va && !g.rueda && !g.abre) return;
+    const { ms, fuera, cuadros } = (g.abre ? puerta : g.rueda ? vuelta : recorrido)(g, f.senderos);
     anima(piezas[i], cuadros, ms, g.desde);
     if (g.deja)
       anima(

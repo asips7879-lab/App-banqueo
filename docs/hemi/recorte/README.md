@@ -348,6 +348,17 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/hospital.py [personajes | sueltos | escenario | un personaje]`.
 - **Comprobar:** `npx playwright test tests/fondos.spec.js --project=http --project=file`.
 
+## Fondo de Residente (`piso.py`)
+
+- **Entra:** `docs/hemi/referencias/fondo-residente/`: la escena sale de `piso` (vacía, horizontal) con la cama de `gente`; los
+  personajes, de las verticales, donde se ven casi el doble de grandes.
+- **Sale:** `img/fondos/residente/`: la escena con el ascensor abierto y los vidrios transparentes, el cielo, las dos hojas del
+  ascensor, lo que tapa a la gente (`monitor`, `esquina`), los que caminan con sus piernas (`-pasos`) y los que trabajan en su
+  sitio con sus partes. Usa las funciones de `campus.py`, `laboratorio.py` y `hospital.py`.
+- **Medidas:** el script imprime la caja de cada pieza para `FONDOS` (`js/fondos.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/piso.py [caminan | trabajan | escenario | cielo]`.
+- **Comprobar:** `npx playwright test tests/fondos.spec.js --project=http --project=file`.
+
 ## Zapatos de graduación (`zapatos.py`)
 
 - **Entra:** `docs/hemi/referencias/zapatos-graduacion/` (`zapato.webp`, con su propia transparencia; `hemi.webp` y
