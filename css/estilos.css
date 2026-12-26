@@ -4241,6 +4241,110 @@ body.sin-sesion header .pill {
     opacity: 0.85;
   }
 }
+/* Residente: el piso de hospitalización; quien duerme respira y su monitor late, gotean los sueros y burbujea el agua */
+.residente {
+  background: linear-gradient(#d3cab6, #dfe6d8 40%, #cfd8c8 60%, #e9dfcb 74%);
+}
+.residente .cielo > img:first-child {
+  top: calc(var(--u) * 170);
+}
+.residente .ave {
+  margin-top: calc(var(--u) * 110);
+}
+.residente [data-quien='silla'] {
+  --rebota: -0.5%;
+}
+.residente .burbuja {
+  left: calc(var(--u) * 322);
+  top: calc(var(--u) * 574);
+  border-color: #6fa3c4;
+  background: #dff1fa;
+}
+.residente .burbuja:nth-of-type(2) {
+  left: calc(var(--u) * 336);
+}
+.residente .burbuja:nth-of-type(3) {
+  left: calc(var(--u) * 330);
+}
+.residente .gota {
+  left: calc(var(--u) * 450.5);
+  top: calc(var(--u) * 512);
+}
+.residente .gota + .gota {
+  left: calc(var(--u) * 807.5);
+  top: calc(var(--u) * 529);
+  animation-delay: -1.3s;
+}
+.latido {
+  position: absolute;
+  left: calc(var(--u) * 483);
+  top: calc(var(--u) * 519);
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 18);
+  background: #7ff0a0;
+  clip-path: polygon(
+    0 50%,
+    30% 50%,
+    42% 0,
+    56% 100%,
+    68% 50%,
+    100% 50%,
+    100% 62%,
+    74% 62%,
+    56% 118%,
+    42% 26%,
+    36% 62%,
+    0 62%
+  );
+  animation: latido 1.2s ease-out infinite;
+}
+@keyframes latido {
+  0%,
+  100% {
+    scale: 1 0.2;
+  }
+  15% {
+    scale: 1;
+  }
+  45% {
+    scale: 1 0.2;
+  }
+}
+.zeta {
+  position: absolute;
+  left: calc(var(--u) * 414);
+  top: calc(var(--u) * 498);
+  color: #46546e;
+  font-size: calc(var(--u) * 30);
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0;
+  animation: zeta 4.5s ease-out infinite;
+}
+.zeta + .zeta {
+  animation-delay: -1.5s;
+}
+.zeta + .zeta + .zeta {
+  animation-delay: -3s;
+}
+@keyframes zeta {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  50% {
+    translate: 45% -90%;
+  }
+  100% {
+    opacity: 0;
+    translate: -20% -190%;
+    scale: 1.2;
+  }
+}
 .trabaja > img:first-child {
   width: 100%;
 }
@@ -4507,6 +4611,10 @@ body.sin-sesion header .pill {
 /* en el hospital, la mata de la derecha llega hasta 105 */
 .cuarto:has(.interno) {
   --piso: calc(var(--u) * 75);
+}
+/* en el piso de hospitalización, el mostrador y la raya de su frente llegan hasta 220 */
+.cuarto:has(.residente) {
+  --piso: calc(var(--u) * 100);
 }
 .anda {
   position: absolute;
