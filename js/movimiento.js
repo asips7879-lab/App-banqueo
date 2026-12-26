@@ -1145,6 +1145,18 @@ const POSES_FLUIDAS = {
     cejas: [[0, 0], [1.3, 1], [2.32, -3.4], [3.4, -4], [4.3, 0]],
     boca: [[0, 0.9], [2, 0.85], [2.5, 1.12], [3.4, 1.12], [4.4, 0.9]],
   },
+  // Aura de 20/20: se transforma (secuencia de Jorge; css, .poder-*). Le sale el pelo dorado y se pone serio, con los
+  // puños abajo; a los 2,2 s grita y tiembla, y a los 3,7 s, con los ojos en blanco, alza los dos puños
+  veinte: {
+    dur: 6.4,
+    x: [[0, 0], [2.2, 0], ...Array.from({ length: 36 }, (_, n) => [red2(2.3 + n * 0.08), n % 2 ? 1 : -1]), [5.3, 0]],
+    y: [[0, 0], [0.45, 2], [0.8, -4], [1.2, 0.6], [2, 5], [2.4, -6], [2.9, 0], [3.5, 4], [3.95, -7], [4.5, -2], [5.3, -2], [6, 0]],
+    s: [[0, 0], [0.45, 0.02], [0.8, -0.03], [1.2, 0], [2, 0.035], [2.4, -0.035], [2.9, 0], [3.5, 0.025], [3.95, -0.035], [4.5, 0], [6, 0]],
+    i: [[0, 'abajo'], [0.8, 'abajo', 8], [2, 'abajo', 5], [2.4, 'abajo', 15], [3.4, 'abajo', 11], [3.95, 'R', 5], [4.4, 'R'], [4.9, 'R', 4], [5.3, 'R'], [6, 'abajo']],
+    d: [[0, 'abajo'], [0.8, 'abajo', -8], [2, 'abajo', -5], [2.4, 'abajo', -15], [3.4, 'abajo', -11], [3.95, 'R', -5], [4.4, 'R'], [4.9, 'R', -4], [5.3, 'R'], [6, 'abajo']],
+    gi: [[0, 'suelta'], [0.5, 'R'], [5.8, 'suelta']],
+    gd: [[0, 'suelta'], [0.5, 'R'], [5.8, 'suelta']],
+  },
   // Estetoscopio dorado: toma la campana, se escucha tres latidos (css, esteto-ausculta) y la suelta
   ausculta: {
     dur: 5,

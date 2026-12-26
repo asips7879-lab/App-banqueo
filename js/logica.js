@@ -166,6 +166,7 @@ function hemiAhora(cambios = {}) {
       nota: ultimoExamen()?.nota,
       hoy: S.dias[today()] || 0,
       examenes: examenesHoy(),
+      brilla: S.bancos.some((b) => b.fecha === today() && b.nota >= 17),
     },
     ...cambios,
   });

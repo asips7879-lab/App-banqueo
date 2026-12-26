@@ -209,6 +209,20 @@ test('ternoSustentacion: deja ver ojos, cejas, mochila y burbujas', async ({ app
       .toEqual([]);
 });
 
+test('aura2020: deja ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
+  await app.abrir();
+  const casos = await page.evaluate((caras) => {
+    const equip = ['aura2020'],
+      pose = POSE_TIENDA.aura2020;
+    return [...caras, { animo: pose.animo, pose }].map((c) => [
+      JSON.stringify(c),
+      hemi({ ...c, equip }),
+      hemi(c),
+    ]);
+  }, CARAS);
+  for (const [cara, svg, sin] of casos) expect.soft(await tapadosPx(page, svg, sin), cara).toEqual([]);
+});
+
 test('estetoscopioDorado: deja ver ojos, cejas, mochila y burbujas', async ({ app, page }) => {
   await app.abrir();
   const casos = await page.evaluate((caras) => {

@@ -3030,6 +3030,269 @@ svg.mascot.leyenda {
     transform: none;
   }
 }
+/* Aura de 20/20: la llama respira desde los pies y los destellos parpadean; encendida (17 o más hoy), más grande y con
+   otra llama por detrás. Al encenderla en el gesto, a la par de POSES_FLUIDAS.veinte (js/movimiento.js) */
+.aura20-llama,
+.aura20-doble {
+  transform-origin: 121px 213px;
+}
+.aura20 {
+  transform-origin: 121px 106px;
+}
+[data-variante='encendida'] > .aura20 {
+  transform: scale(1.06);
+}
+/* en la tarjeta de la tienda, con la llama y el pelo en alto, no se sale por arriba */
+.vitrina .mascot.anim-veinte {
+  transform-origin: 50% 92%;
+  scale: 0.76;
+}
+.anda .aura20 {
+  transition:
+    translate 0.22s ease-in-out,
+    scale 0.22s ease-in-out;
+}
+.anda .gira .aura20 {
+  translate: -14px;
+  scale: 0.62 1;
+}
+.mascot.vivo .aura20-llama {
+  animation: aura20-respira 2.8s ease-in-out infinite;
+}
+.mascot.vivo .aura20-doble {
+  animation: aura20-respira 2.1s ease-in-out -0.9s infinite;
+}
+.aura20-chispa {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot.vivo .aura20-chispa {
+  animation: aura20-chispa 3.2s ease-in-out calc(var(--n) * -1.3s) infinite;
+}
+.mascot.vivo [data-variante='encendida'] .aura20-chispa {
+  animation-duration: 1.7s;
+}
+.mascot.vivo.anim-veinte .aura20-llama {
+  animation: aura20-crece 6.4s ease-in-out infinite;
+}
+.mascot.vivo.anim-veinte .aura20-doble {
+  animation: aura20-dobla 6.4s ease-in-out infinite;
+}
+.aura20-nota {
+  transform-origin: 4px -8px;
+}
+.poder-pelo {
+  transform-origin: 118px 62px;
+}
+.mascot.vivo .poder-pelo {
+  animation: poder-pelo 6.4s ease-out infinite;
+}
+.mascot.vivo .poder-antes {
+  animation: poder-antes 6.4s step-end infinite;
+}
+.mascot.vivo .poder-seria {
+  animation: poder-seria 6.4s step-end infinite;
+}
+.mascot.vivo .poder-grito {
+  animation: poder-grito 6.4s step-end infinite;
+}
+.mascot.vivo .poder-furia {
+  animation: poder-furia 6.4s step-end infinite;
+}
+.mascot.vivo .aura20-nota {
+  animation: aura20-nota 6.4s ease-out infinite;
+}
+@keyframes aura20-respira {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.02, 1.05);
+  }
+}
+@keyframes aura20-chispa {
+  0%,
+  100% {
+    transform: scale(0.25);
+  }
+  50% {
+    transform: scale(1.1) rotate(12deg);
+  }
+}
+@keyframes aura20-crece {
+  0%,
+  17%,
+  28%,
+  94%,
+  100% {
+    transform: none;
+  }
+  7% {
+    transform: scale(0.93, 0.88);
+  }
+  11% {
+    transform: scale(1.05, 1.08);
+  }
+  34% {
+    transform: scale(0.93, 0.86);
+  }
+  38% {
+    transform: scale(1.1, 1.18);
+  }
+  47% {
+    transform: scale(1.04, 1.08);
+  }
+  54% {
+    transform: scale(1, 1.02);
+  }
+  61% {
+    transform: scale(1.12, 1.22);
+  }
+  70% {
+    transform: scale(1.06, 1.12);
+  }
+  77% {
+    transform: scale(1.09, 1.17);
+  }
+  85% {
+    transform: scale(1.05, 1.1);
+  }
+}
+@keyframes aura20-dobla {
+  0%,
+  35%,
+  93%,
+  100% {
+    opacity: 0;
+    transform: scale(0.93, 0.86);
+  }
+  38% {
+    opacity: 1;
+    transform: scale(1.08, 1.3);
+  }
+  48% {
+    transform: scale(1.02, 1.16);
+  }
+  55% {
+    transform: scale(1, 1.1);
+  }
+  62% {
+    transform: scale(1.1, 1.34);
+  }
+  72% {
+    transform: scale(1.04, 1.2);
+  }
+  79% {
+    transform: scale(1.07, 1.28);
+  }
+  86% {
+    opacity: 1;
+    transform: scale(1.03, 1.18);
+  }
+}
+@keyframes aura20-nota {
+  0%,
+  60% {
+    opacity: 0;
+    transform: translate(60px, 60px) scale(0.2);
+  }
+  62% {
+    opacity: 1;
+  }
+  66% {
+    transform: scale(1.18);
+  }
+  70%,
+  84% {
+    opacity: 1;
+    transform: none;
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+/* El pelo crece desde la frente; las caras se cambian de golpe (secuencia de Jorge) */
+@keyframes poder-pelo {
+  0%,
+  8% {
+    opacity: 0;
+    transform: scale(0.8, 0.1);
+  }
+  9.5% {
+    opacity: 1;
+    transform: scale(0.94, 0.5);
+  }
+  13% {
+    transform: scale(1.04, 1.1);
+  }
+  17%,
+  34% {
+    transform: none;
+  }
+  38% {
+    transform: scale(1.03, 1.08);
+  }
+  44%,
+  57% {
+    transform: none;
+  }
+  61% {
+    transform: scale(1.03, 1.08);
+  }
+  67%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  89% {
+    opacity: 1;
+    transform: scale(0.94, 0.4);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: scale(0.8, 0.1);
+  }
+}
+@keyframes poder-antes {
+  0%,
+  87.5% {
+    opacity: 1;
+  }
+  10% {
+    opacity: 0;
+  }
+}
+@keyframes poder-seria {
+  0%,
+  35.5% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+}
+@keyframes poder-grito {
+  0%,
+  58.5% {
+    opacity: 0;
+  }
+  35.5% {
+    opacity: 1;
+  }
+}
+@keyframes poder-furia {
+  0%,
+  87.5% {
+    opacity: 0;
+  }
+  58.5% {
+    opacity: 1;
+  }
+}
 /* Estetoscopio dorado: la campana da un doble latido («lub-dub») y una estela corre por el tubo hasta las olivas. En calma,
    cada 6 s; cuando Hemi se escucha, tres veces en 5 s, a la par de POSES_FLUIDAS.ausculta (js/movimiento.js) */
 .esteto-campana {
