@@ -414,6 +414,15 @@ papel de al lado; solo se ve un instante, mientras se mueve.
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/aura2020.py` (y lo mismo con `aura2020_transforma.py`)
 - **Comprobar:** `npx playwright test tests/aura-2020.spec.js --project=http --project=file`.
 
+## Corona de hemoglobina (`corona_hemoglobina.py`)
+
+- **Entra:** `docs/hemi/referencias/corona-hemoglobina/` (`corona.webp`, con fondo verde liso, y `hemi-orgulloso.webp`, de
+  donde sale la gema encendida; `hemi.webp` es solo referencia).
+- **Sale:** `img/accesorios/corona-hb.webp` (gemas apagadas) y `corona-hb-gema.webp`.
+- **Medidas:** el script imprime `CORONA_HB_IMG` y `CORONA_HB_GEMAS` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/corona_hemoglobina.py`
+- **Comprobar:** `npx playwright test tests/corona-hemoglobina.spec.js --project=http --project=file`.
+
 ## Estela de oxígeno (`oxigeno.py`)
 
 - **Entra:** `docs/hemi/referencias/estela-oxigeno/` (`feliz.webp`, `traviesa.webp`, `asustada.webp` y `pop.webp`, con su

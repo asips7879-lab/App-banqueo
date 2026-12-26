@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, ambo_circulacion.py, monoculo.py, estetoscopio.py, patines.py, oxigeno.py, aura2020.py y aura2020_transforma.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, corona_hemoglobina.py, ambo_circulacion.py, monoculo.py, estetoscopio.py, patines.py, oxigeno.py, aura2020.py y aura2020_transforma.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -107,6 +107,14 @@ const PODER_IMG = {
   furia: [70.0, 49.5, 83.79, 99.97],
 };
 const poderImg = (n) => imagen(`img/accesorios/poder-${n}.webp`, PODER_IMG[n]);
+// Corona de hemoglobina; sus gemas: centro y radio
+const CORONA_HB_IMG = [72.86, -11.44, 90.27, 63.13];
+const CORONA_HB_GEMAS = [
+  [83.5, 8.81, 6.05],
+  [105.9, -0.02, 6.72],
+  [130.1, -0.02, 6.72],
+  [152.5, 8.81, 6.05],
+];
 const ESTETO_TUBO = [48.86, 75.64, 132.29, 76.05];
 const ESTETO_CAMPANA = [-12.57, -16.16, 25.13, 28.8]; // desde su centro, que está en (115, 161)
 const BOTA_IMG = [-13.27, -33.97, 32.39, 45.03]; // en coordenadas del zapato
@@ -3242,6 +3250,53 @@ const DIBUJO_ACC = {
       `<path d="M157.4 52 L164.6 52 L166 66 C163 68 159 68 156 66 Z" fill="${ORO.base}" stroke="${LINEA}" stroke-width="1.8" stroke-linejoin="round"/>` +
       trazo('M159 56 V65 M161.4 56 V66 M163.6 56 V65', ORO.sombra, 1),
   },
+  // Corona de hemoglobina (premio de «Tetrámero perfecto»): lleva las 4 gemas encendidas. Con `c.enciende` (POSE_TIENDA)
+  // empiezan apagadas y se encienden una por una: css, anim-corona.
+  coronaHemoglobina: {
+    capa: 'cabeza',
+    get perfil() {
+      return {
+        encima: `<g transform="translate(107.5 50) scale(.66) translate(-118 -50)">${this.svg({ k: 'perfil' })}</g>`,
+      };
+    },
+    svg: (c) => {
+      const gemas = (dibujo) =>
+        CORONA_HB_GEMAS.map(([x, y, r], n) => dibujo(x, y, r, `style="--n:${n}"`)).join('');
+      return (
+        `<radialGradient id="chb${c.k}"><stop offset=".35" stop-color="#FF4D63" stop-opacity=".85"/><stop offset=".65" stop-color="#FFC94A" stop-opacity=".45"/><stop offset="1" stop-color="#FFC94A" stop-opacity="0"/></radialGradient>` +
+        gemas(
+          (x, y, r, n) =>
+            `<g class="corona-hb-luz" ${n}><circle class="corona-hb-halo" cx="${x}" cy="${y}" r="${red1(r * 2.4)}" fill="url(#chb${c.k})"/></g>`,
+        ) +
+        imagen('img/accesorios/corona-hb.webp', CORONA_HB_IMG) +
+        gemas(
+          (x, y, r, n) =>
+            `<g class="corona-hb-gema" ${n}>${imagen(
+              'img/accesorios/corona-hb-gema.webp',
+              [x - r, y - r, 2 * r, 2 * r].map(red2),
+            )}</g>`,
+        ) +
+        (c.enciende
+          ? `<clipPath id="cho${c.k}"><path d="M101 8 L111.6 8 L118 20 L124.5 8 L135 8 L140 35 Q118 38 96 35 Z M80 34 Q118 42 156 34 V44 Q118 52 80 44 Z"/></clipPath>` +
+            `<g clip-path="url(#cho${c.k})"><path class="corona-hb-barrido" d="M62 0 H74 L64 56 H52 Z" fill="#fff" fill-opacity=".7"/></g>` +
+            [
+              [118, -11, 6.4, '#FFE066'],
+              [90, -10, 4, '#FFE066'],
+              [146, -10, 4, '#FFE066'],
+              [67, -3, 5.4, '#FF6B7E'],
+              [169, -3, 5.4, '#FF6B7E'],
+              [64, 20, 3.4, '#FFE066'],
+              [172, 20, 3.4, '#FFE066'],
+            ]
+              .map(
+                ([x, y, r, color], n) =>
+                  `<g class="corona-hb-destello" opacity="0" style="--n:${n}">${destello(x, y, r, color, '')}</g>`,
+              )
+              .join('')
+          : '')
+      );
+    },
+  },
   corona: {
     capa: 'cabeza',
     svg: (c) =>
@@ -4628,6 +4683,17 @@ const POSE_TIENDA = {
   espejoFrontalOtorrino: { animo: 'pensando', boca: 'sonrisa', brazos: 'senala', anim: 'anim-senala' },
   sombreroMagoNota: { animo: 'feliz', brazos: 'magia', extra: 'chispas', anim: 'anim-magia' },
   birrete: { animo: 'celebrando', anim: 'anim-porra' },
+  // Mira hacia arriba, las gemas se encienden y saca pecho
+  coronaHemoglobina: {
+    animo: 'sonriente',
+    ojos: 'arriba',
+    ojosFin: 'brillantes',
+    boca: 'cerrada',
+    bocaFin: 'abierta',
+    brazos: 'cintura',
+    ctx: { enciende: true },
+    anim: 'anim-corona',
+  },
   corona: { animo: 'sonriente', brazos: 'cintura', piernas: 'abiertas', anim: 'anim-presume' },
   lentesRatonBiblioteca: { animo: 'sonriente', brazos: 'gafas', anim: 'anim-gafas' },
   gafasAntiKrebs: { animo: 'sonriente', ctx: { limpia: true } },
