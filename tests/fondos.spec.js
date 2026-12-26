@@ -1,5 +1,5 @@
-// Fondo vivo del cuarto de Hemi, por etapa (js/fondos.js): el campus de Cachimbo, el laboratorio de Externo y la entrada del
-// hospital de Interno, con su gente en movimiento.
+// Fondo vivo del cuarto de Hemi, por etapa (js/fondos.js): el campus de Cachimbo, el laboratorio de Externo, la entrada del
+// hospital de Interno y el piso de hospitalización de Residente, con su gente en movimiento.
 'use strict';
 
 const fs = require('node:fs');
@@ -8,10 +8,12 @@ const { test, expect } = require('./ayudantes');
 
 const EXTERNO = { xp: 12000 };
 const INTERNO = { xp: 117450 };
+const RESIDENTE = { xp: 277550 };
 const ETAPAS = [
   ['cachimbo', { xp: 150 }],
   ['externo', EXTERNO],
   ['interno', INTERNO],
+  ['residente', RESIDENTE],
 ];
 
 for (const [lugar, estado] of ETAPAS)
@@ -49,6 +51,9 @@ test('cada etapa ve su fondo; las que faltan, el provisional', async ({ app, pag
   await app.abrir({ estado: INTERNO });
   expect(await page.evaluate(() => STAGES[stageOf(levelInfo(S.xp).l)].n)).toBe('Interno');
   await expect(page.locator('.cuarto .paisaje.interno .escena')).toHaveCount(1);
+  await app.abrir({ estado: RESIDENTE });
+  expect(await page.evaluate(() => STAGES[stageOf(levelInfo(S.xp).l)].n)).toBe('Residente');
+  await expect(page.locator('.cuarto .paisaje.residente .escena')).toHaveCount(1);
   await app.abrir({ estado: { xp: 1e6 } });
   await expect(page.locator('.cuarto .anda')).toHaveCount(1);
   await expect(page.locator('.cuarto .paisaje')).toHaveCount(0);
@@ -125,7 +130,11 @@ test('las animaciones del fondo se miden en porcentajes, no en medidas del cuart
   }
 });
 
-for (const [lugar, estado] of [ETAPAS[0], ETAPAS[2]])
+for (const [lugar, estado, cuantos] of [
+  ['cachimbo', { xp: 150 }, 7],
+  ['interno', INTERNO, 7],
+  ['residente', RESIDENTE, 5], // ocho en cinco grupos; los demás trabajan en su sitio
+])
   test(`${lugar}: la gente del fondo camina y siempre hay alguien a la vista`, async ({ app, page }) => {
     await app.abrir({ estado });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -153,7 +162,7 @@ for (const [lugar, estado] of [ETAPAS[0], ETAPAS[2]])
         menos: Math.min(...menos),
       };
     });
-    expect(r.caminan).toBeGreaterThanOrEqual(7);
+    expect(r.caminan).toBeGreaterThanOrEqual(cuantos);
     expect(r.menos).toBeGreaterThanOrEqual(1);
   });
 
@@ -216,40 +225,44 @@ for (const [lugar, estado] of ETAPAS)
     expect(mal).toEqual([]);
   });
 
-test('Externo: cada quien hace lo suyo, y se nota', async ({ app, page }) => {
-  await app.abrir({ estado: EXTERNO });
-  const cuanto = await page.evaluate(() => {
-    const u = document.querySelector('.escena').offsetWidth / 2000,
-      todas = document.querySelector('.paisaje').getAnimations({ subtree: true });
-    todas.forEach((a) => a.pause());
-    // lo que se corre, en píxeles de la lámina, el punto que más se mueve de cada uno (o de su brazo)
-    const donde = (e) => {
-      const r = e.getBoundingClientRect();
-      return [r.left, r.right, r.top, r.bottom];
-    };
-    const mide = {};
-    for (const t of document.querySelectorAll('.trabaja')) {
-      const cosas = [t, ...t.querySelectorAll('.parte')],
-        vistos = cosas.map(() => []);
-      for (let ms = 0; ms < 12000; ms += 150) {
-        todas.forEach((a) => (a.currentTime = ms));
-        cosas.forEach((c, i) => vistos[i].push(donde(c)));
+for (const [lugar, estado, cuantos] of [
+  ['externo', EXTERNO, 13],
+  ['residente', RESIDENTE, 8],
+])
+  test(`${lugar}: cada quien hace lo suyo, y se nota`, async ({ app, page }) => {
+    await app.abrir({ estado });
+    const cuanto = await page.evaluate(() => {
+      const u = document.querySelector('.escena').offsetWidth / 2000,
+        todas = document.querySelector('.paisaje').getAnimations({ subtree: true });
+      todas.forEach((a) => a.pause());
+      // lo que se corre, en píxeles de la lámina, el punto que más se mueve de cada uno (o de su brazo)
+      const donde = (e) => {
+        const r = e.getBoundingClientRect();
+        return [r.left, r.right, r.top, r.bottom];
+      };
+      const mide = {};
+      for (const t of document.querySelectorAll('.trabaja')) {
+        const cosas = [t, ...t.querySelectorAll('.parte')],
+          vistos = cosas.map(() => []);
+        for (let ms = 0; ms < 12000; ms += 150) {
+          todas.forEach((a) => (a.currentTime = ms));
+          cosas.forEach((c, i) => vistos[i].push(donde(c)));
+        }
+        mide[t.dataset.quien] = Math.max(
+          ...vistos.flatMap((v) =>
+            [0, 1, 2, 3].map((e) => Math.max(...v.map((r) => r[e])) - Math.min(...v.map((r) => r[e]))),
+          ),
+        );
+        mide[t.dataset.quien] /= u;
       }
-      mide[t.dataset.quien] = Math.max(
-        ...vistos.flatMap((v) =>
-          [0, 1, 2, 3].map((e) => Math.max(...v.map((r) => r[e])) - Math.min(...v.map((r) => r[e]))),
-        ),
-      );
-      mide[t.dataset.quien] /= u;
+      return mide;
+    });
+    expect(Object.keys(cuanto).length).toBe(cuantos);
+    for (const [quien, px] of Object.entries(cuanto)) {
+      expect(px, quien).toBeGreaterThan(3);
+      if (quien !== 'profe') expect(px, quien).toBeLessThan(30); // nadie se desarma ni se sale de su sitio
     }
-    return mide;
   });
-  expect(Object.keys(cuanto).length).toBe(13);
-  for (const [quien, px] of Object.entries(cuanto)) {
-    expect(px, quien).toBeGreaterThan(3);
-    if (quien !== 'profe') expect(px, quien).toBeLessThan(30); // nadie se desarma ni se sale de su sitio
-  }
-});
 
 test('Externo: el profesor camina mirando a donde va y señala dentro de la pizarra', async ({
   app,
@@ -433,8 +446,89 @@ test('Interno: las luces de la ambulancia no destellan (menos de tres por segund
   expect(Math.min(...ms)).toBeGreaterThan(334);
 });
 
+// Residente: por el ascensor se sale y se entra; las puertas se abren para eso y nada más
+test('Residente: el ascensor está abierto cuando alguien entra o sale, y solo entonces', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: RESIDENTE });
+  const r = await page.evaluate(() => {
+    const cero = document.querySelector('.escena').getBoundingClientRect(),
+      u = cero.width / 2000,
+      gente = [...document.querySelectorAll('.gente')],
+      hojas = [...document.querySelectorAll('.puerta')],
+      anims = [...gente, ...hojas].map((g) => g.getAnimations()[0]),
+      reloj = anims.map((a) => a.currentTime), // comparten el reloj de la página
+      mal = [];
+    let abiertas = 0,
+      usan = 0;
+    anims.forEach((a) => a.pause());
+    for (let t = 0; t < 60000; t += 100) {
+      anims.forEach((a, i) => (a.currentTime = reloj[i] + t));
+      const abre = hojas.map((h) => 1 - parseFloat(getComputedStyle(h).scale)),
+        dentro = gente.filter((g) => {
+          const q = g.getBoundingClientRect(),
+            x = ((q.left + q.right) / 2 - cero.left) / u,
+            y = (q.top + q.height * 0.96 - cero.top) / u;
+          return +getComputedStyle(g).opacity > 0 && x > 1770 && y < 700;
+        });
+      if (Math.max(...abre) > 0.05) abiertas++;
+      if (dentro.length) usan++;
+      if (dentro.length > 1) mal.push([t, 'dos a la vez']);
+      if (dentro.length && Math.min(...abre) < 0.8) mal.push([t, dentro[0].dataset.quien, ...abre]);
+    }
+    return { mal, hojas: hojas.length, abiertas: abiertas / 600, usan };
+  });
+  expect(r.mal).toEqual([]);
+  expect(r.hojas).toBe(2);
+  expect(r.usan).toBeGreaterThan(3); // la prueba mira de verdad
+  expect(r.abiertas).toBeLessThan(0.3);
+});
+
+test('Residente: nadie se cruza en el pasillo angosto, y la silla no pasa sobre el mostrador', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: RESIDENTE });
+  const r = await page.evaluate(() => {
+    const cero = document.querySelector('.escena').getBoundingClientRect(),
+      u = cero.width / 2000,
+      gente = [...document.querySelectorAll('.gente')],
+      anims = gente.map((g) => g.getAnimations()[0]),
+      reloj = anims.map((a) => a.currentTime),
+      juntos = [],
+      encima = [];
+    let pasan = 0;
+    anims.forEach((a) => a.pause());
+    for (let t = 0; t < 60000; t += 100) {
+      anims.forEach((a, i) => (a.currentTime = reloj[i] + t));
+      const van = gente
+        .filter((g) => +getComputedStyle(g).opacity > 0)
+        .map((g) => {
+          const q = g.getBoundingClientRect();
+          return [
+            g.dataset.quien,
+            ((q.left + q.right) / 2 - cero.left) / u,
+            (q.top + q.height * 0.96 - cero.top) / u,
+            (q.right - cero.left) / u,
+          ];
+        })
+        .filter(([, x, y]) => x < 1400 && y < 800 && x > 980);
+      pasan += van.length > 0;
+      if (van.length > 1) juntos.push([t, ...van.map((v) => v[0])]);
+      // el mostrador empieza en 1150 y su frente llega hasta 860
+      for (const [quien, , y, derecha] of van)
+        if (y > 620 && derecha > 1160) encima.push([t, quien, derecha]);
+    }
+    return { juntos, encima, pasan };
+  });
+  expect(r.juntos).toEqual([]);
+  expect(r.encima).toEqual([]);
+  expect(r.pasan).toBeGreaterThan(20);
+});
+
 // Hasta dónde llegan los muebles de cada lámina, en sus píxeles: más abajo solo hay piso
-const MUEBLES = { cachimbo: 800, externo: 968, interno: 1020 };
+const MUEBLES = { cachimbo: 800, externo: 968, interno: 1020, residente: 905 };
 for (const [lugar, estado] of ETAPAS)
   test(`${lugar}: Hemi camina por el piso, no sobre los muebles, y nada lo tapa`, async ({ app, page }) => {
     await app.abrir({ estado });

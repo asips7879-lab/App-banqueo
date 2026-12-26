@@ -145,6 +145,17 @@ def bata_del_profe(color, alfa, x0, y0):
     return capa[..., :3], capa[..., 3].astype(np.float32) / 255
 
 
+def completa(grande, alfa, tapado):
+    """Lo que un mueble le esconde: el color de su propio cuerpo, sin la línea de alrededor."""
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * Z + 1,) * 2)
+    falta = cv2.dilate(tapado, k)
+    fuera = ((falta > 0) | (cv2.erode((alfa > 0.5).astype(np.uint8), k, iterations=3) == 0) | (grande.max(2) < 95)).astype(np.uint8)
+    grande = np.where(falta[..., None] > 0, rellena(grande, fuera), grande)
+    borde = cv2.morphologyEx((alfa > 0.5).astype(np.uint8), cv2.MORPH_GRADIENT, k) * falta
+    tinta = suave(borde, 1.5)[..., None].clip(0, 1)
+    return grande * (1 - tinta) + np.array(TINTA) * tinta
+
+
 def personajes():
     im = lee('gente')
     for nombre, g in GENTE.items():
@@ -152,17 +163,11 @@ def personajes():
         c = x0, y0, x1, y1 = caja(g['contorno'])
         alfa, grande = corta(im, g['contorno'], g.get('trazos', []), c)
         grande = grande.copy()
-        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * Z + 1,) * 2)
         dibuja = lambda q: cv2.fillPoly(np.zeros(alfa.shape, np.uint8), [np.int32((np.array(q) - (x0, y0)) * Z)], 1)
         if 'hueco' in g:
             alfa *= 1 - np.clip(suave(dibuja(g['hueco']), 2), 0, 1)
-        if 'tapado' in g:  # el color de su propio cuerpo, sin la línea de alrededor
-            falta = cv2.dilate(dibuja(g['tapado']), k)
-            fuera = ((falta > 0) | (cv2.erode((alfa > 0.5).astype(np.uint8), k, iterations=3) == 0) | (grande.max(2) < 95)).astype(np.uint8)
-            grande = np.where(falta[..., None] > 0, rellena(grande, fuera), grande)
-            borde = cv2.morphologyEx((alfa > 0.5).astype(np.uint8), cv2.MORPH_GRADIENT, k) * falta
-            tinta = suave(borde, 1.5)[..., None].clip(0, 1)
-            grande = grande * (1 - tinta) + np.array(TINTA) * tinta
+        if 'tapado' in g:
+            grande = completa(grande, alfa, dibuja(g['tapado']))
         if nombre == 'profe':
             grande, alfa = bata_del_profe(np.clip(grande, 0, 255), alfa, x0, y0)
         fila = [f"{nombre}: [{x0}, {y0}, {x1 - x0}, {y1 - y0}]", guarda(nombre, baja(grande, alfa))]
@@ -176,10 +181,10 @@ def personajes():
         print(*fila)
 
 
-def cristal(im):
+def cristal(im, ventanas=VENTANAS):
     """El cielo que se ve por las ventanas: celeste o blanco, nunca el verde de los árboles ni el gris de los marcos."""
     vidrio = np.zeros(im.shape[:2], np.uint8)
-    for v in VENTANAS:
+    for v in ventanas:
         cv2.fillPoly(vidrio, [np.int32(v)], 1)
     f = cv2.GaussianBlur(im, (0, 0), 1).astype(np.int16)
     b, g, r = f[..., 0], f[..., 1], f[..., 2]

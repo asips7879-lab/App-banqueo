@@ -100,7 +100,7 @@ def fideo(l, cadera, f, g):
     x, alza, giro = zancada(f, g['paso'], (g['suelo'] - cadera[1]) * 0.26)
     capa = np.zeros((*l.alfa.shape, 4), np.uint8)
     quita = lambda p: (p[0] - l.x0, p[1] - l.y0)
-    pierna(capa, quita(cadera), quita((cadera[0] + x, g['suelo'] - g['ancho'] * 0.55 - alza)), giro, g['color'], g['ancho'], (g['suelo'] - cadera[1]) * 0.16)
+    pierna(capa, quita(cadera), quita((cadera[0] + x, g['suelo'] - g['ancho'] * 0.55 - alza)), giro, g['color'], g['ancho'], (g['suelo'] - cadera[1]) * 0.16, g.get('zapato'))
     l.pega(capa[..., 3].astype(np.float32) / 255, capa[..., :3].astype(np.float32))
 
 
