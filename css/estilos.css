@@ -3953,11 +3953,11 @@ body.sin-sesion header .pill {
 .gente > span img {
   height: 100%;
   width: 1200%;
-  animation: gente-pasos 0.9s steps(12) infinite;
+  animation: gente-pasos var(--ciclo) steps(12) infinite;
 }
 .gente > img {
   width: 100%;
-  animation: gente-rebota 0.225s ease-in-out infinite alternate;
+  animation: gente-rebota calc(var(--ciclo) / 4) ease-in-out infinite alternate;
 }
 .gente.quieta > span img {
   animation-duration: 3s;
@@ -3976,7 +3976,7 @@ body.sin-sesion header .pill {
 }
 @keyframes gente-rebota {
   to {
-    translate: 0 -1.4%;
+    translate: 0 var(--rebota, -1.4%);
   }
 }
 @keyframes gente-conversa {
@@ -4092,6 +4092,43 @@ body.sin-sesion header .pill {
 @keyframes nubes-pasan {
   to {
     translate: -50%;
+  }
+}
+/* Interno: la entrada del hospital; la ambulancia da la vuelta a la glorieta con las luces prendidas */
+.interno {
+  background: linear-gradient(#cfe4ee, #e6ece6 40%, #b7a58d 66%, #cdc0ae 74%);
+}
+.interno .hoja {
+  border-color: #3f5416;
+  background: #9cb83a;
+}
+.interno :is([data-quien='ambulancia'], [data-quien='camilla'], [data-quien='silla']) {
+  --rebota: -0.5%; /* sobre ruedas */
+}
+.interno :is([data-quien='ambulancia'], [data-quien='camilla'])::before {
+  inset: 87% 7% 2%;
+}
+.sirena {
+  position: absolute;
+  left: 34%;
+  top: -2%;
+  width: 30%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 64, 40, 0.95), rgba(255, 64, 40, 0));
+  animation: sirena 0.5s ease-in-out infinite alternate;
+}
+.sirena.azul {
+  left: 54%;
+  background: radial-gradient(closest-side, rgba(60, 130, 255, 0.95), rgba(60, 130, 255, 0));
+  animation-direction: alternate-reverse;
+}
+@keyframes sirena {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.85;
   }
 }
 .trabaja > img:first-child {
@@ -4356,6 +4393,10 @@ body.sin-sesion header .pill {
 /* en el laboratorio las mesas llegan hasta 157 px del borde de la lámina: pisa más abajo, delante de ellas */
 .cuarto:has(.externo) {
   --piso: calc(var(--u) * 128);
+}
+/* en el hospital, la mata de la derecha llega hasta 105 */
+.cuarto:has(.interno) {
+  --piso: calc(var(--u) * 75);
 }
 .anda {
   position: absolute;
