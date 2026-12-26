@@ -133,7 +133,7 @@ test('las animaciones del fondo se miden en porcentajes, no en medidas del cuart
 for (const [lugar, estado, cuantos] of [
   ['cachimbo', { xp: 150 }, 7],
   ['interno', INTERNO, 7],
-  ['residente', RESIDENTE, 5], // ocho en cinco grupos; los demás trabajan en su sitio
+  ['residente', RESIDENTE, 5], // siete en cinco grupos; los otros ocho trabajan en su sitio
 ])
   test(`${lugar}: la gente del fondo camina y siempre hay alguien a la vista`, async ({ app, page }) => {
     await app.abrir({ estado });
