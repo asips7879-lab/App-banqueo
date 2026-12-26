@@ -244,5 +244,5 @@ test('todo premio (logro o etapa) se dibuja en Hemi al ponérselo', async ({ app
     ),
   );
   // los premios secretos esperan la ilustración de Jorge
-  expect(sinDibujo).toEqual(['bataJefe', 'credencialJefe', 'plaqui']);
+  expect(sinDibujo).toEqual(['bataJefe', 'credencialJefe']);
 });

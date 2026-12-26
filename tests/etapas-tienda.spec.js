@@ -70,7 +70,8 @@ const CASOS = [
   ['poloYoHemoglobina', 1, {}, null],
   ['linternaPupilas', 1, {}, null],
   ['trajeEppPrimeraLinea', 1, {}, { motivo: 'taller', fase: 0 }],
-  ['aureolaSantoGuardia', 36, {}, { motivo: 'taller', fase: 0 }],
+  ['trajeEppPrimeraLinea', 36, {}, { motivo: 'taller', fase: 0 }],
+  ['aureolaSantoGuardia', 36, {}, null],
   ['bataInterno', 12, {}, { motivo: 'prenda', etapa: 2, faltan: 8, fase: 2 }],
   ['afroBolsillos', 1, { owned: ['afroBolsillos'] }, null],
   [

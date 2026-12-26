@@ -56,6 +56,22 @@ const POSES_BRAZO = {
     [32, 162],
   ]),
   cirujano: { i: BRAZOS.cirujano.i, d: BRAZOS.cirujano.d },
+  // aureola: las manos abiertas frente al pecho, a punto de juntarse
+  casiJuntas: {
+    i: [
+      [55, 122],
+      [30, 148],
+      [56, 166],
+      [86, 158],
+    ],
+    d: [
+      [181, 122],
+      [206, 148],
+      [170, 166],
+      [140, 158],
+    ],
+    giro: -60,
+  },
   // N95: la agarra por el borde y la jala hacia afuera
   n95Agarra: {
     i: [
@@ -1365,6 +1381,17 @@ const POSES_FLUIDAS = {
     cejas: [[0, 0], [0.7, 1], [1.3, -4], [2.3, -3.4], [3, 0.6], [3.55, 0.6], [4.2, -2.4], [4.8, 0]],
     boca: [[0, 1], [2.5, 1], [3, 0.8], [3.6, 0.9], [4.2, 1.1], [4.8, 1]],
   },
+  // Plaqui: la ve llegar, da un respingo cuando ella salta (css, plaqui-*) y se saludan
+  plaqui: {
+    dur: 5.2,
+    y: [[0, 1], [0.9, 1.4], [1.35, 0.6], [1.75, -5], [2.15, 2.6], [2.5, -1], [3.4, 0.6], [4.4, -0.6], [5, 1]],
+    x: [[0, -1], [1, -2], [2.2, -1], [3.4, -1.6], [4.6, -1]],
+    r: [[0, -3], [0.9, -5], [1.7, -2], [2.4, -4], [3.4, -2], [4.3, -4], [5, -3]],
+    s: [[0, 0], [1.35, 0.02], [1.75, -0.03], [2.15, 0.03], [2.6, 0], [5, 0]],
+    i: [[0, 'abajo'], [0.9, 'abajo', -3], [1.75, 'abajo', 6], [2.1, 'abajo', -2], [2.55, 'saludoDentro'], [2.9, 'saludoFuera'], [3.25, 'saludoDentro'], [3.6, 'saludoFuera'], [3.95, 'saludoDentro'], [4.3, 'saludoFuera'], [4.75, 'abajo'], [5.1, 'abajo']],
+    cejas: [[0, 0], [1, -2], [1.7, -4], [2.4, -2], [4.4, -2], [5, 0]],
+    boca: [[0, 1], [2.55, 1], [2.6, 1], [3.1, 1.15], [4.4, 1.05], [5.1, 1]],
+  },
   // Corona de hemoglobina: mira hacia arriba, da un respingo con cada gema (css, corona-hb-*) y saca pecho con las 4
   corona: {
     dur: 5.2,
@@ -1375,6 +1402,19 @@ const POSES_FLUIDAS = {
     d: [[0, 'R', 0, 0, 2], [0.8, 'R', 0, 0, 1], [2.55, 'R', 0, 0, 2.4], [2.95, 'R', 0, 2, -2], [4.1, 'R', 0, 1, -1], [4.8, 'R', 0, 0, 2]],
     cejas: [[0, 0], [0.7, -3], [1.6, -3.4], [2.3, -4.4], [2.6, -1], [3, -3.6], [4.2, -3], [4.8, 0]],
     boca: [[0, 0.9], [0.9, 1], [2.3, 1.1], [2.59, 1.1], [2.6, 1], [3, 1.36], [4.2, 1.28], [5.19, 1.1]],
+  },
+  // Aureola: junta las palmas y mira al cielo mientras se enciende (css, aureola-enciende: el mismo reloj)
+  aureola: {
+    dur: 5,
+    y: [[0, 0], [0.7, 1.6], [1.3, -1.6], [2.4, 0.4], [3.5, -1.4], [4.4, 0.6]],
+    r: [[0, 0], [1.1, -2.4], [2.1, 2.2], [3.1, -2.4], [4, 1.6], [4.7, 0]],
+    s: [[0, 0], [0.7, 0.01], [1.3, -0.012], [2.4, 0.004], [3.5, -0.01], [4.4, 0]],
+    i: [[0, 'abajo'], [0.3, 'abajo'], [0.85, 'casiJuntas'], [1.12, 'R'], [2.1, 'R', 0, 0, -1], [3.1, 'R', 0, 0, 0.6], [4, 'R'], [4.22, 'casiJuntas'], [4.8, 'abajo']],
+    d: [[0, 'abajo'], [0.3, 'abajo'], [0.85, 'casiJuntas'], [1.12, 'R'], [2.1, 'R', 0, 0, -1], [3.1, 'R', 0, 0, 0.6], [4, 'R'], [4.22, 'casiJuntas'], [4.8, 'abajo']],
+    gi: [[0, 'suelta'], [1.06, 'R'], [4.06, 'suelta']],
+    gd: [[0, 'suelta'], [1.06, 'R'], [4.06, 'suelta']],
+    cejas: [[0, 0], [1.1, -3], [3.6, -2.4], [4.6, 0]],
+    boca: [[0, 1], [1.2, 0.92], [4, 1]],
   },
   // Pulseras de hierro: las mira, junta fuerza agachándose, la suelta con los puños en alto y queda sereno
   hierro: {

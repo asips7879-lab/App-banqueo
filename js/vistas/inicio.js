@@ -50,7 +50,7 @@ const tituloLeyenda = () => (modoLeyenda() ? ' <span class="titulo-leyenda">Leye
 // Hemi como está hoy, para el Inicio y el Armario. gesto: la pose del que hace al abrir la app o al tocarlo
 const hemiDeInicio = (gesto) =>
   hemiAhora({
-    cls: 'vivo mira',
+    cls: 'vivo mira' + (lugarHemi < 0.5 ? ' izq' : ''), // Plaqui, del lado de adentro del cuarto
     paseante: true,
     ...(gesto
       ? { pose: gesto, animo: gesto.animo || animo() }
