@@ -5741,6 +5741,141 @@ input[aria-invalid='true'] {
     transform: scale(1.1);
   }
 }
+/* Corona de hemoglobina: en calma, el brillo de las gemas respira de una en una. Su gesto (5,2 s, a la par de
+   POSES_FLUIDAS.corona, js/movimiento.js): se encienden cada vez más rápido, un brillo la recorre y salen destellos */
+.corona-hb-luz,
+.corona-hb-gema,
+.corona-hb-halo,
+.corona-hb-destello {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* en su tarjeta, un poco más chico: así caben la corona y sus destellos */
+.vitrina .mascot:has(.corona-hb-barrido) {
+  scale: 0.9;
+  transform-origin: 50% 100%;
+}
+.mascot.vivo .corona-hb-halo {
+  animation: corona-hb-respira 3.2s ease-in-out calc(var(--n) * 0.4s) infinite alternate;
+}
+.mascot.vivo.anim-corona :is(.corona-hb-gema, .corona-hb-luz) {
+  animation: corona-hb-1 5.2s ease-out infinite;
+}
+.mascot.vivo.anim-corona :is(.corona-hb-gema, .corona-hb-luz)[style='--n:1'] {
+  animation-name: corona-hb-2;
+}
+.mascot.vivo.anim-corona :is(.corona-hb-gema, .corona-hb-luz)[style='--n:2'] {
+  animation-name: corona-hb-3;
+}
+.mascot.vivo.anim-corona :is(.corona-hb-gema, .corona-hb-luz)[style='--n:3'] {
+  animation-name: corona-hb-4;
+}
+.mascot.vivo.anim-corona .corona-hb-barrido {
+  animation: corona-hb-barrido 5.2s ease-in-out infinite;
+}
+.mascot.vivo.anim-corona .corona-hb-destello {
+  animation: corona-hb-destello 5.2s ease-out calc(var(--n) * 0.07s) infinite;
+}
+.mascot.vivo.anim-corona .hemi-ojos {
+  animation: la-mitad 5.2s steps(1) infinite;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mascot.vivo.anim-corona .hemi-boca {
+    animation: la-mitad 5.2s steps(1) infinite !important;
+  }
+}
+.mascot.vivo.anim-corona :is(.hemi-ojos-fin, .hemi-boca-fin) {
+  animation: la-mitad 5.2s steps(1) -2.6s infinite;
+}
+@keyframes corona-hb-respira {
+  from {
+    opacity: 0.6;
+    transform: scale(0.88);
+  }
+}
+@keyframes corona-hb-1 {
+  4%,
+  17% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  25% {
+    transform: none;
+  }
+}
+@keyframes corona-hb-2 {
+  4%,
+  30.5% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  33.5% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  38% {
+    transform: none;
+  }
+}
+@keyframes corona-hb-3 {
+  4%,
+  38.5% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  41% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  45% {
+    transform: none;
+  }
+}
+@keyframes corona-hb-4 {
+  4%,
+  43% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  45.5% {
+    opacity: 1;
+    transform: scale(1.45);
+  }
+  50% {
+    transform: none;
+  }
+}
+@keyframes corona-hb-barrido {
+  0%,
+  49% {
+    transform: none;
+  }
+  64%,
+  100% {
+    transform: translateX(112px);
+  }
+}
+@keyframes corona-hb-destello {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+  }
+  56%,
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  82%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(30deg);
+  }
+}
 /* Bisturí dorado (4,4 s): lo mira, lo gira y, en alto, el brillo recorre la hoja y salen los destellos. Una vez al acertar
    una difícil (sin anim-); el brazo y el giro, en js/movimiento.js */
 .mascot.vivo .bisturi-brillo {
