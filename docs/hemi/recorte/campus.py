@@ -127,6 +127,14 @@ def pierna(capa, cadera, tobillo, giro, color, ancho, rodilla, zapato=None):
         cv2.line(capa, pt((x1, y1)), pt(punta), (*(zapato or color if g else tinta), 255), int((ancho * 1.12 + g) * Z), cv2.LINE_AA, 4)
 
 
+def zancada(f, paso, alto):
+    """Dónde va el pie en el momento `f` (0 a 1) del ciclo: cuánto adelante, cuánto levantado y cuánto inclinado."""
+    if f < 0.5:  # apoyado: retrocede con el suelo
+        return paso * (1 - 4 * f), 0, max(0, f - 0.4) * 250
+    u = (f - 0.5) * 2  # en el aire: vuelve adelante
+    return paso * -np.cos(np.pi * u), np.sin(np.pi * u) * alto, 25 * (1 - u) ** 2 - 22 * u ** 2 * (1 if u < 0.95 else 0.4)
+
+
 def pasos(g, w, tope, alto):
     """Tira de CUADROS cuadros con las piernas de todo el grupo y su sombra."""
     tira = []
@@ -142,13 +150,7 @@ def pasos(g, w, tope, alto):
                     tob = (cad[0] + largo * 0.82 * np.sin(ang) + 3, cad[1] - tope + largo * 0.82 * np.cos(ang))
                     pierna(capa, (cad[0], cad[1] - tope), tob, 28 - np.degrees(ang), oscuro, ancho, 7)
                     continue
-                paso = largo * 0.42
-                if f < 0.5:  # apoyado: el pie retrocede con el suelo
-                    x, alza, giro = paso * (1 - 4 * f), 0, max(0, f - 0.4) * 250
-                else:  # en el aire: vuelve adelante
-                    u = (f - 0.5) * 2
-                    x, alza = paso * (-np.cos(np.pi * u)), np.sin(np.pi * u) * largo * 0.26
-                    giro = 25 * (1 - u) ** 2 - 22 * u ** 2 * (1 if u < 0.95 else 0.4)
+                x, alza, giro = zancada(f, largo * 0.42, largo * 0.26)
                 mitad = (a[0] + b[0]) / 2  # los pies se cruzan bajo el cuerpo
                 tob = (cad[0] * 0.6 + mitad * 0.4 + x, suelo - ancho * 0.55 - alza - tope)
                 pierna(capa, (cad[0], cad[1] - tope), tob, giro, oscuro, ancho, largo * 0.16, *zapato)

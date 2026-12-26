@@ -337,6 +337,17 @@ derecha) y `molecula-hierro.webp` desde `docs/hemi/referencias/pulseras-hierro/p
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/laboratorio.py [personajes | escenario | cielo]`.
 - **Comprobar:** `npx playwright test tests/fondos.spec.js --project=http --project=file`.
 
+## Fondo de Interno (`hospital.py`)
+
+- **Entra:** `docs/hemi/referencias/fondo-interno/`: la escena sale de `hospital` (vacía, horizontal); los personajes y la
+  ambulancia, de las verticales, donde se ven casi el doble de grandes.
+- **Sale:** `img/fondos/interno/`: la escena sin ambulancia (pinta lo que tapaba), el cielo, lo que tapa a la gente (`letrero`,
+  `farol`, `banca`, `isla`, `muro`), los personajes y sus piernas (`-pasos`, con la rueda de la silla y las muletas) y la
+  ambulancia. Todos miran a la derecha. Usa las funciones de `campus.py`.
+- **Medidas:** el script imprime la caja de cada pieza para `FONDOS` (`js/fondos.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/hospital.py [personajes | sueltos | escenario | un personaje]`.
+- **Comprobar:** `npx playwright test tests/fondos.spec.js --project=http --project=file`.
+
 ## Zapatos de graduación (`zapatos.py`)
 
 - **Entra:** `docs/hemi/referencias/zapatos-graduacion/` (`zapato.webp`, con su propia transparencia; `hemi.webp` y
