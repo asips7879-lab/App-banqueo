@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, corona_hemoglobina.py, ambo_circulacion.py, monoculo.py, estetoscopio.py, patines.py, oxigeno.py, aura2020.py y aura2020_transforma.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, corona_hemoglobina.py, ambo_circulacion.py, monoculo.py, estetoscopio.py, patines.py, oxigeno.py, aureola.py, aura2020.py y aura2020_transforma.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -66,6 +66,10 @@ const PATINES_IMG = {
 const patinesImg = (n) => imagen(`img/accesorios/${n}.webp`, PATINES_IMG[n]);
 // Burbuja de la estela de oxígeno, desde su centro y en diámetros
 const OXIGENO_IMG = [-0.669, -0.669, 1.337, 1.337];
+// Aureola de santo de guardia: los dibujos, de lienzo cuadrado, desde su centro. Con este lado, el aro mide 105
+const AUREOLA_LADO = 132;
+const aureolaImg = (n, lado) =>
+  imagen(`img/accesorios/aureola-${n}.webp`, [-lado / 2, -lado / 2, lado, lado]);
 const oxigenoImg = (cara) => imagen(`img/accesorios/oxigeno-${cara}.webp`, OXIGENO_IMG);
 // Bigote de morsa sabia, desde su centro (MORSA_EN): la mitad izquierda, caída y levantada, y el soplido
 const MORSA_IMG = {
@@ -576,6 +580,16 @@ const MANOS = {
     ],
     pliegues: 'M-3.2 -7.4 V-11 M0.6 -7.4 V-11.4',
   },
+  // juntas en el pecho: de canto. La palma, recta, se apoya en la de la otra; el puño del guante sigue al brazo
+  junta: {
+    svg: (color) =>
+      `<g transform="translate(1 4.4)" stroke="${LINEA}" stroke-width="2.7" stroke-linejoin="round">` +
+      `<ellipse cx="-7.4" cy=".6" rx="4.4" ry="7.4" transform="rotate(14 -7.4 .6)" fill="${color.blanco}"/>` +
+      `<path class="guante-palma" d="M6.4 1.2 V-27.6 C6.4 -31.4 3.2 -31.8 1.2 -28.8 C-3.6 -21.6 -7 -13.4 -7 -5.6 C-7 -1.8 -5 0.2 -1.8 0.9 C1 1.5 4 1.5 6.4 1.2 Z" fill="${color.blanco}"/>` +
+      trazo('M-4.6 -3.2 C-2 -1.6 1.4 -1.2 4.4 -1.4', color.sombra, 1.8) +
+      trazo('M-2.2 -15.4 C1 -13.8 2 -10.6 1.8 -7', LINEA, 2) +
+      `</g>`,
+  },
 };
 // latex: con los guantes celestes del ambo de sala de operaciones. Abierta es la ilustración de Jorge; las demás manos, las
 // de siempre en celeste. `estira` y `plac` son de cuando se los pone y `blanca`, la mano antes de ponérselo
@@ -592,7 +606,10 @@ function guante(x, y, ang, tipo = 'abierta', espejo = false, latex = false) {
   if (latex && LATEX[tipo])
     return `<g transform="${lugar}${espejo ? ' scale(-1 1)' : ''}">${LATEX[tipo]}</g>`;
   const color = latex && tipo !== 'blanca' ? GUANTE_LATEX : GUANTE;
-  const { palma, dedos, pliegues } = MANOS[tipo];
+  const e = espejo ? -ESCALA_GUANTE : ESCALA_GUANTE;
+  const enSuLugar = (svg) => `<g transform="${lugar} scale(${e} ${ESCALA_GUANTE})">${svg}</g>`;
+  const { palma, dedos, pliegues, svg: propio } = MANOS[tipo];
+  if (propio) return enSuLugar(propio(color));
   const capsula = (a, b, w, tinta) =>
     `<path d="M${a} L${b}" fill="none" stroke="${tinta}" stroke-width="${w}" stroke-linecap="round"/>`;
   const svg =
@@ -610,8 +627,7 @@ function guante(x, y, ang, tipo = 'abierta', espejo = false, latex = false) {
     // puño enrollado
     `<path d="M-7.4 -5.2 C-10 -4.8 -10.2 1.4 -7.8 2 C-3 3.6 3 3.6 7.8 2 C10.2 1.4 10 -4.8 7.4 -5.2 C3 -6.6 -3 -6.6 -7.4 -5.2 Z" fill="${color.blanco}" stroke="${LINEA}" stroke-width="2.5" stroke-linejoin="round"/>` +
     trazo('M-6.6 0.2 C-2.4 1.6 2.8 1.6 7 0', color.sombra, 1.8);
-  const e = espejo ? -ESCALA_GUANTE : ESCALA_GUANTE;
-  return `<g transform="${lugar} scale(${e} ${ESCALA_GUANTE})">${svg}</g>`;
+  return enSuLugar(svg);
 }
 
 // Zapato de Hemi, liso y del color de su piel: el tobillo en (0, 0), la punta hacia +x y la suela en y ≈ 7.5.
@@ -1026,6 +1042,25 @@ const BRAZOS = {
     ],
     gi: 'suelta',
     gd: 'abierta',
+  },
+  // De santo: las palmas juntas en el pecho
+  santo: {
+    i: [
+      [55, 122],
+      [33, 150],
+      [62, 166],
+      [106, 158],
+    ],
+    d: [
+      [181, 122],
+      [203, 150],
+      [168, 166],
+      [120, 158],
+    ],
+    ai: -82,
+    ad: 83,
+    gi: 'junta',
+    gd: 'junta',
   },
   cirujano: {
     i: [
@@ -1754,6 +1789,19 @@ const MIRADAS = {
       [133.6, 88.6, 4],
     ],
     cejas: 'curiosas',
+  },
+  // cielo: de santo, con las pupilas arriba y al centro
+  cielo: {
+    pupilas: [
+      [95.4, 81.4, 4.7],
+      [143.4, 81.4, 4.7],
+    ],
+    pupila: 'brillo',
+    cejas: 'altas',
+    rubor: [
+      [80, 106],
+      [154, 106],
+    ],
   },
   entrecerrados: {
     pupilas: [
@@ -4605,6 +4653,65 @@ const DIBUJO_ACC = {
         .join('') +
       `</g>`,
   },
+  // Aureola de santo de guardia: flota sobre la cabeza y brilla más con cada día de racha, hasta los 7. En el gesto de la
+  // tienda y del Inicio (c.canta) se enciende del todo y suben las notas (css, .aureola-canta).
+  aureolaSantoGuardia: {
+    capa: 'halo',
+    sitio: 'cabeza',
+    perfil: {},
+    svg: (c) => {
+      const racha = Math.min(c.racha || 0, 7),
+        luz = racha && red2(0.3 + racha / 10),
+        sube = c.puesto.includes('haloCelulaMadre') ? 32 : c.puesto.includes('afroBolsillos') ? 9 : 0;
+      const pieza = (clase, x, y, giro, dibujo, estilo) =>
+        `<g transform="translate(${x} ${y}) rotate(${giro})"><g class="${clase}" style="${estilo}">${dibujo}</g></g>`;
+      return (
+        `<g transform="translate(118 ${-sube})"><g class="aureola${c.canta ? ' aureola-canta' : ''}"><g class="aureola-flota">` +
+        (luz || c.canta
+          ? `<g class="aureola-luz" style="--luz:${luz}">${aureolaImg('resplandor', AUREOLA_LADO)}</g>`
+          : '') +
+        `<g class="aureola-aro">${aureolaImg('aro', AUREOLA_LADO)}</g></g>` +
+        (racha === 7 || c.canta
+          ? [
+              [-72, -15, 25],
+              [-48, -37, 16],
+              [72, -19, 27],
+            ]
+              .map(([x, y, lado], i) =>
+                pieza(
+                  'aureola-destello',
+                  x,
+                  y,
+                  0,
+                  aureolaImg('destello', lado),
+                  `animation-delay:${-0.8 * i}s`,
+                ),
+              )
+              .join('')
+          : '') +
+        (c.canta
+          ? [
+              [-88, 18, 32, -12],
+              [86, 10, 32, 10],
+              [-66, 8, 22, 8],
+              [68, 22, 22, -8],
+            ]
+              .map(([x, y, lado, giro], i) =>
+                pieza(
+                  'aureola-nota',
+                  x,
+                  y,
+                  giro,
+                  aureolaImg('nota', lado),
+                  `--n:${i};--va:${i % 2 ? 10 : -10}px`,
+                ),
+              )
+              .join('')
+          : '') +
+        `</g></g>`
+      );
+    },
+  },
 };
 
 // ---------- Poses de la tienda ----------
@@ -4823,6 +4930,14 @@ const POSE_TIENDA = {
   botasJebe: { animo: 'feliz', anim: 'anim-charco', ctx: { charco: true } },
   patinesEmergencia: { animo: 'sonriente', anim: 'anim-patina', ctx: { patina: true } },
   estelaOxigeno: { animo: 'sonriente' },
+  aureolaSantoGuardia: {
+    animo: 'sonriente',
+    ojos: 'cielo',
+    boca: 'cerrada',
+    brazos: 'santo',
+    anim: 'anim-aureola',
+    ctx: { canta: true },
+  },
   linternaPupilas: { animo: 'sonriente' },
   martilloReflejos: { animo: 'sonriente' },
   // Lo mira, lo gira entre los dedos, lo levanta y sonríe
@@ -5304,8 +5419,9 @@ function hemi({
       ? BRAZOS[id]
       : { ...BRAZOS[id], d: BRAZOS.caidos.d, gd: BRAZOS.caidos.gd };
   // Lo que sale solo esta vez toma el sitio de lo que llevaba ahí (el birrete no va encima de otro gorro)
-  const tapa = extra.map((id) => DIBUJO_ACC[id].capa);
-  const puesto = [...equip.filter((id) => DIBUJO_ACC[id] && !tapa.includes(DIBUJO_ACC[id].capa)), ...extra];
+  const sitioDe = (id) => DIBUJO_ACC[id].sitio || DIBUJO_ACC[id].capa;
+  const tapa = extra.map(sitioDe);
+  const puesto = [...equip.filter((id) => DIBUJO_ACC[id] && !tapa.includes(sitioDe(id))), ...extra];
   // La N95 se la quita con la mano izquierda: si la tiene ocupada, salta en el charco, cruza los brazos o hace otro gesto
   // (la solapa del terno), sigue puesta
   const suCtx = { ...ctx, ...pose?.ctx };
@@ -5386,6 +5502,7 @@ function hemi({
     zurda,
     zapatos: piernas.zapatos,
     zapatea,
+    puesto,
     racha: 0,
     hora: 12,
     color: 'rosado',
