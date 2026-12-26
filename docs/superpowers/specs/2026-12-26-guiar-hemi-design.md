@@ -6,8 +6,8 @@ escenario avanza. Hemi pasa de adorno a algo que se maneja. Aprobado: «Hazlo ha
 
 ## Qué se ve
 
-- **Celular:** inclinado más de 12° hacia un lado, Hemi camina hacia allá; al enderezarlo se detiene. En iPhone aparece el
-  botón «Mover a Hemi al inclinar», que pide el permiso del sistema.
+- **Celular:** inclinado más de 12° hacia un lado, Hemi camina hacia allá; al enderezarlo se detiene. En iPhone y en
+  Chrome para Android, que lo exigen, aparece el botón «Mover a Hemi al inclinar», que pide el permiso.
 - **Computadora:** cada extremo es el 20 % del ancho. Un clic, unos pasos; presionado, sigue. También con las flechas ← →.
 - **Los extremos funcionan también con el dedo**, por si no se da el permiso. Deslizar para bajar la página no lo mueve.
 - **En el borde del dibujo se detiene.**

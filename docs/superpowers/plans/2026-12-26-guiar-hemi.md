@@ -33,11 +33,11 @@ constante, y soltar es detenerlo. Los extremos son dos botones detrás de Hemi; 
 `alto(anda)`, `enlazarLados(anda)`; `anda.lado` (-1, 0, 1) y `anda.aMano`; botones `.lado.izq` y `.lado.der`;
 `--lugar` registrada con `@property`.
 
-- [ ] Pruebas que fallan: clic = unos pasos hacia ese lado; presionado llega al borde y el fondo avanza; soltar detiene; el
+- [x] Pruebas que fallan: clic = unos pasos hacia ese lado; presionado llega al borde y el fondo avanza; soltar detiene; el
   centro no hace nada; 20 % cada uno; percha y cosquillas intactas; flechas sí, Alt+flecha no; molesto obedece y vuelve a
   cruzar los brazos con el globo dentro del cuarto; dormido, agotado y movimiento reducido no; deslizar no lo mueve; no se
   va solo mientras lo guían y vuelve a pasear después; perder el foco lo suelta.
-- [ ] Código mínimo; pruebas de `guiar`, `inicio`, `fondos`, `reacciones` y `armario`; commit.
+- [x] Código mínimo; pruebas de `guiar`, `inicio`, `fondos`, `reacciones` y `armario`; commit.
 
 ### Task 2: inclinación y permiso del iPhone
 
@@ -47,7 +47,8 @@ constante, y soltar es detenerlo. Los extremos son dos botones detrás de Hemi; 
 **Produces:** `inclinacion({ beta, gamma }, angulo): grados` (positivo, a la derecha), `alInclinar(e)`, `pedirInclinar()`,
 `faltaPermiso`, botón `#inclinar-btn`.
 
-- [ ] Pruebas que fallan: 20° a cada lado camina hacia allá, 0° se detiene, 10° mantiene lo que hacía; casi vertical y
+- [x] Pruebas que fallan: 20° a cada lado camina hacia allá, 0° se detiene, 10° mantiene lo que hacía; casi vertical y
   apaisado; sin sensor no pasa nada; espera el gesto; sigue al redibujar; el extremo presionado manda; iPhone: botón,
-  permiso dado, negado y ya dado; en Android no hay botón.
-- [ ] Código mínimo; capturas; crítica de diseño y accesibilidad; SPEC, guía «?»; suite completa; commit.
+  permiso dado, negado y ya dado; en una computadora no hay botón. (Chrome en Android
+  también pide el permiso y contesta «prompt»: se descubrió al ejecutar.)
+- [x] Código mínimo; capturas; crítica de diseño y accesibilidad; SPEC, guía «?»; suite completa; commit.

@@ -9,6 +9,8 @@ const PASEO = {
   guiado: 120, // velocidad cuando lo guían
   toque: 1200, // milisegundos que camina, como mínimo, cuando lo guían: unos pasos
   impulso: 400, // milisegundos en tomar esa velocidad, y en frenar
+  inclina: 12, // grados que hay que inclinar el celular para que camine
+  endereza: 8, // y a los que se detiene
   dedo: 150, // milisegundos en saber si el dedo lo guía o baja la página
   quietos: ['dormido', 'agotado'],
 };
@@ -17,7 +19,9 @@ let relojPaseo = 0;
 
 const sitioLibre = (anda) => anda.parentElement.clientWidth - anda.offsetWidth - anda.offsetLeft;
 function dondeEsta(anda) {
-  if (!anda.tramo) return +getComputedStyle(anda).getPropertyValue('--lugar');
+  // recién detenido (idle), su tramo ya no dice nada
+  if (!anda.tramo || anda.tramo.anim.playState === 'idle')
+    return +getComputedStyle(anda).getPropertyValue('--lugar');
   const { desde, hasta, anim } = anda.tramo;
   return desde + (hasta - desde) * anim.effect.getComputedTiming().progress;
 }
@@ -126,7 +130,7 @@ function guiar(anda, lado, aMano = false) {
   const svg = anda.querySelector('svg.mascot');
   if (viaje || !anda.isConnected || !puedeCaminar(svg.dataset.animo)) return;
   clearTimeout(relojGuia);
-  anda.guiadoDesde = performance.now();
+  if (aMano || anda.lado !== lado) anda.guiadoDesde = performance.now(); // otro toque, otros pasos
   anda.aMano = aMano;
   if (anda.lado === lado) return;
   detener(anda);
@@ -215,3 +219,53 @@ window.addEventListener('blur', () => {
   const anda = $('.cuarto .anda');
   if (anda?.lado) soltar(anda);
 });
+
+// La inclinación del celular. Grados que baja el lado derecho de la pantalla, girada `angulo` (echado, 90 o 270); sale de
+// la gravedad, porque gamma a secas da saltos con el celular casi vertical
+function inclinacion({ beta, gamma }, angulo = screen.orientation?.angle ?? 0) {
+  const [b, g, a] = [beta, gamma, angulo].map((x) => (x * Math.PI) / 180);
+  return (Math.asin(Math.cos(a) * Math.cos(b) * Math.sin(g) + Math.sin(a) * Math.sin(b)) * 180) / Math.PI;
+}
+function alInclinar(e) {
+  const anda = $('.cuarto .anda');
+  if (e.gamma === null) return; // sin sensor
+  if (faltaPermiso) sinPreguntar(); // ya avisa: no hacía falta
+  if (!anda) return;
+  if ((anda.lado && anda.aMano) || 'va' in anda.querySelector('svg.mascot')) return; // termina su gesto
+  const grados = inclinacion(e),
+    lado = Math.abs(grados) > (anda.lado ? PASEO.endereza : PASEO.inclina) ? Math.sign(grados) : 0;
+  if (lado) guiar(anda, lado);
+  else if (anda.lado) soltar(anda);
+}
+// El iPhone y Chrome en Android piden permiso, y solo después de tocar algo: para eso es el botón
+let faltaPermiso = typeof window.DeviceOrientationEvent?.requestPermission === 'function';
+function sinPreguntar() {
+  faltaPermiso = false;
+  $('#inclinar-btn')?.remove();
+}
+function oirInclinacion() {
+  window.removeEventListener('deviceorientation', alInclinar); // con el permiso recién dado hay que volver a pedirla
+  window.addEventListener('deviceorientation', alInclinar);
+}
+async function pedirInclinar() {
+  const r = await DeviceOrientationEvent.requestPermission(); // granted, denied o, si no contestó, prompt
+  if (r !== 'prompt') sinPreguntar();
+  if (r === 'granted') oirInclinacion();
+  return r;
+}
+oirInclinacion();
+if (faltaPermiso) pedirInclinar().catch(() => {}); // si ya lo había dado, no vuelve a preguntar
+const inclinarHtml = () =>
+  faltaPermiso && matchMedia('(pointer: coarse)').matches
+    ? `<button type="button" class="ayuda-btn" id="inclinar-btn">Mover a ${esc(S.name)} al inclinar</button>`
+    : '';
+function enlazarInclinar() {
+  const boton = $('#inclinar-btn');
+  if (boton)
+    boton.onclick = async () =>
+      toast(
+        (await pedirInclinar().catch(() => 'prompt')) === 'granted'
+          ? `¡Listo! Inclina el celular y ${S.name} camina`
+          : `Sin ese permiso, mantén presionado un lado del cuarto y ${S.name} camina`,
+      );
+}

@@ -121,6 +121,14 @@ test('cada extremo es el 20 % del ancho, alto como el cuarto, y el centro no mue
   await centrar(page);
   await page.mouse.click(...(await punto(page, 0.5, 0.06)));
   expect(await va(page)).toBe('quieto');
+  // con el puntero encima, una flecha dice que se puede
+  const flecha = () =>
+    page
+      .locator('.lado.der')
+      .evaluate((e) => [getComputedStyle(e, '::before').content, getComputedStyle(e, '::before').opacity]);
+  expect(await flecha()).toEqual(['"›"', '0']);
+  await page.mouse.move(...(await punto(page, 0.95)));
+  await expect.poll(flecha).toEqual(['"›"', '1']);
 });
 
 test('la percha y las cosquillas siguen funcionando con Hemi en un extremo', async ({ app, page }) => {
@@ -405,4 +413,285 @@ test('si el Inicio se vuelve a dibujar mientras lo guían, Hemi se queda donde i
     expect(r.luego).toBeCloseTo(r.x, 1);
     expect(r.reloj).toBe(-1); // el de antes no toca el paseo del nuevo
   }
+});
+
+for (const [nombre, ids] of [
+  ['sin nada puesto', []],
+  ['con patines, a media entrada', ['patinesEmergencia']],
+  ['con el porta-suero', ['portaSueroCompanero']],
+])
+  test(`guiarlo o cambiar de lado a media caminata no lo hace saltar: ${nombre}`, async ({ app, page }) => {
+    await app.abrir({ estado: neutro({ owned: ids, equip: ids }) });
+    const saltos = await page.evaluate(async () => {
+      const anda = document.querySelector('.anda'),
+        escena = document.querySelector('.escena'),
+        espera = (ms) => new Promise((r) => setTimeout(r, ms)),
+        x = () => [anda, escena].map((e) => e.getBoundingClientRect().left),
+        salto = async (hace) => {
+          const antes = x();
+          await hace();
+          return Math.max(...x().map((v, i) => Math.abs(v - antes[i])));
+        },
+        saltos = [];
+      caminar(anda, 1); // paseaba por su cuenta
+      await espera(1500);
+      for (const lado of [-1, 1, -1]) {
+        saltos.push(await salto(() => guiar(anda, lado, true)));
+        await espera(1300);
+      }
+      saltos.push(await salto(() => void alto(anda)));
+      saltos.push(await salto(() => tocarHemi(anda, 'barriga')));
+      return saltos;
+    });
+    expect(Math.max(...saltos)).toBeLessThan(3);
+    await page.waitForTimeout(300);
+    const r = await hemi(page).evaluate((s) => {
+      const [h, c] = [s.querySelector('.hemi-inclina'), s.closest('.cuarto')].map((e) =>
+        e.getBoundingClientRect(),
+      );
+      return { dentro: h.left >= c.left - 1 && h.right <= c.right + 1, roto: s.outerHTML.includes('NaN') };
+    });
+    expect(r).toEqual({ dentro: true, roto: false });
+  });
+
+// ---------- La inclinación del celular ----------
+// El celular girado `lado` grados hacia la derecha (como un volante), con la pantalla `alza` grados sobre la horizontal
+const inclinar = (page, lado, alza = 50) =>
+  page.evaluate(
+    ([lado, alza]) => {
+      const rad = Math.PI / 180,
+        baja = Math.sin(lado * rad), // cuánto baja el lado derecho
+        sube = Math.cos(lado * rad) * Math.sin(alza * rad); // y cuánto sube el de arriba
+      const beta = Math.asin(sube),
+        gamma = Math.asin(Math.max(-1, Math.min(1, baja / Math.cos(beta))));
+      dispatchEvent(
+        new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: beta / rad, gamma: gamma / rad }),
+      );
+    },
+    [lado, alza],
+  );
+const celular = { width: 390, height: 844 };
+
+test('inclinar el celular lo hace caminar hacia ese lado; al enderezarlo se detiene', async ({
+  app,
+  page,
+}) => {
+  await page.setViewportSize(celular);
+  await app.abrir({ estado: neutro() });
+  for (const alza of [0, 50, 85])
+    for (const [lado, hacia] of [
+      [20, 'derecha'],
+      [-20, 'izquierda'],
+    ]) {
+      await inclinar(page, 10, alza); // aún no
+      expect.soft(await va(page), `${alza}°`).toBe('quieto');
+      await inclinar(page, lado, alza);
+      expect.soft(await va(page), `${lado}° con la pantalla a ${alza}°`).toBe(hacia);
+      await inclinar(page, lado / 2, alza); // 10°: titubea, pero sigue
+      await page.waitForTimeout(1300);
+      expect.soft(await va(page), `${alza}°`).toBe(hacia);
+      await inclinar(page, 0, alza);
+      await expect.poll(() => va(page), { timeout: 1500 }).toBe('quieto');
+    }
+});
+
+test('pasa de un lado al otro sin enderezarlo del todo', async ({ app, page }) => {
+  await page.setViewportSize(celular);
+  await app.abrir({ estado: neutro() });
+  await inclinar(page, 25);
+  await page.waitForTimeout(500);
+  await inclinar(page, -25);
+  expect(await va(page)).toBe('izquierda');
+});
+
+test('con el celular echado cuenta el lado de la pantalla', async ({ app, page }) => {
+  await app.abrir({ estado: neutro() });
+  // ángulo de la pantalla, beta y gamma, y hacia dónde baja su lado derecho
+  const r = await page.evaluate(() =>
+    [
+      [{ beta: 0, gamma: 20 }, 0],
+      [{ beta: 20, gamma: 0 }, 90],
+      [{ beta: -20, gamma: 0 }, 90],
+      [{ beta: 20, gamma: 0 }, 270],
+      [{ beta: 0, gamma: 20 }, 180],
+      [{ beta: 0, gamma: -50 }, 90], // echado y de frente: derecho
+    ].map(([e, angulo]) => Math.round(inclinacion(e, angulo))),
+  );
+  expect(r.map((x) => x + 0)).toEqual([20, 20, -20, -20, -20, 0]);
+});
+
+test('una computadora sin sensor no mueve a Hemi', async ({ app, page }) => {
+  await app.abrir({ estado: neutro() });
+  await page.evaluate(() => dispatchEvent(new DeviceOrientationEvent('deviceorientation')));
+  expect(await va(page)).toBe('quieto');
+  await expect(page.locator('#inclinar-btn')).toHaveCount(0); // ni pide permiso donde no hace falta
+});
+
+test('la inclinación espera a que termine su gesto y sigue si el Inicio se vuelve a dibujar', async ({
+  app,
+  page,
+}) => {
+  await page.setViewportSize(celular);
+  await app.abrir({ estado: neutro() });
+  await page.evaluate(() => tocarHemi(document.querySelector('.anda'), 'barriga'));
+  await inclinar(page, 20);
+  expect(await hemi(page).getAttribute('data-toca')).toBe('barriga');
+  await expect(hemi(page)).not.toHaveAttribute('data-toca', { timeout: 6000 });
+  await inclinar(page, 20);
+  expect(await va(page)).toBe('derecha');
+  await page.evaluate(() => vInicio());
+  await inclinar(page, 20);
+  expect(await va(page)).toBe('derecha');
+  // en otra pantalla no hay a quién mover
+  await app.ir('tienda');
+  await inclinar(page, 20);
+});
+
+test('lo que se toca manda sobre la inclinación', async ({ app, page }) => {
+  await page.setViewportSize(celular);
+  await app.abrir({ estado: neutro() });
+  await centrar(page);
+  await dedo(page, 'pointerdown', 0.05);
+  await page.waitForTimeout(300);
+  await inclinar(page, 0);
+  await inclinar(page, 20);
+  await page.waitForTimeout(1300);
+  await inclinar(page, 0);
+  await inclinar(page, 20);
+  expect(await va(page)).toBe('izquierda');
+  await dedo(page, 'pointerup', 0.05);
+  await expect.poll(() => va(page), { timeout: 1000 }).toBe('quieto');
+  await inclinar(page, 20); // ya lo soltaron
+  expect(await va(page)).toBe('derecha');
+});
+
+test('dormido, en anemia severa o con «reducir movimiento», inclinarlo no hace nada', async ({
+  app,
+  page,
+}) => {
+  await page.setViewportSize(celular);
+  await app.abrir({ estado: { ...neutro(), ...AGOTADO } });
+  await inclinar(page, 30);
+  expect(await va(page)).toBe('quieto');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await app.abrir({ estado: neutro() });
+  await inclinar(page, 30);
+  expect(await va(page)).toBe('quieto');
+});
+
+test.describe('el permiso del celular', () => {
+  test.use({ hasTouch: true, isMobile: true });
+  // El iPhone da el permiso solo tras tocar algo; `respuesta`, lo que se elige, y `dado`, si ya lo había dado
+  const iphone = (page, respuesta, dado = false) =>
+    page.addInitScript(
+      ([respuesta, dado]) => {
+        let tocado = dado;
+        addEventListener('click', () => (tocado = true), true);
+        DeviceOrientationEvent.requestPermission = async () => {
+          if (!tocado) throw new DOMException('requires a user gesture', 'NotAllowedError');
+          return respuesta;
+        };
+      },
+      [respuesta, dado],
+    );
+
+  test('iPhone: el botón pide el permiso y, al darlo, Hemi obedece y el botón se va', async ({
+    app,
+    page,
+  }) => {
+    await iphone(page, 'granted');
+    await page.setViewportSize(celular);
+    await app.abrir({ estado: neutro({ name: 'Rojito' }) });
+    const boton = page.getByRole('button', { name: 'Mover a Rojito al inclinar' });
+    expect((await boton.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await boton.click();
+    await expect(boton).toHaveCount(0);
+    await expect(app.toasts()).toContainText('¡Listo! Inclina el celular y Rojito camina');
+    await inclinar(page, 30);
+    expect(await va(page)).toBe('derecha');
+    await page.evaluate(() => vInicio());
+    await expect(boton).toHaveCount(0);
+  });
+
+  test('iPhone: si no se da el permiso, dice cómo moverlo y no insiste', async ({ app, page }) => {
+    await iphone(page, 'denied');
+    await page.setViewportSize(celular);
+    await app.abrir({ estado: neutro() });
+    const boton = page.locator('#inclinar-btn');
+    await boton.click();
+    await expect(app.toasts()).toContainText('mantén presionado un lado');
+    await expect(boton).toHaveCount(0);
+    await page.evaluate(() => vInicio());
+    await expect(boton).toHaveCount(0);
+  });
+
+  test('iPhone: con el permiso ya dado no vuelve a pedirlo', async ({ app, page }) => {
+    await iphone(page, 'granted', true);
+    await page.setViewportSize(celular);
+    await app.abrir({ estado: neutro() });
+    await expect(page.locator('#inclinar-btn')).toHaveCount(0);
+    await inclinar(page, -30);
+    expect(await va(page)).toBe('izquierda');
+  });
+
+  test('iPhone: el botón no tapa a Hemi, su globo ni la percha, y no sale si no se le puede guiar', async ({
+    app,
+    page,
+  }) => {
+    await iphone(page, 'granted');
+    for (const width of [320, 390, 460, 768])
+      for (const lugar of [0, 1]) {
+        await page.setViewportSize({ width, height: 844 });
+        await app.abrir({ estado: neutro({ name: 'Hemi con veinte let.' }) });
+        const r = await page.evaluate((lugar) => {
+          clearTimeout(relojPaseo);
+          const anda = document.querySelector('.anda'),
+            caja = (s) => document.querySelector(s).getBoundingClientRect();
+          anda.style.setProperty('--lugar', lugar);
+          ponerNube(anda, 'Ey ¿Por qué no estás repasando???');
+          const b = caja('#inclinar-btn'),
+            c = caja('.cuarto');
+          return {
+            tapa: ['.cuarto .hemi-inclina', '.nube-hemi', '#armario-btn'].filter((s) => {
+              const o = caja(s);
+              return b.left < o.right && o.left < b.right && b.top < o.bottom && o.top < b.bottom;
+            }),
+            dentro: b.left >= c.left && b.right <= c.right && b.top >= c.top && b.bottom <= c.bottom,
+          };
+        }, lugar);
+        expect.soft(r, `${width} px`).toEqual({ tapa: [], dentro: true });
+      }
+    await app.abrir({ estado: { ...neutro(), ...AGOTADO } });
+    await expect(page.locator('#inclinar-btn')).toHaveCount(0);
+  });
+
+  test('Chrome en Android también lo pide: con su permiso ya no sale el botón', async ({
+    app,
+    page,
+    context,
+  }) => {
+    await page.setViewportSize(celular);
+    await app.abrir({ estado: neutro() });
+    await page.waitForTimeout(300); // Chrome contesta «prompt»: falta preguntar
+    await expect(page.locator('#inclinar-btn')).toBeVisible();
+    await context.grantPermissions(['accelerometer', 'gyroscope']);
+    await page.reload();
+    await expect(page.locator('#inclinar-btn')).toHaveCount(0);
+  });
+
+  test('si cierran la pregunta sin contestar, el botón sigue; si el celular ya avisa, sobra', async ({
+    app,
+    page,
+  }) => {
+    await iphone(page, 'prompt');
+    await page.setViewportSize(celular);
+    await app.abrir({ estado: neutro() });
+    const boton = page.locator('#inclinar-btn');
+    await boton.click();
+    await expect(app.toasts()).toContainText('mantén presionado un lado');
+    await expect(boton).toBeVisible();
+    await inclinar(page, 30);
+    await expect(boton).toHaveCount(0);
+    expect(await va(page)).toBe('derecha');
+  });
 });
