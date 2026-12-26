@@ -31,7 +31,7 @@ const imagen = (href, [x, y, w, h]) =>
   `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const peloImg = (archivo) => imagen(`img/peinados/${archivo}.webp`, PEINADOS_IMG[archivo]);
 // Medalla de platino, cara de mewing, escudo y halo, recortados de los dibujos de Jorge (docs/hemi/recorte/:
-// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, corona_hemoglobina.py, ambo_circulacion.py, monoculo.py, estetoscopio.py, patines.py, oxigeno.py, aureola.py, aura2020.py y aura2020_transforma.py).
+// medalla.py, escudo.py, halo.py, gorro.py, bufanda.py, polo.py, linterna.py, botas.py, termometro.py, martillo.py, sombrero.py, gafas.py, corbatin.py, mascarilla.py, gorra.py, historia.py, mono.py, guardia.py, lentes_profesor.py, suero.py, bata_cafe.py, n95.py, chalan.py, pulseras.py, zapatos.py, visor.py, morsa.py, corona_hemoglobina.py, ambo_circulacion.py, monoculo.py, estetoscopio.py, patines.py, oxigeno.py, aureola.py, epp.py, aura2020.py y aura2020_transforma.py).
 const MEDALLA_IMG = [50.25, 108, 135.75, 93.5];
 const CARA_IMG = [70, 50, 98, 124];
 const ESCUDO_IMG = [-1.2, 82, 68.4, 84];
@@ -110,6 +110,8 @@ const PODER_IMG = {
   grito: [69.65, 49.5, 84.14, 99.26],
   furia: [70.0, 49.5, 83.79, 99.97],
 };
+// Capucha del traje EPP de primera línea
+const EPP_IMG = [39.83, 19.5, 152.96, 135.5];
 const poderImg = (n) => imagen(`img/accesorios/poder-${n}.webp`, PODER_IMG[n]);
 // Corona de hemoglobina; sus gemas: centro y radio
 const CORONA_HB_IMG = [72.86, -11.44, 90.27, 63.13];
@@ -466,17 +468,19 @@ const flujoSVG = (d) =>
     .map(([color, w]) => trazo(d, color, w, 'class="flujo" stroke-dasharray="1.8 14.2"'))
     .join('');
 // Manga de la prenda puesta, sobre la primera parte del brazo.
-function manga(ps, { color, sombra, largo, img, puno, flujo }) {
+function manga(ps, { color, sombra, largo, img, puno, flujo, cinta }) {
   if (img) return `<g class="hemi-manga" transform="${giroManga(ps)}">${imagen(img, MANGA_IMG)}</g>`;
-  const [relleno, pliegue, borde, camisa, gemelo, botones] = trazosManga(ps, largo, puno);
+  const [relleno, pliegue, borde, camisa, gemelo, botones, medio] = trazosManga(ps, largo, puno);
   return (
     `<g class="hemi-manga" data-largo="${largo}"${puno ? ` data-puno="${puno}"` : ''}><path d="${relleno}" fill="${color}" stroke="${color}" stroke-width="2.4"/>` +
     trazo(pliegue, sombra, 3.2) +
     trazo(borde, LINEA, 2.6, 'stroke-linejoin="round"') +
     (puno
       ? `<path d="${camisa}" fill="#fff" stroke="${LINEA}" stroke-width="2.2" stroke-linejoin="round"/>` +
-        trazo(gemelo, ORO.base, 2.6) +
-        trazo(botones, ORO.base, 1.9, 'stroke-dasharray="0 3.4"')
+        trazo(gemelo, cinta ? sombra : ORO.base, 2.6) +
+        (cinta
+          ? trazo(botones, sombra, 1.6) + trazo(medio, cinta, 2.8)
+          : trazo(botones, ORO.base, 1.9, 'stroke-dasharray="0 3.4"'))
       : '') +
     (flujo ? flujoSVG(camisa) : '') +
     '</g>'
@@ -489,7 +493,8 @@ function giroManga(ps) {
   const giro = red1((Math.atan2(b - y, a - x) * 180) / Math.PI);
   return `translate(${red1(x)} ${red1(y + 2)}) rotate(${giro}) scale(1 ${a < x ? -1 : 1})`;
 }
-// puno: hasta dónde llega el puño de la camisa que asoma de la manga (con su gemelo y los botones del saco)
+// puno: hasta dónde llega el puño de la camisa que asoma de la manga (con su gemelo y los botones del saco). Con `cinta` es
+// el elástico del traje EPP, y la cinta sellada corre por el medio
 function trazosManga(ps, largo, puno) {
   const todos = muestrearCurva(ps),
     corte = Math.round(20 * largo),
@@ -514,6 +519,7 @@ function trazosManga(ps, largo, puno) {
     `M${polilinea(camisa.izq)} L${polilinea([...camisa.der].reverse())} Z`,
     `M${pxy(medio)} l.01 0`,
     `M${pxy(boton(corte - 1))} L${pxy(boton(corte - 4))}`,
+    `M${polilinea(pts)}`,
   ];
 }
 
@@ -893,6 +899,24 @@ const BRAZOS = {
     ai: 0,
     gi: 'pinza',
     gd: 'puno',
+  },
+  // Limpia el visor del traje EPP con la palma
+  limpia: {
+    delante: true,
+    i: [
+      [55, 126],
+      [0, 150],
+      [6, 104],
+      [71, 103],
+    ],
+    d: [
+      [180, 122],
+      [192, 140],
+      [190, 168],
+    ],
+    ai: -58,
+    gi: 'abierta',
+    gd: 'suelta',
   },
   // Toma por el borde la campana del estetoscopio dorado
   campana: {
@@ -1612,13 +1636,23 @@ const PIERNAS = {
 };
 
 // Pierna de cadera, rodilla (redondeada) y tobillo: el contorno y encima el color. js/movimiento.js la dobla.
-// Con pantalón (`pantalon.color`), más ancha y del color de la tela.
-const pierna = (ps, p, pantalon) =>
-  `<g class="hemi-pierna">` +
-  trazo(trazoPierna(ps), LINEA, pantalon ? 18 : 9.8) +
-  trazo(trazoPierna(ps), pantalon ? pantalon.color : p.hondo, pantalon ? 13 : 4.9) +
-  (pantalon?.flujo ? flujoSVG(trazoPierna(ps)) : '') +
-  '</g>';
+// Con pantalón (`pantalon.color`), más ancha (`ancho`) y del color de la tela.
+const pierna = (ps, p, pantalon) => {
+  const w = pantalon ? pantalon.ancho || 13 : 4.9,
+    d = trazoPierna(ps);
+  // el ancho (traje EPP) termina recto, con su basta y el elástico marcado; `largo`, en % de la pierna
+  const recto = (largo) =>
+    pantalon?.ancho ? `pathLength="100" stroke-dasharray="${largo}" style="stroke-linecap:butt"` : '';
+  return (
+    `<g class="hemi-pierna">` +
+    trazo(d, LINEA, pantalon ? w + 5 : 9.8, recto('100 0')) +
+    trazo(d, pantalon ? pantalon.color : p.hondo, w, recto('95.4 100')) +
+    (pantalon?.cinta ? trazo(d, pantalon.cinta, 2.8, recto('80 100')) : '') +
+    (pantalon?.ancho ? trazo(d, LINEA, w, recto('0 80 3 100')) : '') +
+    (pantalon?.flujo ? flujoSVG(d) : '') +
+    '</g>'
+  );
+};
 function trazoPierna([cadera, rodilla, tobillo]) {
   const cerca = ([x, y]) => {
     const [dx, dy] = [x - rodilla[0], y - rodilla[1]],
@@ -2677,6 +2711,118 @@ const TERNO_PERFIL = {
         `<path d="${d}" fill="${color}" stroke="${LINEA}" stroke-width="${w}" stroke-linejoin="round"/>`,
     )
     .join(''),
+};
+
+// Traje EPP de primera línea, calcado de la ilustración de Jorge y a la medida de Hemi. La capucha y el visor van aparte
+// (capuchaSVG): encima de la cara. Con algo en la cabeza o con el escudo antitrampa, solo el mameluco.
+const EPP = { tela: '#F6FBFE', hondo: '#CFE4F1', cinta: '#7CC4EC', filo: '#8FA9BC' };
+const VISOR_D =
+  'M115 57.6 C142 57.6 161.4 74 161.4 97 C161.4 120 142 136.6 115 136.6 C88 136.6 68.8 120 68.8 97 C68.8 74 88 57.6 115 57.6 Z';
+const conCapucha = (puesto) =>
+  puesto.includes('trajeEppPrimeraLinea') &&
+  !puesto.includes('escudoAntiPreguntasTrampa') &&
+  !puesto.some((id) => DIBUJO_ACC[id]?.capa === 'cabeza');
+function eppSVG(c) {
+  const capucha = conCapucha(c.puesto);
+  // a 4 del cuerpo; por los hombros se le pega, para acabar debajo de la capucha
+  const lado = (a, b, d) =>
+    polilinea(
+      Array.from({ length: 25 }, (_, i) => {
+        const ang = a + ((b - a) * i) / 24,
+          pega = capucha ? 3.4 * Math.max(0, (Math.abs(ang - 90) - 62) / 33) : 0;
+        const [x, y] = enCuerpo(ang, d - pega);
+        return [x, y + (3 * (y - CU.y)) / CU.ry];
+      }),
+    );
+  const cuello = 'C158 131 138 139.6 118 139.6 C98 139.6 78 131 61 112.6';
+  const forma = capucha
+    ? `M61 112.6 V99 L${lado(185, -5, 4.4)} L175 99 V112.6 ${cuello} Z`
+    : `M61 112.6 L54.4 114.4 Q45.6 115.6 ${lado(168, 12, 4.4)} Q190.4 115.6 181.6 114.4 L175 112.6 ${cuello} Z`;
+  // el cierre baja desde el cuello; con la capucha, desde su borde
+  const y = capucha ? 156 : 141;
+  return (
+    conVolumen(`ep${c.k}`, forma, EPP.tela, EPP.hondo, {
+      dx: -5,
+      dy: -4,
+      dentro:
+        // cintas selladas: los costados, el ruedo y el cuello
+        trazo(`M${lado(172, 8, 0.6)}`, LINEA, 7.4) +
+        trazo(`M${lado(172, 8, 1.4)}`, EPP.cinta, 5.4) +
+        trazo(`M175 112.6 ${cuello}`, LINEA, 11.4) +
+        trazo(`M175 112.6 ${cuello}`, EPP.cinta, 8.4) +
+        trazo('M72 143 C75 149 79 154 84 158 M165 141 C163 147 159 153 154 157', EPP.filo, 1.6),
+    }) +
+    trazo(`M118 ${y} V177`, LINEA, 5) +
+    trazo(`M118 ${y} V177`, '#DCE8F0', 2.2) +
+    `<path d="M115.2 ${y - 1} H120.8 L121.8 ${y + 8} Q118 ${y + 11} 114.2 ${y + 8} Z" fill="#C3D3DF" stroke="${LINEA}" stroke-width="1.6" stroke-linejoin="round"/>`
+  );
+}
+// Capucha y visor. El vaho del gesto (c.empana) va en dos franjas que la mano borra, una a la ida y otra a la vuelta; el resto
+// del tiempo queda el de la respiración, sin llegar a los ojos (css, .epp-*). En el examen, limpio.
+function capuchaSVG(c) {
+  const id = `ev${c.k}`,
+    vaho = `<path d="${VISOR_D}" fill="#F3F9FD"/>`;
+  // cada franja se difumina hacia la otra (quieta) y hacia el borde que va dejando la mano (se corre)
+  const difumina = (n, forma, hacia, desde, hasta) =>
+    `<linearGradient id="${id}${n}g" gradientUnits="userSpaceOnUse" ${hacia}1="${desde}" ${hacia}2="${hasta}" ${hacia === 'x' ? 'y1="0" y2="0"' : 'x1="0" x2="0"'}><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>` +
+    `<mask id="${id}${n}" maskUnits="userSpaceOnUse" x="40" y="40" width="150" height="120"><path d="${forma}" fill="url(#${id}${n}g)"/></mask>`;
+  const TODO = 'M40 40 H190 V160 H40 Z';
+  const franja = (n, y1, y2, x1, x2) =>
+    difumina(`v${n}`, TODO, 'y', y1, y2) +
+    difumina(`h${n}`, TODO, 'x', x1, x2) +
+    `<g mask="url(#${id}v${n})"><g class="epp-borra epp-borra-${n}" mask="url(#${id}h${n})"><g class="epp-queda epp-queda-${n}">${vaho}</g></g></g>`;
+  return (
+    `<g data-accesorio="trajeEppPrimeraLinea" data-parte="capucha"><clipPath id="${id}"><path d="${VISOR_D}"/></clipPath><g class="epp-visor" clip-path="url(#${id})">` +
+    `<path d="${VISOR_D}" fill="#E4F5FF" fill-opacity=".05"/>` +
+    (c.empana
+      ? `<g class="epp-vaho" opacity="0">${franja(1, 110, 100, 58, 66)}${franja(2, 94, 104, 172, 164)}</g>`
+      : c.examen
+        ? ''
+        : `<ellipse class="epp-aliento" cx="113" cy="136" rx="40" ry="24" fill="#F3F9FD" opacity="0"/>`) +
+    '<path d="M95 54 L74 126 L84 134 L107 54 Z M112 54 L90 138 L94.6 138 L117 54 Z" fill="#fff" fill-opacity=".17"/></g>' +
+    imagen('img/accesorios/epp-capucha.webp', EPP_IMG) +
+    (c.empana
+      ? `<g class="epp-brillo" opacity="0">${destello(150, 74, 7, '#fff', '')}${destello(80, 122, 5, '#fff', '')}</g>`
+      : '') +
+    '</g>'
+  );
+}
+const EPP_PERFIL = {
+  delante:
+    [
+      [
+        'M73.6 97 C86 112 108 129 136.6 137.4 C136.4 147 135.4 154 132.4 159.6 C127.4 168.4 118 172.6 107.6 172.6 C95 172.4 86.6 167 80.4 155.6 C72.4 140.6 71 118 73.6 97 Z',
+        EPP.tela,
+        2.6,
+      ],
+    ]
+      .map(
+        ([d, color, w]) =>
+          `<path d="${d}" fill="${color}" stroke="${LINEA}" stroke-width="${w}" stroke-linejoin="round"/>`,
+      )
+      .join('') +
+    trazo('M83.4 154.4 C89 164 97 168.4 107.4 168.6 C117 168.6 124.6 165 129 158', EPP.cinta, 3.6) +
+    trazo('M76.4 104 C89 118 108 132 131 139.4', EPP.cinta, 3.6),
+  encima: (c) =>
+    conCapucha(c.puesto)
+      ? `<path d="M133 53 C146 66 148 124 131 141 C118 132 113 114 113 96 C113 78 120 62 133 53 Z" fill="#E4F5FF" fill-opacity=".22" stroke="${EPP.filo}" stroke-width="1.8"/>` +
+        trazo('M137 68 C141 80 141.6 96 140 110', '#fff', 2.6, 'stroke-opacity=".8"') +
+        `<path d="M133 53 C132 36 119 23 102 26 C79 30.6 66 58 65 95 C64 129 78 150 100 154.6 C114 157 126 152 131 141 C118 132 113 114 113 96 C113 78 120 62 133 53 Z" fill="${EPP.tela}" stroke="${LINEA}" stroke-width="2.6" stroke-linejoin="round"/>` +
+        trazo('M74 118 C78 138 90 148.6 104 150.6', EPP.hondo, 5) +
+        trazo(
+          'M101 28 C96 42 98 56 108 70 M66.6 92 C80 88 94 90 107 96 M96 152 C98 142 104 134 114 128',
+          EPP.cinta,
+          3.6,
+        ) +
+        trazo('M130 57.6 C118 66 109.6 80 109.6 96 C109.6 113 115 129.6 127.6 139', LINEA, 8.4) +
+        trazo('M130 57.6 C118 66 109.6 80 109.6 96 C109.6 113 115 129.6 127.6 139', '#fff', 5) +
+        trazo(
+          'M130 57.6 C118 66 109.6 80 109.6 96 C109.6 113 115 129.6 127.6 139',
+          EPP.filo,
+          2,
+          'stroke-dasharray=".1 7.4"',
+        )
+      : '',
 };
 
 // Ambo «Circulación», calcado de la ilustración de Jorge. Los glóbulos dan la vuelta alrededor del centro del cuerpo, en dos
@@ -3968,6 +4114,13 @@ const DIBUJO_ACC = {
     svg: ternoSVG,
     perfil: TERNO_PERFIL,
   },
+  trajeEppPrimeraLinea: {
+    capa: 'cuerpo',
+    manga: { color: EPP.tela, sombra: EPP.hondo, largo: 0.84, puno: 1, cinta: EPP.cinta },
+    pantalon: { color: EPP.tela, sombra: EPP.hondo, ancho: 18, cinta: EPP.cinta },
+    svg: eppSVG,
+    perfil: EPP_PERFIL,
+  },
   // Los glóbulos circulan sin parar: más lento en las preguntas y rápido al celebrar (css, --flujo)
   amboCirculacion: {
     capa: 'cuerpo',
@@ -4678,7 +4831,11 @@ const DIBUJO_ACC = {
     svg: (c) => {
       const racha = Math.min(c.racha || 0, 7),
         luz = racha && red2(0.3 + racha / 10),
-        sube = c.puesto.includes('haloCelulaMadre') ? 32 : c.puesto.includes('afroBolsillos') ? 9 : 0;
+        sube = c.puesto.includes('haloCelulaMadre')
+          ? 32
+          : c.puesto.includes('afroBolsillos') || conCapucha(c.puesto)
+            ? 9
+            : 0;
       const pieza = (clase, x, y, giro, dibujo, estilo) =>
         `<g transform="translate(${x} ${y}) rotate(${giro})"><g class="${clase}" style="${estilo}">${dibujo}</g></g>`;
       return (
@@ -5020,6 +5177,13 @@ const POSE_TIENDA = {
     extra: 'veinte',
     anim: 'anim-veinte',
   },
+  trajeEppPrimeraLinea: {
+    animo: 'sonriente',
+    brazos: 'limpia',
+    extra: '',
+    anim: 'anim-empana',
+    ctx: { empana: true },
+  },
   aura: { animo: 'euforico', brazos: 'rock', piernas: 'abiertas', extra: '', anim: 'anim-poder' },
 };
 
@@ -5061,6 +5225,7 @@ function gestosInicio(animo, equip, racha) {
     // la tienda finge la hora, la nota y la racha: aquí valen las de verdad (el termómetro, solo si está lleno)
     const { racha: pide = 0, hora, aprobo, ...ctx } = pose.ctx || {};
     if (racha < pide || !manosLibres(id, equip)) continue;
+    if (ctx.empana && !conCapucha(equip)) continue; // sin visor no hay qué limpiar
     const { dur, entrada } = POSES_FLUIDAS[pose.anim.slice(5)];
     // los cortos se repiten
     gestos.unshift({
@@ -5301,7 +5466,11 @@ function ojeras(etapa, nivel, d, p) {
   return `<g class="hemi-ojeras" opacity="${+((fin - nivel) / (fin - min)).toFixed(3)}">${trazo(d, p.oscuro, 2.4, 'stroke-opacity=".7"')}</g>`;
 }
 function perfilHemi({ p, k, c, a, etapa, nivel, mochila, puesto, recto, pantalon, brazo, enMuneca }) {
-  const ropa = (parte) => puesto.map((id) => DIBUJO_ACC[id].perfil[parte] || '').join('');
+  const ropa = (parte) =>
+    puesto
+      .map((id) => DIBUJO_ACC[id].perfil[parte] || '')
+      .map((d) => (typeof d === 'function' ? d(c) : d))
+      .join('');
   const abierta = ['sonrisa', 'abierta', 'grande', 'grito', 'risa', 'euforia', 'llanto'].includes(a.boca);
   const cuerpo = PERFIL.lomo + (abierta ? PERFIL.abierta : PERFIL.cerrada);
   const ceja = {
@@ -5465,6 +5634,7 @@ function hemi({
     !puesto.some(ocupaIzquierda);
   // La X rebota en el visor y Hemi pasa de serio a tranquilo (la cara de mewing se queda como está)
   const conVisor = puesto.includes('escudoAntiPreguntasTrampa');
+  const capucha = conCapucha(puesto);
   const rebota = conVisor && suCtx.rebota && !indignado && !a.fases && (!a.anim || a.anim === 'anim-visor');
   const mewing = puesto.includes('caraMewing') && caraVisible(animo, indignado);
   const conMorsa = puesto.includes('bigoteMorsaSabia');
@@ -5602,8 +5772,8 @@ function hemi({
   // Mochila (detrás del cuerpo) y burbujas. Con un peinado de imagen las burbujas y los brazos van encima del
   // pelo: las burbujas se mueven y el pelo es una foto quieta que las taparía.
   const pelo = de('cabeza').some((id) => DIBUJO_ACC[id].pelo);
-  const burbujas = burbujasHemi(salud);
-  s += `<g class="hemi-mochila">${mochila ? frente(mochilaHemi(salud, k)) : ''}${pelo ? '' : dePerfil ? `<g class="suero-burbujas">${burbujas}</g>` : burbujas}</g>`;
+  const burbujas = dePerfil ? `<g class="suero-burbujas">${burbujasHemi(salud)}</g>` : burbujasHemi(salud);
+  s += `<g class="hemi-mochila">${mochila ? frente(mochilaHemi(salud, k)) : ''}${pelo || capucha ? '' : burbujas}</g>`;
   if (dePerfil) s += '<g class="suero-frente"><g class="suero-gira">';
   // Piernas y calzado (el de la tienda reemplaza a los zapatos)
   const enPierna = (parte) => puesto.map((id) => DIBUJO_ACC[id].enPierna?.(c, parte) || '').join('');
@@ -5649,10 +5819,14 @@ function hemi({
       ).join(' '),
       p,
     );
+  // Bajo la capucha del traje EPP no asoman la mandíbula del mewing, las correas ni las tiras
+  if (capucha)
+    s += `<clipPath id="ec${k}"><ellipse cx="120.5" cy="87" rx="72" ry="66"/></clipPath><clipPath id="eb${k}"><rect y="137" width="240" height="103"/></clipPath>`;
+  const bajoCapucha = (svg) => (capucha ? `<g clip-path="url(#ec${k})">${svg}</g>` : svg);
   // Cara
   const cejas = indignado && CARA_PROPIA.includes(animo) ? 'indignada' : undefined;
   // ojosFin: un segundo juego de ojos (con sus propios ids) que el CSS alterna con el primero (el guiño de la melena)
-  const cara = (c) => imagen(`img/caras/mewing-${c}-${salud}.webp`, CARA_IMG);
+  const cara = (c) => bajoCapucha(imagen(`img/caras/mewing-${c}-${salud}.webp`, CARA_IMG));
   const tapaBoca = !quitaN95 && puesto.some((id) => DIBUJO_ACC[id].tapaBoca);
   const boca = (tipo, k) => (tapaBoca ? '' : `<g class="hemi-boca">${bocaHemi(tipo, k)}</g>`);
   if (mewing)
@@ -5696,8 +5870,11 @@ function hemi({
     conMorsa ||
     (puesto.includes('n95Batalla') && ['fotocheck', 'corbataCasoClinico'].includes(de('cuello')[0]));
   if (bajoCara) s += `<g transform="translate(${-GIRO} 0)">${capa('cuello')}</g>`;
-  if (conVisor) s += capa('ojos'); // los lentes, detrás del visor
-  s += capa('cara') + '</g>' + (dePerfil ? '</g>' : '') + (bajoCara ? '' : capa('cuello'));
+  if (conVisor || capucha) s += capa('ojos'); // los lentes, detrás del visor
+  s += bajoCapucha(capa('cara')) + '</g>' + (dePerfil ? '</g>' : '');
+  // lo del cuello, solo debajo del visor
+  if (!bajoCara) s += capucha ? `<g clip-path="url(#eb${k})">${capa('cuello')}</g>` : capa('cuello');
+  if (capucha) s += capuchaSVG(c);
   // Asa de la mochila y brazos (con el objeto de la mano entre el brazo y el guante)
   if (mochila) s += asaHemi();
   if (dePerfil)
@@ -5755,12 +5932,14 @@ function hemi({
   if (!delante) s += brazosSvg;
   // Los peinados de imagen no rebotan aparte (css: .hemi-pelo): se despegarían de la cabeza
   s +=
-    `<g transform="translate(${GIRO} 0)">${conVisor ? '' : capa('ojos')}</g>` +
+    `<g transform="translate(${GIRO} 0)">${conVisor || capucha ? '' : capa('ojos')}</g>` +
     `<g class="hemi-cabeza${pelo ? ' hemi-pelo' : ''}">${frente(capa('cabeza'))}</g>` +
     // con algo en la cabeza no le sale el pelo
-    (poder && !de('cabeza').length ? `<g class="poder-pelo" opacity="0">${poderImg('pelo')}</g>` : '') +
+    (poder && !de('cabeza').length && !capucha
+      ? `<g class="poder-pelo" opacity="0">${poderImg('pelo')}</g>`
+      : '') +
     capa('halo');
-  if (pelo) s += burbujas;
+  if (pelo || capucha) s += burbujas;
   if (delante) s += brazosSvg;
   if (a.extra) s += `<g class="hemi-efecto">${EFECTOS[a.extra]()}</g>`;
   if (a.fases) s += a.fases.map((f, i) => (f.extra ? enFase(i, EFECTOS[f.extra]()) : '')).join('');

@@ -72,6 +72,52 @@ const POSES_BRAZO = {
     ],
     giro: -60,
   },
+  // traje EPP: la palma de un borde al otro del visor, por arriba y de vuelta por abajo
+  visorMedio: {
+    i: [
+      [55, 126],
+      [-2, 172],
+      [8, 118],
+      [88, 100],
+    ],
+    giro: -24,
+  },
+  visorDerecha: {
+    i: [
+      [55, 126],
+      [-4, 184],
+      [18, 116],
+      [126, 106],
+    ],
+    giro: 0,
+  },
+  visorAbajo: {
+    i: [
+      [55, 126],
+      [-8, 190],
+      [4, 112],
+      [122, 124],
+    ],
+    giro: 0,
+  },
+  visorMedioAbajo: {
+    i: [
+      [55, 126],
+      [-6, 180],
+      [4, 112],
+      [90, 122],
+    ],
+    giro: -24,
+  },
+  visorVuelta: {
+    i: [
+      [55, 126],
+      [-6, 166],
+      [0, 112],
+      [66, 118],
+    ],
+    giro: -50,
+  },
   // N95: la agarra por el borde y la jala hacia afuera
   n95Agarra: {
     i: [
@@ -1160,6 +1206,19 @@ const POSES_FLUIDAS = {
     gi: [[0, 'suelta'], [0.7, 'R'], [3.6, 'suelta']],
     cejas: [[0, 0], [1.3, 1], [2.32, -3.4], [3.4, -4], [4.3, 0]],
     boca: [[0, 0.9], [2, 0.85], [2.5, 1.12], [3.4, 1.12], [4.4, 0.9]],
+  },
+  // Traje EPP: el visor se empaña, no ve nada, lo limpia de ida por arriba y de vuelta por abajo, y sonríe (css, .epp-*: el
+  // mismo reloj)
+  empana: {
+    dur: 6,
+    y: [[0, 0], [0.9, 1.4], [1.6, 0], [2.1, 1], [3, -0.6], [3.9, 1], [4.4, -2.6], [5, -1], [5.6, 0]],
+    r: [[0, 0], [0.8, -2.4], [1.5, 2], [2.1, -1.4], [3, 1.8], [3.9, -1.4], [4.5, -2], [5.4, 0]],
+    s: [[0, 0], [0.9, 0.012], [1.6, 0], [2.2, 0.006], [3.9, 0.01], [4.4, -0.02], [5.2, 0]],
+    i: [[0, 'abajo'], [1.35, 'abajo'], [2.12, 'R'], [2.55, 'visorMedio'], [2.95, 'visorDerecha'], [3.2, 'visorAbajo'], [3.56, 'visorMedioAbajo'], [3.95, 'visorVuelta'], [4.8, 'abajo']],
+    d: [[0, 'R'], [1, 'R', -4], [2.2, 'R'], [3, 'R', -4], [4.4, 'R', -8], [5.4, 'R']],
+    gi: [[0, 'suelta'], [1.7, 'R'], [4.3, 'suelta']],
+    cejas: [[0, 0], [0.8, -2], [1.5, 3], [2.4, 1.5], [3.8, 0], [4.4, -3.6], [5.2, -3], [5.8, 0]],
+    boca: [[0, 1], [0.8, 0.8], [1.5, 0.66], [3.6, 0.8], [4.4, 1.14], [5.2, 1.1], [5.9, 1]],
   },
   // Aura de 20/20: se transforma (secuencia de Jorge; css, .poder-*). Le sale el pelo dorado y se pone serio, con los
   // puños abajo; a los 2,2 s grita y tiembla, y a los 3,7 s, con los ojos en blanco, alza los dos puños

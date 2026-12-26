@@ -1225,6 +1225,103 @@ svg.mascot.leyenda {
     transform: translateY(-24px);
   }
 }
+/* Traje EPP de primera línea: el vaho de la respiración sube y baja en el visor. En el gesto (anim-empana) se empaña entero
+   y la mano lo borra: la franja de arriba a la ida y la de abajo a la vuelta, en los mismos 6 s de su partitura
+   (js/movimiento.js). La franja se corre y lo de adentro retrocede igual, así el vaho no se mueve. */
+.mascot.vivo .epp-aliento {
+  animation: epp-aliento 4s ease-in-out infinite;
+}
+.mascot.vivo .epp-vaho {
+  animation: epp-vaho 6s ease-in-out infinite;
+}
+.mascot.vivo .epp-borra-1 {
+  animation: epp-ida 6s linear infinite;
+}
+.mascot.vivo .epp-queda-1 {
+  animation: epp-vuelta 6s linear infinite;
+}
+.mascot.vivo .epp-borra-2 {
+  animation: epp-vuelta-2 6s linear infinite;
+}
+.mascot.vivo .epp-queda-2 {
+  animation: epp-ida-2 6s linear infinite;
+}
+.mascot.vivo .epp-brillo {
+  animation: epp-brillo 6s ease-in-out infinite;
+}
+@keyframes epp-aliento {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.6;
+  }
+}
+@keyframes epp-vaho {
+  0%,
+  4%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  24%,
+  66% {
+    opacity: 0.8;
+  }
+}
+@keyframes epp-ida {
+  0%,
+  36.5% {
+    transform: none;
+  }
+  50%,
+  100% {
+    transform: translateX(112px);
+  }
+}
+@keyframes epp-vuelta {
+  0%,
+  36.5% {
+    transform: none;
+  }
+  50%,
+  100% {
+    transform: translateX(-112px);
+  }
+}
+@keyframes epp-vuelta-2 {
+  0%,
+  52% {
+    transform: none;
+  }
+  65%,
+  100% {
+    transform: translateX(-116px);
+  }
+}
+@keyframes epp-ida-2 {
+  0%,
+  52% {
+    transform: none;
+  }
+  65%,
+  100% {
+    transform: translateX(116px);
+  }
+}
+@keyframes epp-brillo {
+  0%,
+  68%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+  74%,
+  84% {
+    opacity: 1;
+  }
+}
 /* Polo «Yo ♥ la hemoglobina»: el corazón late y en dos latidos de cada tres le pasa un destello */
 .mascot .polo-corazon {
   transform-box: view-box;

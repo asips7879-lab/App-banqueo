@@ -468,3 +468,12 @@ papel de al lado; solo se ve un instante, mientras se mueve.
 - **Sale:** `img/accesorios/aureola-*.webp`, con el mismo lienzo cuadrado: el aro y el resplandor encajan uno sobre otro.
 - **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/aureola.py`
 - **Comprobar:** `npx playwright test tests/aureola-santo.spec.js --project=http --project=file`.
+
+## Traje EPP de primera línea (`epp.py`)
+
+- **Entra:** `docs/hemi/referencias/traje-epp/capucha.webp`, con su propia transparencia. `mameluco.webp` y `visor.webp`
+  se calcan en `js/mascota.js` (`eppSVG`, `capuchaSVG`); `hemi.webp` y `hemi-limpia.webp` son solo referencia.
+- **Sale:** `img/accesorios/epp-capucha.webp`, sin la capelina y con la abertura a la altura de la cara.
+- **Medidas:** el script imprime `EPP_IMG` (`js/mascota.js`).
+- **Uso:** `~/recorte-venv/bin/python -I docs/hemi/recorte/epp.py`
+- **Comprobar:** `npx playwright test tests/traje-epp.spec.js --project=http --project=file`.

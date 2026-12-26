@@ -69,8 +69,8 @@ const CASOS = [
   ['termometroRacha', 1, {}, null],
   ['poloYoHemoglobina', 1, {}, null],
   ['linternaPupilas', 1, {}, null],
-  ['trajeEppPrimeraLinea', 1, {}, { motivo: 'taller', fase: 0 }],
-  ['trajeEppPrimeraLinea', 36, {}, { motivo: 'taller', fase: 0 }],
+  ['trajeEppPrimeraLinea', 1, {}, { motivo: 'etapa', etapa: 4, faltan: 35, fase: 0 }],
+  ['trajeEppPrimeraLinea', 36, {}, null],
   ['aureolaSantoGuardia', 36, {}, null],
   ['bataInterno', 12, {}, { motivo: 'prenda', etapa: 2, faltan: 8, fase: 2 }],
   ['afroBolsillos', 1, { owned: ['afroBolsillos'] }, null],
@@ -120,7 +120,7 @@ const CASOS = [
   ],
 ];
 
-test('bloqueo: etapa, taller, prenda y logro, con su fase de grieta', async ({ app, page }) => {
+test('bloqueo: etapa, prenda y logro, con su fase de grieta', async ({ app, page }) => {
   await app.abrir();
   for (const [id, nivel, extra, esperado] of CASOS) {
     const r = await page.evaluate(
@@ -132,6 +132,23 @@ test('bloqueo: etapa, taller, prenda y logro, con su fase de grieta', async ({ a
     );
     expect(r, `${id} en nivel ${nivel}`).toEqual(esperado);
   }
+});
+
+// Hoy todo lo que tiene precio está dibujado: el próximo accesorio que llegue sin dibujo debe seguir saliendo en el taller
+test('taller: un accesorio con precio y sin dibujo espera en el taller, en cualquier nivel', async ({
+  app,
+  page,
+}) => {
+  await app.abrir({ estado: { coins: 5000 } });
+  const r = await page.evaluate(() => {
+    const id = 'trajeEppPrimeraLinea';
+    delete DIBUJO_ACC[id];
+    return [1, 36].map((nivel) => {
+      Object.assign(S, { owned: [], xp: xpDelNivel(nivel) });
+      return [bloqueo(accesorio(id)), comprarAccesorio(id)];
+    });
+  });
+  expect(r).toEqual([1, 36].map(() => [{ motivo: 'taller', fase: 0 }, false]));
 });
 
 test('comprar: lo bloqueado no se compra y nada cambia; un doble toque cobra una vez', async ({
@@ -213,6 +230,10 @@ test('la tarjeta bloqueada dice cuándo se abre y cuánto falta, con la grieta d
 }) => {
   // total 1200 y no la racha semanal: la racha se recalcula al abrir la app
   await app.abrir({ vista: 'tienda', estado: { xp: XP[19], total: 1200 } });
+  await page.evaluate(() => {
+    delete DIBUJO_ACC.trajeEppPrimeraLinea; // como si aún no tuviera dibujo
+    vTienda();
+  });
   const ver = async (id, cuando, meta, falta, fase) => {
     const t = page.locator(`[data-item="${id}"]`);
     await expect(t.locator('.solo-lector')).toHaveText('Accesorio bloqueado.');
